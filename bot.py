@@ -1,0 +1,217 @@
+"""Sangstone bot entry point — Telegram (@sangstonebot) + Bale, Digikala Sangestoon.
+
+Cloud deployment: two python-telegram-bot Applications run in one process,
+one for Telegram (api.telegram.org) and one for Bale
+(base_url https://tapi.bale.ai/bot). Both share one live DigikalaClient
+and one DualNotifier, and both register the same handlers. Each app's
+bot_data carries "platform" so handlers record the right platform.
+
+Tokens come from the Secure Vault as surrogates (USE_VAULT_TOKENS=1 in
+config.py) or from TELEGRAM_BOT_TOKEN / BALE_BOT_TOKEN env vars. The
+surrogate colon stays unencoded in request URLs — python-telegram-bot
+with httpx keeps it that way, verified 2026-12-07 with getMe on both
+platforms. Surrogates are short-lived, so a watchdog task calls getMe
+every 20 minutes on both bots and exits the process (systemd restarts
+it with fresh surrogates) if either token stops working.
+
+Run:  python bot.py
+Without a Telegram token the bot exits with a clear message — it never
+starts a half-configured bot. Bale is optional for startup but is
+expected in the cloud deployment; if its token is missing the bot logs
+a warning and runs Telegram-only.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+import signal
+
+from telegram.ext import (
+    Application,
+    CallbackQueryHandler,
+    CommandHandler,
+    MessageHandler,
+    filters,
+)
+
+from config import settings
+from db import init_db
+from digikala_client import DigikalaClient
+from handlers import (
+    analytics,
+    buyer_questions,
+    discount,
+    feature_request,
+    goal,
+    level,
+    menu,
+    orders,
+    price,
+    qa,
+    refresh,
+    reorder,
+    returns,
+    settlement,
+    text_menu,
+    version,
+)
+from notifier import DualNotifier
+from scheduler import build_scheduler
+
+logging.basicConfig(
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s", level=settings.log_level
+)
+# httpx logs full request URLs at INFO, and bot URLs carry the vault
+# surrogate token — keep those loggers quiet so journals never carry it.
+for _noisy in ("httpx", "httpcore", "telegram"):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
+logger = logging.getLogger("sangstone")
+
+_scheduler_started = False
+
+
+def register_handlers(app: Application) -> None:
+    app.add_handler(CommandHandler("start", menu.start))
+    app.add_handler(CommandHandler("orders", orders.orders_command))
+    app.add_handler(CommandHandler("order", orders.order_command))
+    app.add_handler(orders.neworder_conversation())
+    app.add_handler(CallbackQueryHandler(orders.orders_callback, pattern=r"^orders:"))
+    app.add_handler(CommandHandler("questions", buyer_questions.questions_command))
+    app.add_handler(CommandHandler("returns", returns.returns_command))
+    app.add_handler(CommandHandler("level", level.level_command))
+    app.add_handler(CommandHandler("settlement", settlement.settlement_command))
+    app.add_handler(CommandHandler("reorder", reorder.reorder_command))
+    app.add_handler(CommandHandler("goal", goal.goal_command))
+    app.add_handler(CommandHandler("suggest", price.suggest_command))
+    app.add_handler(CommandHandler("queue", price.queue_command))
+    app.add_handler(CommandHandler("analytics", analytics.analytics_command))
+    app.add_handler(CommandHandler("refresh", refresh.refresh_command))
+    app.add_handler(CommandHandler("version", version.version_command))
+    app.add_handler(price.price_conversation())
+    app.add_handler(discount.discount_conversation())
+    app.add_handler(feature_request.feature_conversation())
+    app.add_handler(CallbackQueryHandler(menu.more_callback, pattern=r"^more:"))
+    app.add_handler(CallbackQueryHandler(refresh.refresh_callback, pattern=r"^refresh:"))
+    app.add_handler(CallbackQueryHandler(buyer_questions.question_callback, pattern=r"^(q|draft):"))
+    app.add_handler(CallbackQueryHandler(analytics.analytics_callback, pattern=r"^analytics:"))
+    app.add_handler(CallbackQueryHandler(lambda u, c: u.callback_query.answer(), pattern=r"^noop$"))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_menu.text_menu_handler))
+    app.add_handler(MessageHandler(filters.VOICE, lambda u, c: u.message.reply_text(
+        "🎙 رونویسی فارسی پیام صوتی به‌زودی اضافه می‌شود (نسخه ۱٫۴ — فعلاً فقط متن).")))
+
+
+def build_application(platform: str = "telegram") -> Application:
+    """Build one PTB application (no network)."""
+    token = settings.telegram_token if platform == "telegram" else settings.bale_token
+    if not token:
+        raise SystemExit(
+            f"{platform.upper()}_BOT_TOKEN is not set. Set USE_VAULT_TOKENS=1 "
+            "or the env token."
+        )
+    client = DigikalaClient(
+        mock_mode=settings.mock_mode,
+        api_key=settings.digikala_api_key,
+        panel_session=settings.digikala_panel_session,
+        base_url=settings.digikala_panel_base_url,
+        tokens_file=settings.digikala_tokens_file,
+    )
+    notifier = DualNotifier(settings.telegram_token, settings.bale_token, settings.database_path)
+    builder = Application.builder().token(token)
+    if platform == "bale":
+        builder = builder.base_url("https://tapi.bale.ai/bot")
+    # NOTE: PTB calls post_init only from run_polling/run_webhook, not
+    # from initialize()/start(), and this process drives the apps manually
+    # (two apps, one loop) — so _post_init is called explicitly in _run().
+    app = builder.build()
+    app.bot_data["digikala"] = client
+    app.bot_data["notifier"] = notifier
+    app.bot_data["platform"] = platform
+    register_handlers(app)
+    return app
+
+
+async def _post_init(app: Application) -> None:
+    global _scheduler_started
+    settings.data_dir()
+    await init_db(settings.database_path)
+    if not _scheduler_started:
+        scheduler = build_scheduler(app.bot_data["digikala"], app.bot_data["notifier"])
+        scheduler.start()
+        _scheduler_started = True
+        # One immediate background refresh so the DB fills quickly after
+        # (re)start — handlers reply from cache from the first click.
+        from cache import refresh_all
+        asyncio.create_task(refresh_all(app.bot_data["digikala"], app.bot_data["notifier"]))
+    me = await app.bot.get_me()
+    logger.info(
+        "Sangstone %s started (bot_id=%s username=%s mock_mode=%s live_digikala=%s)",
+        app.bot_data["platform"], me.id, me.username, settings.mock_mode, settings.live_digikala,
+    )
+
+
+async def _watchdog(apps: list[Application]) -> None:
+    """Every 20 minutes, verify both tokens still work. If either fails,
+    exit so systemd restarts the process with fresh vault surrogates."""
+    while True:
+        await asyncio.sleep(20 * 60)
+        for app in apps:
+            try:
+                me = await app.bot.get_me()
+                logger.info("Watchdog %s getMe OK (id=%s)", app.bot_data["platform"], me.id)
+            except Exception as exc:
+                logger.critical(
+                    "Watchdog %s token check failed (%s); exiting for restart.", app.bot_data["platform"], exc
+                )
+                os._exit(2)
+
+
+async def _run() -> None:
+    apps: list[Application] = []
+    if settings.has_telegram:
+        apps.append(build_application("telegram"))
+    else:
+        raise SystemExit("TELEGRAM_BOT_TOKEN is not set. Copy .env.example to .env and fill it in.")
+    if settings.has_bale:
+        apps.append(build_application("bale"))
+    else:
+        logger.warning("BALE_BOT_TOKEN is not set; running Telegram-only.")
+
+    stop = asyncio.Event()
+
+    def _on_signal(*_args) -> None:
+        stop.set()
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            asyncio.get_running_loop().add_signal_handler(sig, _on_signal)
+        except (NotImplementedError, RuntimeError):
+            pass
+
+    for app in apps:
+        await app.initialize()
+        await app.start()
+        await _post_init(app)
+        await app.updater.start_polling(drop_pending_updates=True)
+        logger.info("Polling started for %s", app.bot_data["platform"])
+
+    watchdog = asyncio.create_task(_watchdog(apps))
+    try:
+        await stop.wait()
+    finally:
+        watchdog.cancel()
+        for app in apps:
+            try:
+                await app.updater.stop()
+                await app.stop()
+                await app.shutdown()
+            except Exception as exc:
+                logger.warning("Error stopping %s: %s", app.bot_data.get("platform"), exc)
+
+
+def main() -> None:
+    asyncio.run(_run())
+
+
+if __name__ == "__main__":
+    main()

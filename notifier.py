@@ -1,0 +1,64 @@
+"""Dual delivery: Telegram + Bale. Both get the same notification.
+
+Bale's Bot API is Telegram-compatible: POST {base}/sendMessage with
+chat_id/text. Telegram uses python-telegram-bot's Bot. If a token is
+missing, that channel is skipped (logged, not fatal) — the bot must still
+run on the other platform.
+"""
+from __future__ import annotations
+
+import logging
+import os
+
+import httpx
+from telegram import Bot
+
+logger = logging.getLogger(__name__)
+
+# httpx crashes on bracketed-IPv6 NO_PROXY entries this VM sets; normalise.
+for _proxy_var in ("NO_PROXY", "no_proxy"):
+    if "[" in os.environ.get(_proxy_var, ""):
+        os.environ[_proxy_var] = "localhost,127.0.0.1"
+BALE_BASE = "https://tapi.bale.ai/bot"
+
+
+class DualNotifier:
+    def __init__(self, telegram_token: str = "", bale_token: str = "", db_path: str = "data/sangstone.db"):
+        self.telegram_token = telegram_token
+        self.bale_token = bale_token
+        self.db_path = db_path
+        self._tg_bot = Bot(token=telegram_token) if telegram_token else None
+
+    async def send_telegram(self, chat_id: int, text: str) -> bool:
+        if not self._tg_bot:
+            logger.warning("Telegram token missing; skipping Telegram send to %s", chat_id)
+            return False
+        try:
+            await self._tg_bot.send_message(chat_id=chat_id, text=text)
+            return True
+        except Exception as exc:  # network / blocked / bad chat
+            logger.warning("Telegram send failed: %s", exc)
+            return False
+
+    async def send_bale(self, chat_id: int, text: str) -> bool:
+        if not self.bale_token:
+            logger.warning("Bale token missing; skipping Bale send to %s", chat_id)
+            return False
+        url = f"{BALE_BASE}{self.bale_token}/sendMessage"
+        try:
+            async with httpx.AsyncClient(timeout=20) as client:
+                resp = await client.post(url, json={"chat_id": chat_id, "text": text})
+                resp.raise_for_status()
+            return True
+        except Exception as exc:
+            logger.warning("Bale send failed: %s", exc)
+            return False
+
+    async def notify_all(self, telegram_chat_id: int | None, bale_chat_id: int | None, text: str) -> dict:
+        """Send to both platforms; returns {'telegram': bool, 'bale': bool}."""
+        result = {"telegram": False, "bale": False}
+        if telegram_chat_id:
+            result["telegram"] = await self.send_telegram(telegram_chat_id, text)
+        if bale_chat_id:
+            result["bale"] = await self.send_bale(bale_chat_id, text)
+        return result
