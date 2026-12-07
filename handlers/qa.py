@@ -16,6 +16,7 @@ from telegram.ext import ContextTypes
 from config import settings
 from db import freshness_line, list_settlements_cache
 from handlers.format import fmt_jalali, home_row
+from handlers.format import answer_query
 from utils import fmt_toman
 
 
@@ -62,7 +63,7 @@ async def qa_fallback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 async def qa_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Button form of the two answerable questions (fallback buttons)."""
     query = update.callback_query
-    await query.answer()
+    answer_query(query)
     data = query.data or ""
     if data == "qa:settlement":
         settlements = await list_settlements_cache(settings.database_path)

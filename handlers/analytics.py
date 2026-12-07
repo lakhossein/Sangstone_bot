@@ -25,9 +25,10 @@ from html import escape
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ContextTypes
 
-from charts import forecast_chart, sales_chart
+from charts import forecast_chart, get_chart_png, sales_chart
 from config import settings
 from handlers.format import (
+    answer_query,
     PAGE_SIZE, breadcrumb, card, fmt_jalali, fmt_jalali_month,
     fmt_jalali_short, home_row, kv, page_text, remember_view,
 )
@@ -106,6 +107,11 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
     f = forecast(amounts)
     products = await list_products_cache(db_path)
     fresh = await _fresh("sales_history")
+    # v1.1.3: the chart-cache stamp — the sales_history meta time the
+    # cached PNGs were rendered from. A stamp mismatch means "render
+    # again (off-loop)"; a match means "serve the file (~1 ms)".
+    _meta = await get_cache_meta(db_path, "sales_history")
+    chart_stamp = _meta["last_updated_at"] if _meta else None
     crumb = breadcrumb("home", "تحلیل‌ها")
     page_line = page_text(page, N_PAGES)
 
@@ -122,7 +128,12 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
         lines.append(page_line)
         return (card("📊", ANALYSIS_TITLES[0], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 2:
-        chart = sales_chart([fmt_jalali_short(h["day"]) for h in history[-14:]], amounts[-14:], "فروش روزانه — ۱۴ روز گذشته")
+        # v1.1.3: serve the pre-rendered PNG (refresh round) — render
+        # in a thread only on a cache miss, never in the event loop.
+        chart = await get_chart_png(
+            "sales", chart_stamp,
+            lambda: sales_chart([fmt_jalali_short(h["day"]) for h in history[-14:]],
+                                amounts[-14:], "فروش روزانه — ۱۴ روز گذشته"))
         text = card("📊", ANALYSIS_TITLES[1], lines=[page_line], fresh=fresh, crumb=crumb)
         return (text, chart)
     if page == 3:
@@ -143,7 +154,10 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
         return (card("🔮", ANALYSIS_TITLES[3], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 5:
         # H8 fix: 30-day page now built with the 30-day series.
-        chart = forecast_chart(amounts, forecast_series(amounts, 30), "پیش‌بینی فروش — ۳۰ روز آینده")
+        # v1.1.3: cached PNG (see page 2) instead of inline rendering.
+        chart = await get_chart_png(
+            "forecast", chart_stamp,
+            lambda: forecast_chart(amounts, forecast_series(amounts, 30), "پیش‌بینی فروش — ۳۰ روز آینده"))
         lines = [
             kv("پیش‌بینی فروش ۳۰ روز آینده", fmt_toman(f["total_30d"])),
             page_line,
@@ -202,7 +216,7 @@ async def analytics_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 
 async def analytics_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
-    await query.answer()
+    answer_query(query)
     data = query.data or ""
     if data.startswith("analytics:list"):
         parts = data.split(":")

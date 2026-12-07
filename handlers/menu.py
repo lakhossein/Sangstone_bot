@@ -19,6 +19,7 @@ from telegram import (
     Update,
 )
 from telegram.ext import ContextTypes
+from handlers.format import answer_query
 
 from config import settings
 
@@ -159,7 +160,7 @@ async def _run_simple_command(fn, update: Update, context: ContextTypes.DEFAULT_
 
 async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
-    await query.answer()
+    answer_query(query)
     data = query.data or ""
     if data == "more:home":
         # v1.1.2 (audit P0-1): edit in place with an INLINE keyboard —

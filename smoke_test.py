@@ -467,15 +467,23 @@ async def main() -> None:
         assert msg.texts and "پیدا نشد" in msg.texts[0]
         print("SMOKE OK (buttons v1.1.2): keyboards audited, home inline, caption edit, jump list, cancel")
 
-        # Response-time baseline (user KPI 2026-12-07 19:31: replies must
-        # stay under 500 ms — the performance patch follows v1.1.2 and
-        # gates releases on this number; this is the mock-mode baseline).
+        # Response-time SPEED GATE (user KPI 2026-12-07 19:31: replies
+        # must stay under 500 ms — this is the release gate: if any
+        # core handler exceeds it, the version is NOT updated).
+        # Mock mode measures handler-side time (dispatch + DB + format
+        # + chart-cache read); the network send is excluded here and
+        # is measured live after deploy (see PERFORMANCE.md). Chart
+        # pages p2/p5 are timed too — v1.1.2 did NOT time them, and
+        # they were the slowest pages (170–390 ms inline rendering).
         _timings = {}
         for _name, _fn, _args in (
             ("orders_list", lambda: call_callback(orders_h.orders_callback, "orders:page:0"), None),
+            ("order_detail", lambda: call_callback(orders_h.orders_callback, f"orders:detail:{_oid}"), None),
             ("questions", lambda: call_handler(buyer_questions.questions_command), None),
             ("suggest", lambda: call_handler(suggest_h.suggest_command), None),
             ("analytics_p1", lambda: call_handler(analytics.analytics_command), None),
+            ("analytics_p2", lambda: call_callback(analytics.analytics_callback, "analytics:2"), None),
+            ("analytics_p5", lambda: call_callback(analytics.analytics_callback, "analytics:5"), None),
             ("goal", lambda: call_handler(goal_h.goal_command), None),
             ("settlement", lambda: call_handler(settlement_h.settlement_command), None),
             ("reorder", lambda: call_handler(reorder_h.reorder_command), None),
@@ -486,6 +494,59 @@ async def main() -> None:
             _timings[_name] = round(_dt * 1000)
             assert _dt < 0.5, f"{_name} took {_dt:.3f}s (>500ms KPI, mock mode)"
         print(f"SMOKE OK (response time, mock DB): {_timings} ms — all < 500ms")
+
+        # ---- SPEED GATE v1.1.3: the loop must stay free during a slow
+        # Gmail check. /logincode used to run a sync subprocess inline
+        # (measured ~640 ms, worst case 60 s), freezing BOTH platforms.
+        # With asyncio.to_thread, another handler must answer while the
+        # Gmail check is still running in its thread.
+        import time as _time2
+        _orig_search = _lc._search_code_emails
+
+        def _slow_search(since_days=2):
+            _time2.sleep(0.5)  # as slow as the real Gmail CLI
+            return []
+
+        _lc._search_code_emails = _slow_search
+        try:
+            _login_task = asyncio.create_task(call_handler(_lc.logincode_command))
+            await asyncio.sleep(0.05)  # let it send "checking…" and enter the thread
+            _t0 = _time2.perf_counter()
+            _msg_other = await call_handler(orders_h.orders_command)
+            _dt_other = _time2.perf_counter() - _t0
+            assert _msg_other.texts and "سفارش‌ها" in _msg_other.texts[0]
+            assert _dt_other < 0.5, f"orders blocked behind logincode: {_dt_other:.3f}s"
+            assert not _login_task.done(), "Gmail check finished too fast to prove anything"
+            await _login_task
+            print(f"SMOKE OK (speed gate, loop free): orders answered in {round(_dt_other * 1000)} ms while Gmail check ran 500 ms in a thread")
+        finally:
+            _lc._search_code_emails = _orig_search
+
+        # ---- SPEED GATE v1.1.3: orders page at 10k-row scale. The old
+        # code fetched 1000 rows and filtered in Python (15 ms at 10k
+        # rows, linear growth); SQL pagination must stay fast.
+        import aiosqlite as _aiosqlite
+        with tempfile.TemporaryDirectory() as _tmp_big:
+            _big_db = os.path.join(_tmp_big, "big.db")
+            await init_db(_big_db)
+            async with _aiosqlite.connect(_big_db) as _bdb:
+                await _bdb.executemany(
+                    "INSERT INTO orders(order_id, product_title, quantity, unit_price, amount, status, source, created_at)"
+                    " VALUES(?,?,?,?,?,?,?,?)",
+                    [(f"9{i:09d}", "تست", 1, 100000, 100000, "processed", "digikala", "2026-12-01T10:00:00")
+                     for i in range(10000)])
+                await _bdb.commit()
+            _prev_db = settings.database_path
+            settings.database_path = _big_db
+            try:
+                _t0 = _time.perf_counter()
+                _btext, _brows, _bnext, _bpages = await orders_h._orders_page_text(0)
+                _dt_big = _time.perf_counter() - _t0
+                assert len(_brows) == 5 and _bpages == 2000, (_brows, _bpages)
+                assert _dt_big < 0.5, f"orders page at 10k rows took {_dt_big:.3f}s"
+                print(f"SMOKE OK (speed gate, 10k orders): page text in {round(_dt_big * 1000)} ms, 5 rows, 2000 pages")
+            finally:
+                settings.database_path = _prev_db
 
         # Notifier matrix: Telegram gets parse_mode=HTML, Bale gets
         # converted Markdown with NO parse_mode and NO HTML tags.

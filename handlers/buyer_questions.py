@@ -21,6 +21,7 @@ from telegram.ext import ContextTypes
 from config import settings
 from db import freshness_line, get_question_cache, list_questions_cache
 from handlers.format import (
+    answer_query,
     PAGE_SIZE, breadcrumb, card, empty_state, home_row, kv,
     page_text, remember_view,
 )
@@ -119,7 +120,7 @@ async def questions_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 
 async def question_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
-    await query.answer()
+    answer_query(query)
     data = query.data or ""
     if data == "q:list":
         remember_view(context, "questions", 0)
@@ -155,7 +156,7 @@ async def question_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
             f"✅ پیش‌نویس {fa_num(int(idx) + 1)} انتخاب شد — متن آن:\n\n{escape(chosen)}\n\n<i>{escape(ANSWER_GUIDANCE)}</i>",
             parse_mode="HTML",
         )
-        await query.answer(f"پیش‌نویس {fa_num(int(idx) + 1)} انتخاب شد — متن آن در پیام جداگانه آمد")
+        answer_query(query, f"پیش‌نویس {fa_num(int(idx) + 1)} انتخاب شد — متن آن در پیام جداگانه آمد")
         return
     qid = data.split(":", 1)[1]
     q = await get_question_cache(settings.database_path, qid)

@@ -14,23 +14,27 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 
+from charts import render_and_cache_charts
 from config import settings
 from db import (
     add_status_history,
     count_orders,
+    get_cache_meta,
     list_returns_cache,
     list_users,
     set_cache_meta,
+    tehran_now_str,
     upsert_order,
     upsert_packages_cache,
     upsert_products_cache,
     upsert_promotions_cache,
     upsert_questions_cache,
     upsert_returns_cache,
-    upsert_sales_day,
+    upsert_sales_days,
     upsert_search_ads_cache,
     upsert_seller_performance,
     upsert_settlements_cache,
@@ -78,8 +82,13 @@ _last_refresh_started: datetime | None = None
 REFRESH_MIN_INTERVAL_SECONDS = 120
 
 
-async def _stagger() -> None:
-    await asyncio.sleep(1.5)
+def _need(result):
+    """Unwrap one gather(return_exceptions=True) result: re-raise the
+    stored exception so the caller's per-dataset try/except keeps the
+    cached data, exactly as a failed await would have."""
+    if isinstance(result, Exception):
+        raise result
+    return result
 
 
 def _daily_sales_from(history: list[dict], open_orders: list[dict], days: int = 30) -> list[dict]:
@@ -123,6 +132,7 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
     async with _refresh_lock:
         _refresh_running = True
         _last_refresh_started = datetime.now(timezone.utc)
+        _round_t0 = time.perf_counter()
         db_path = db_path or settings.database_path
         counts: dict[str, int] = {}
         try:
@@ -136,10 +146,10 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
             orders_ok = True
             try:
                 seeding = (await count_orders(db_path)) == 0
-                open_orders = await client.get_orders()
-                await _stagger()
-                history = await client.get_order_history()
-                await _stagger()
+                # v1.1.3: the two order fetches are independent — run
+                # them in parallel instead of sequentially.
+                open_orders, history = await asyncio.gather(
+                    client.get_orders(), client.get_order_history())
             except Exception as exc:
                 logger.warning("refresh_all: orders fetch failed, keeping cached orders: %s", exc)
                 orders_ok = False
@@ -186,15 +196,49 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 if client.mock_mode:
                     # Mock sales history is a deterministic sample, not derived.
                     daily = await client.get_sales_history(30)
-                for row in daily:
-                    await upsert_sales_day(db_path, row["day"], int(row["amount"]), int(row["quantity"]))
+                # v1.1.3: one connection + one commit for all 30 rows
+                # (measured 33.6 ms per-row -> 2.4 ms batched).
+                await upsert_sales_days(db_path, daily)
                 counts["sales_history"] = len(daily)
                 await set_cache_meta(db_path, "sales_history", len(daily), "live" if not client.mock_mode else "mock")
+                # v1.1.3: pre-render BOTH charts NOW (the data just
+                # changed) so analytics pages serve a cached PNG
+                # instead of blocking the event loop with 170–390 ms
+                # of matplotlib. Handlers fall back to to_thread if
+                # this fails.
+                try:
+                    _meta = await get_cache_meta(db_path, "sales_history")
+                    _stamp = _meta["last_updated_at"] if _meta else tehran_now_str()
+                    _charts = await render_and_cache_charts(db_path, _stamp)
+                    logger.info("refresh_all: charts pre-rendered: %s", _charts)
+                except Exception as exc:
+                    logger.warning("refresh_all: chart pre-render failed: %s", exc)
+
+            # --- all independent fetches, IN PARALLEL (v1.1.3) ---
+            # The old code fetched each dataset sequentially with a
+            # 1.5 s stagger between calls — the stagger alone added
+            # ~20 s to every round, and Digikala's own slowness
+            # (0.4–1.3 s per call) stacked on top. One gather runs
+            # them concurrently; per-dataset isolation is preserved
+            # because return_exceptions=True stores each failure and
+            # _need() re-raises it inside that dataset's own block
+            # below, which keeps the cached data. Rate limit: ~15
+            # calls/round, ~60/hour vs 221/hour allowed.
+            _fetch_names = ("products", "products_seller_total", "questions",
+                            "packages", "shipments_dk", "sbs_orders",
+                            "settlements", "performance", "promotions",
+                            "returns", "search_ads")
+            _fetched = dict(zip(_fetch_names, await asyncio.gather(
+                client.get_products(), client.get_products_seller_total(),
+                client.get_buyer_questions(), client.get_packages(),
+                client.get_shipments_dk(), client.get_sbs_orders(),
+                client.get_settlements(), client.get_seller_level(),
+                client.get_promotions(), client.get_returns(),
+                client.get_search_ads(), return_exceptions=True)))
 
             # --- products / variants (sales/day from 30d history per variant) ---
             try:
-                products = await client.get_products()
-                await _stagger()
+                products = _need(_fetched["products"])
                 per_variant = Counter()
                 for h in history:
                     vid = str(h.get("product_variant_id") or "")
@@ -216,83 +260,76 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 logger.warning("refresh_all: products fetch failed, keeping cached data: %s", exc)
             # --- products/seller total (count only, one page) ---
             try:
-                total = await client.get_products_seller_total()
+                total = _need(_fetched["products_seller_total"])
                 counts["products_seller"] = total
                 await set_cache_meta(db_path, "products_seller", total, "live" if not client.mock_mode else "mock",
                                      note="total count only, one page")
             except Exception as exc:
                 logger.warning("products/seller total failed: %s", exc)
                 counts["products_seller"] = 0
-            await _stagger()
 
             # --- buyer questions ---
             try:
-                questions = await client.get_buyer_questions()
+                questions = _need(_fetched["questions"])
                 await upsert_questions_cache(db_path, questions)
                 counts["questions"] = len(questions)
                 await set_cache_meta(db_path, "questions", len(questions), "live" if not client.mock_mode else "mock")
-                await _stagger()
 
             except Exception as exc:
                 logger.warning("refresh_all: questions fetch failed, keeping cached data: %s", exc)
             # --- packages ---
             try:
-                packages = await client.get_packages()
+                packages = _need(_fetched["packages"])
                 await upsert_packages_cache(db_path, packages)
                 counts["packages"] = len(packages)
                 await set_cache_meta(db_path, "packages", len(packages), "live" if not client.mock_mode else "mock")
-                await _stagger()
 
             except Exception as exc:
                 logger.warning("refresh_all: packages fetch failed, keeping cached data: %s", exc)
             # --- shipments (DK pickup + ship-by-seller) ---
             try:
-                shipments = await client.get_shipments_dk()
-                sbs = await client.get_sbs_orders()
+                shipments = _need(_fetched["shipments_dk"])
+                sbs = _need(_fetched["sbs_orders"])
                 await upsert_shipments_cache(db_path, shipments, "dk")
                 for s in sbs:
                     await upsert_shipments_cache(db_path, [{**s, "shipment_id": s.get("shipment_id") or s.get("order_id")}], "sbs")
                 counts["shipments"] = len(shipments) + len(sbs)
                 await set_cache_meta(db_path, "shipments", len(shipments) + len(sbs), "live" if not client.mock_mode else "mock")
-                await _stagger()
 
             except Exception as exc:
                 logger.warning("refresh_all: shipments fetch failed, keeping cached data: %s", exc)
             # --- settlements / invoices ---
             try:
-                settlements = await client.get_settlements()
+                settlements = _need(_fetched["settlements"])
                 await upsert_settlements_cache(db_path, settlements)
                 counts["settlements"] = len(settlements)
                 await set_cache_meta(db_path, "settlements", len(settlements), "live" if not client.mock_mode else "mock")
-                await _stagger()
 
             except Exception as exc:
                 logger.warning("refresh_all: settlements fetch failed, keeping cached data: %s", exc)
             # --- seller performance / level snapshot ---
             try:
-                perf = await client.get_seller_level()
+                perf = _need(_fetched["performance"])
                 await upsert_seller_performance(db_path, perf)
                 counts["performance"] = 1
                 await set_cache_meta(db_path, "performance", 1, "live" if not client.mock_mode else "mock")
-                await _stagger()
 
             except Exception as exc:
                 logger.warning("refresh_all: performance fetch failed, keeping cached data: %s", exc)
             # --- promotions (lightening deals) ---
             try:
-                promos = await client.get_promotions()
+                promos = _need(_fetched["promotions"])
             except Exception as exc:
                 logger.warning("promotions fetch failed: %s", exc)
                 promos = []
             await upsert_promotions_cache(db_path, promos)
             counts["promotions"] = len(promos)
             await set_cache_meta(db_path, "promotions", len(promos), "live" if not client.mock_mode else "mock")
-            await _stagger()
 
             # --- returns: no API route (404) — cache the known-empty state ---
             try:
                 before = {r["return_id"]: r.get("status") for r in await list_returns_cache(db_path)}
-                returns = await client.get_returns()
+                returns = _need(_fetched["returns"])
                 await upsert_returns_cache(db_path, returns)
                 counts["returns"] = len(returns)
                 note = "Digikala Open API has no returns route (404); empty is the known state, see panel" if not client.mock_mode else ""
@@ -303,13 +340,12 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                             await _notify_admins(notifier, f"↩️ مرجوعی جدید: {r['product_title']} — {r['status']}")
                         elif before.get(r["return_id"]) != r.get("status"):
                             await _notify_admins(notifier, f"↩️ تغییر وضعیت مرجوعی {r['return_id']}: {r['status']}")
-                await _stagger()
 
             except Exception as exc:
                 logger.warning("refresh_all: returns fetch failed, keeping cached data: %s", exc)
             # --- search ads: no API route (404) — cache the known-empty state ---
             try:
-                ads = await client.get_search_ads()
+                ads = _need(_fetched["search_ads"])
                 await upsert_search_ads_cache(db_path, ads)
                 counts["search_ads"] = len(ads)
                 note_ads = "Digikala Open API has no search-ads route (404); empty is the known state" if not client.mock_mode else ""
@@ -317,7 +353,7 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
 
             except Exception as exc:
                 logger.warning("refresh_all: search_ads fetch failed, keeping cached data: %s", exc)
-            logger.info("refresh_all done: %s", counts)
+            logger.info("refresh_all done in %.1fs: %s", time.perf_counter() - _round_t0, counts)
             return counts
         except Exception as exc:
             logger.exception("refresh_all failed: %s", exc)

@@ -23,6 +23,7 @@ risked Telegram HTML parsing.
 """
 from __future__ import annotations
 
+import asyncio
 import re
 from html import escape
 
@@ -30,6 +31,7 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ContextTypes
 
 from handlers.format import fmt_jalali_dt, home_row, title
+from handlers.format import answer_query
 from login_code_watcher import _load_seen, _save_seen, _search_code_emails
 
 _EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
@@ -53,7 +55,12 @@ async def _deliver(update: Update, sent, text: str, kb) -> None:
 
 async def logincode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     sent = await update.message.reply_text("🔐 در حال بررسی جیمیل…")
-    emails = _search_code_emails(since_days=2)
+    # v1.1.3 (performance): _search_code_emails runs a SYNC subprocess
+    # (measured ~640 ms, worst case 60 s timeout) — it used to run
+    # inline in the async handler, freezing BOTH platforms' polling
+    # for the whole check. Run it in a thread: the loop stays free
+    # and only this user waits for the Gmail answer.
+    emails = await asyncio.to_thread(_search_code_emails, 2)
     seen = _load_seen()
     new = [e for e in emails if e["id"] and e["id"] not in seen]
     # v1.1.2 (audit P1-8): retry button — a «no new code» result used
@@ -80,7 +87,7 @@ async def logincode_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
     """«🔄 بررسی دوباره» — re-run the on-demand check in place."""
     from types import SimpleNamespace
     query = update.callback_query
-    await query.answer()
+    answer_query(query)
     shim = SimpleNamespace(message=query.message, effective_user=query.from_user,
                            callback_query=query, effective_chat=query.message.chat)
     await logincode_command(shim, context)

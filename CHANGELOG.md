@@ -7,6 +7,84 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.1.3 — 2026-12-07 (Performance / refactor patch, 500 ms KPI)
+
+- **Decision: STAY IN PYTHON (no language change).** 4 subagents audited
+  the bot (latency, caching/DB, language/runtime, concurrency/polling)
+  with real measurements. The bot is I/O- and network-bound, not
+  CPU-bound: handler dispatch + DB + format is 1–4 ms, the DB is ~1%
+  of the 500 ms budget, and Python's per-reply overhead is ~1–5 ms.
+  A Go/Rust rewrite would save ~5–20 ms per reply (within measurement
+  noise) and leave every real bottleneck untouched — and Go/Rust have
+  no equivalent for the Persian chart shaping (reshaper/bidi). Full
+  record: `PERFORMANCE.md`.
+- **KPI (user-set 2026-12-07 19:31): replies must NOT exceed 500 ms.**
+  The release gate is handler-side time (what the bot owns): every
+  core handler is timed in the smoke test and in preflight check 10,
+  and the deploy is BLOCKED if any exceeds 500 ms. Measured after
+  this patch (mock mode, real DB): 3–7 ms per handler, chart pages
+  4–7 ms (were 262–266 ms pre-network). The network round-trip
+  (Telegram/Bale via the egress proxy, ~200–260 ms median, spikes to
+  ~800–1100 ms) is outside the bot's control and is measured live
+  after deploy, not gated — see PERFORMANCE.md for the honest split.
+- **Concurrency (the core fix):** every stateless handler now runs
+  with `block=False`, so the dispatcher no longer awaits one update's
+  network round-trip before starting the next (PTB default was
+  strictly one-by-one). The stateful feature-request ConversationHandler
+  stays blocking (PTB warns against concurrent stateful handlers).
+  An error handler is registered (a failed send used to kill the
+  update silently — e.g. the Telegram 500 in the journal 15:54) and
+  the PTB rate limiter is enabled (BaleBot gets it via its
+  constructor; the builder rejects `.rate_limiter()` with `.bot()`).
+- **Callback answers are fire-and-forget:** `answer_query()` in
+  `handlers/format.py` schedules `query.answer()` as a task instead
+  of awaiting it — a tap used to pay TWO serial round-trips (answer,
+  then edit, ~410–530 ms median); the edit now goes out in parallel
+  with the answer, ~1 round-trip to the visible update.
+- **Charts off the event loop:** matplotlib rendering (measured
+  168–386 ms of sync CPU, freezing BOTH platforms) is pre-rendered
+  once per refresh round (`render_and_cache_charts`, keyed by the
+  sales_history cache_meta stamp) and served from `data/charts/`;
+  handlers fall back to `asyncio.to_thread` on a cache miss.
+- **`/logincode` off the loop:** the sync Gmail subprocess (measured
+  ~640 ms, worst case 60 s timeout) now runs in `asyncio.to_thread`
+  — it used to freeze both platforms for the whole check. Smoke test
+  proves the loop stays free: orders answered in 5 ms while a 500 ms
+  Gmail check ran in a thread.
+- **Shared connections:** one keep-alive `httpx.AsyncClient` in
+  `DigikalaClient` (was a fresh client per call: +~500 ms per call,
+  ~7.5 s per refresh round) and one in `DualNotifier` for Bale (was
+  +~750 ms per send); `notify_all` now sends Telegram + Bale in
+  parallel. Digikala pagination fetches pages 2..N in parallel.
+- **Refresh round parallelised:** the 11 independent dataset fetches
+  run in one `asyncio.gather` (per-dataset isolation preserved via
+  `return_exceptions` + `_need()`); the 1.5 s stagger between calls
+  is gone (~20 s of deliberate sleep per round removed). Round
+  duration is now logged. Orders fetch (2 calls) is gathered too.
+- **DB:** WAL + `busy_timeout=5000` (readers no longer block on
+  refresh writes); index `orders(source, created_at)` + SQL-side
+  pagination for the orders page (was fetch-1000 + Python filter:
+  15 ms at 10k rows, linear growth — now 9 ms at 10k rows, 5 rows,
+  2000 pages); batched sales upserts (33.6 → 2.4 ms); atomic
+  dedup via `INSERT ... ON CONFLICT DO NOTHING` + UNIQUE(kind, text)
+  (closes the double-send race); stale-row pruning on refresh
+  (answered questions no longer linger as "unanswered", removed
+  products/promotions/packages pruned); freshness line now warns
+  when data is older than 60 minutes («داده‌ها قدیمی است»).
+- **Scheduler hardening:** `data_refresh` now has explicit
+  `max_instances=1, coalesce=True, misfire_grace_time=60`.
+- **Speed gate (new, mandatory):** smoke test times 10 handlers
+  incl. chart pages p2/p5 and order detail, proves the loop stays
+  free during a slow Gmail check, and proves the orders page at
+  10k-row scale; preflight check 10 times the same handlers against
+  the live DB and asserts non-blocking handlers + error handler.
+  A failing gate blocks the deploy.
+- **No behaviour change:** no removed feature re-added, no business
+  logic / Digikala behaviour changed, voice transcription untouched
+  (ON HOLD), login-code check stays on-demand only, Shamsi display
+  everywhere, DB-first replies unchanged, Design B cards + button
+  design B unchanged.
+
 ## v1.1.2 — 2026-12-07 (Button UX patch, Design B)
 
 - **Design process (user-confirmed 4 steps, same as v1.1.1):** 4 subagents

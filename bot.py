@@ -28,6 +28,7 @@ import os
 import signal
 
 from telegram.ext import (
+    AIORateLimiter,
     Application,
     CallbackQueryHandler,
     CommandHandler,
@@ -70,34 +71,57 @@ logger = logging.getLogger("sangstone")
 _scheduler_started = False
 
 
+async def _error_handler(update, context) -> None:
+    """v1.1.3: no error handler was registered — a failed edit/send
+    (e.g. the Telegram 500 seen in the journal 2026-12-07 15:54) used
+    to kill the update silently and the user got NO reply at all.
+    Log it, and where possible tell the user to retry."""
+    logger.exception("Handler error: %s", context.error)
+    try:
+        if update is not None and update.effective_message is not None:
+            await update.effective_message.reply_text(
+                "خطایی رخ داد؛ لطفاً دوباره تلاش کن.")
+    except Exception:
+        pass
+
+
 def register_handlers(app: Application) -> None:
-    app.add_handler(CommandHandler("start", menu.start))
-    app.add_handler(CommandHandler("help", menu.help_command))  # v1.1.1 (audit H6)
-    app.add_handler(CommandHandler("orders", orders.orders_command))
-    app.add_handler(CommandHandler("order", orders.order_command))
-    app.add_handler(CallbackQueryHandler(orders.orders_callback, pattern=r"^orders:"))
-    app.add_handler(CommandHandler("questions", buyer_questions.questions_command))
-    app.add_handler(CommandHandler("settlement", settlement.settlement_command))
-    app.add_handler(CommandHandler("reorder", reorder.reorder_command))
-    app.add_handler(CommandHandler("goal", goal.goal_command))
-    app.add_handler(CommandHandler("suggest", suggest.suggest_command))
-    app.add_handler(CommandHandler("analytics", analytics.analytics_command))
-    app.add_handler(CommandHandler("refresh", refresh.refresh_command))
-    app.add_handler(CommandHandler("logincode", logincode.logincode_command))
+    # v1.1.3 (performance — the core fix): every STATELESS handler
+    # runs with block=False, so the dispatcher does NOT await its
+    # network round-trip before starting the next update. PTB's
+    # default (block=True, one update at a time) meant one slow
+    # handler queued every later update behind it. The ONE stateful
+    # handler — the feature-request ConversationHandler — keeps the
+    # default block=True, because PTB warns against concurrent
+    # processing of stateful handlers; its updates stay sequential.
+    app.add_handler(CommandHandler("start", menu.start, block=False))
+    app.add_handler(CommandHandler("help", menu.help_command, block=False))  # v1.1.1 (audit H6)
+    app.add_handler(CommandHandler("orders", orders.orders_command, block=False))
+    app.add_handler(CommandHandler("order", orders.order_command, block=False))
+    app.add_handler(CallbackQueryHandler(orders.orders_callback, pattern=r"^orders:", block=False))
+    app.add_handler(CommandHandler("questions", buyer_questions.questions_command, block=False))
+    app.add_handler(CommandHandler("settlement", settlement.settlement_command, block=False))
+    app.add_handler(CommandHandler("reorder", reorder.reorder_command, block=False))
+    app.add_handler(CommandHandler("goal", goal.goal_command, block=False))
+    app.add_handler(CommandHandler("suggest", suggest.suggest_command, block=False))
+    app.add_handler(CommandHandler("analytics", analytics.analytics_command, block=False))
+    app.add_handler(CommandHandler("refresh", refresh.refresh_command, block=False))
+    app.add_handler(CommandHandler("logincode", logincode.logincode_command, block=False))
     app.add_handler(feature_request.feature_conversation())
-    app.add_handler(CallbackQueryHandler(menu.more_callback, pattern=r"^more:"))
-    app.add_handler(CallbackQueryHandler(refresh.refresh_callback, pattern=r"^refresh:"))
-    app.add_handler(CallbackQueryHandler(logincode.logincode_callback, pattern=r"^logincode:"))
-    app.add_handler(CallbackQueryHandler(feature_request.feature_cancel_callback, pattern=r"^feature:cancel$"))
-    app.add_handler(CallbackQueryHandler(buyer_questions.question_callback, pattern=r"^(q|draft):"))
-    app.add_handler(CallbackQueryHandler(analytics.analytics_callback, pattern=r"^analytics:"))
-    app.add_handler(CallbackQueryHandler(qa.qa_callback, pattern=r"^qa:"))
+    app.add_handler(CallbackQueryHandler(menu.more_callback, pattern=r"^more:", block=False))
+    app.add_handler(CallbackQueryHandler(refresh.refresh_callback, pattern=r"^refresh:", block=False))
+    app.add_handler(CallbackQueryHandler(logincode.logincode_callback, pattern=r"^logincode:", block=False))
+    app.add_handler(CallbackQueryHandler(feature_request.feature_cancel_callback, pattern=r"^feature:cancel$", block=False))
+    app.add_handler(CallbackQueryHandler(buyer_questions.question_callback, pattern=r"^(q|draft):", block=False))
+    app.add_handler(CallbackQueryHandler(analytics.analytics_callback, pattern=r"^analytics:", block=False))
+    app.add_handler(CallbackQueryHandler(qa.qa_callback, pattern=r"^qa:", block=False))
     # v1.1.2: the dead noop handler is gone (no button emits noop).
     # Voice: downloaded and queued for Muse transcription (handlers/voice.py).
-    app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, voice.voice_handler))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_menu.text_menu_handler))
+    app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, voice.voice_handler, block=False))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_menu.text_menu_handler, block=False))
     # v1.1.1 (audit H6): unknown commands used to get NO reply at all.
-    app.add_handler(MessageHandler(filters.COMMAND, menu.unknown_command))
+    app.add_handler(MessageHandler(filters.COMMAND, menu.unknown_command, block=False))
+    app.add_error_handler(_error_handler)
 
 
 def build_application(platform: str = "telegram") -> Application:
@@ -116,14 +140,22 @@ def build_application(platform: str = "telegram") -> Application:
         tokens_file=settings.digikala_tokens_file,
     )
     notifier = DualNotifier(settings.telegram_token, settings.bale_token, settings.database_path)
+    # v1.1.3: the PTB rate limiter (extra is in requirements.txt) —
+    # alert + refresh-completion sends used to risk 429 bursts; the
+    # limiter queues them instead of failing. Single-admin traffic
+    # is far below the limits, so it adds no latency to replies.
+    # NOTE: the builder rejects .rate_limiter() when a custom Bot
+    # instance is passed (.bot(...)), so on the Bale path the limiter
+    # goes into the BaleBot constructor instead (ExtBot accepts it).
     builder = Application.builder()
     if platform == "bale":
         # Bale renders Markdown only (no parse_mode) — BaleBot converts
         # every outgoing HTML text/caption to Bale Markdown and drops
         # parse_mode, so the same handlers work on both platforms.
-        builder = builder.bot(BaleBot(token=token, base_url="https://tapi.bale.ai/bot"))
+        builder = builder.bot(BaleBot(token=token, base_url="https://tapi.bale.ai/bot",
+                                      rate_limiter=AIORateLimiter()))
     else:
-        builder = builder.token(token)
+        builder = builder.token(token).rate_limiter(AIORateLimiter())
     # NOTE: PTB calls post_init only from run_polling/run_webhook, not
     # from initialize()/start(), and this process drives the apps manually
     # (two apps, one loop) — so _post_init is called explicitly in _run().
@@ -211,6 +243,17 @@ async def _run() -> None:
                 await app.shutdown()
             except Exception as exc:
                 logger.warning("Error stopping %s: %s", app.bot_data.get("platform"), exc)
+            # v1.1.3: close the shared httpx clients (Digikala + Bale)
+            # so shutdown is clean and no connection leaks across
+            # restarts.
+            try:
+                await app.bot_data["digikala"].close()
+            except Exception:
+                pass
+            try:
+                await app.bot_data["notifier"].close()
+            except Exception:
+                pass
 
 
 def main() -> None:

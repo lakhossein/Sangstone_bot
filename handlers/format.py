@@ -24,6 +24,7 @@ Internal storage and the Digikala API stay ISO Gregorian.
 """
 from __future__ import annotations
 
+import asyncio
 from html import escape
 
 from telegram import InlineKeyboardButton
@@ -34,8 +35,37 @@ __all__ = [
     "title", "home_row", "back_row", "footer_rows", "fmt_table",
     "fmt_jalali", "fmt_jalali_dt", "fmt_jalali_month", "fmt_jalali_short",
     "kv", "card", "empty_state", "page_text", "breadcrumb",
-    "remember_view", "last_view", "PAGE_SIZE",
+    "remember_view", "last_view", "PAGE_SIZE", "answer_query",
 ]
+
+
+def answer_query(query, text: str | None = None) -> None:
+    """Acknowledge a button tap WITHOUT awaiting it (v1.1.3).
+
+    query.answer() is a full Telegram/Bale API round-trip (~200–260 ms
+    median through the egress proxy). Every callback handler used to
+    `await` it before doing anything, so a tap paid TWO round-trips
+    in series (answer, then the edit) — ~410–530 ms median, over the
+    500 ms KPI on any spike. Scheduling the answer as a task lets the
+    edit go out in parallel; the answer still gets sent (it only
+    clears the spinner / shows the toast), and the visible update
+    arrives after ~1 round-trip instead of ~2. The task is
+    fire-and-forget by design — if it fails, the edit still lands
+    and the user sees the result; the spinner just lingers."""
+    try:
+        task = asyncio.create_task(
+            query.answer(text) if text is not None else query.answer())
+        # Keep a reference so the task isn't garbage-collected before
+        # it runs (harmless if the loop is busy — it runs next tick).
+        answer_query._tasks.add(task)
+        task.add_done_callback(answer_query._tasks.discard)
+    except RuntimeError:
+        # No running loop (unit tests calling handlers synchronously):
+        # fall back to nothing — the edit that follows is the reply.
+        pass
+
+
+answer_query._tasks: set = set()
 
 PAGE_SIZE = 5  # Design C cap: max 5 items per page/list, everywhere.
 

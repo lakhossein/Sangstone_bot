@@ -22,6 +22,7 @@ from cache import request_refresh
 from config import settings
 from db import list_cache_meta
 from handlers.format import home_row, last_view, title
+from handlers.format import answer_query
 from utils import fa_num, tehran_now_jalali
 
 DATASET_FA = {
@@ -162,7 +163,7 @@ async def refresh_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
 async def refresh_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
-    await query.answer()
+    answer_query(query)
     data = query.data or ""
     if data == "refresh:reopen":
         await _reopen_view(update, context)

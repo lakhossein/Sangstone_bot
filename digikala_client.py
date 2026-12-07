@@ -163,6 +163,12 @@ class DigikalaClient:
     _applied_prices: dict = field(default_factory=dict)
     _tokens: dict | None = field(default=None, repr=False)
     _tokens_loaded: bool = field(default=False, repr=False)
+    # v1.1.3 (performance): ONE shared httpx client with keep-alive.
+    # _get used to build a fresh AsyncClient per call — a new TCP+TLS
+    # handshake every time (measured +~500 ms per call, ~7.5 s per
+    # 15-call refresh round). Lazily created inside async methods so
+    # it always belongs to the running event loop.
+    _client: object = field(default=None, repr=False)
 
     # -- token handling ------------------------------------------------
     def _tokens_path(self) -> Path:
@@ -200,18 +206,37 @@ class DigikalaClient:
         except Exception:
             return SELLER_CODE
 
-    async def _refresh(self) -> None:
+    def _get_client(self):
+        """Lazily create the one shared httpx client (keep-alive)."""
         import httpx
-        tokens = self._load_tokens()
-        async with httpx.AsyncClient(timeout=20) as client:
-            resp = await client.post(
-                f"{LIVE_BASE}/auth/refresh-token",
-                json={"access_token": tokens.get("access_token"), "refresh_token": tokens.get("refresh_token")},
-                headers={"Accept": "application/json", "Content-Type": "application/json",
-                         "User-Agent": f"DigikalaTrustedBot/SelfToken/{self._seller_code()}"},
+        if self._client is None:
+            self._client = httpx.AsyncClient(
+                timeout=45,
+                limits=httpx.Limits(max_connections=10, max_keepalive_connections=5),
             )
-            resp.raise_for_status()
-            data = resp.json()
+        return self._client
+
+    async def close(self) -> None:
+        """Close the shared client (called on bot shutdown)."""
+        if self._client is not None:
+            try:
+                await self._client.aclose()
+            except Exception:
+                pass
+            self._client = None
+
+    async def _refresh(self) -> None:
+        tokens = self._load_tokens()
+        client = self._get_client()
+        resp = await client.post(
+            f"{LIVE_BASE}/auth/refresh-token",
+            json={"access_token": tokens.get("access_token"), "refresh_token": tokens.get("refresh_token")},
+            headers={"Accept": "application/json", "Content-Type": "application/json",
+                     "User-Agent": f"DigikalaTrustedBot/SelfToken/{self._seller_code()}"},
+            timeout=20,
+        )
+        resp.raise_for_status()
+        data = resp.json()
         new_tokens = data.get("data") or data
         if "access_token" not in new_tokens:
             raise DigikalaNotConfigured("Token refresh returned no access_token.")
@@ -242,19 +267,19 @@ class DigikalaClient:
         headers = {"Authorization": f"Bearer {token}", "Accept": "application/json",
                    "Content-Type": "application/json",
                    "User-Agent": f"DigikalaTrustedBot/SelfToken/{self._seller_code()}"}
+        client = self._get_client()
         last_exc: Exception | None = None
         for attempt in (1, 2):
             try:
-                async with httpx.AsyncClient(timeout=45) as client:
+                resp = await client.get(f"{LIVE_BASE}{path}", params=params, headers=headers)
+                if resp.status_code == 401:
+                    logger.warning("Digikala 401; refreshing token and retrying once.")
+                    await self._refresh()
+                    token = self._load_tokens()["access_token"]
+                    headers["Authorization"] = f"Bearer {token}"
                     resp = await client.get(f"{LIVE_BASE}{path}", params=params, headers=headers)
-                    if resp.status_code == 401:
-                        logger.warning("Digikala 401; refreshing token and retrying once.")
-                        await self._refresh()
-                        token = self._load_tokens()["access_token"]
-                        headers["Authorization"] = f"Bearer {token}"
-                        resp = await client.get(f"{LIVE_BASE}{path}", params=params, headers=headers)
-                    resp.raise_for_status()
-                    return resp.json()
+                resp.raise_for_status()
+                return resp.json()
             except httpx.HTTPStatusError as exc:
                 code = exc.response.status_code if exc.response is not None else 0
                 if code in (502, 503, 504) and attempt == 1:
@@ -270,20 +295,29 @@ class DigikalaClient:
         raise last_exc  # type: ignore[misc]
 
     async def _get_items(self, path: str, params: dict | None = None) -> list[dict]:
-        """GET a list endpoint, following pager pages (max 10)."""
-        out: list[dict] = []
-        page = 1
-        while page <= 10:
-            body = await self._get(path, {**(params or {}), "page": page})
-            data = body.get("data") or {}
-            items = data.get("items") or []
-            out.extend(items)
-            pager = data.get("pager") or {}
-            total_pages = pager.get("total_pages") or 1
-            if page >= total_pages or not items:
-                break
-            page += 1
-        return out
+        """GET a list endpoint, following pager pages (max 10).
+
+        v1.1.3: pages after the first are fetched IN PARALLEL instead
+        of one by one — a 10-page list used to cost 10 sequential
+        (slow) Digikala round-trips."""
+        import asyncio as _asyncio
+        first = await self._get(path, {**(params or {}), "page": 1})
+        data = first.get("data") or {}
+        items = list(data.get("items") or [])
+        pager = data.get("pager") or {}
+        total_pages = min(int(pager.get("total_pages") or 1), 10)
+        if total_pages <= 1 or not items:
+            return items
+        bodies = await _asyncio.gather(
+            *(self._get(path, {**(params or {}), "page": p}) for p in range(2, total_pages + 1)),
+            return_exceptions=True,
+        )
+        for body in bodies:
+            if isinstance(body, Exception):
+                logger.warning("Digikala %s page fetch failed (kept page 1): %s", path, body)
+                continue
+            items.extend((body.get("data") or {}).get("items") or [])
+        return items
 
     def _live(self) -> None:
         if self.mock_mode:

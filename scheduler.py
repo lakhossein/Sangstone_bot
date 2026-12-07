@@ -213,7 +213,12 @@ async def daily_goal_check(client: DigikalaClient, notifier: DualNotifier) -> No
 
 def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOScheduler:
     sched = AsyncIOScheduler(timezone=settings.timezone)
-    sched.add_job(data_refresh, "interval", minutes=15, args=[client, notifier], id="data_refresh")
+    # v1.1.3 (performance): the job options used to be implicit
+    # APScheduler defaults. Make them explicit — a Digikala-slow round
+    # (45 s timeout x retries) must never overlap itself or silently
+    # misfire; coalesce collapses a backlog into one run.
+    sched.add_job(data_refresh, "interval", minutes=15, args=[client, notifier], id="data_refresh",
+                  max_instances=1, coalesce=True, misfire_grace_time=60)
     # NO login_code_watch job here: on-demand only (user decision
     # 2026-12-07 17:07, «هر وقت خودم در ربات گفتم»). No automatic
     # Gmail polling at any interval — neither 2 min nor 15 min.

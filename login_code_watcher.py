@@ -100,7 +100,9 @@ async def check_and_alert(notifier, dry_run: bool = False, since_days: int = 2) 
     from db import list_users
     from config import settings
 
-    emails = _search_code_emails(since_days)
+    # v1.1.3: the Gmail CLI is a sync subprocess — never run it inline
+    # in the async loop (see handlers/logincode.py).
+    emails = await asyncio.to_thread(_search_code_emails, since_days)
     if not emails:
         return []
     seen = _load_seen()

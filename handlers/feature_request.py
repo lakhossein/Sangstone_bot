@@ -8,6 +8,7 @@ from telegram.ext import (
 )
 
 from handlers.format import home_row
+from handlers.format import answer_query
 
 from config import settings
 from db import add_feature_request
@@ -31,7 +32,7 @@ async def feature_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 async def feature_cancel_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Inline «❌ لغو» — ends the conversation, same as /cancel."""
     query = update.callback_query
-    await query.answer()
+    answer_query(query)
     await query.edit_message_text("لغو شد.", reply_markup=InlineKeyboardMarkup([home_row()]))
     return ConversationHandler.END
 

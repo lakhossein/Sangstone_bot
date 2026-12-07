@@ -25,6 +25,10 @@ are consumed — getMe only):
     uses BaleBot, no removed commands, feature conversation present
  7. Scheduler jobs: exactly the 5 expected jobs, data_refresh 15 min,
     NO login_code_watch (on-demand only)
+10. Speed gate (v1.1.3, 500 ms KPI): handler-side time of the core
+    handlers (incl. chart pages p2/p5) under 500 ms, every stateless
+    handler block=False, error handler registered. Any failure here
+    blocks the start — a slow version can never deploy.
 
 Usage: .venv/bin/python preflight.py   (needs the service env:
 USE_VAULT_TOKENS=1 and the egress proxy vars; ExecStartPre inherits
@@ -110,7 +114,13 @@ async def main() -> int:
     except Exception as exc:
         check("digikala tokens file", False, str(exc))
 
-    # 4. Telegram + Bale getMe (resolved vault tokens, no sends)
+    # 4. Telegram + Bale getMe (resolved vault tokens, no sends).
+    # v1.1.3: the round-trip is TIMED and reported — it is the
+    # dominant cost of a reply (~200–260 ms median through the
+    # egress proxy, spikes higher). It is INFO only, not a failure:
+    # a proxy spike must not block the service start; the 500 ms
+    # gate (check 10) covers the handler side, which the bot owns.
+    import time as _time
     import httpx
     for platform, base, expect_id in (
         ("telegram", "https://api.telegram.org/bot", 8449990464),
@@ -121,12 +131,14 @@ async def main() -> int:
             check(f"getMe {platform}", False, "no token resolved")
             continue
         try:
+            _t0 = _time.perf_counter()
             async with httpx.AsyncClient(timeout=20) as client:
                 resp = await client.get(f"{base}{token}/getMe")
                 body = resp.json()
+            _rtt = round((_time.perf_counter() - _t0) * 1000)
             ok = body.get("ok") and body.get("result", {}).get("id") == expect_id
             name = body.get("result", {}).get("username", "?")
-            check(f"getMe {platform}", bool(ok), f"id={body.get('result', {}).get('id')} username={name}")
+            check(f"getMe {platform}", bool(ok), f"id={body.get('result', {}).get('id')} username={name} rtt={_rtt}ms")
         except Exception as exc:
             check(f"getMe {platform}", False, str(exc)[:120])
 
@@ -322,6 +334,66 @@ async def main() -> int:
               "more:home inline, chart→text edits caption, no noop")
     except Exception as exc:
         check("buttons v1.1.2", False, str(exc)[:200])
+
+    # 10. SPEED GATE (v1.1.3, user KPI 2026-12-07 19:31: replies must
+    # stay under 500 ms). Handler-side time only (dispatch + DB +
+    # format + chart-cache read, real DB, no network send) — that is
+    # the part the bot owns; the egress RTT is reported in check 4.
+    # Any core handler over 500 ms FAILS the start, so a slow version
+    # can never deploy. Chart pages p2/p5 are timed: they were the
+    # slowest pages before the chart cache. Also asserts the
+    # concurrency fix: every stateless handler has block=False (the
+    # ConversationHandler stays blocking) and an error handler is
+    # registered (a failed send must not silently drop an update).
+    try:
+        import time as _time
+        from types import SimpleNamespace as _SN
+        from telegram.ext import ConversationHandler as _CH
+        from handlers import analytics as _an3
+        from handlers import orders as _ord3
+        _ctx = _SN(bot_data={})
+        _speed: dict[str, int] = {}
+
+        async def _timeit(name: str, coro):
+            _t0 = _time.perf_counter()
+            await coro
+            _speed[name] = round((_time.perf_counter() - _t0) * 1000)
+
+        # Retry on SQLITE_BUSY ("database is locked"): preflight can
+        # run while the OLD bot is still alive (manual runs), and its
+        # refresh round briefly holds the write lock in
+        # rollback-journal mode — that is contention with the running
+        # bot, not slowness in this code. At real deploy time systemd
+        # stops the old bot before ExecStartPre runs, so there is no
+        # contention at all. (After this deploy init_db sets WAL,
+        # which lets readers proceed during writes.)
+        for _attempt in range(3):
+            try:
+                await _timeit("analytics_p1", _an3._page_text(1, _ctx))
+                await _timeit("analytics_p2_chart", _an3._page_text(2, _ctx))
+                await _timeit("analytics_p5_chart", _an3._page_text(5, _ctx))
+                await _timeit("orders_page", _ord3._orders_page_text(0))
+                break
+            except Exception as _busy:
+                if "locked" in str(_busy) and _attempt < 2:
+                    await asyncio.sleep(2)
+                    continue
+                raise
+        for _n, _ms in _speed.items():
+            assert _ms < 500, f"{_n} took {_ms} ms (>500ms KPI)"
+        _app10 = bot_module.build_application("telegram")
+        for _h in _app10.handlers.get(0, []):
+            if isinstance(_h, _CH):
+                assert _h.block is not False, "ConversationHandler must stay blocking"
+            else:
+                assert getattr(_h, "block", None) is False, \
+                    f"{type(_h).__name__} is still blocking (v1.1.3)"
+        assert len(_app10.error_handlers) >= 1, "no error handler registered"
+        check("speed gate 500ms", True,
+              f"handler-side timings {_speed} ms — all < 500ms; "
+              "stateless handlers non-blocking; error handler set")
+    except Exception as exc:
+        check("speed gate 500ms", False, str(exc)[:200])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
