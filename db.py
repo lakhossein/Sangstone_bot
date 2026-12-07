@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import aiosqlite
 
+from utils import fmt_jalali_dt
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
     user_id INTEGER PRIMARY KEY, platform TEXT NOT NULL DEFAULT 'telegram',
@@ -379,11 +381,12 @@ async def list_cache_meta(path: str) -> list[dict]:
 
 
 async def freshness_line(path: str, dataset: str) -> str:
-    """Short freshness line for replies, e.g. «آخرین به‌روزرسانی: ۱۶:۴۵»."""
+    """Short freshness line for replies, Shamsi, e.g.
+    «آخرین به‌روزرسانی: ۱۶ آذر ۱۴۰۵، ساعت ۱۷:۰۹»."""
     meta = await get_cache_meta(path, dataset)
     if not meta or not meta.get("last_updated_at"):
         return "آخرین به‌روزرسانی: هنوز به‌روز نشده — در حال به‌روزرسانی…"
-    return f"آخرین به‌روزرسانی: {tehran_hhmm(meta['last_updated_at'])}"
+    return f"آخرین به‌روزرسانی: {fmt_jalali_dt(meta['last_updated_at'])}"
 
 
 async def upsert_products_cache(path: str, products: list[dict]) -> int:

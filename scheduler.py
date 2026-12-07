@@ -33,7 +33,7 @@ from db import (
 )
 from digikala_client import DigikalaClient
 from notifier import DualNotifier
-from utils import fmt_toman
+from utils import fmt_jalali, fmt_jalali_month, fmt_jalali_short, month_key_today, tehran_now_jalali, fmt_toman
 
 ORDER_STATUS_FA = {
     "awaiting_shipment": "در انتظار ارسال",
@@ -84,7 +84,9 @@ async def shipping_reminders(client: DigikalaClient, notifier: DualNotifier) -> 
     seen_ids: set[str] = set()
     for order in stored:
         oid = str(order.get("order_id") or "")
-        if not oid or oid in seen_ids:
+        # Manual rows (if any) are excluded from reminders — v1.1.0
+        # removed manual order registration from the bot.
+        if not oid or oid in seen_ids or order.get("source") == "manual" or oid.startswith("LOCAL-"):
             continue
         seen_ids.add(oid)
         try:
@@ -113,7 +115,7 @@ async def settlements_reminder(client: DigikalaClient, notifier: DualNotifier) -
         if s.get("expected_amount") is not None and s["expected_amount"] != s["amount"]:
             await _notify_admins(
                 notifier,
-                f"⚠️ اختلاف مبلغ تسویه {s['due_date']}: مبلغ {fmt_toman(s['amount'])} با مورد انتظار {fmt_toman(s['expected_amount'])} فرق دارد.",
+                f"⚠️ اختلاف مبلغ تسویه {fmt_jalali(s['due_date'])}: مبلغ {fmt_toman(s['amount'])} با مورد انتظار {fmt_toman(s['expected_amount'])} فرق دارد.",
             )
 
 
@@ -121,11 +123,39 @@ async def weekly_report(client: DigikalaClient, notifier: DualNotifier) -> None:
     from db import list_sales_history_db
     history = await list_sales_history_db(settings.database_path, 7)
     total = sum(h["amount"] for h in history)
-    await _notify_admins(notifier, f"📅 گزارش هفتگی سنگستوون\nفروش ۷ روز گذشته: {fmt_toman(total)}\nجزئیات کامل: /analytics")
+    if history:
+        span = f"{fmt_jalali_short(history[0]['day'])} تا {fmt_jalali_short(history[-1]['day'])}"
+    else:
+        span = tehran_now_jalali()
+    await _notify_admins(notifier, f"📅 گزارش هفتگی سنگستوون — {span}\nفروش ۷ روز گذشته: {fmt_toman(total)}\nجزئیات کامل: /analytics")
+
+
+async def login_code_watch(notifier: DualNotifier) -> None:
+    """Check Gmail for a NEW Digikala login-code email and alert the
+    admin chats (sender + time only — the code digits are redacted by
+    the Gmail connector, see login_code_watcher.py).
+
+    ON-DEMAND ONLY (user decision 2026-12-07 17:07, «هر وقت خودم در
+    ربات گفتم»). NO automatic Gmail polling at ANY interval — the
+    15-min job was removed too. The user triggers the check himself
+    in the bot (/logincode or the «🔐 کد ورود دیجی‌کالا» button in
+    «➕ بیشتر»), and the bot checks Gmail ONCE under the one-time
+    authorization (2026-12-07 17:00) with ZERO per-check approvals.
+    Alert-only: sender + time, the user opens Gmail for the code
+    itself. The code digits are never forwarded, stored or logged
+    (Gmail redacts them to a [credential] placeholder in every
+    output path — see login_code_watcher.py). This function is kept
+    for the on-demand handler to call; it is NOT a scheduled job."""
+    try:
+        from login_code_watcher import check_and_alert
+        await check_and_alert(notifier)
+    except Exception as exc:
+        logger.warning("login_code_watch failed: %s", exc)
 
 
 async def daily_goal_check(client: DigikalaClient, notifier: DualNotifier) -> None:
-    month = date.today().strftime("%Y-%m")
+    month = month_key_today()  # internal key; display is Shamsi
+    month_fa = fmt_jalali_month(month)
     total = await monthly_sales_total(settings.database_path, month)
     users = await list_users(settings.database_path)
     for user in users:
@@ -135,9 +165,9 @@ async def daily_goal_check(client: DigikalaClient, notifier: DualNotifier) -> No
         target = goal["target_amount"]
         pct = (total / target * 100) if target else 0
         if total >= target:
-            text = f"🎉 به هدف فروش {month} رسیدی! فروش: {fmt_toman(total)} از {fmt_toman(target)}"
+            text = f"🎉 به هدف فروش {month_fa} رسیدی! فروش: {fmt_toman(total)} از {fmt_toman(target)}"
         elif pct < 50 and date.today().day >= 20:
-            text = f"⚠️ هدف {month}: {fmt_toman(total)} از {fmt_toman(target)} — از هدف عقبی."
+            text = f"⚠️ هدف {month_fa}: {fmt_toman(total)} از {fmt_toman(target)} — از هدف عقبی."
         else:
             continue
         if user.get("platform") == "bale":
@@ -149,6 +179,11 @@ async def daily_goal_check(client: DigikalaClient, notifier: DualNotifier) -> No
 def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOScheduler:
     sched = AsyncIOScheduler(timezone=settings.timezone)
     sched.add_job(data_refresh, "interval", minutes=15, args=[client, notifier], id="data_refresh")
+    # NO login_code_watch job here: on-demand only (user decision
+    # 2026-12-07 17:07, «هر وقت خودم در ربات گفتم»). No automatic
+    # Gmail polling at any interval — neither 2 min nor 15 min.
+    # Trigger: /logincode or the «🔐 کد ورود دیجی‌کالا» button
+    # (handlers/logincode.py), which calls login_code_watch() once.
     sched.add_job(shipping_reminders, "interval", minutes=30, args=[client, notifier], id="shipping_reminders")
     sched.add_job(settlements_reminder, CronTrigger(hour=8, minute=0), args=[client, notifier], id="settlements")
     sched.add_job(weekly_report, CronTrigger(day_of_week="sat", hour=9, minute=0), args=[client, notifier], id="weekly_report")

@@ -230,21 +230,44 @@ class DigikalaClient:
 
     # -- live HTTP -----------------------------------------------------
     async def _get(self, path: str, params: dict | None = None) -> dict:
+        """GET with a 45s timeout and one retry on timeout. The Digikala
+        API was observed slow on 2026-12-07 (orders >20s, variants 16s)
+        while curl to the same host answered in ~1.5s — a transient
+        slowness, not a block; a single retry keeps a refresh round
+        from failing on one slow call. Transient 502/503/504 responses
+        (observed 2026-12-07 17:28 on /variants) are retried once too."""
+        import asyncio as _asyncio
         import httpx
         token = await self._ensure_token()
         headers = {"Authorization": f"Bearer {token}", "Accept": "application/json",
                    "Content-Type": "application/json",
                    "User-Agent": f"DigikalaTrustedBot/SelfToken/{self._seller_code()}"}
-        async with httpx.AsyncClient(timeout=20) as client:
-            resp = await client.get(f"{LIVE_BASE}{path}", params=params, headers=headers)
-            if resp.status_code == 401:
-                logger.warning("Digikala 401; refreshing token and retrying once.")
-                await self._refresh()
-                token = self._load_tokens()["access_token"]
-                headers["Authorization"] = f"Bearer {token}"
-                resp = await client.get(f"{LIVE_BASE}{path}", params=params, headers=headers)
-            resp.raise_for_status()
-            return resp.json()
+        last_exc: Exception | None = None
+        for attempt in (1, 2):
+            try:
+                async with httpx.AsyncClient(timeout=45) as client:
+                    resp = await client.get(f"{LIVE_BASE}{path}", params=params, headers=headers)
+                    if resp.status_code == 401:
+                        logger.warning("Digikala 401; refreshing token and retrying once.")
+                        await self._refresh()
+                        token = self._load_tokens()["access_token"]
+                        headers["Authorization"] = f"Bearer {token}"
+                        resp = await client.get(f"{LIVE_BASE}{path}", params=params, headers=headers)
+                    resp.raise_for_status()
+                    return resp.json()
+            except httpx.HTTPStatusError as exc:
+                code = exc.response.status_code if exc.response is not None else 0
+                if code in (502, 503, 504) and attempt == 1:
+                    last_exc = exc
+                    logger.warning("Digikala GET %s -> %s (attempt %s/2); retrying.", path, code, attempt)
+                    await _asyncio.sleep(2)
+                    continue
+                raise
+            except httpx.TimeoutException as exc:
+                last_exc = exc
+                logger.warning("Digikala GET %s timed out (attempt %s/2); retrying.", path, attempt)
+                await _asyncio.sleep(2)
+        raise last_exc  # type: ignore[misc]
 
     async def _get_items(self, path: str, params: dict | None = None) -> list[dict]:
         """GET a list endpoint, following pager pages (max 10)."""

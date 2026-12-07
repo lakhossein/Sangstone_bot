@@ -133,6 +133,7 @@ async def main() -> None:
         list_cache_meta,
         list_products_cache,
         list_questions_cache,
+        list_sales_history_db,
     )
     with tempfile.TemporaryDirectory() as tmp2:
         db2 = os.path.join(tmp2, "cache.db")
@@ -151,25 +152,89 @@ async def main() -> None:
         assert len(await list_products_cache(db2)) == 4
         assert len(await list_questions_cache(db2)) == 2
 
+        # Per-dataset isolation: one failing endpoint must not abort the
+        # round (Digikala 502 on /variants + timeouts on /orders/history,
+        # 2026-12-07). A failing products fetch keeps the other datasets
+        # refreshing; a failing orders fetch keeps cached orders AND does
+        # not zero the 30-day sales history.
+        import httpx as _httpx
+        async def _boom():
+            raise _httpx.ReadTimeout("simulated timeout")
+        _orig_products = client.get_products
+        client.get_products = _boom
+        counts3 = await refresh_all(client, notifier, db_path=db2, notify=False)
+        assert "products" not in counts3 and counts3.get("questions") == 2, counts3
+        assert len(await list_products_cache(db2)) == 4  # cached rows kept
+        client.get_products = _orig_products
+        _orig_history = client.get_order_history
+        client.get_order_history = _boom
+        counts4 = await refresh_all(client, notifier, db_path=db2, notify=False)
+        assert "sales_history" not in counts4 and "orders" not in counts4, counts4
+        assert counts4.get("questions") == 2, counts4
+        assert len(await list_sales_history_db(db2, 30)) == 30  # not zeroed
+        assert len(await list_orders(db2)) == counts1["orders"]  # cached orders kept
+        client.get_order_history = _orig_history
+        print("SMOKE OK (refresh isolation): one failing dataset keeps the rest")
+
         # Handlers reply from the DB (fake update/context, no network).
         from types import SimpleNamespace
-        from handlers import analytics, orders as orders_h, buyer_questions, returns as returns_h, text_menu, version as version_h
+        from handlers import analytics, orders as orders_h, buyer_questions, suggest as suggest_h, text_menu
+
+        # v1.1.0 removals: price change, discount, returns, level,
+        # version and manual-order modules must not exist as bot paths.
+        import importlib
+        for _removed in ("handlers.price", "handlers.discount", "handlers.returns",
+                         "handlers.level", "handlers.version"):
+            try:
+                importlib.import_module(_removed)
+                raise AssertionError(f"removed module still importable: {_removed}")
+            except ModuleNotFoundError:
+                pass
+        assert analytics.N_PAGES == 11, analytics.N_PAGES
+        from handlers.format import fmt_table
+        _tbl = fmt_table(["کالا", "قیمت"], [["تست", "۱۰۰"]])
+        assert "<pre>" in _tbl and "تست" in _tbl
 
         class FakeMsg:
             def __init__(self):
                 self.texts = []
                 self.photos = []
+                self.edits = []
             async def reply_text(self, text, **kwargs):
                 self.texts.append(text)
                 return None
             async def reply_photo(self, photo, caption=None, **kwargs):
                 self.photos.append(caption or "")
                 return None
+            async def edit_message_text(self, text, **kwargs):
+                self.edits.append(text)
+                return None
 
-        async def call_handler(fn, text=""):
+        class FakeQuery:
+            def __init__(self, data, msg):
+                self.data = data
+                self.message = msg
+                self.from_user = SimpleNamespace(id=1)
+                self.answered = False
+            async def answer(self, *a, **k):
+                self.answered = True
+            async def edit_message_text(self, text, **kwargs):
+                self.message.edits.append(text)
+                return None
+
+        async def call_handler(fn, text="", args=None):
             msg = FakeMsg()
             msg.text = text
             upd = SimpleNamespace(message=msg, effective_user=SimpleNamespace(id=1),
+                                  effective_chat=SimpleNamespace(id=1))
+            ctx = SimpleNamespace(bot_data={"digikala": client, "notifier": notifier}, args=args or [])
+            await fn(upd, ctx)
+            return msg
+
+        async def call_callback(fn, data):
+            msg = FakeMsg()
+            query = FakeQuery(data, msg)
+            upd = SimpleNamespace(callback_query=query, effective_user=SimpleNamespace(id=1),
                                   effective_chat=SimpleNamespace(id=1))
             ctx = SimpleNamespace(bot_data={"digikala": client, "notifier": notifier}, args=[])
             await fn(upd, ctx)
@@ -179,17 +244,346 @@ async def main() -> None:
         assert msg.texts and "آخرین به‌روزرسانی" in msg.texts[0], msg.texts
         msg = await call_handler(buyer_questions.questions_command)
         assert msg.texts and "آخرین به‌روزرسانی" in msg.texts[0]
-        msg = await call_handler(returns_h.returns_command)
-        assert msg.texts and "آخرین به‌روزرسانی" in msg.texts[0]
+        msg = await call_handler(suggest_h.suggest_command)
+        assert msg.texts and "فقط پیشنهاد است" in msg.texts[0] and "آخرین به‌روزرسانی" in msg.texts[0]
         msg = await call_handler(analytics.analytics_command)
         assert msg.texts or msg.photos
         msg = await call_handler(text_menu.text_menu_handler, "📦 سفارش‌ها")
         assert msg.texts and "آخرین به‌روزرسانی" in msg.texts[0]
-        msg = await call_handler(version_h.version_command)
-        assert msg.texts and "1.0.0" in msg.texts[0], msg.texts
         print(f"SMOKE OK (db-first): refresh counts={counts1} handlers reply from DB")
 
-    assert main_menu_keyboard().keyboard  # reply keyboard (v1.0 UI)
+        # ---- PREFLIGHT MATRIX (v1.1.0): every handler, both platforms,
+        # removals, DB-first proof, scheduler, config. Any failure here
+        # must fail the deploy (preflight.py runs the same checks live
+        # before the service starts). ----
+        from handlers import goal as goal_h, settlement as settlement_h, reorder as reorder_h
+        from handlers import refresh as refresh_h, feature_request as feature_h, menu as menu_h
+        from handlers import qa as qa_h, logincode as _lc  # noqa: F401 (logincode covered below)
+        from handlers import voice as _voice_h  # noqa: F401 (voice queue covered below)
+        from utils import assert_no_html_leak, to_bale_markdown
+
+        _matrix = {}  # name -> telegram text (first reply/edit/photo caption)
+
+        # /order detail (dynamic id from the mock cache).
+        _orders = await list_orders(db2)
+        assert _orders, "mock orders missing"
+        _oid = str(_orders[0]["order_id"])
+        msg = await call_handler(orders_h.order_command, args=[_oid])
+        assert msg.texts and _oid in msg.texts[0] and "آخرین به‌روزرسانی" in msg.texts[0]
+        _matrix["order_detail"] = msg.texts[0]
+        # orders list pagination + detail callbacks (back/home buttons).
+        msg = await call_callback(orders_h.orders_callback, "orders:page:0")
+        assert msg.edits and "سفارش‌ها" in msg.edits[0]
+        msg = await call_callback(orders_h.orders_callback, f"orders:detail:{_oid}")
+        assert msg.edits and _oid in msg.edits[0]
+        _matrix["orders_list"] = msg.edits[0]
+
+        # Questions + drafts.
+        _qs = await list_questions_cache(db2)
+        assert len(_qs) == 2, _qs
+        _qid = str(_qs[0]["question_id"])
+        msg = await call_callback(buyer_questions.question_callback, f"q:{_qid}")
+        assert msg.edits and "پیش‌نویس" in msg.edits[0]
+        _matrix["question_detail"] = msg.edits[0]
+        msg = await call_callback(buyer_questions.question_callback, f"draft:{_qid}:0")
+        assert msg.edits and "پیش‌نویس ۱ انتخاب شد" in msg.edits[0]
+        msg = await call_callback(buyer_questions.question_callback, "q:list")
+        assert msg.edits and "سوال بی‌پاسخ" in msg.edits[0]
+
+        # Analytics: all 11 pages, no search-ads page.
+        for _p in range(1, analytics.N_PAGES + 1):
+            _text, _chart = await analytics._page_text(_p, SimpleNamespace(bot_data={}))
+            assert _text and "آخرین به‌روزرسانی" in _text, f"page {_p}"
+            if _p in (2, 5):
+                assert _chart and len(_chart) > 1000, f"page {_p} chart"
+        _parts = [(await analytics._page_text(_p, SimpleNamespace(bot_data={})))[0]
+                  for _p in range(1, analytics.N_PAGES + 1)]
+        _all_pages = "".join(_parts)
+        assert "تبلیغات جستجو" not in _all_pages, "search-ads page still present"
+        _matrix["analytics_p1"] = (await analytics._page_text(1, SimpleNamespace(bot_data={})))[0]
+        _matrix["analytics_p3"] = (await analytics._page_text(3, SimpleNamespace(bot_data={})))[0]
+        assert "<pre>" in _matrix["analytics_p3"]  # table page (Telegram)
+        msg = await call_callback(analytics.analytics_callback, "analytics:3")
+        assert msg.edits and "پرفروش‌ترین‌ها" in msg.edits[0]
+
+        # Goal: set + show (month shown Shamsi).
+        msg = await call_handler(goal_h.goal_command, args=["50000000"])
+        assert msg.texts and "هدف فروش" in msg.texts[0] and "آذر" in msg.texts[0], msg.texts
+        msg = await call_handler(goal_h.goal_command)
+        assert msg.texts and "آذر" in msg.texts[0] and "آخرین به‌روزرسانی" in msg.texts[0]
+        _matrix["goal"] = msg.texts[0]
+        # Settlement + reorder.
+        msg = await call_handler(settlement_h.settlement_command)
+        assert msg.texts and "تسویه" in msg.texts[0]
+        _matrix["settlement"] = msg.texts[0]
+        msg = await call_handler(reorder_h.reorder_command)
+        assert msg.texts and "آخرین به‌روزرسانی" in msg.texts[0]
+        # Refresh (rate-limited reply, no live call awaited).
+        msg = await call_handler(refresh_h.refresh_command)
+        assert msg.texts and "به‌روزرسانی" in msg.texts[0]
+        # Feature request entry point.
+        msg = await call_handler(feature_h.feature_command)
+        assert msg.texts and "فیچرت را بنویس" in msg.texts[0]
+        # Q&A free text + fallback.
+        _qa_msg = FakeMsg()
+        _qa_msg.text = "تسویه بعدی کیه؟"
+        _qa_upd = SimpleNamespace(message=_qa_msg, effective_user=SimpleNamespace(id=1),
+                                   effective_chat=SimpleNamespace(id=1))
+        assert await qa_h.qa_message(_qa_upd, SimpleNamespace(bot_data={}, args=[])) is True
+        assert _qa_msg.texts and "تسویه" in _qa_msg.texts[0]
+        msg = await call_handler(text_menu.text_menu_handler, "سلام")
+        assert msg.texts and "متوجه نشدم" in msg.texts[0]
+        # «➕ بیشتر» menus: all 3 pages + help + home.
+        for _pg in (1, 2, 3):
+            assert menu_h.more_menu_keyboard(_pg).inline_keyboard
+        msg = await call_callback(menu_h.more_callback, "more:help")
+        assert msg.edits and "راهنمای ربات" in msg.edits[0]
+        msg = await call_callback(menu_h.more_callback, "more:page:2")
+        assert msg.edits and "صفحه 2 از ۳" in msg.edits[0]
+        msg = await call_handler(text_menu.text_menu_handler, "➕ بیشتر")
+        assert msg.texts and "بیشتر" in msg.texts[0]
+        msg = await call_handler(text_menu.text_menu_handler, "🏠 منوی اصلی")
+        assert msg.texts and "سنگستوون" in msg.texts[0]
+
+        # Platform matrix: Telegram HTML vs Bale Markdown, no HTML leak.
+        for _name, _tg_text in _matrix.items():
+            assert "<b>" in _tg_text or "<pre>" in _tg_text, f"{_name}: no HTML formatting on Telegram"
+            if _name != "question_detail":  # draft view has no date/freshness line by design
+                assert "آخرین به‌روزرسانی" in _tg_text or "آذر" in _tg_text, f"{_name}: no Shamsi/freshness"
+            _bale = to_bale_markdown(_tg_text)
+            assert_no_html_leak(_bale)
+            assert "<b>" not in _bale and "<pre>" not in _bale, f"{_name}: HTML leaked to Bale"
+            assert "*" in _bale, f"{_name}: no bold marker on Bale"
+        print(f"SMOKE OK (preflight matrix): handlers={len(_matrix)} features x telegram+bale rendering")
+
+        # Notifier matrix: Telegram gets parse_mode=HTML, Bale gets
+        # converted Markdown with NO parse_mode and NO HTML tags.
+        from notifier import DualNotifier as _DN
+        _sent = {}
+
+        class _FakeTgBot:
+            async def send_message(self, **kwargs):
+                _sent["telegram"] = kwargs
+                return None
+
+        class _FakeResp:
+            def raise_for_status(self):
+                return None
+
+        class _FakeHTTP:
+            def __init__(self, *a, **k):
+                pass
+            async def __aenter__(self):
+                return self
+            async def __aexit__(self, *a):
+                return False
+            async def post(self, url, json=None, **k):
+                _sent["bale"] = json
+                return _FakeResp()
+
+        import notifier as _notifier_mod
+        _orig_httpx_client = _notifier_mod.httpx.AsyncClient
+        _notifier_mod.httpx.AsyncClient = _FakeHTTP
+        try:
+            _dn = _DN("123456:TEST-TOKEN", "123456:TEST-TOKEN")
+            _dn._tg_bot = _FakeTgBot()
+            _sample = "<b>📦 سفارش‌ها:</b>\n\n<pre>a  b</pre>"
+            assert await _dn.notify_all(1, 2, _sample) == {"telegram": True, "bale": True}
+            assert _sent["telegram"].get("parse_mode") == "HTML", _sent["telegram"]
+            assert "parse_mode" not in _sent["bale"], _sent["bale"]
+            assert_no_html_leak(_sent["bale"]["text"])
+            assert "*📦 سفارش‌ها:*" in _sent["bale"]["text"], _sent["bale"]
+        finally:
+            _notifier_mod.httpx.AsyncClient = _orig_httpx_client
+        print("SMOKE OK (notifier matrix): telegram HTML parse_mode, bale Markdown, no leak")
+
+        # DB-first proof: handlers reply with the live client broken.
+        _orig_get_orders = client.get_orders
+        _orig_get_products = client.get_products
+        client.get_orders = _boom
+        client.get_products = _boom
+        try:
+            msg = await call_handler(orders_h.orders_command)
+            assert msg.texts and "سفارش‌ها" in msg.texts[0]
+            msg = await call_handler(suggest_h.suggest_command)
+            assert msg.texts and "فقط پیشنهاد است" in msg.texts[0]
+        finally:
+            client.get_orders = _orig_get_orders
+            client.get_products = _orig_get_products
+        print("SMOKE OK (db-first proof): handlers reply from cache with live client broken")
+
+        # Scheduler: 5 jobs, data_refresh 15 min, NO login-code poll.
+        from scheduler import build_scheduler as _build_sched
+        _sched = _build_sched(client, notifier)
+        _job_ids = {j.id for j in _sched.get_jobs()}
+        assert _job_ids == {"data_refresh", "shipping_reminders", "settlements", "weekly_report", "daily_goal"}, _job_ids
+        _dr = _sched.get_job("data_refresh")
+        assert _dr.trigger.interval == __import__("datetime").timedelta(minutes=15), _dr.trigger
+        print("SMOKE OK (scheduler): 5 jobs, data_refresh 15min, no login_code_watch")
+
+        # Config: Digikala tokens file present + structured (values never printed).
+        import json as _json
+        from pathlib import Path as _Path7
+        _tok = _json.loads((_Path7(__file__).parent / "secrets" / "digikala_tokens.json").read_text(encoding="utf-8"))
+        _tok_data = _tok.get("data") or {}
+        assert _tok_data.get("access_token") and _tok_data.get("refresh_token"), "tokens file incomplete"
+        print("SMOKE OK (config): digikala tokens file present")
+
+    # Login-code watcher: dedup + alert text (offline — Gmail search is stubbed).
+    import login_code_watcher as lcw
+    with tempfile.TemporaryDirectory() as tmp3:
+        from pathlib import Path as _Path
+        lcw.STATE_FILE = _Path(tmp3) / "seen.json"
+        assert lcw._load_seen() == set()
+        lcw._save_seen({"abc123"})
+        assert lcw._load_seen() == {"abc123"}
+        lcw._search_code_emails = lambda since_days=2: [
+            {"id": "msg-new", "date": "2026-12-07T16:00:00+03:30",
+             "subject": "مرکز فروشندگان دیجی‌کالا - اعتبارسنجی", "from": "Digikala Info <info@digikala.com>"},
+            {"id": "abc123", "date": "2026-11-16T11:29:25+03:30",
+             "subject": "مرکز فروشندگان دیجی‌کالا - اعتبارسنجی", "from": "Digikala Info <info@digikala.com>"},
+        ]
+        import config as config_module3
+        config_module3.settings.database_path = os.path.join(tmp3, "empty.db")
+        await init_db(config_module3.settings.database_path)
+
+        class FakeNotifier:
+            def __init__(self):
+                self.sent = []
+            async def notify_all(self, tg, bale, text):
+                self.sent.append(text)
+                return {"telegram": bool(tg), "bale": bool(bale)}
+
+        fn = FakeNotifier()
+        new = await lcw.check_and_alert(fn, dry_run=True)
+        assert len(new) == 1 and new[0]["id"] == "msg-new"
+        assert fn.sent == [] and lcw._load_seen() == {"abc123"}  # dry run sends nothing, marks nothing
+        new = await lcw.check_and_alert(fn, dry_run=False)
+        assert len(fn.sent) == 1 and "کد ورود دیجی‌کالا" in fn.sent[0]
+        assert "msg-new" in lcw._load_seen()
+        new = await lcw.check_and_alert(fn, dry_run=False)
+        assert new == [] and len(fn.sent) == 1  # dedup: never sent twice
+        print("SMOKE OK (login-code watcher): dry-run + alert + dedup")
+
+    # On-demand login-code check (/logincode): stubbed Gmail search,
+    # no network; dedup by message id, reply in the triggering chat.
+    from handlers import logincode as logincode_h
+    with tempfile.TemporaryDirectory() as tmp5:
+        from pathlib import Path as _Path5
+        lcw.STATE_FILE = _Path5(tmp5) / "seen.json"
+        # logincode.py imported the helpers directly — patch its refs.
+        logincode_h._search_code_emails = lambda since_days=2: [
+            {"id": "code-msg-1", "date": "2026-12-07T17:00:00+03:30",
+             "subject": "مرکز فروشندگان دیجی‌کالا - اعتبارسنجی",
+             "from": "Digikala Info <info@digikala.com>"},
+        ]
+        msg = FakeMsg()
+        upd = SimpleNamespace(message=msg, effective_user=SimpleNamespace(id=1),
+                              effective_chat=SimpleNamespace(id=1))
+        ctx = SimpleNamespace(bot_data={"digikala": client, "notifier": notifier}, args=[])
+        await logincode_h.logincode_command(upd, ctx)
+        assert any("کد ورود دیجی‌کالا رسید" in t for t in msg.texts), msg.texts
+        assert "code-msg-1" in lcw._load_seen()
+        msg2 = FakeMsg()
+        upd2 = SimpleNamespace(message=msg2, effective_user=SimpleNamespace(id=1),
+                               effective_chat=SimpleNamespace(id=1))
+        await logincode_h.logincode_command(upd2, ctx)
+        assert any("کد جدیدی نرسیده" in t for t in msg2.texts), msg2.texts
+        print("SMOKE OK (logincode on-demand): alert + dedup + no-new-code")
+
+    # Shamsi (Jalali) dates — v1.1.0: every user-facing date is Shamsi
+    # with Persian month names/digits; storage/API stays Gregorian.
+    from utils import (
+        fmt_jalali, fmt_jalali_dt, fmt_jalali_month, fmt_jalali_short,
+        gregorian_to_jalali, _gregorian_to_jalali_pure,
+    )
+    assert fmt_jalali("2026-12-07") == "۱۶ آذر ۱۴۰۵"
+    assert fmt_jalali("2026-03-21") == "۱ فروردین ۱۴۰۵"
+    assert fmt_jalali("2026-11-16") == "۲۵ آبان ۱۴۰۵"
+    assert fmt_jalali_month("2026-12") == "آذر ۱۴۰۵"
+    assert fmt_jalali_short("2026-12-07") == "۱۶ آذر"
+    assert fmt_jalali_dt("2026-12-07T17:09:00+03:30") == "۱۶ آذر ۱۴۰۵، ساعت ۱۷:۰۹"
+    import datetime as _dt, random as _random
+    _random.seed(7)
+    for _ in range(300):
+        _d = _dt.date(2000, 1, 1) + _dt.timedelta(days=_random.randrange(0, 20000))
+        assert _gregorian_to_jalali_pure(_d.year, _d.month, _d.day) == gregorian_to_jalali(_d.year, _d.month, _d.day), _d
+    # Freshness line is Shamsi, never Gregorian (own temp DB).
+    from db import freshness_line as _freshness_line, init_db as _init_db, set_cache_meta as _set_meta
+    with tempfile.TemporaryDirectory() as tmp6:
+        _db6 = os.path.join(tmp6, "fresh.db")
+        await _init_db(_db6)
+        await _set_meta(_db6, "orders", 4)
+        _fl = await _freshness_line(_db6, "orders")
+        assert "آذر" in _fl, _fl
+        assert "2026" not in _fl and "Dec" not in _fl, _fl
+    # No Gregorian strftime left in user-facing handler/scheduler code.
+    from pathlib import Path as _Path6
+    for _f in list(_Path6("handlers").glob("*.py")) + [_Path6("scheduler.py")]:
+        _src = _f.read_text(encoding="utf-8")
+        assert "strftime" not in _src, f"strftime left in {_f}"
+    # Charts render with Persian (Shamsi) labels.
+    _png = sales_chart(["۱۰ آذر", "۱۱ آذر"], [3.0, 5.0], "فروش روزانه — ۱۴ روز گذشته")
+    assert isinstance(_png, bytes) and len(_png) > 1000, len(_png)
+    print("SMOKE OK (shamsi): known dates + 300 cross-checks + freshness + charts")
+
+    # /start: every /start sends welcome + full v1.1.0 capability guide.
+    from handlers.menu import GUIDE_TEXT, WELCOME_TEXT, start as _start
+    assert "راهنمای ربات" in GUIDE_TEXT and "کد ورود دیجی‌کالا" in GUIDE_TEXT
+    # Voice transcription is BLOCKED (see handlers/voice.py) — the guide
+    # must not list it as a working capability.
+    assert "رونویسی" not in GUIDE_TEXT
+    for _removed_word in ("ثبت سفارش دستی", "تغییر قیمت", "تخفیف", "مرجوعی",
+                          "سطح فروشنده", "تبلیغات جستجو"):
+        assert _removed_word not in GUIDE_TEXT, _removed_word
+    with tempfile.TemporaryDirectory() as tmp7:
+        _db7 = os.path.join(tmp7, "start.db")
+        await _init_db(_db7)
+        _prev_db = settings.database_path
+        settings.database_path = _db7
+        try:
+            _msg = FakeMsg()
+            _upd = SimpleNamespace(message=_msg,
+                                   effective_user=SimpleNamespace(id=1, username="t", first_name="T"),
+                                   effective_chat=SimpleNamespace(id=1))
+            _ctx = SimpleNamespace(bot_data={}, args=[],
+                                   application=SimpleNamespace(bot_data={"platform": "telegram"}))
+            await _start(_upd, _ctx)
+            assert _msg.texts and _msg.texts[0] == WELCOME_TEXT, _msg.texts[:1]
+            assert "سلام" in _msg.texts[0] and "راهنمای ربات" in _msg.texts[0]
+            assert "کد ورود دیجی‌کالا" in _msg.texts[0] and "فقط وقتی خودت بخواهی" in _msg.texts[0]
+            # /start a second time sends the same welcome + guide again.
+            _msg2 = FakeMsg()
+            _upd2 = SimpleNamespace(message=_msg2,
+                                    effective_user=SimpleNamespace(id=1, username="t", first_name="T"),
+                                    effective_chat=SimpleNamespace(id=1))
+            await _start(_upd2, _ctx)
+            assert _msg2.texts and _msg2.texts[0] == WELCOME_TEXT
+        finally:
+            settings.database_path = _prev_db
+    print("SMOKE OK (start guide): welcome + guide every /start, v1.1.0 only")
+
+    # Voice queue: queueing stores audio + metadata for later processing
+    # once a transcription service is connected (transcription itself is
+    # BLOCKED — see handlers/voice.py); answer_text answers text from the DB.
+    from handlers import voice as voice_h
+    from tools.answer_text import answer_for_text
+    import json as _json
+    with tempfile.TemporaryDirectory() as tmp4:
+        from pathlib import Path as _Path4
+        voice_h.QUEUE_DIR = _Path4(tmp4) / "vq"
+        item = voice_h.queue_voice("telegram", 111, 222, "tester", b"fake-ogg-bytes", ".ogg")
+        meta = _json.loads(open(os.path.join(tmp4, "vq", f"{item}.json")).read())
+        assert meta["status"] == "pending" and meta["platform"] == "telegram"
+        assert open(os.path.join(tmp4, "vq", f"{item}.ogg"), "rb").read() == b"fake-ogg-bytes"
+        _db4 = os.path.join(tmp4, "test.db")
+        await init_db(_db4)
+        ans = await answer_for_text("تسویه بعدی کیه؟", _db4)
+        assert ans is not None and "تسویه‌ای در راه نیست" in ans
+        assert await answer_for_text("سلام", _db4) is None
+        print("SMOKE OK (voice queue): item queued, answer_text runs")
+
+    assert main_menu_keyboard().keyboard  # reply keyboard (v1.1.0 UI)
     for page in (1, 2, 3):
         assert more_menu_keyboard(page).inline_keyboard
 

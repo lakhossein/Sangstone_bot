@@ -15,6 +15,11 @@ Wants=network-online.target
 Type=simple
 User=root
 WorkingDirectory=/home/hatch/workspace/sangstonebot
+# Pre-start validation (v1.1.0): preflight.py checks imports, formatting
+# on BOTH platforms, Digikala tokens, Telegram+Bale getMe, DB, app
+# handler registration and scheduler jobs. Any failure exits non-zero
+# and BLOCKS the start — a broken bot never comes up.
+ExecStartPre=/home/hatch/workspace/sangstonebot/.venv/bin/python /home/hatch/workspace/sangstonebot/preflight.py
 ExecStart=/home/hatch/workspace/sangstonebot/.venv/bin/python bot.py
 Restart=on-failure
 RestartSec=10

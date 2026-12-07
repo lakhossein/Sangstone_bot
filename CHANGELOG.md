@@ -7,6 +7,129 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.1.0 — 2026-12-07
+
+- **Removals (user instruction):** manual order registration
+  (`/neworder`, its button and all manual-order views — 0 manual
+  orders existed in the DB at removal); `/version` and every in-bot
+  version/rollback path (version changes only from the main chat);
+  the `/price` change flow + `/queue` (live write never verified);
+  `/discount` (no creation endpoint in the spec); `/returns` (Open
+  API 404); the search-ads analytics page (404) — analytics is now
+  11 pages; `/level` (no endpoint; the performance snapshot was a
+  misleading stand-in). No bundle logic existed to remove. `/suggest`
+  stays, suggestion-only, with no apply button and an explicit
+  "price does not change" label.
+- **Persian voice transcription — BLOCKED, not shipped as working:**
+  the bot downloads a voice message and queues it
+  (`data/voice_queue/`, `handlers/voice.py`) and replies honestly that
+  transcription is not yet available. Tested 2026-12-07: a Muse agent
+  given a real Persian voice file, told to listen directly with no STT
+  software of any kind, answered plainly "I cannot hear audio files"
+  — a Muse agent cannot listen to audio files. The only transcription
+  route on this machine is local faster-whisper (transcribe-recordings
+  skill), which the user forbade, and no cloud STT service is
+  connected and no API key exists. NO voice worker cron was created
+  (nothing for it to do) and the bot promises no transcription. No
+  local Whisper / faster-whisper model is installed, downloaded or
+  run, per the user's instruction. Proposed design: connect a cloud
+  STT API (e.g. an OpenAI API key for the Whisper API, Persian
+  supported) and a 2-min worker sends each queued file to it, delivers
+  the transcription + the bot's Q&A answer, marks the item done and
+  deletes the audio. Queued voice files are preserved for that.
+- **All dates Shamsi (user decision 2026-12-07 17:09, ۱۶ آذر ۱۴۰۵):**
+  every date the user sees is Jalali with Persian month names and
+  Persian digits (e.g. ۱۶ آذر ۱۴۰۵), times in Tehran 24h — order
+  deadlines and status timelines, settlement due dates, sales-history
+  and analytics dates, goal month, weekly report, freshness lines,
+  login-code alert times, charts (Persian labels via Noto Sans Arabic
+  + arabic_reshaper + python-bidi, verified by rendering). Internal
+  storage and the Digikala API stay ISO Gregorian. Shared helper
+  `utils.fmt_jalali*` (jdatetime with a tested pure-Python fallback —
+  3000 random dates cross-checked; known dates 2026-12-07 = 1405-09-16,
+  2026-03-21 = 1405-01-01, 2026-11-16 = 1405-08-25). No `strftime`
+  left in handlers/scheduler; no Gregorian date remains in any
+  user-facing bot text.
+- **/start welcome + capability guide (user request 2026-12-07 17:15):**
+  every /start sends a welcome plus the full guide to the bot's
+  v1.1.0 capabilities (orders, questions + drafts, price suggestion
+  only, analytics, goal, settlements, reorder, refresh, feature
+  request, weekly report, on-demand login-code check), bold titles,
+  1 line each, no removed
+  feature mentioned. The same `GUIDE_TEXT` is reused by «❓ راهنما»
+  (more:help), so the two never drift.
+- **Login-code check — ON-DEMAND ONLY, alert-only (user decision
+  2026-12-07 17:07, «هر وقت خودم در ربات گفتم»):** trigger
+  `/logincode` or the «🔐 کد ورود دیجی‌کالا» button in «➕ بیشتر»
+  (`handlers/logincode.py`, `login_code_watcher.py`) — Gmail
+  (`ekhtesasiyek@gmail.com`), sender `info@digikala.com`, subject
+  `مرکز فروشندگان دیجی‌کالا - اعتبارسنجی`, alert with sender + time
+  only, telling the user to open Gmail for the code itself.
+  Deduplicated by Gmail message id. NO automatic Gmail polling at
+  any interval: the 2-min poll was rejected (17:05) and the 15-min
+  check was cancelled too (17:07). Runs under the user's one-time
+  Gmail authorization (17:00) with ZERO per-check approvals; the
+  Gmail CLI runs with hatch_permission=allow and never asked for
+  approval in any test run.
+- **Known limitation (honest):** the Gmail connector replaces the
+  code digits with a `[credential:<uuid>]` placeholder in every
+  output path (triage, raw body, saved file — verified on the
+  2026-11-16 email), so even when deployed the bot can only alert
+  on arrival, never forward the digits. The watcher never reads an
+  email body and never stores or logs a code.
+- **UI/UX:** shared formatting helper (`handlers/format.py`) used
+  by all handlers — bold titles, monospace aligned tables in
+  `<pre>` (Telegram and Bale), key numbers first, freshness line,
+  «🔄 به‌روزرسانی» / «🏠 منوی اصلی» on every submenu, inline
+  next-action buttons. New main reply keyboard: orders, questions,
+  price suggestion, analytics, goal, settlement, reorder, refresh,
+  more.
+- **Deep feature review:** `FEATURE_REVIEW.md` — prioritised
+  feature-gap report. Report only; nothing from it is implemented.
+- **Reliability:** Digikala API reads now use a 45s timeout with
+  one retry (the API was observed slow on 2026-12-07: orders
+  >20s, variants 16s, while curl answered in ~1.5s), plus one retry
+  on transient 502/503/504. `cache.refresh_all` is per-dataset
+  isolated: one failing endpoint logs a warning and keeps cached
+  data instead of aborting the whole round (verified 2026-12-07:
+  a startup refresh with `/orders/history` timing out twice still
+  refreshed products, products/seller, questions and packages).
+- **Bale bold fix (user bug report 2026-12-07 17:32):** bold text
+  showed literally as `<b>…</b>` on Bale. Root cause, verified from
+  the official Bale docs (docs.bale.ai, sendMessage): Bale has NO
+  `parse_mode` — ALL Bale message text is Markdown, bold is
+  `*text*`. New `bale_bot.BaleBot` (a PTB `Bot` subclass) converts
+  the bot's HTML subset to Bale Markdown on every send/edit and
+  drops `parse_mode`; `utils.to_bale_markdown` + `assert_no_html_leak`
+  guard it. The notifier now sends Telegram with
+  `parse_mode="HTML"` and Bale as converted Markdown with no
+  `parse_mode`. Telegram rendering is unchanged (HTML). Also fixed
+  by the same validation: draft-selection text and draft buttons
+  used Latin digits (`پیش‌نویس 1`) — now Persian digits via
+  `fa_num`.
+- **Pre-start validation (user requirement 2026-12-07 17:32–17:33):**
+  `smoke_test.py` now runs a full preflight matrix in mock mode
+  (every handler/command, both platform renderings, removals,
+  DB-first proof with the live client broken, scheduler, tokens)
+  and `preflight.py` runs the same checks live before every
+  service start via `ExecStartPre` in `sangstonebot.service` — a
+  failed check exits non-zero and blocks the start. Preflight
+  checks: imports; Telegram `<b>`/`<pre>` vs Bale Markdown with no
+  HTML leak and `*bold*`; Shamsi 2026-12-07 = ۱۶ آذر ۱۴۰۵;
+  Digikala tokens file (refresh token unexpired); Telegram + Bale
+  getMe (ids 8449990464 / 2124372822, username sangstonebot);
+  DB readable with `cache_meta` rows; both PTB applications build
+  (20 handlers each, Bale app uses `BaleBot`, no removed commands);
+  scheduler jobs exactly the 5 expected, `data_refresh` 15 min, no
+  `login_code_watch`. Live preflight at deploy: 8/8 PASS.
+- **VM-replacement recovery (2026-12-07 ~17:39):** the VM was
+  replaced during this release; the `/etc` systemd unit was gone
+  (it never survives a replacement) but `~/workspace/sangstonebot/`
+  (code, `data/sangstone.db`, `secrets/`, `.venv`) survived intact.
+  Recovery: `cp sangstonebot.service /etc/systemd/system/`,
+  `daemon-reload`, `enable`, `start` — the canonical unit in the
+  workspace is the source of truth, now including `ExecStartPre`.
+
 ## v1.0.0 — 2026-12-07
 
 - **DB-first instant answers:** every poll round stores data in SQLite

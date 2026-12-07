@@ -12,7 +12,8 @@ from telegram.ext import ContextTypes
 
 from cache import request_refresh
 from config import settings
-from db import list_cache_meta, tehran_hhmm
+from db import list_cache_meta
+from utils import tehran_now_jalali
 
 
 async def _on_done(counts: dict, chat_id: int, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -21,7 +22,7 @@ async def _on_done(counts: dict, chat_id: int, context: ContextTypes.DEFAULT_TYP
         lines = [f"• {m['dataset']}: {m['row_count']} ردیف" for m in meta]
         await context.bot.send_message(
             chat_id=chat_id,
-            text=f"✅ به‌روزرسانی کامل شد — {tehran_hhmm()}\n" + "\n".join(lines),
+            text=f"✅ به‌روزرسانی کامل شد — {tehran_now_jalali()}\n" + "\n".join(lines),
         )
     except Exception:
         pass

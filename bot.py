@@ -35,26 +35,25 @@ from telegram.ext import (
     filters,
 )
 
+from bale_bot import BaleBot
 from config import settings
 from db import init_db
 from digikala_client import DigikalaClient
 from handlers import (
     analytics,
     buyer_questions,
-    discount,
     feature_request,
     goal,
-    level,
+    logincode,
     menu,
     orders,
-    price,
     qa,
     refresh,
     reorder,
-    returns,
     settlement,
+    suggest,
     text_menu,
-    version,
+    voice,
 )
 from notifier import DualNotifier
 from scheduler import build_scheduler
@@ -75,30 +74,24 @@ def register_handlers(app: Application) -> None:
     app.add_handler(CommandHandler("start", menu.start))
     app.add_handler(CommandHandler("orders", orders.orders_command))
     app.add_handler(CommandHandler("order", orders.order_command))
-    app.add_handler(orders.neworder_conversation())
     app.add_handler(CallbackQueryHandler(orders.orders_callback, pattern=r"^orders:"))
     app.add_handler(CommandHandler("questions", buyer_questions.questions_command))
-    app.add_handler(CommandHandler("returns", returns.returns_command))
-    app.add_handler(CommandHandler("level", level.level_command))
     app.add_handler(CommandHandler("settlement", settlement.settlement_command))
     app.add_handler(CommandHandler("reorder", reorder.reorder_command))
     app.add_handler(CommandHandler("goal", goal.goal_command))
-    app.add_handler(CommandHandler("suggest", price.suggest_command))
-    app.add_handler(CommandHandler("queue", price.queue_command))
+    app.add_handler(CommandHandler("suggest", suggest.suggest_command))
     app.add_handler(CommandHandler("analytics", analytics.analytics_command))
     app.add_handler(CommandHandler("refresh", refresh.refresh_command))
-    app.add_handler(CommandHandler("version", version.version_command))
-    app.add_handler(price.price_conversation())
-    app.add_handler(discount.discount_conversation())
+    app.add_handler(CommandHandler("logincode", logincode.logincode_command))
     app.add_handler(feature_request.feature_conversation())
     app.add_handler(CallbackQueryHandler(menu.more_callback, pattern=r"^more:"))
     app.add_handler(CallbackQueryHandler(refresh.refresh_callback, pattern=r"^refresh:"))
     app.add_handler(CallbackQueryHandler(buyer_questions.question_callback, pattern=r"^(q|draft):"))
     app.add_handler(CallbackQueryHandler(analytics.analytics_callback, pattern=r"^analytics:"))
     app.add_handler(CallbackQueryHandler(lambda u, c: u.callback_query.answer(), pattern=r"^noop$"))
+    # Voice: downloaded and queued for Muse transcription (handlers/voice.py).
+    app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, voice.voice_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_menu.text_menu_handler))
-    app.add_handler(MessageHandler(filters.VOICE, lambda u, c: u.message.reply_text(
-        "🎙 رونویسی فارسی پیام صوتی به‌زودی اضافه می‌شود (نسخه ۱٫۴ — فعلاً فقط متن).")))
 
 
 def build_application(platform: str = "telegram") -> Application:
@@ -117,9 +110,14 @@ def build_application(platform: str = "telegram") -> Application:
         tokens_file=settings.digikala_tokens_file,
     )
     notifier = DualNotifier(settings.telegram_token, settings.bale_token, settings.database_path)
-    builder = Application.builder().token(token)
+    builder = Application.builder()
     if platform == "bale":
-        builder = builder.base_url("https://tapi.bale.ai/bot")
+        # Bale renders Markdown only (no parse_mode) — BaleBot converts
+        # every outgoing HTML text/caption to Bale Markdown and drops
+        # parse_mode, so the same handlers work on both platforms.
+        builder = builder.bot(BaleBot(token=token, base_url="https://tapi.bale.ai/bot"))
+    else:
+        builder = builder.token(token)
     # NOTE: PTB calls post_init only from run_polling/run_webhook, not
     # from initialize()/start(), and this process drives the apps manually
     # (two apps, one loop) — so _post_init is called explicitly in _run().

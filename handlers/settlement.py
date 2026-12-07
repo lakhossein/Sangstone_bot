@@ -7,6 +7,7 @@ from telegram.ext import ContextTypes
 
 from config import settings
 from db import freshness_line, list_settlements_cache
+from handlers.format import fmt_jalali
 from utils import fmt_toman
 
 
@@ -20,7 +21,7 @@ async def settlement_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
         return
     lines = []
     for s in settlements:
-        line = f"💰 <b>تسویه {s['due_date']}</b>: {fmt_toman(s['amount'])} — {s['status']}"
+        line = f"💰 <b>تسویه {fmt_jalali(s['due_date'])}</b>: {fmt_toman(s['amount'])} — {s['status']}"
         if s.get("expected_amount") is not None and s["expected_amount"] != s["amount"]:
             line += f"\n⚠️ اختلاف مبلغ! مبلغ مورد انتظار: {fmt_toman(s['expected_amount'])}"
         lines.append(line)

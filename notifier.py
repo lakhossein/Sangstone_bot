@@ -1,9 +1,14 @@
 """Dual delivery: Telegram + Bale. Both get the same notification.
 
-Bale's Bot API is Telegram-compatible: POST {base}/sendMessage with
-chat_id/text. Telegram uses python-telegram-bot's Bot. If a token is
-missing, that channel is skipped (logged, not fatal) — the bot must still
-run on the other platform.
+Telegram renders HTML (parse_mode="HTML" — the fix for the missing
+parse_mode: notifier sends previously showed raw <b> tags). Bale has NO
+parse_mode (official docs, docs.bale.ai): all Bale text is Markdown,
+so Bale-bound text is converted HTML → Bale Markdown first
+(utils.to_bale_markdown) and NO parse_mode is sent — sending HTML to
+Bale shows the tags literally (bug reported 2026-12-07).
+Telegram uses python-telegram-bot's Bot. If a token is missing, that
+channel is skipped (logged, not fatal) — the bot must still run on the
+other platform.
 """
 from __future__ import annotations
 
@@ -12,6 +17,8 @@ import os
 
 import httpx
 from telegram import Bot
+
+from utils import to_bale_markdown
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +41,7 @@ class DualNotifier:
             logger.warning("Telegram token missing; skipping Telegram send to %s", chat_id)
             return False
         try:
-            await self._tg_bot.send_message(chat_id=chat_id, text=text)
+            await self._tg_bot.send_message(chat_id=chat_id, text=text, parse_mode="HTML")
             return True
         except Exception as exc:  # network / blocked / bad chat
             logger.warning("Telegram send failed: %s", exc)
@@ -44,10 +51,13 @@ class DualNotifier:
         if not self.bale_token:
             logger.warning("Bale token missing; skipping Bale send to %s", chat_id)
             return False
+        # Bale has no parse_mode and renders Markdown — convert first,
+        # never send raw HTML tags to Bale.
+        bale_text = to_bale_markdown(text)
         url = f"{BALE_BASE}{self.bale_token}/sendMessage"
         try:
             async with httpx.AsyncClient(timeout=20) as client:
-                resp = await client.post(url, json={"chat_id": chat_id, "text": text})
+                resp = await client.post(url, json={"chat_id": chat_id, "text": bale_text})
                 resp.raise_for_status()
             return True
         except Exception as exc:

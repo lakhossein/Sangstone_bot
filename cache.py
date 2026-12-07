@@ -24,7 +24,6 @@ from db import (
     list_returns_cache,
     list_users,
     set_cache_meta,
-    tehran_now_str,
     upsert_order,
     upsert_packages_cache,
     upsert_products_cache,
@@ -39,7 +38,7 @@ from db import (
 )
 from digikala_client import DigikalaClient
 from notifier import DualNotifier
-from utils import fmt_toman
+from utils import fmt_jalali, fmt_toman, tehran_now_jalali
 
 logger = logging.getLogger(__name__)
 
@@ -128,74 +127,93 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
         counts: dict[str, int] = {}
         try:
             # --- orders + history (with new-order / status-change alerts) ---
-            seeding = (await count_orders(db_path)) == 0
-            open_orders = await client.get_orders()
-            await _stagger()
-            history = await client.get_order_history()
-            await _stagger()
-            seen: dict[str, dict] = {}
-            for o in open_orders:
-                seen[o["order_id"]] = o
-            for h in history:
-                if h["order_id"] not in seen:
-                    seen[h["order_id"]] = {**h, "status": h.get("order_status") or h.get("status")}
-            for order_id, order in seen.items():
-                is_new, prev_status = await upsert_order(db_path, order)
-                new_status = order.get("status")
-                if is_new:
-                    await add_status_history(db_path, order_id, None, new_status or "", "digikala")
-                    if notify and notifier and not seeding:
-                        await _notify_admins(notifier, (
-                            f"🛒 سفارش جدید\nشناسه: {order_id}\nکالا: {order.get('product_title') or '—'}\n"
-                            f"تعداد: {order.get('quantity') or 1} • مبلغ: {fmt_toman(order.get('amount') or order.get('total_price') or 0)}\n"
-                            f"مهلت ارسال: {str(order.get('ship_deadline') or order.get('commitment_date') or '—')[:10]}\n"
-                            f"وضعیت: {_status_fa(new_status)}"))
-                elif prev_status is not None and prev_status != new_status:
-                    await add_status_history(db_path, order_id, prev_status, new_status or "", "digikala")
-                    if notify and notifier:
-                        await _notify_admins(notifier, (
-                            f"🔄 تغییر وضعیت سفارش {order_id}\n"
-                            f"از: {_status_fa(prev_status)}\nبه: {_status_fa(new_status)}\n"
-                            f"زمان: {tehran_now_str()}"))
-            counts["orders"] = len(seen)
-            counts["orders_open"] = len(open_orders)
-            counts["orders_history"] = len(history)
-            await set_cache_meta(db_path, "orders", len(seen), "live" if not client.mock_mode else "mock")
-            await set_cache_meta(db_path, "orders_open", len(open_orders), "live" if not client.mock_mode else "mock")
-            await set_cache_meta(db_path, "orders_history", len(history), "live" if not client.mock_mode else "mock")
-            if seeding:
-                logger.info("refresh_all: seeded %d existing orders silently (first run).", len(seen))
+            # Per-dataset isolation: if the orders endpoints time out
+            # (Digikala API is slow — /orders/history timed out twice at
+            # 45s on 2026-12-07), keep the cached orders and refresh the
+            # other datasets instead of aborting the whole round.
+            open_orders: list = []
+            history: list = []
+            orders_ok = True
+            try:
+                seeding = (await count_orders(db_path)) == 0
+                open_orders = await client.get_orders()
+                await _stagger()
+                history = await client.get_order_history()
+                await _stagger()
+            except Exception as exc:
+                logger.warning("refresh_all: orders fetch failed, keeping cached orders: %s", exc)
+                orders_ok = False
+                open_orders, history = [], []
+            if orders_ok:
+                seen: dict[str, dict] = {}
+                for o in open_orders:
+                    seen[o["order_id"]] = o
+                for h in history:
+                    if h["order_id"] not in seen:
+                        seen[h["order_id"]] = {**h, "status": h.get("order_status") or h.get("status")}
+                for order_id, order in seen.items():
+                    is_new, prev_status = await upsert_order(db_path, order)
+                    new_status = order.get("status")
+                    if is_new:
+                        await add_status_history(db_path, order_id, None, new_status or "", "digikala")
+                        if notify and notifier and not seeding:
+                            await _notify_admins(notifier, (
+                                f"🛒 سفارش جدید\nشناسه: {order_id}\nکالا: {order.get('product_title') or '—'}\n"
+                                f"تعداد: {order.get('quantity') or 1} • مبلغ: {fmt_toman(order.get('amount') or order.get('total_price') or 0)}\n"
+                                f"مهلت ارسال: {fmt_jalali(order.get('ship_deadline') or order.get('commitment_date'))}\n"
+                                f"وضعیت: {_status_fa(new_status)}"))
+                    elif prev_status is not None and prev_status != new_status:
+                        await add_status_history(db_path, order_id, prev_status, new_status or "", "digikala")
+                        if notify and notifier:
+                            await _notify_admins(notifier, (
+                                f"🔄 تغییر وضعیت سفارش {order_id}\n"
+                                f"از: {_status_fa(prev_status)}\nبه: {_status_fa(new_status)}\n"
+                                f"زمان: {tehran_now_jalali()}"))
+                counts["orders"] = len(seen)
+                counts["orders_open"] = len(open_orders)
+                counts["orders_history"] = len(history)
+                await set_cache_meta(db_path, "orders", len(seen), "live" if not client.mock_mode else "mock")
+                await set_cache_meta(db_path, "orders_open", len(open_orders), "live" if not client.mock_mode else "mock")
+                await set_cache_meta(db_path, "orders_history", len(history), "live" if not client.mock_mode else "mock")
+                if seeding:
+                    logger.info("refresh_all: seeded %d existing orders silently (first run).", len(seen))
 
             # --- sales history (computed from fetched data, no extra calls) ---
-            daily = _daily_sales_from(history, open_orders)
-            if client.mock_mode:
-                # Mock sales history is a deterministic sample, not derived.
-                daily = await client.get_sales_history(30)
-            for row in daily:
-                await upsert_sales_day(db_path, row["day"], int(row["amount"]), int(row["quantity"]))
-            counts["sales_history"] = len(daily)
-            await set_cache_meta(db_path, "sales_history", len(daily), "live" if not client.mock_mode else "mock")
+            # Skipped when the orders fetch failed: stale data is better
+            # than overwriting 30 days with zeros.
+            if orders_ok:
+                daily = _daily_sales_from(history, open_orders)
+                if client.mock_mode:
+                    # Mock sales history is a deterministic sample, not derived.
+                    daily = await client.get_sales_history(30)
+                for row in daily:
+                    await upsert_sales_day(db_path, row["day"], int(row["amount"]), int(row["quantity"]))
+                counts["sales_history"] = len(daily)
+                await set_cache_meta(db_path, "sales_history", len(daily), "live" if not client.mock_mode else "mock")
 
             # --- products / variants (sales/day from 30d history per variant) ---
-            products = await client.get_products()
-            await _stagger()
-            per_variant = Counter()
-            for h in history:
-                vid = str(h.get("product_variant_id") or "")
-                if vid:
-                    per_variant[vid] += int(h.get("quantity") or 1)
-            prod_rows = []
-            for p in products:
-                d = {"product_id": p.product_id, "title": p.title, "price": p.price,
-                     "stock": p.stock, "buybox_price": p.buybox_price,
-                     "sales_per_day": round(per_variant.get(str(p.product_id), 0) / 30, 2)
-                     if per_variant.get(str(p.product_id)) else float(p.sales_per_day or 0),
-                     "cost": p.cost, "commission_rate": p.commission_rate}
-                prod_rows.append(d)
-            await upsert_products_cache(db_path, prod_rows)
-            counts["products"] = len(prod_rows)
-            await set_cache_meta(db_path, "products", len(prod_rows), "live" if not client.mock_mode else "mock")
+            try:
+                products = await client.get_products()
+                await _stagger()
+                per_variant = Counter()
+                for h in history:
+                    vid = str(h.get("product_variant_id") or "")
+                    if vid:
+                        per_variant[vid] += int(h.get("quantity") or 1)
+                prod_rows = []
+                for p in products:
+                    d = {"product_id": p.product_id, "title": p.title, "price": p.price,
+                         "stock": p.stock, "buybox_price": p.buybox_price,
+                         "sales_per_day": round(per_variant.get(str(p.product_id), 0) / 30, 2)
+                         if per_variant.get(str(p.product_id)) else float(p.sales_per_day or 0),
+                         "cost": p.cost, "commission_rate": p.commission_rate}
+                    prod_rows.append(d)
+                await upsert_products_cache(db_path, prod_rows)
+                counts["products"] = len(prod_rows)
+                await set_cache_meta(db_path, "products", len(prod_rows), "live" if not client.mock_mode else "mock")
 
+            except Exception as exc:
+                logger.warning("refresh_all: products fetch failed, keeping cached data: %s", exc)
             # --- products/seller total (count only, one page) ---
             try:
                 total = await client.get_products_seller_total()
@@ -208,43 +226,58 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
             await _stagger()
 
             # --- buyer questions ---
-            questions = await client.get_buyer_questions()
-            await upsert_questions_cache(db_path, questions)
-            counts["questions"] = len(questions)
-            await set_cache_meta(db_path, "questions", len(questions), "live" if not client.mock_mode else "mock")
-            await _stagger()
+            try:
+                questions = await client.get_buyer_questions()
+                await upsert_questions_cache(db_path, questions)
+                counts["questions"] = len(questions)
+                await set_cache_meta(db_path, "questions", len(questions), "live" if not client.mock_mode else "mock")
+                await _stagger()
 
+            except Exception as exc:
+                logger.warning("refresh_all: questions fetch failed, keeping cached data: %s", exc)
             # --- packages ---
-            packages = await client.get_packages()
-            await upsert_packages_cache(db_path, packages)
-            counts["packages"] = len(packages)
-            await set_cache_meta(db_path, "packages", len(packages), "live" if not client.mock_mode else "mock")
-            await _stagger()
+            try:
+                packages = await client.get_packages()
+                await upsert_packages_cache(db_path, packages)
+                counts["packages"] = len(packages)
+                await set_cache_meta(db_path, "packages", len(packages), "live" if not client.mock_mode else "mock")
+                await _stagger()
 
+            except Exception as exc:
+                logger.warning("refresh_all: packages fetch failed, keeping cached data: %s", exc)
             # --- shipments (DK pickup + ship-by-seller) ---
-            shipments = await client.get_shipments_dk()
-            sbs = await client.get_sbs_orders()
-            await upsert_shipments_cache(db_path, shipments, "dk")
-            for s in sbs:
-                await upsert_shipments_cache(db_path, [{**s, "shipment_id": s.get("shipment_id") or s.get("order_id")}], "sbs")
-            counts["shipments"] = len(shipments) + len(sbs)
-            await set_cache_meta(db_path, "shipments", len(shipments) + len(sbs), "live" if not client.mock_mode else "mock")
-            await _stagger()
+            try:
+                shipments = await client.get_shipments_dk()
+                sbs = await client.get_sbs_orders()
+                await upsert_shipments_cache(db_path, shipments, "dk")
+                for s in sbs:
+                    await upsert_shipments_cache(db_path, [{**s, "shipment_id": s.get("shipment_id") or s.get("order_id")}], "sbs")
+                counts["shipments"] = len(shipments) + len(sbs)
+                await set_cache_meta(db_path, "shipments", len(shipments) + len(sbs), "live" if not client.mock_mode else "mock")
+                await _stagger()
 
+            except Exception as exc:
+                logger.warning("refresh_all: shipments fetch failed, keeping cached data: %s", exc)
             # --- settlements / invoices ---
-            settlements = await client.get_settlements()
-            await upsert_settlements_cache(db_path, settlements)
-            counts["settlements"] = len(settlements)
-            await set_cache_meta(db_path, "settlements", len(settlements), "live" if not client.mock_mode else "mock")
-            await _stagger()
+            try:
+                settlements = await client.get_settlements()
+                await upsert_settlements_cache(db_path, settlements)
+                counts["settlements"] = len(settlements)
+                await set_cache_meta(db_path, "settlements", len(settlements), "live" if not client.mock_mode else "mock")
+                await _stagger()
 
+            except Exception as exc:
+                logger.warning("refresh_all: settlements fetch failed, keeping cached data: %s", exc)
             # --- seller performance / level snapshot ---
-            perf = await client.get_seller_level()
-            await upsert_seller_performance(db_path, perf)
-            counts["performance"] = 1
-            await set_cache_meta(db_path, "performance", 1, "live" if not client.mock_mode else "mock")
-            await _stagger()
+            try:
+                perf = await client.get_seller_level()
+                await upsert_seller_performance(db_path, perf)
+                counts["performance"] = 1
+                await set_cache_meta(db_path, "performance", 1, "live" if not client.mock_mode else "mock")
+                await _stagger()
 
+            except Exception as exc:
+                logger.warning("refresh_all: performance fetch failed, keeping cached data: %s", exc)
             # --- promotions (lightening deals) ---
             try:
                 promos = await client.get_promotions()
@@ -257,27 +290,33 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
             await _stagger()
 
             # --- returns: no API route (404) — cache the known-empty state ---
-            before = {r["return_id"]: r.get("status") for r in await list_returns_cache(db_path)}
-            returns = await client.get_returns()
-            await upsert_returns_cache(db_path, returns)
-            counts["returns"] = len(returns)
-            note = "Digikala Open API has no returns route (404); empty is the known state, see panel" if not client.mock_mode else ""
-            await set_cache_meta(db_path, "returns", len(returns), "live" if not client.mock_mode else "mock", note=note)
-            if notify and notifier and returns:
-                for r in returns:
-                    if before.get(r["return_id"]) is None:
-                        await _notify_admins(notifier, f"↩️ مرجوعی جدید: {r['product_title']} — {r['status']}")
-                    elif before.get(r["return_id"]) != r.get("status"):
-                        await _notify_admins(notifier, f"↩️ تغییر وضعیت مرجوعی {r['return_id']}: {r['status']}")
-            await _stagger()
+            try:
+                before = {r["return_id"]: r.get("status") for r in await list_returns_cache(db_path)}
+                returns = await client.get_returns()
+                await upsert_returns_cache(db_path, returns)
+                counts["returns"] = len(returns)
+                note = "Digikala Open API has no returns route (404); empty is the known state, see panel" if not client.mock_mode else ""
+                await set_cache_meta(db_path, "returns", len(returns), "live" if not client.mock_mode else "mock", note=note)
+                if notify and notifier and returns:
+                    for r in returns:
+                        if before.get(r["return_id"]) is None:
+                            await _notify_admins(notifier, f"↩️ مرجوعی جدید: {r['product_title']} — {r['status']}")
+                        elif before.get(r["return_id"]) != r.get("status"):
+                            await _notify_admins(notifier, f"↩️ تغییر وضعیت مرجوعی {r['return_id']}: {r['status']}")
+                await _stagger()
 
+            except Exception as exc:
+                logger.warning("refresh_all: returns fetch failed, keeping cached data: %s", exc)
             # --- search ads: no API route (404) — cache the known-empty state ---
-            ads = await client.get_search_ads()
-            await upsert_search_ads_cache(db_path, ads)
-            counts["search_ads"] = len(ads)
-            note_ads = "Digikala Open API has no search-ads route (404); empty is the known state" if not client.mock_mode else ""
-            await set_cache_meta(db_path, "search_ads", len(ads), "live" if not client.mock_mode else "mock", note=note_ads)
+            try:
+                ads = await client.get_search_ads()
+                await upsert_search_ads_cache(db_path, ads)
+                counts["search_ads"] = len(ads)
+                note_ads = "Digikala Open API has no search-ads route (404); empty is the known state" if not client.mock_mode else ""
+                await set_cache_meta(db_path, "search_ads", len(ads), "live" if not client.mock_mode else "mock", note=note_ads)
 
+            except Exception as exc:
+                logger.warning("refresh_all: search_ads fetch failed, keeping cached data: %s", exc)
             logger.info("refresh_all done: %s", counts)
             return counts
         except Exception as exc:

@@ -2,24 +2,23 @@
 from . import (
     analytics,
     buyer_questions,
-    discount,
     feature_request,
+    format,
     goal,
-    level,
+    logincode,
     menu,
     orders,
-    price,
     qa,
     refresh,
     reorder,
-    returns,
     settlement,
+    suggest,
     text_menu,
-    version,
+    voice,
 )
 
 __all__ = [
-    "analytics", "buyer_questions", "discount", "feature_request", "goal",
-    "level", "menu", "orders", "price", "qa", "refresh", "reorder",
-    "returns", "settlement", "text_menu", "version",
+    "analytics", "buyer_questions", "feature_request", "format", "goal",
+    "logincode", "menu", "orders", "qa", "refresh", "reorder", "settlement",
+    "suggest", "text_menu", "voice",
 ]

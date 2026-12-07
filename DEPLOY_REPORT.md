@@ -308,3 +308,52 @@ history built from order history + open orders.
 - No live order, price, product or panel data was changed in this
   release; read/architecture change only. No test message was sent
   except the v1.0.0 announcement above.
+
+## v1.1.0 — 2026-12-07 ~16:55 Tehran (login-code watcher + feature review)
+
+- Smoke: `SMOKE OK: handlers=26 mock_mode=True`, DB-first refresh
+  counts unchanged, plus `SMOKE OK (login-code watcher): dry-run +
+  alert + dedup`.
+- Service restarted with the watcher code; scheduler now has 6 jobs
+  (`data_refresh` 15 min, `login_code_watch` 2 min, shipping
+  reminders, settlements, weekly report, daily goal check). Verified
+  after restart: `active (running)`, `live_digikala=True`, Telegram
+  8449990464 + Bale 2124372822 polling, no errors in the current
+  process journal.
+- **Login-code watcher** (`login_code_watcher.py`, job
+  `login_code_watch`): polls Gmail every 2 min for new Digikala
+  seller-center code emails and alerts the bound admin chats
+  (sender + time). Dry-run tested against the real mailbox
+  (`--dry-run --since-days 30` found the 2026-11-16 code email,
+  "WOULD ALERT", nothing sent, no state changed, no body read).
+  Deduplication by Gmail message id in `data/login_code_seen.json`.
+- **Known limitation:** the Gmail connector redacts the code digits
+  to a `[credential:<uuid>]` placeholder in every output path
+  (triage snippet, raw body, saved Markdown file — all verified on
+  the 2026-11-16 email), so the bot can alert on arrival but cannot
+  forward the digits. The watcher never reads a body and never
+  stores/logs a code. Unblock: a Gmail read path that returns the raw
+  code (not available from this machine today).
+- **Feature review:** `FEATURE_REVIEW.md` (report only, nothing
+  implemented). Suggested order: live price-change test on one
+  variant, seller level via the unused `growth_coach` scope, Basalam
+  stock sync for `/reorder`, search-ads/returns route discovery,
+  token-refresh + recovery proof, voice transcription (needs a user
+  decision on local model vs cloud key), discount codes / tickets /
+  question answering only after their routes are found.
+- Version bumped per the rule (feature +0.1): `VERSION` = 1.1.0,
+  CHANGELOG entry added, snapshot at `releases/v1.1.0/`, rollback
+  dry-run tested. No second announcement was sent (the only allowed
+  message was the v1.0.0 announcement).
+- No live order, price, product or panel data was changed.
+
+## v1.1.0 — استقرار نهایی، ۲۰۲۶-۱۲-۰۷ ~۱۷:۴۷ تهران (رفع پررنگ بله + اعتبارسنجی پیش از شروع + بازیابی پس از تعویض ماشین)
+
+- **رفع باگ پررنگ بله (گزارش کاربر ۱۷:۳۲):** متن‌های `<b>…</b>` در بله به‌صورت خام دیده می‌شدند. علت ریشه‌ای، تأییدشده از مستندات رسمی بله (docs.bale.ai، بخش sendMessage): بله پارامتر `parse_mode` ندارد — همه متن پیام‌ها Markdown است، پررنگ `*متن*`، ایتالیک `_متن_`، لینک `[متن](url)`. همچنین `DualNotifier.send_telegram`/`send_bale` هیچ `parse_mode` نمی‌فرستادند، پس اعلان‌ها در هر دو پلتفرم خام دیده می‌شدند. راه‌حل: `bale_bot.BaleBot` (زیرکلاس `telegram.Bot`) در همه ارسال/ویرایش، HTML ربات را با `utils.to_bale_markdown` به Markdown بله تبدیل می‌کند و `parse_mode` را حذف می‌کند؛ `notifier.send_telegram` حالا `parse_mode="HTML"` می‌فرستد و `send_bale` متن تبدیل‌شده بدون `parse_mode`. تلگرام بدون تغییر (HTML). `assert_no_html_leak` تضمین می‌کند هیچ تگی به بله نرسد. در همین اعتبارسنجی یک باگ دیگر هم پیدا و رفع شد: شماره پیش‌نویس‌ها با رقم لاتین نوشته می‌شد (`پیش‌نویس 1`) — حالا با `fa_num` رقم فارسی است.
+- **اعتبارسنجی پیش از شروع (درخواست کاربر ۱۷:۳۲–۱۷:۳۳):** `smoke_test.py` ماتریس کامل دارد (همه هندلرها/دستورها، رندر هر دو پلتفرم، حذف‌شده‌ها، اثبات DB-first با خراب کردن کلاینت زنده، زمان‌بندی، توکن‌ها) و `preflight.py` همان تست‌ها را به‌صورت زنده، پیش از هر استارت سرویس، از طریق `ExecStartPre` در `sangstonebot.service` اجرا می‌کند — هر تستی خطا بدهد استارت متوقف می‌شود. چک‌های preflight (۸ مورد): ایمپورت‌ها؛ قالب‌بندی تلگرام+بله؛ شمسی ۲۰۲۶-۱۲-۰۷ = ۱۶ آذر ۱۴۰۵؛ فایل توکن‌های دیجی‌کالا (توکن تمدید معتبر تا ۱۴۰۶-۰۹-۱۱)؛ `getMe` تلگرام (۸۴۴۹۹۹۰۴۶۴) و بله (۲۱۲۴۳۷۲۸۲۲)؛ خوانایی دیتابیس (۱۴ ردیف `cache_meta`)؛ ساخت هر دو Application (هر کدام ۲۰ هندلر، اپ بله `BaleBot` است، بدون دستورهای حذف‌شده)؛ جاب‌های زمان‌بندی (۵ جاب، `data_refresh` هر ۱۵ دقیقه، بدون `login_code_watch`). نتیجه زنده در استارت نهایی: ۸/۸ PASS (در journal: `PREFLIGHT: 8/8 checks passed`، `ExecStartPre ... status=0/SUCCESS`).
+- **پایداری (refresh isolation + retry روی ۵۰۲):** `cache.refresh_all` حالا هر دیتاست را جدا می‌گیرد؛ خطای یک دیتاست فقط هشدار می‌دهد و داده کش را نگه می‌دارد. `_get` علاوه بر retry روی timeout، روی ۵۰۲/۵۰۳/۵۰۴ موقت هم یک بار retry می‌کند.
+- **تعویض ماشین در میانه انتشار (~۱۷:۳۹):** ماشین جایگزین شد؛ واحد `/etc/systemd/system/sangstonebot.service` از بین رفته بود (همان‌طور که مستند شده بود)، ولی `~/workspace/sangstonebot/` کامل سالم ماند (کد، `data/sangstone.db`، `secrets/`، `.venv`). بازیابی با همان دستورهای README انجام شد (`cp` واحد به `/etc`، `daemon-reload`، `enable`، `start`). این اولین اثبات عملی بازیابی پس از تعویض ماشین است.
+- **استقرار نهایی:** سرویس `active (running)`، PID 4322، شروع ۱۴:۱۷:۵۴ UTC (۱۷:۴۷:۵۴ تهران)، `live_digikala=True`، تلگرام ۸۴۴۹۹۹۰۴۶۴ و بله ۲۱۲۴۳۷۲۸۲۲ در حال polling، ۵ جاب زمان‌بندی، بدون خطا در journal فرایند جاری (فقط هشدارهای timeout/read مربوط به کندی API دیجی‌کالا).
+- **داده‌کشی کامل پس از استارت (refresh_all در ۱۴:۲۵:۲۶ UTC / ۱۷:۵۵:۲۶ تهران، ۸ دقیقه طول کشید — API دیجی‌کالا بسیار کند بود):** تازه شد — محصولات ۲۶، محصولات فروشنده ۱۳۵۰، سوال‌ها ۴، بسته‌ها ۴، محموله‌ها ۰، پروموشن‌ها ۲۵ تایم‌اسلات، مرجوعی ۰ (بدون مسیر API)، تبلیغات جستجو ۰ (بدون مسیر API). این دور نتوانست بگیرد و کش ۱۶:۴۶ را نگه داشت — سفارش‌ها ۱۵ (۲ باز / ۱۴ تاریخچه؛ `/orders/history` دو بار timeout ۴۵ ثانیه‌ای)، تسویه‌ها ۱ (`/invoices` دو بار timeout)، عملکرد ۱، تاریخچه فروش ۳۰ ردیف (وابسته به سفارش‌ها). `refresh_all done` ثبت شد؛ `data_refresh` هر ۱۵ دقیقه به‌صورت خودکار دوباره تلاش می‌کند. هیچ داده زنده‌ای تغییر نکرد.
+- **اعلان نسخه ۱٫۱٫۰:** دو پیام جداگانه از خود ربات به هر دو چت ادمین متصل (تلگرام ۲۰۳۱۰۵۹۵۱۱، بله ۲۱۲۸۷۹۱۰۲۱) فرستاده شد — (۱) یادداشت انتشار، (۲) راهنمای استفاده. متن پیام اول درباره رونویسی صوتی و کد ورود صادقانه نوشته شد: رونویسی صوتی هنوز در دسترس نیست (Muse نمی‌تواند فایل صوتی را بشنود؛ سرویس رونویسی ابری لازم است) و کد ورود فقط به‌صورت هشدار فرستنده+زمان است، نه خود ارقام کد (ارقام توسط اتصال Gmail سانسور می‌شوند).
+- نسخه‌بندی: `VERSION` = 1.1.0، ورودی CHANGELOG، اسنپ‌شات `releases/v1.1.0/` (بعد از آخرین تغییر همگام‌سازی شد)، `rollback.sh 1.1.0 --dry-run` موفق.

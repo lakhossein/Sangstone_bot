@@ -1,7 +1,195 @@
-"""Small Persian formatting helpers shared by handlers."""
+"""Small Persian formatting helpers shared by handlers.
+
+Shamsi (Jalali) dates — v1.1.0 (user decision 2026-12-07 17:09):
+EVERY date the user sees in Telegram/Bale is Shamsi, with Persian
+month names and Persian digits (e.g. ۱۶ آذر ۱۴۰۵), times in Tehran
+24h. Internal storage and the Digikala API stay ISO Gregorian.
+Uses jdatetime when available, with a tested pure-Python
+Gregorian→Jalali fallback (same algorithm as jalaali-js) so the bot
+never breaks if the package is missing.
+"""
 from __future__ import annotations
 
+from datetime import date as _date, datetime as _datetime, timezone as _timezone
+from zoneinfo import ZoneInfo
+
 FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+TEHRAN_TZ = ZoneInfo("Asia/Tehran")
+
+FA_MONTHS = [
+    "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+    "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
+]
+
+try:  # jdatetime is the primary converter (requirements.txt).
+    import jdatetime as _jdatetime
+except Exception:  # pragma: no cover - fallback path
+    _jdatetime = None
+
+
+def fa_digits(text: str) -> str:
+    """Convert Latin digits in a string to Persian digits."""
+    return str(text).translate(FA_DIGITS)
+
+
+def _gregorian_to_jalali_pure(y: int, m: int, d: int) -> tuple[int, int, int]:
+    """Pure-Python Gregorian→Jalali (jalaali-js algorithm)."""
+    g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+    gy = y - 1600
+    gm = m - 1
+    gd = d - 1
+    g_day_no = 365 * gy + (gy + 3) // 4 - (gy + 99) // 100 + (gy + 399) // 400
+    g_day_no += g_d_m[gm]  # g_d_m is cumulative, not per-month
+    if gm > 1 and ((gy % 4 == 0 and gy % 100 != 0) or (gy % 400 == 0)):
+        g_day_no += 1
+    g_day_no += gd
+    j_day_no = g_day_no - 79
+    j_np = j_day_no // 12053
+    j_day_no %= 12053
+    jy = 979 + 33 * j_np + 4 * (j_day_no // 1461)
+    j_day_no %= 1461
+    if j_day_no >= 366:
+        jy += (j_day_no - 1) // 365
+        j_day_no = (j_day_no - 1) % 365
+    j_months = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29]
+    jm = 0
+    while jm < 11 and j_day_no >= j_months[jm]:
+        j_day_no -= j_months[jm]
+        jm += 1
+    return jy, jm + 1, j_day_no + 1
+
+
+def gregorian_to_jalali(y: int, m: int, d: int) -> tuple[int, int, int]:
+    """(year, month, day) Gregorian → (year, month, day) Jalali."""
+    if _jdatetime is not None:
+        jd = _jdatetime.date.fromgregorian(day=d, month=m, year=y)
+        return jd.year, jd.month, jd.day
+    return _gregorian_to_jalali_pure(y, m, d)
+
+
+def parse_gregorian(value) -> _datetime | None:
+    """Parse a date/datetime/ISO string into a datetime (Tehran tz
+    if naive). Returns None when the value cannot be parsed."""
+    if value is None:
+        return None
+    if isinstance(value, _datetime):
+        dt = value
+    elif isinstance(value, _date):
+        dt = _datetime(value.year, value.month, value.day)
+    else:
+        text = str(value).strip()
+        if not text:
+            return None
+        try:
+            dt = _datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
+                try:
+                    dt = _datetime.strptime(text, fmt)
+                    break
+                except ValueError:
+                    continue
+            else:
+                return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=TEHRAN_TZ)
+    return dt.astimezone(TEHRAN_TZ)
+
+
+def to_jalali(value) -> tuple[int, int, int] | None:
+    """Gregorian date/datetime/ISO string → (jy, jm, jd) or None."""
+    dt = parse_gregorian(value)
+    if dt is None:
+        return None
+    return gregorian_to_jalali(dt.year, dt.month, dt.day)
+
+
+def fmt_jalali(value, with_time: bool = False) -> str:
+    """«۱۶ آذر ۱۴۰۵» (or «۱۶ آذر ۱۴۰۵، ساعت ۱۷:۰۹» with_time=True).
+    Unparseable input is returned unchanged (never crashes a reply)."""
+    dt = parse_gregorian(value)
+    if dt is None:
+        return str(value) if value is not None else "—"
+    jy, jm, jd = gregorian_to_jalali(dt.year, dt.month, dt.day)
+    out = f"{fa_digits(jd)} {FA_MONTHS[jm - 1]} {fa_digits(jy)}"
+    if with_time:
+        out += f"، ساعت {fa_digits(dt.strftime('%H:%M'))}"
+    return out
+
+
+def fmt_jalali_dt(value) -> str:
+    """Date + time, e.g. «۱۶ آذر ۱۴۰۵، ساعت ۱۷:۰۹»."""
+    return fmt_jalali(value, with_time=True)
+
+
+def fmt_jalali_short(value) -> str:
+    """Short date, e.g. «۱۶ آذر» (chart labels, ranges)."""
+    dt = parse_gregorian(value)
+    if dt is None:
+        return str(value) if value is not None else "—"
+    jy, jm, jd = gregorian_to_jalali(dt.year, dt.month, dt.day)
+    return f"{fa_digits(jd)} {FA_MONTHS[jm - 1]}"
+
+
+def fmt_jalali_month(month_key: str) -> str:
+    """Internal «YYYY-MM» month key → «آذر ۱۴۰۵»."""
+    try:
+        y, m = str(month_key).split("-")[:2]
+        jy, jm, _ = gregorian_to_jalali(int(y), int(m), 1)
+        return f"{FA_MONTHS[jm - 1]} {fa_digits(jy)}"
+    except Exception:
+        return str(month_key)
+
+
+def month_key_today() -> str:
+    """Internal Gregorian «YYYY-MM» key for the current Tehran month
+    (storage only — never shown to the user)."""
+    now = _datetime.now(TEHRAN_TZ)
+    return f"{now.year:04d}-{now.month:02d}"
+
+
+def tehran_now_jalali() -> str:
+    """Current Tehran date + time in Shamsi, e.g. «۱۶ آذر ۱۴۰۵، ساعت ۱۷:۰۹»."""
+    return fmt_jalali_dt(_datetime.now(TEHRAN_TZ))
+
+
+# --- Bale rendering ---------------------------------------------------
+# Official Bale docs (docs.bale.ai, sendMessage → قالب‌بندی متن):
+# "متن تمامی پیام‌های ارسالی در بله به شکل Markdown قالب‌بندی می‌شوند."
+# Bale has NO parse_mode parameter — it always renders Markdown:
+# bold is *text* (with a space before the first * and after the second),
+# italic is _text_, links are [text](url). HTML tags are shown LITERALLY
+# (the bug reported 2026-12-07: «<b>📦 سفارش‌ها:</b>» on Bale), so every
+# HTML message must be converted before it is sent to Bale. There is no
+# documented pre-formatted/code-fence block in Bale, so <pre> tables are
+# sent as plain aligned text (no fence, no tags) — readable, no leak.
+import html as _html
+import re as _re
+
+
+def to_bale_markdown(html_text: str) -> str:
+    """Convert the bot's HTML subset (<b>, <i>, <a>, <pre>, entities)
+    to Bale Markdown. Guarantees no HTML tag survives. Order matters:
+    real tags are converted/stripped FIRST, entities are unescaped
+    LAST — so a literal "<" that was entity-encoded in the source
+    (e.g. inside a table cell) survives as literal text instead of
+    being stripped as a tag. <pre> tables become plain aligned text
+    (no documented code-fence block exists in Bale)."""
+    text = str(html_text or "")
+    text = _re.sub(r"<b>(.*?)</b>", r"*\1*", text, flags=_re.DOTALL | _re.IGNORECASE)
+    text = _re.sub(r"<strong>(.*?)</strong>", r"*\1*", text, flags=_re.DOTALL | _re.IGNORECASE)
+    text = _re.sub(r"<i>(.*?)</i>", r"_\1_", text, flags=_re.DOTALL | _re.IGNORECASE)
+    text = _re.sub(r"<em>(.*?)</em>", r"_\1_", text, flags=_re.DOTALL | _re.IGNORECASE)
+    text = _re.sub(r'<a\s+href="([^"]*)">(.*?)</a>', r"[\2](\1)", text, flags=_re.DOTALL | _re.IGNORECASE)
+    text = _re.sub(r"<[^>]+>", "", text)  # any leftover tag is stripped
+    text = _html.unescape(text)
+    return text
+
+
+def assert_no_html_leak(text: str) -> None:
+    """Raise if any HTML tag survives (pre-start validation helper)."""
+    if _re.search(r"</?[a-zA-Z][^>]*>", text):
+        raise AssertionError(f"HTML tag leaked into Bale text: {text[:120]!r}")
 
 
 def fa_num(value) -> str:
