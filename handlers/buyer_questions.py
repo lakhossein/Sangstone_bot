@@ -63,7 +63,7 @@ def _detail_text(q: dict, fresh: str) -> str:
 
 
 def _detail_keyboard(q: dict) -> InlineKeyboardMarkup:
-    rows = [[InlineKeyboardButton(f"انتخاب پیش‌نویس {fa_num(i + 1)}", callback_data=f"draft:{q['question_id']}:{i}")]
+    rows = [[InlineKeyboardButton(f"✍️ پیش‌نویس {fa_num(i + 1)}", callback_data=f"draft:{q['question_id']}:{i}")]
             for i in range(3)]
     rows.append([InlineKeyboardButton("📋 فهرست سوال‌ها", callback_data="q:list")])
     rows.append(home_row())
@@ -83,15 +83,19 @@ def _list_text(rows: list[dict], page: int, total_pages: int, fresh: str) -> str
 
 
 def _list_keyboard(rows: list[dict], page: int, has_next: bool) -> InlineKeyboardMarkup:
+    # v1.1.2 (audit P2-12): list buttons now show answered/unanswered
+    # status (❓/✅) so two questions on one product are distinguishable.
     kb = [[InlineKeyboardButton(
-        f"{(q.get('product_title') or '—')[:22]} — {(q.get('question') or '')[:20]}…",
+        f"{'❓' if q.get('status') == 'unanswered' else '✅'} "
+        f"{(q.get('product_title') or '—')[:20]} — {(q.get('question') or '')[:18]}…",
         callback_data=f"q:{q['question_id']}",
     )] for q in rows]
     nav = []
     if page > 0:
-        nav.append(InlineKeyboardButton("◀️ قبلی", callback_data=f"q:page:{page - 1}"))
+        # RTL arrows (v1.1.2): back points right, forward points left.
+        nav.append(InlineKeyboardButton("قبلی ▶", callback_data=f"q:page:{page - 1}"))
     if has_next:
-        nav.append(InlineKeyboardButton("بعدی ▶️", callback_data=f"q:page:{page + 1}"))
+        nav.append(InlineKeyboardButton("◀ بعدی", callback_data=f"q:page:{page + 1}"))
     if nav:
         kb.append(nav)
     kb.append(home_row())
@@ -136,7 +140,12 @@ async def question_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         _, qid, idx = data.split(":")
         q = await get_question_cache(settings.database_path, qid)
         if not q:
-            await query.edit_message_text("این سوال پیدا نشد.")
+            await query.edit_message_text(
+                "این سوال پیدا نشد.",
+                reply_markup=InlineKeyboardMarkup([
+                    [InlineKeyboardButton("📋 فهرست سوال‌ها", callback_data="q:list")],
+                    home_row(),
+                ]))
             return
         # H3 fix: send the chosen draft as a SEPARATE message (so the
         # seller can copy it) and leave the detail message — with all
@@ -146,12 +155,17 @@ async def question_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
             f"✅ پیش‌نویس {fa_num(int(idx) + 1)} انتخاب شد — متن آن:\n\n{escape(chosen)}\n\n<i>{escape(ANSWER_GUIDANCE)}</i>",
             parse_mode="HTML",
         )
-        await query.answer(f"پیش‌نویس {fa_num(int(idx) + 1)} انتخاب شد")
+        await query.answer(f"پیش‌نویس {fa_num(int(idx) + 1)} انتخاب شد — متن آن در پیام جداگانه آمد")
         return
     qid = data.split(":", 1)[1]
     q = await get_question_cache(settings.database_path, qid)
     if not q:
-        await query.edit_message_text("این سوال پیدا نشد.")
+        await query.edit_message_text(
+            "این سوال پیدا نشد.",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("📋 فهرست سوال‌ها", callback_data="q:list")],
+                home_row(),
+            ]))
         return
     remember_view(context, "question_detail", 0, qid)
     fresh = await _fresh()

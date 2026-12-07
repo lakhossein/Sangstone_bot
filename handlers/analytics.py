@@ -57,12 +57,42 @@ STOCK_LOW_THRESHOLD = 3  # L5: threshold now labelled in the text
 def _keyboard(page: int) -> InlineKeyboardMarkup:
     nav = []
     if page > 1:
-        nav.append(InlineKeyboardButton("◀️ قبلی", callback_data=f"analytics:{page-1}"))
+        # RTL arrows (v1.1.2): back points right, forward points left.
+        nav.append(InlineKeyboardButton("قبلی ▶", callback_data=f"analytics:{page-1}"))
     if page < N_PAGES:
-        nav.append(InlineKeyboardButton("بعدی ▶️", callback_data=f"analytics:{page+1}"))
+        nav.append(InlineKeyboardButton("◀ بعدی", callback_data=f"analytics:{page+1}"))
     rows = [nav] if nav else []
+    # v1.1.2 (audit P1-7, Design E jump): 9 taps to reach p.10 becomes
+    # 1+1 — the jump list shows all 10 pages, 5 per page.
+    rows.append([InlineKeyboardButton("📋 فهرست تحلیل‌ها", callback_data="analytics:list")])
+    if page == N_PAGES:
+        rows.append([InlineKeyboardButton("🎯 هدف فروش", callback_data="more:goal")])
     rows.append(home_row())
     return InlineKeyboardMarkup(rows)
+
+
+def _list_keyboard(page: int) -> InlineKeyboardMarkup:
+    """Jump list: all 10 analysis pages, 5 per page, single column."""
+    total = 2
+    page = max(1, min(total, page))
+    start = (page - 1) * 5
+    rows = [[InlineKeyboardButton(ANALYSIS_TITLES[i], callback_data=f"analytics:{i + 1}")]
+            for i in range(start, min(start + 5, N_PAGES))]
+    nav = []
+    if page > 1:
+        nav.append(InlineKeyboardButton("قبلی ▶", callback_data=f"analytics:list:{page - 1}"))
+    if page < total:
+        nav.append(InlineKeyboardButton("◀ بعدی", callback_data=f"analytics:list:{page + 1}"))
+    if nav:
+        rows.append(nav)
+    rows.append(home_row())
+    return InlineKeyboardMarkup(rows)
+
+
+def _list_text(page: int) -> str:
+    return card("📊", "فهرست تحلیل‌ها",
+                lines=[page_text(page, 2)],
+                crumb=breadcrumb("home", "تحلیل‌ها"))
 
 
 async def _fresh(dataset: str = "sales_history") -> str:
@@ -173,6 +203,12 @@ async def analytics_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 async def analytics_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     await query.answer()
+    data = query.data or ""
+    if data.startswith("analytics:list"):
+        parts = data.split(":")
+        page = int(parts[2]) if len(parts) > 2 else 1
+        await _edit_text_or_caption(query, _list_text(page), _list_keyboard(page))
+        return
     page = int((query.data or "analytics:1").split(":")[1])
     page = max(1, min(N_PAGES, page))
     remember_view(context, "analytics", page)
@@ -186,4 +222,18 @@ async def analytics_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
             pass
         await query.message.reply_photo(photo=chart, caption=text, reply_markup=_keyboard(page), parse_mode="HTML")
     else:
-        await query.edit_message_text(text, reply_markup=_keyboard(page), parse_mode="HTML")
+        # v1.1.2 (audit P0-2): the current message may be a chart PHOTO
+        # (pp. 2, 5) — edit_message_text on it fails; edit the caption.
+        await _edit_text_or_caption(query, text, _keyboard(page))
+
+
+async def _edit_text_or_caption(query, text: str, markup) -> None:
+    """Edit a message that may be text or a chart photo (v1.1.2 P0-2)."""
+    msg = query.message
+    if getattr(msg, "photo", None):
+        try:
+            await query.edit_message_caption(caption=text, reply_markup=markup, parse_mode="HTML")
+            return
+        except Exception:
+            pass
+    await query.edit_message_text(text, reply_markup=markup, parse_mode="HTML")

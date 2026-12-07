@@ -31,7 +31,7 @@ from telegram import InlineKeyboardButton
 from utils import fmt_jalali, fmt_jalali_dt, fmt_jalali_month, fmt_jalali_short
 
 __all__ = [
-    "title", "home_row", "back_row", "fmt_table",
+    "title", "home_row", "back_row", "footer_rows", "fmt_table",
     "fmt_jalali", "fmt_jalali_dt", "fmt_jalali_month", "fmt_jalali_short",
     "kv", "card", "empty_state", "page_text", "breadcrumb",
     "remember_view", "last_view", "PAGE_SIZE",
@@ -44,13 +44,35 @@ def title(emoji: str, text: str) -> str:
     return f"<b>{emoji} {escape(text)}</b>"
 
 
+# --- Button design B (v1.1.2 winner, see UI_BUTTON_DESIGNS.md) ---
+# One primary per screen (position, not colour — neither platform lets
+# a bot colour buttons); footer is always [▶ بازگشت][🔄 تازه‌کردن]
+# + [🏠 منوی اصلی] full-width. «بازگشت» = one level up, «منوی اصلی»
+# = home — never two words for one destination. Labels follow the
+# glossary: «تازه‌کردن» (was «به‌روزرسانی»), masdar + object,
+# ≤ 2 words, ≤ 24 chars, one leading emoji max, one emoji = one
+# meaning. Pagination arrows are RTL: «قبلی ▶» / «◀ بعدی».
+
 def home_row() -> list[InlineKeyboardButton]:
-    return [InlineKeyboardButton("🔄 به‌روزرسانی", callback_data="refresh:now"),
+    return [InlineKeyboardButton("🔄 تازه‌کردن", callback_data="refresh:now"),
             InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]
 
 
-def back_row() -> list[InlineKeyboardButton]:
-    return [InlineKeyboardButton("🔙 بازگشت", callback_data="more:home")]
+def back_row(back_cb: str, label: str = "▶ بازگشت") -> list[InlineKeyboardButton]:
+    """Back one level up (v1.1.2: was dead code returning more:home)."""
+    return [InlineKeyboardButton(label, callback_data=back_cb)]
+
+
+def footer_rows(back_cb: str | None = None) -> list[list[InlineKeyboardButton]]:
+    """Standard Design-B footer for detail screens. back_cb is the
+    callback that goes one level up (e.g. 'orders:page:0', 'q:list',
+    'analytics:list'); top-level screens (no parent) use home_row()."""
+    refresh_btn = InlineKeyboardButton("🔄 تازه‌کردن", callback_data="refresh:now")
+    home_btn = InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")
+    if back_cb:
+        return [[InlineKeyboardButton("▶ بازگشت", callback_data=back_cb), refresh_btn],
+                [home_btn]]
+    return [[refresh_btn, home_btn]]
 
 
 def kv(label: str, value: str) -> str:

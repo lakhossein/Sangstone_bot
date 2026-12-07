@@ -87,10 +87,12 @@ def register_handlers(app: Application) -> None:
     app.add_handler(feature_request.feature_conversation())
     app.add_handler(CallbackQueryHandler(menu.more_callback, pattern=r"^more:"))
     app.add_handler(CallbackQueryHandler(refresh.refresh_callback, pattern=r"^refresh:"))
+    app.add_handler(CallbackQueryHandler(logincode.logincode_callback, pattern=r"^logincode:"))
+    app.add_handler(CallbackQueryHandler(feature_request.feature_cancel_callback, pattern=r"^feature:cancel$"))
     app.add_handler(CallbackQueryHandler(buyer_questions.question_callback, pattern=r"^(q|draft):"))
     app.add_handler(CallbackQueryHandler(analytics.analytics_callback, pattern=r"^analytics:"))
     app.add_handler(CallbackQueryHandler(qa.qa_callback, pattern=r"^qa:"))
-    app.add_handler(CallbackQueryHandler(lambda u, c: u.callback_query.answer(), pattern=r"^noop$"))
+    # v1.1.2: the dead noop handler is gone (no button emits noop).
     # Voice: downloaded and queued for Muse transcription (handlers/voice.py).
     app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, voice.voice_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_menu.text_menu_handler))

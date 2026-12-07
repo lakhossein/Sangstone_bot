@@ -30,7 +30,7 @@ async def reorder_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     kb = InlineKeyboardMarkup([home_row()])
     if not products:
         await update.message.reply_text(
-            empty_state("🛒", "سفارش مجدد", "هنوز کالایی در دیتابیس نیست — دکمه به‌روزرسانی را بزن.", fresh),
+            empty_state("🛒", "سفارش مجدد", "هنوز کالایی در دیتابیس نیست — دکمه تازه‌کردن را بزن.", fresh),
             reply_markup=kb, parse_mode="HTML")
         return
     basalam = BasalamClient(mock_mode=settings.mock_mode, api_key=settings.basalam_api_key)

@@ -7,6 +7,54 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.1.2 — 2026-12-07 (Button UX patch, Design B)
+
+- **Design process (user-confirmed 4 steps, same as v1.1.1):** 4 subagents
+  reviewed button designs (Telegram best practice, Bale API, current-bot
+  button audit, Persian accessibility/aesthetics); 5 designs shortlisted
+  (A compact 2-per-row, B grouped task cards with one primary, C minimal
+  one-primary + secondary, D icon-first single-column, E paginated + jump);
+  mock renders scored them per feature per platform (B 4.8, E 4.2, D 4.0,
+  A 3.8, C 3.4); winner **B — Grouped task cards, one primary action**,
+  borrowing E's analytics jump list, D's single-column item rows, C's
+  minimal single-card screens and A's 2-per-row pairing. Full record:
+  `UI_BUTTON_DESIGNS.md`.
+- **New button look:** one primary action per screen (full-width row 1),
+  secondaries paired below, standard footer [▶ بازگشت][🔄 تازه‌کردن] +
+  [🏠 منوی اصلی] full-width; Back on every screen; shared
+  `footer_rows()` / `home_inline_keyboard()` helpers; item rows
+  single-column (orders, questions).
+- **Label glossary (one verb per action):** «تازه‌کردن» replaces
+  «به‌روزرسانی» everywhere; «🎯 هدف فروش» (was bare «هدف»);
+  «📝 درخواست فیچر» (💡 now belongs to suggest only);
+  «📖 راهنما» (❓ now belongs to questions only);
+  «💰 تسویه بعدی» / «🛒 سفارش مجدد» (question-form labels dropped);
+  «✍️ پیش‌نویس ۱/۲/۳»; pagination arrows swapped for RTL
+  («قبلی ▶» / «◀ بعدی»); main menu and «➕ بیشتر» p.1 now share one order.
+- **Fixed button bugs:** inline «🏠 منوی اصلی» now edits in place with an
+  INLINE home keyboard (P0 — the old code passed a ReplyKeyboardMarkup
+  to edit_message_text and Telegram rejected the edit); chart→text
+  navigation edits the caption on photo messages (P0); «➕ بیشتر» stub
+  deleted after the section opens (alerts are never deleted);
+  error edits keep a Home button; feature prompt has a «❌ لغو» button;
+  analytics jump list («📋 فهرست تحلیل‌ها», p.10 in 1+1 taps, not 1+9)
+  + goal button on p.10; logincode retry button («🔄 بررسی دوباره»);
+  refresh completion has Home; question-list buttons show ❓/✅ status;
+  draft tap answers a toast naming the separate message; keyboards
+  added to /goal invalid amount, /order no-arg/not-found, QA reorder
+  answer, refresh rate-limited reply, voice error paths; scheduler
+  alerts carry action buttons (shipping → دیدن سفارش, settlement →
+  تسویه‌ها, weekly → تحلیل‌ها, goal → هدف فروش); dead `noop` handler
+  and dead `🔙 بازگشت` branch removed.
+- **Response-time baseline (user KPI 2026-12-07 19:31: replies < 500 ms):**
+  smoke test now times every DB-first handler in mock mode — 2–5 ms
+  each on this run. The performance/refactor patch follows v1.1.2 and
+  gates releases on this KPI.
+- **No behaviour change:** no removed feature re-added, no business
+  logic / Digikala behaviour changed, voice transcription untouched
+  (ON HOLD), login-code check stays on-demand only, Shamsi display
+  everywhere, DB-first replies unchanged, Design B cards unchanged.
+
 ## v1.1.1 — 2026-12-07 (UI/UX patch, Design B)
 
 - **Design process (user-confirmed 4 steps):** 4 subagents reviewed designs

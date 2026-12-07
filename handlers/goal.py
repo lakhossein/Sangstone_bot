@@ -48,7 +48,10 @@ async def goal_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if args:
         target = parse_price(" ".join(args))
         if target is None:
-            await update.message.reply_text("هدف معتبر نیست؛ مثلاً: /goal 50000000")
+            # v1.1.2 (audit P2-14): invalid-amount reply now has buttons.
+            await update.message.reply_text(
+                "هدف معتبر نیست؛ مثلاً: /goal 50000000",
+                reply_markup=InlineKeyboardMarkup([home_row()]))
             return
         await set_goal(settings.database_path, user_id, month, target)
         remember_view(context, "goal", 0)

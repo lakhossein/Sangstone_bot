@@ -58,16 +58,23 @@ def _status_fa(status: str | None) -> str:
 logger = logging.getLogger(__name__)
 
 
-async def _notify_admins(notifier: DualNotifier, text: str) -> None:
+async def _notify_admins(notifier: DualNotifier, text: str, reply_markup=None) -> None:
     users = await list_users(settings.database_path)
     if not users:
         logger.info("No users registered; scheduled message not sent: %s", text[:60])
         return
     for user in users:
         if user.get("platform") == "bale":
-            await notifier.notify_all(None, user["user_id"], text)
+            await notifier.notify_all(None, user["user_id"], text, reply_markup)
         else:
-            await notifier.notify_all(user["user_id"], None, text)
+            await notifier.notify_all(user["user_id"], None, text, reply_markup)
+
+
+def _alert_keyboard(*buttons) -> "InlineKeyboardMarkup":
+    """One action button per scheduled alert (v1.1.2, audit P2-15)."""
+    from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+    return InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=cb)]
+                                 for label, cb in buttons])
 
 
 async def orders_poll(client: DigikalaClient, notifier: DualNotifier) -> None:
@@ -100,11 +107,15 @@ async def shipping_reminders(client: DigikalaClient, notifier: DualNotifier) -> 
         if 23 <= hours <= 25:
             key = f"ship24:{oid}:{deadline.date().isoformat()}"
             if await notification_sent_once(settings.database_path, "shipping_reminder", key):
-                await _notify_admins(notifier, f"<b>⏰ مهلت ارسال سفارش</b>\nسفارش {order['order_id']} ({order.get('product_title')}) تا ۲۴ ساعت دیگر است.")
+                await _notify_admins(
+                    notifier, f"<b>⏰ مهلت ارسال سفارش</b>\nسفارش {order['order_id']} ({order.get('product_title')}) تا ۲۴ ساعت دیگر است.",
+                    _alert_keyboard(("📦 دیدن سفارش", f"orders:detail:{oid}")))
         elif 5 <= hours <= 7:
             key = f"ship6:{oid}:{deadline.date().isoformat()}"
             if await notification_sent_once(settings.database_path, "shipping_reminder", key):
-                await _notify_admins(notifier, f"<b>⏰ مهلت ارسال سفارش</b>\nسفارش {order['order_id']} ({order.get('product_title')}) تا ۶ ساعت دیگر است.")
+                await _notify_admins(
+                    notifier, f"<b>⏰ مهلت ارسال سفارش</b>\nسفارش {order['order_id']} ({order.get('product_title')}) تا ۶ ساعت دیگر است.",
+                    _alert_keyboard(("📦 دیدن سفارش", f"orders:detail:{oid}")))
 
 
 async def settlements_reminder(client: DigikalaClient, notifier: DualNotifier) -> None:
@@ -117,11 +128,13 @@ async def settlements_reminder(client: DigikalaClient, notifier: DualNotifier) -
         if due == today + timedelta(days=1):
             key = f"settlement:tomorrow:{s.get('settlement_id') or s['due_date']}:{today.isoformat()}"
             if await notification_sent_once(settings.database_path, "settlement_reminder", key):
-                await _notify_admins(notifier, f"<b>💰 تسویه فردا</b>\nمبلغ: {fmt_toman(s['amount'])}")
+                await _notify_admins(notifier, f"<b>💰 تسویه فردا</b>\nمبلغ: {fmt_toman(s['amount'])}",
+                                     _alert_keyboard(("💰 تسویه‌ها", "more:settlement")))
         elif due == today:
             key = f"settlement:today:{s.get('settlement_id') or s['due_date']}:{today.isoformat()}"
             if await notification_sent_once(settings.database_path, "settlement_reminder", key):
-                await _notify_admins(notifier, f"<b>💰 تسویه امروز</b>\nمبلغ: {fmt_toman(s['amount'])}")
+                await _notify_admins(notifier, f"<b>💰 تسویه امروز</b>\nمبلغ: {fmt_toman(s['amount'])}",
+                                     _alert_keyboard(("💰 تسویه‌ها", "more:settlement")))
 
 
 async def weekly_report(client: DigikalaClient, notifier: DualNotifier) -> None:
@@ -143,7 +156,8 @@ async def weekly_report(client: DigikalaClient, notifier: DualNotifier) -> None:
     for h in history:
         lines.append(f"• {fmt_jalali_short(h['day'])}: {fmt_toman(h['amount'])}")
     lines.append("جزئیات کامل: /analytics")
-    await _notify_admins(notifier, "\n".join(lines))
+    await _notify_admins(notifier, "\n".join(lines),
+                         _alert_keyboard(("📊 تحلیل‌ها", "more:analytics")))
 
 
 async def login_code_watch(notifier: DualNotifier) -> None:
@@ -190,9 +204,11 @@ async def daily_goal_check(client: DigikalaClient, notifier: DualNotifier) -> No
         else:
             continue
         if user.get("platform") == "bale":
-            await notifier.notify_all(None, user["user_id"], text)
+            await notifier.notify_all(None, user["user_id"], text,
+                                      _alert_keyboard(("🎯 هدف فروش", "more:goal")))
         else:
-            await notifier.notify_all(user["user_id"], None, text)
+            await notifier.notify_all(user["user_id"], None, text,
+                                      _alert_keyboard(("🎯 هدف فروش", "more:goal")))
 
 
 def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOScheduler:

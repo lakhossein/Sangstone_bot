@@ -26,7 +26,7 @@ from __future__ import annotations
 import re
 from html import escape
 
-from telegram import InlineKeyboardMarkup, Update
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ContextTypes
 
 from handlers.format import fmt_jalali_dt, home_row, title
@@ -56,7 +56,12 @@ async def logincode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     emails = _search_code_emails(since_days=2)
     seen = _load_seen()
     new = [e for e in emails if e["id"] and e["id"] not in seen]
-    kb = InlineKeyboardMarkup([home_row()])
+    # v1.1.2 (audit P1-8): retry button — a «no new code» result used
+    # to cost a full re-navigation (Home → بیشتر → p.3 → logincode).
+    kb = InlineKeyboardMarkup([
+        [InlineKeyboardButton("🔄 بررسی دوباره", callback_data="logincode:retry")],
+        home_row(),
+    ])
     if not new:
         await _deliver(update, sent,
             f"{title('🔐', 'کد ورود دیجی‌کالا')}\nکد جدیدی نرسیده است.", kb)
@@ -69,3 +74,13 @@ async def logincode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         f"فرستنده: {_safe_sender(e['from'])}\n"
         f"زمان: {fmt_jalali_dt(e['date'])}\n\n"
         "کد در ایمیل است؛ لطفاً جیمیل را باز کن و کد را از آنجا بردار.", kb)
+
+
+async def logincode_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """«🔄 بررسی دوباره» — re-run the on-demand check in place."""
+    from types import SimpleNamespace
+    query = update.callback_query
+    await query.answer()
+    shim = SimpleNamespace(message=query.message, effective_user=query.from_user,
+                           callback_query=query, effective_chat=query.message.chat)
+    await logincode_command(shim, context)

@@ -2,7 +2,7 @@
 
 UI v1.1.0: the main menu is a persistent REPLY keyboard — the most-used
 features on the first screen, 2 taps max to any core feature. Every
-submenu ends with «🔄 به‌روزرسانی» / «🏠 منوی اصلی». Replies use the
+submenu ends with «🔄 تازه‌کردن» / «🏠 منوی اصلی». Replies use the
 shared formatting in handlers/format.py (bold titles, tables, freshness
 line). No version information is shown in the bot: version changes
 happen only from the main chat (VERSION file / rollback.sh on this VM).
@@ -43,8 +43,8 @@ GUIDE_TEXT = (
     "🎯 <b>هدف ماهانه</b> — هدف فروش ماه را بگذار و پیشرفت را ببین: /goal\n"
     "💰 <b>تسویه‌ها</b> — تسویه بعدی: /settlement\n"
     "🛒 <b>سفارش مجدد</b> — پیشنهاد شارژ کالا بر اساس فروش و موجودی: /reorder\n"
-    "🔄 <b>به‌روزرسانی</b> — تازه‌کردن داده‌ها از دیجی‌کالا: /refresh\n"
-    "💡 <b>درخواست فیچر</b> — ایده یا قابلیت جدید بخواه: /feature\n"
+    "🔄 <b>تازه‌کردن</b> — تازه‌کردن داده‌ها از دیجی‌کالا: /refresh\n"
+    "📝 <b>درخواست فیچر</b> — ایده یا قابلیت جدید بخواه: /feature\n"
     "📅 <b>گزارش هفتگی</b> — هر شنبه ساعت ۹ صبح به‌صورت خودکار می‌آید\n"
     "🔐 <b>کد ورود دیجی‌کالا</b> — فقط وقتی خودت بخواهی، جیمیل بررسی می‌شود: /logincode"
     # NOTE: no voice-transcription line — transcription is BLOCKED
@@ -59,26 +59,28 @@ WELCOME_TEXT = (
 )
 
 MORE_PAGES: list[list[tuple[str, str]]] = [
-    # page 1
+    # page 1 — same order as the main menu (v1.1.2, audit P2-11):
+    # orders, questions, suggest, analytics, settlement.
     [
         ("📦 سفارش‌ها", "more:orders"),
+        ("❓ سوال‌های مشتری", "more:questions"),
         ("💡 پیشنهاد قیمت", "more:suggest"),
         ("📊 تحلیل‌ها", "more:analytics"),
-        ("❓ سوال‌های مشتری", "more:questions"),
         ("💰 تسویه‌ها", "more:settlement"),
     ],
-    # page 2
+    # page 2 — 📝 for feature (v1.1.2: 💡 belongs to suggest only).
     [
         ("🛒 سفارش مجدد", "more:reorder"),
         ("🎯 هدف فروش ماهانه", "more:goal"),
-        ("💡 درخواست فیچر", "more:feature"),
+        ("📝 درخواست فیچر", "more:feature"),
         ("📅 گزارش هفتگی", "more:weekly"),
     ],
     # page 3 — voice row REMOVED in v1.1.1 (audit M11): transcription is
     # ON HOLD and the row advertised a broken feature.
+    # 📖 for help (v1.1.2: ❓ belongs to questions only).
     [
         ("🔐 کد ورود دیجی‌کالا", "more:logincode"),
-        ("❓ راهنما", "more:help"),
+        ("📖 راهنما", "more:help"),
     ],
 ]
 
@@ -88,13 +90,33 @@ def main_menu_keyboard() -> ReplyKeyboardMarkup:
         [
             [KeyboardButton("📦 سفارش‌ها"), KeyboardButton("❓ سوال‌های مشتری")],
             [KeyboardButton("💡 پیشنهاد قیمت"), KeyboardButton("📊 تحلیل‌ها")],
-            [KeyboardButton("🎯 هدف"), KeyboardButton("💰 تسویه‌ها")],
-            [KeyboardButton("🛒 سفارش مجدد"), KeyboardButton("🔄 به‌روزرسانی")],
+            [KeyboardButton("🎯 هدف فروش"), KeyboardButton("💰 تسویه‌ها")],
+            [KeyboardButton("🛒 سفارش مجدد"), KeyboardButton("🔄 تازه‌کردن")],
             [KeyboardButton("➕ بیشتر")],
         ],
         resize_keyboard=True,
         is_persistent=True,
     )
+
+
+# Inline version of the main menu (v1.1.2, audit P0-1): the inline
+# «🏠 منوی اصلی» button must edit in place, and edit_message_text
+# only accepts an InlineKeyboardMarkup — the old code passed the
+# ReplyKeyboardMarkup here and Telegram rejected the edit. Same 9
+# actions, same order, as inline callbacks.
+HOME_INLINE: list[list[tuple[str, str]]] = [
+    [("📦 سفارش‌ها", "more:orders"), ("❓ سوال‌های مشتری", "more:questions")],
+    [("💡 پیشنهاد قیمت", "more:suggest"), ("📊 تحلیل‌ها", "more:analytics")],
+    [("🎯 هدف فروش", "more:goal"), ("💰 تسویه‌ها", "more:settlement")],
+    [("🛒 سفارش مجدد", "more:reorder"), ("🔄 تازه‌کردن", "refresh:now")],
+    [("➕ بیشتر", "more:page:1")],
+]
+
+
+def home_inline_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [[InlineKeyboardButton(label, callback_data=cb) for label, cb in row]
+         for row in HOME_INLINE])
 
 
 def more_menu_keyboard(page: int) -> InlineKeyboardMarkup:
@@ -104,9 +126,10 @@ def more_menu_keyboard(page: int) -> InlineKeyboardMarkup:
     rows = [[InlineKeyboardButton(label, callback_data=cb)] for label, cb in MORE_PAGES[page - 1]]
     nav = []
     if page > 1:
-        nav.append(InlineKeyboardButton("◀️ قبلی", callback_data=f"more:page:{page-1}"))
+        # RTL arrows (v1.1.2): back points right, forward points left.
+        nav.append(InlineKeyboardButton("قبلی ▶", callback_data=f"more:page:{page-1}"))
     if page < 3:
-        nav.append(InlineKeyboardButton("بعدی ▶️", callback_data=f"more:page:{page+1}"))
+        nav.append(InlineKeyboardButton("◀ بعدی", callback_data=f"more:page:{page+1}"))
     if nav:
         rows.append(nav)
     rows.append([InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")])
@@ -139,11 +162,12 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     await query.answer()
     data = query.data or ""
     if data == "more:home":
-        # v1.1.1 (audit M10): edit in place, short text, no stub message
-        # and no re-greeting — MAIN_TEXT repeats the /start greeting.
+        # v1.1.2 (audit P0-1): edit in place with an INLINE keyboard —
+        # the old code passed main_menu_keyboard() (ReplyKeyboardMarkup)
+        # to edit_message_text and Telegram rejected the edit.
         await query.edit_message_text(
             "منوی اصلی سنگستوون — یک گزینه را انتخاب کن.",
-            reply_markup=main_menu_keyboard(),
+            reply_markup=home_inline_keyboard(),
         )
         return
     if data.startswith("more:page:"):
@@ -163,12 +187,26 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         "more:logincode": logincode.logincode_command,
     }
     if data in sections:
+        # v1.1.2 (audit P1-3): the old code edited this message to
+        # «در حال باز کردن…» and left it as a permanent stub above the
+        # section's new message. The stub is deleted after the section
+        # opens — but ONLY when this message IS a «➕ بیشتر» menu:
+        # scheduler alerts carry content and must not be deleted.
+        # (Capture the text BEFORE editing it to «در حال باز کردن…».)
+        was_more_menu = (query.message.text or "").startswith("➕ بیشتر")
         await query.edit_message_text("در حال باز کردن…")
-        await _run_simple_command(sections[data], update, context)
+        try:
+            await _run_simple_command(sections[data], update, context)
+        finally:
+            try:
+                if was_more_menu:
+                    await query.message.delete()
+            except Exception:
+                pass
         return
     if data == "more:feature":
         await query.edit_message_text(
-            "💡 <b>درخواست فیچر</b>\n\nدرخواستی که داری را با دستور /feature بفرست؛ در ربات ثبت می‌شود.",
+            "📝 <b>درخواست فیچر</b>\n\nدرخواستی که داری را با دستور /feature بفرست؛ در ربات ثبت می‌شود.",
             reply_markup=InlineKeyboardMarkup([[
                 InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]]),
             parse_mode="HTML")

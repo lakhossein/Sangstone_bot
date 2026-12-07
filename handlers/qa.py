@@ -38,7 +38,9 @@ async def qa_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool
             )
         return True
     if "سفارش" in text and ("دوباره" in text or "چی" in text):
-        await update.message.reply_text("برای پیشنهاد سفارش مجدد، /reorder را بزن — بر اساس فروش و موجودی باسلام محاسبه می‌شود.")
+        await update.message.reply_text(
+            "برای پیشنهاد سفارش مجدد، /reorder را بزن — بر اساس فروش و موجودی باسلام محاسبه می‌شود.",
+            reply_markup=InlineKeyboardMarkup([home_row()]))
         return True
     return False
 
@@ -49,8 +51,9 @@ async def qa_fallback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     await update.message.reply_text(
         "متوجه نشدم. می‌توانی یکی را انتخاب کنی:",
         reply_markup=InlineKeyboardMarkup([
-            [InlineKeyboardButton("💰 تسویه بعدی کیه؟", callback_data="qa:settlement")],
-            [InlineKeyboardButton("🛒 چی رو دوباره سفارش بدم؟", callback_data="qa:reorder")],
+            # v1.1.2: question-form labels → verb/noun form (glossary).
+            [InlineKeyboardButton("💰 تسویه بعدی", callback_data="qa:settlement")],
+            [InlineKeyboardButton("🛒 سفارش مجدد", callback_data="qa:reorder")],
             home_row(),
         ]),
     )
@@ -79,4 +82,11 @@ async def qa_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                               effective_chat=query.message.chat if hasattr(query.message, "chat") else None)
         context.args = []
         await reorder_command(upd, context)
+        # v1.1.2: the fallback message's buttons stay live after the
+        # reorder reply — remove its keyboard so a repeat tap cannot
+        # re-send the same answer.
+        try:
+            await query.edit_message_reply_markup(reply_markup=None)
+        except Exception:
+            pass
         return

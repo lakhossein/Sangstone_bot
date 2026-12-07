@@ -206,6 +206,123 @@ async def main() -> int:
     except Exception as exc:
         check("UI design B", False, str(exc)[:200])
 
+    # 9. Button design B (v1.1.2) — every keyboard, both platforms.
+    try:
+        from telegram import InlineKeyboardMarkup as _IKM, ReplyKeyboardMarkup as _RKM
+        from handlers import analytics as _an
+        from handlers import buyer_questions as _bq
+        from handlers import menu as _menu
+        from handlers import orders as _ord
+        from handlers.format import footer_rows, home_row
+
+        def _audit_kb(kb, name: str) -> None:
+            rows = kb.inline_keyboard if isinstance(kb, _IKM) else kb.keyboard
+            for row in rows:
+                for btn in row:
+                    label = btn.text
+                    cb = getattr(btn, "callback_data", None)
+                    assert len(label) <= 48, f"{name}: label too long: {label!r}"
+                    if cb is not None:
+                        raw = cb.encode("utf-8")
+                        assert len(raw) <= 64, f"{name}: callback_data >64B: {cb!r}"
+                        assert raw.isascii(), f"{name}: non-ASCII callback_data: {cb!r}"
+
+        _main = _menu.main_menu_keyboard()
+        assert isinstance(_main, _RKM)
+        _main_labels = [b.text for row in _main.keyboard for b in row]
+        assert "🎯 هدف فروش" in _main_labels, "main menu still has bare «هدف»"
+        assert "🔄 تازه‌کردن" in _main_labels, "main menu still has «به‌روزرسانی»"
+        assert not any("به‌روزرسانی" in t for t in _main_labels), "old refresh label left"
+        _home_inline = _menu.home_inline_keyboard()
+        assert isinstance(_home_inline, _IKM), "home inline keyboard is not inline"
+        _audit_kb(_home_inline, "home_inline")
+        assert sum(len(r) for r in _home_inline.inline_keyboard) == 9, "home inline must have 9 actions"
+        for _pg in (1, 2, 3):
+            _audit_kb(_menu.more_menu_keyboard(_pg), f"more p{_pg}")
+        assert "📝 درخواست فیچر" in [b.text for r in _menu.more_menu_keyboard(2).inline_keyboard for b in r]
+        assert "📖 راهنما" in [b.text for r in _menu.more_menu_keyboard(3).inline_keyboard for b in r]
+        for _p in range(1, _an.N_PAGES + 1):
+            _audit_kb(_an._keyboard(_p), f"analytics p{_p}")
+            assert any("فهرست تحلیل‌ها" in b.text for r in _an._keyboard(_p).inline_keyboard for b in r), \
+                f"analytics p{_p} missing jump button"
+        for _p in (1, 2):
+            _audit_kb(_an._list_keyboard(_p), f"analytics jump p{_p}")
+        _sample_orders = [{"order_id": "393606467"}, {"order_id": "393606468"}]
+        _audit_kb(_ord._list_keyboard(_sample_orders, 0, True, 2), "orders list")
+        _sample_qs = [{"question_id": "1", "product_title": "دستبند عقیق مدل X",
+                       "question": "اصل است؟", "status": "unanswered"},
+                      {"question_id": "2", "product_title": "گردنبند یشم",
+                       "question": "موجود است؟", "status": "answered"}]
+        _audit_kb(_bq._list_keyboard(_sample_qs, 0, False), "questions list")
+        _audit_kb(_bq._detail_keyboard(_sample_qs[0]), "question detail")
+        assert any("✍️ پیش‌نویس" in b.text for r in _bq._detail_keyboard(_sample_qs[0]).inline_keyboard for b in r)
+        assert any("❓" in b.text for r in _bq._list_keyboard(_sample_qs, 0, False).inline_keyboard for b in r), \
+            "question list missing unanswered status marker"
+        assert any("✅" in b.text for r in _bq._list_keyboard(_sample_qs, 0, False).inline_keyboard for b in r), \
+            "question list missing answered status marker"
+        _foot = footer_rows("orders:page:0")
+        assert len(_foot) == 2 and len(_foot[0]) == 2 and len(_foot[1]) == 1, "footer shape wrong"
+        assert "بازگشت" in _foot[0][0].text and "تازه‌کردن" in _foot[0][1].text
+        assert "منوی اصلی" in _foot[1][0].text
+
+        # P0-1 live-path check: more:home must edit with an INLINE
+        # keyboard (the old code passed a ReplyKeyboardMarkup and
+        # Telegram rejected the edit).
+        class _FakeMsg:
+            def __init__(self):
+                self.text = "➕ بیشتر — صفحه ۱ از ۳"
+                self.photo = None
+                self.chat = SimpleNamespace(id=1)
+            async def delete(self):
+                return None
+
+        class _FakeQuery:
+            def __init__(self, data, msg):
+                self.data = data
+                self.message = msg
+                self.from_user = SimpleNamespace(id=1)
+                self.kwargs = {}
+                self.caption = None
+            async def answer(self, *a, **k):
+                return None
+            async def edit_message_text(self, text, **kwargs):
+                self.kwargs = kwargs
+                return None
+            async def edit_message_caption(self, caption=None, **kwargs):
+                self.caption = caption
+                self.kwargs = kwargs
+                return None
+
+        _fm = _FakeMsg()
+        _fq = _FakeQuery("more:home", _fm)
+        _upd = SimpleNamespace(callback_query=_fq, effective_user=SimpleNamespace(id=1),
+                               effective_chat=SimpleNamespace(id=1))
+        _ctx = SimpleNamespace(bot_data={}, args=[])
+        await _menu.more_callback(_upd, _ctx)
+        assert isinstance(_fq.kwargs.get("reply_markup"), _IKM), \
+            "more:home edit does not use an inline keyboard (P0-1)"
+        assert not isinstance(_fq.kwargs.get("reply_markup"), _RKM)
+
+        # P0-2 live-path check: chart photo → text page edits the caption.
+        _fm2 = _FakeMsg()
+        _fm2.photo = [object()]
+        _fq2 = _FakeQuery("analytics:1", _fm2)
+        _upd2 = SimpleNamespace(callback_query=_fq2, effective_user=SimpleNamespace(id=1),
+                                effective_chat=SimpleNamespace(id=1))
+        await _an.analytics_callback(_upd2, _ctx)
+        assert _fq2.caption is not None, "chart→text navigation did not edit the caption (P0-2)"
+
+        # No dead noop handler left in the built app.
+        _app = bot_module.build_application("telegram")
+        for _h in _app.handlers.get(0, []):
+            _pat = getattr(_h, "pattern", None)
+            assert not (_pat and "noop" in str(_pat)), "dead noop handler still registered"
+        check("buttons v1.1.2", True,
+              "all keyboards audited (labels ≤48, callbacks ASCII ≤64B), "
+              "more:home inline, chart→text edits caption, no noop")
+    except Exception as exc:
+        check("buttons v1.1.2", False, str(exc)[:200])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

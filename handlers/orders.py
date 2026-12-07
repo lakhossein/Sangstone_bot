@@ -108,9 +108,10 @@ def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int
     kb_rows = [[InlineKeyboardButton(f"جزئیات {o['order_id']}", callback_data=f"orders:detail:{o['order_id']}")] for o in rows]
     nav = []
     if page > 0:
-        nav.append(InlineKeyboardButton("◀️ قبلی", callback_data=f"orders:page:{page - 1}"))
+        # RTL arrows (v1.1.2): back points right, forward points left.
+        nav.append(InlineKeyboardButton("قبلی ▶", callback_data=f"orders:page:{page - 1}"))
     if has_next:
-        nav.append(InlineKeyboardButton("بعدی ▶️", callback_data=f"orders:page:{page + 1}"))
+        nav.append(InlineKeyboardButton("◀ بعدی", callback_data=f"orders:page:{page + 1}"))
     if nav:
         kb_rows.append(nav)
     kb_rows.append(home_row())
@@ -156,7 +157,13 @@ async def orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     args = context.args or []
     if not args:
-        await update.message.reply_text("شناسه سفارش را بفرست: /order <شناسه>\nمثال: /order 393606467")
+        # v1.1.2 (audit P2-14): no-arg reply now has buttons, not bare text.
+        await update.message.reply_text(
+            "شناسه سفارش را بفرست: /order <شناسه>\nمثال: /order 393606467",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
+                home_row(),
+            ]))
         return
     order_id = str(args[0]).strip()
     stored = await get_order(settings.database_path, order_id)
@@ -164,7 +171,12 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         hits = [h for h in await search_orders_db(settings.database_path, order_id) if _is_digikala(h)]
         stored = hits[0] if hits else None
     if not stored:
-        await update.message.reply_text(f"سفارش {order_id} پیدا نشد.\nفهرست سفارش‌ها: /orders")
+        await update.message.reply_text(
+            f"سفارش {order_id} پیدا نشد.\nفهرست سفارش‌ها: /orders",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
+                home_row(),
+            ]))
         return
     await _maybe_refresh(context)
     remember_view(context, "order_detail", 0, order_id)
@@ -191,7 +203,13 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         order_id = data.rsplit(":", 1)[1]
         stored = await get_order(settings.database_path, order_id)
         if not stored or not _is_digikala(stored):
-            await query.edit_message_text("سفارش پیدا نشد.")
+            # v1.1.2 (audit P1-4): error edits used to strip all buttons.
+            await query.edit_message_text(
+                "سفارش پیدا نشد.",
+                reply_markup=InlineKeyboardMarkup([
+                    [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
+                    home_row(),
+                ]))
             return
         remember_view(context, "order_detail", 0, order_id)
         timeline = await list_status_history(settings.database_path, order_id)

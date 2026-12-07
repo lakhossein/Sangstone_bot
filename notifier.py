@@ -36,39 +36,45 @@ class DualNotifier:
         self.db_path = db_path
         self._tg_bot = Bot(token=telegram_token) if telegram_token else None
 
-    async def send_telegram(self, chat_id: int, text: str) -> bool:
+    async def send_telegram(self, chat_id: int, text: str, reply_markup=None) -> bool:
         if not self._tg_bot:
             logger.warning("Telegram token missing; skipping Telegram send to %s", chat_id)
             return False
         try:
-            await self._tg_bot.send_message(chat_id=chat_id, text=text, parse_mode="HTML")
+            await self._tg_bot.send_message(chat_id=chat_id, text=text, parse_mode="HTML",
+                                            reply_markup=reply_markup)
             return True
         except Exception as exc:  # network / blocked / bad chat
             logger.warning("Telegram send failed: %s", exc)
             return False
 
-    async def send_bale(self, chat_id: int, text: str) -> bool:
+    async def send_bale(self, chat_id: int, text: str, reply_markup=None) -> bool:
         if not self.bale_token:
             logger.warning("Bale token missing; skipping Bale send to %s", chat_id)
             return False
         # Bale has no parse_mode and renders Markdown — convert first,
         # never send raw HTML tags to Bale.
         bale_text = to_bale_markdown(text)
+        payload = {"chat_id": chat_id, "text": bale_text}
+        if reply_markup is not None:
+            # Bale expects the same inline-keyboard JSON shape.
+            payload["reply_markup"] = reply_markup.to_dict() if hasattr(reply_markup, "to_dict") else reply_markup
         url = f"{BALE_BASE}{self.bale_token}/sendMessage"
         try:
             async with httpx.AsyncClient(timeout=20) as client:
-                resp = await client.post(url, json={"chat_id": chat_id, "text": bale_text})
+                resp = await client.post(url, json=payload)
                 resp.raise_for_status()
             return True
         except Exception as exc:
             logger.warning("Bale send failed: %s", exc)
             return False
 
-    async def notify_all(self, telegram_chat_id: int | None, bale_chat_id: int | None, text: str) -> dict:
+    async def notify_all(self, telegram_chat_id: int | None, bale_chat_id: int | None, text: str,
+                         reply_markup=None) -> dict:
         """Send to both platforms; returns {'telegram': bool, 'bale': bool}."""
         result = {"telegram": False, "bale": False}
         if telegram_chat_id:
-            result["telegram"] = await self.send_telegram(telegram_chat_id, text)
+            result["telegram"] = await self.send_telegram(telegram_chat_id, text, reply_markup)
         if bale_chat_id:
-            result["bale"] = await self.send_bale(bale_chat_id, text)
+            result["bale"] = await self.send_bale(bale_chat_id, text, reply_markup)
         return result

@@ -28,17 +28,17 @@ _SIMPLE = {
     "❓ سوال‌های مشتری": buyer_questions.questions_command,
     "💡 پیشنهاد قیمت": suggest.suggest_command,
     "📊 تحلیل‌ها": analytics.analytics_command,
-    "🎯 هدف": goal.goal_command,
+    "🎯 هدف فروش": goal.goal_command,
     "💰 تسویه‌ها": settlement.settlement_command,
     "🛒 سفارش مجدد": reorder.reorder_command,
-    "🔄 به‌روزرسانی": refresh.refresh_command,
+    "🔄 تازه‌کردن": refresh.refresh_command,
     "🔐 کد ورود دیجی‌کالا": logincode.logincode_command,
 }
 
 
 async def text_menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     text = (update.message.text or "").strip()
-    if text in ("➕ بیشتر", "🔙 بازگشت"):
+    if text == "➕ بیشتر":
         await update.message.reply_text("➕ بیشتر — صفحه ۱ از ۳", reply_markup=menu.more_menu_keyboard(1))
         return
     if text in ("🏠 منوی اصلی",):

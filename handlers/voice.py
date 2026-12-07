@@ -65,17 +65,21 @@ async def voice_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     msg = update.message
     voice = msg.voice or msg.audio
     if voice is None:
-        await msg.reply_text("🎙 پیام صوتی دریافت نشد؛ دوباره بفرست.")
+        # v1.1.2 (audit P2-14): error replies now have buttons.
+        await msg.reply_text("🎙 پیام صوتی دریافت نشد؛ دوباره بفرست.",
+                             reply_markup=InlineKeyboardMarkup([home_row()]))
         return
     platform = context.application.bot_data.get("platform", "telegram")
     try:
         tg_file = await voice.get_file()
         data = bytes(await tg_file.download_as_bytearray())
     except Exception as exc:
-        await msg.reply_text(f"🎙 دانلود پیام صوتی نشد ({exc})؛ دوباره بفرست.")
+        await msg.reply_text(f"🎙 دانلود پیام صوتی نشد ({exc})؛ دوباره بفرست.",
+                             reply_markup=InlineKeyboardMarkup([home_row()]))
         return
     if not data:
-        await msg.reply_text("🎙 فایل صوتی خالی است؛ دوباره بفرست.")
+        await msg.reply_text("🎙 فایل صوتی خالی است؛ دوباره بفرست.",
+                             reply_markup=InlineKeyboardMarkup([home_row()]))
         return
     suffix = ".ogg" if msg.voice else ".mp3"
     item_id = queue_voice(platform, msg.chat.id, msg.from_user.id if msg.from_user else 0,

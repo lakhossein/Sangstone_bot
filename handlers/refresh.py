@@ -1,4 +1,4 @@
-"""/refresh + «🔄 به‌روزرسانی» button (v1.0, DB-first).
+"""/refresh + «🔄 تازه‌کردن» button (v1.0, DB-first).
 
 Triggers the background refresh job immediately (rate-limited to once
 per 2 minutes) and replies INSTANTLY from the cache saying a refresh is
@@ -21,7 +21,7 @@ from telegram.ext import ContextTypes
 from cache import request_refresh
 from config import settings
 from db import list_cache_meta
-from handlers.format import last_view, title
+from handlers.format import home_row, last_view, title
 from utils import fa_num, tehran_now_jalali
 
 DATASET_FA = {
@@ -40,9 +40,13 @@ async def _on_done(counts: dict, chat_id: int, context: ContextTypes.DEFAULT_TYP
         lines = [f"• {DATASET_FA.get(m['dataset'], m['dataset'])}: {fa_num(m['row_count'])} ردیف" for m in meta]
         await context.bot.send_message(
             chat_id=chat_id,
-            text=f"{title('✅', 'به‌روزرسانی کامل شد')} — {tehran_now_jalali()}\n" + "\n".join(lines),
-            reply_markup=InlineKeyboardMarkup([[
-                InlineKeyboardButton("👀 دیدن داده‌های تازه", callback_data="refresh:reopen")]]),
+            text=f"{title('✅', 'تازه‌کردن کامل شد')} — {tehran_now_jalali()}\n" + "\n".join(lines),
+            # v1.1.2 (audit P1-9): completion now has Home too, not only
+            # «دیدن داده‌های تازه».
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("👀 دیدن داده‌های تازه", callback_data="refresh:reopen")],
+                [InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")],
+            ]),
             parse_mode="HTML",
         )
     except Exception:
@@ -76,12 +80,18 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             from html import escape
             kb = InlineKeyboardMarkup([
                 [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
-                [InlineKeyboardButton("🔄 به‌روزرسانی", callback_data="refresh:now"),
+                [InlineKeyboardButton("🔄 تازه‌کردن", callback_data="refresh:now"),
                  InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")],
             ])
             await query.edit_message_text(orders._detail_text(stored, timeline) + f"\n\n<i>{escape(fresh)}</i>", reply_markup=kb, parse_mode="HTML")
         else:
-            await query.edit_message_text("سفارش پیدا نشد.")
+            # v1.1.2 (audit P1-4): error edits used to strip all buttons.
+            await query.edit_message_text(
+                "سفارش پیدا نشد.",
+                reply_markup=InlineKeyboardMarkup([
+                    [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
+                    home_row(),
+                ]))
     elif kind == "analytics":
         text, chart = await analytics._page_text(page, context)
         if chart:
@@ -91,7 +101,8 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
                 pass
             await query.message.reply_photo(photo=chart, caption=text, reply_markup=analytics._keyboard(page), parse_mode="HTML")
         else:
-            await query.edit_message_text(text, reply_markup=analytics._keyboard(page), parse_mode="HTML")
+            # v1.1.2 (audit P0-2): current message may be a chart photo.
+            await analytics._edit_text_or_caption(query, text, analytics._keyboard(page))
     elif kind == "questions":
         rows, has_next, total_pages = await buyer_questions._page_rows(page)
         fresh = await buyer_questions._fresh()
@@ -105,7 +116,13 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             await query.edit_message_text(buyer_questions._detail_text(q, fresh),
                                           reply_markup=buyer_questions._detail_keyboard(q), parse_mode="HTML")
         else:
-            await query.edit_message_text("سوال پیدا نشد.")
+            # v1.1.2 (audit P1-4): error edits used to strip all buttons.
+            await query.edit_message_text(
+                "سوال پیدا نشد.",
+                reply_markup=InlineKeyboardMarkup([
+                    [InlineKeyboardButton("📋 فهرست سوال‌ها", callback_data="q:list")],
+                    home_row(),
+                ]))
     elif kind == "goal":
         await goal.goal_command(upd, context)
     elif kind == "settlement":
@@ -125,7 +142,7 @@ async def refresh_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     notifier = context.bot_data.get("notifier")
     chat_id = update.effective_chat.id
     if client is None:
-        await update.message.reply_text("به‌روزرسانی در دسترس نیست.")
+        await update.message.reply_text("تازه‌کردن در دسترس نیست.")
         return
 
     async def _done(counts: dict) -> None:
@@ -134,12 +151,12 @@ async def refresh_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     started = await request_refresh(client, notifier, on_done=_done)
     if started:
         await update.message.reply_text(
-            "🔄 به‌روزرسانی داده‌ها شروع شد؛ نتیجه همین‌جا اعلام می‌شود.\n"
+            "🔄 تازه‌کردن داده‌ها شروع شد؛ نتیجه همین‌جا اعلام می‌شود.\n"
             "تا آماده شدن، پاسخ‌ها از آخرین داده‌های ذخیره‌شده داده می‌شود."
         )
     else:
         await update.message.reply_text(
-            "🔄 یک به‌روزرسانی همین حالا در جریان است (یا کمتر از ۲ دقیقه پیش انجام شده)؛ لطفاً کمی صبر کن."
+            "🔄 یک تازه‌کردن همین حالا در جریان است (یا کمتر از ۲ دقیقه پیش انجام شده)؛ لطفاً کمی صبر کن."
         )
 
 
@@ -154,7 +171,9 @@ async def refresh_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     notifier = context.bot_data.get("notifier")
     chat_id = update.effective_chat.id
     if client is None:
-        await query.edit_message_text("به‌روزرسانی در دسترس نیست.")
+        await query.edit_message_text(
+            "تازه‌کردن در دسترس نیست.",
+            reply_markup=InlineKeyboardMarkup([home_row()]))
         return
 
     async def _done(counts: dict) -> None:
@@ -163,9 +182,13 @@ async def refresh_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     started = await request_refresh(client, notifier, on_done=_done)
     if started:
         await query.message.reply_text(
-            "🔄 به‌روزرسانی داده‌ها شروع شد؛ نتیجه همین‌جا اعلام می‌شود.",
+            "🔄 تازه‌کردن داده‌ها شروع شد؛ نتیجه همین‌جا اعلام می‌شود.",
             reply_markup=InlineKeyboardMarkup([[
                 InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]]),
         )
     else:
-        await query.message.reply_text("🔄 یک به‌روزرسانی همین حالا در جریان است؛ لطفاً کمی صبر کن.")
+        # v1.1.2 (audit P2-14): rate-limited reply now has buttons.
+        await query.message.reply_text(
+            "🔄 یک تازه‌کردن همین حالا در جریان است؛ لطفاً کمی صبر کن.",
+            reply_markup=InlineKeyboardMarkup([home_row()]),
+        )

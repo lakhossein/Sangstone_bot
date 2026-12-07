@@ -200,6 +200,9 @@ async def main() -> None:
                 self.texts = []
                 self.photos = []
                 self.edits = []
+                self.photo = None
+                self.markup_removed = False
+                self.deleted = False
             async def reply_text(self, text, **kwargs):
                 self.texts.append(text)
                 return None
@@ -212,6 +215,9 @@ async def main() -> None:
             async def edit_text(self, text, **kwargs):
                 self.edits.append(text)
                 return None
+            async def delete(self):
+                self.deleted = True
+                return None
 
         class FakeQuery:
             def __init__(self, data, msg):
@@ -219,10 +225,20 @@ async def main() -> None:
                 self.message = msg
                 self.from_user = SimpleNamespace(id=1)
                 self.answered = False
+                self.last_kwargs = {}
+                self.caption_edits = []
             async def answer(self, *a, **k):
                 self.answered = True
             async def edit_message_text(self, text, **kwargs):
+                self.last_kwargs = kwargs
                 self.message.edits.append(text)
+                return None
+            async def edit_message_caption(self, caption=None, **kwargs):
+                self.last_kwargs = kwargs
+                self.caption_edits.append(caption)
+                return None
+            async def edit_message_reply_markup(self, reply_markup=None, **kwargs):
+                self.message.markup_removed = (reply_markup is None)
                 return None
 
         async def call_handler(fn, text="", args=None):
@@ -327,7 +343,7 @@ async def main() -> None:
         assert msg.texts and "آخرین به‌روزرسانی" in msg.texts[0]
         # Refresh (rate-limited reply, no live call awaited).
         msg = await call_handler(refresh_h.refresh_command)
-        assert msg.texts and "به‌روزرسانی" in msg.texts[0]
+        assert msg.texts and "تازه‌کردن" in msg.texts[0]
         # Feature request entry point.
         msg = await call_handler(feature_h.feature_command)
         assert msg.texts and "فیچرت را بنویس" in msg.texts[0]
@@ -374,6 +390,103 @@ async def main() -> None:
             assert "*" in _bale, f"{_name}: no bold marker on Bale"
         print(f"SMOKE OK (preflight matrix): handlers={len(_matrix)} features x telegram+bale rendering")
 
+        # ---- BUTTONS v1.1.2: audit every keyboard + new callbacks ----
+        import time as _time
+        from telegram import InlineKeyboardMarkup as _IKM, ReplyKeyboardMarkup as _RKM
+        from handlers.format import footer_rows as _footer_rows
+
+        async def call_callback_q(fn, data, msg=None):
+            msg = msg or FakeMsg()
+            query = FakeQuery(data, msg)
+            upd = SimpleNamespace(callback_query=query, effective_user=SimpleNamespace(id=1),
+                                  effective_chat=SimpleNamespace(id=1))
+            ctx = SimpleNamespace(bot_data={"digikala": client, "notifier": notifier}, args=[])
+            await fn(upd, ctx)
+            return msg, query
+
+        def _audit_kb(kb, name):
+            rows = kb.inline_keyboard if isinstance(kb, _IKM) else kb.keyboard
+            for row in rows:
+                for btn in row:
+                    assert len(btn.text) <= 48, f"{name}: label too long: {btn.text!r}"
+                    cb = getattr(btn, "callback_data", None)
+                    if cb is not None:
+                        raw = cb.encode("utf-8")
+                        assert len(raw) <= 64, f"{name}: callback >64B: {cb!r}"
+                        assert raw.isascii(), f"{name}: non-ASCII callback: {cb!r}"
+
+        _main_kb = menu_h.main_menu_keyboard()
+        assert isinstance(_main_kb, _RKM)
+        _main_labels = [b.text for row in _main_kb.keyboard for b in row]
+        assert "🎯 هدف فروش" in _main_labels and "🔄 تازه‌کردن" in _main_labels
+        assert not any("به‌روزرسانی" in t for t in _main_labels)
+        _home_inline = menu_h.home_inline_keyboard()
+        assert isinstance(_home_inline, _IKM)
+        _audit_kb(_home_inline, "home_inline")
+        assert sum(len(r) for r in _home_inline.inline_keyboard) == 9
+        for _pg in (1, 2, 3):
+            _audit_kb(menu_h.more_menu_keyboard(_pg), f"more p{_pg}")
+        for _p in range(1, analytics.N_PAGES + 1):
+            _audit_kb(analytics._keyboard(_p), f"analytics p{_p}")
+        for _p in (1, 2):
+            _audit_kb(analytics._list_keyboard(_p), f"analytics jump p{_p}")
+        _audit_kb(orders_h._list_keyboard(
+            [{"order_id": "393606467"}], 0, True, 2), "orders list")
+        _audit_kb(buyer_questions._list_keyboard(
+            [{"question_id": "1", "product_title": "تست", "question": "اصل؟",
+              "status": "unanswered"}], 0, False), "questions list")
+        _audit_kb(buyer_questions._detail_keyboard(
+            {"question_id": "1"}), "question detail")
+        _foot = _footer_rows("orders:page:0")
+        assert len(_foot) == 2 and "بازگشت" in _foot[0][0].text
+        # P0-1: more:home edits with an INLINE keyboard.
+        _msg, _q = await call_callback_q(menu_h.more_callback, "more:home")
+        assert isinstance(_q.last_kwargs.get("reply_markup"), _IKM), _q.last_kwargs
+        # P0-2: chart photo -> text page edits the caption.
+        _msg2 = FakeMsg()
+        _msg2.photo = [object()]
+        _msg2, _q2 = await call_callback_q(analytics.analytics_callback, "analytics:1", _msg2)
+        assert _q2.caption_edits, "chart->text must edit the caption"
+        # Analytics jump list (Design E, borrowed into B).
+        msg = await call_callback(analytics.analytics_callback, "analytics:list")
+        assert msg.edits and "فهرست تحلیل‌ها" in msg.edits[0]
+        _msg, _q = await call_callback_q(analytics.analytics_callback, "analytics:list:2")
+        _jump_labels = [b.text for r in _q.last_kwargs["reply_markup"].inline_keyboard for b in r]
+        assert "۶. سود هر کالا" in _jump_labels, _jump_labels
+        # Feature cancel button (P1-5).
+        msg = await call_callback(feature_h.feature_cancel_callback, "feature:cancel")
+        assert msg.edits and "لغو شد" in msg.edits[0]
+        # Q&A reorder removes the fallback keyboard after answering (P2-14).
+        msg = await call_callback(qa_h.qa_callback, "qa:reorder")
+        assert msg.markup_removed, "qa fallback keyboard must be removed after reorder"
+        # Goal invalid amount + order not found now have buttons (text
+        # asserted here; keyboards are attached via reply_markup).
+        msg = await call_handler(goal_h.goal_command, args=["abc"])
+        assert msg.texts and "هدف معتبر نیست" in msg.texts[0]
+        msg = await call_handler(orders_h.order_command, args=["999999999"])
+        assert msg.texts and "پیدا نشد" in msg.texts[0]
+        print("SMOKE OK (buttons v1.1.2): keyboards audited, home inline, caption edit, jump list, cancel")
+
+        # Response-time baseline (user KPI 2026-12-07 19:31: replies must
+        # stay under 500 ms — the performance patch follows v1.1.2 and
+        # gates releases on this number; this is the mock-mode baseline).
+        _timings = {}
+        for _name, _fn, _args in (
+            ("orders_list", lambda: call_callback(orders_h.orders_callback, "orders:page:0"), None),
+            ("questions", lambda: call_handler(buyer_questions.questions_command), None),
+            ("suggest", lambda: call_handler(suggest_h.suggest_command), None),
+            ("analytics_p1", lambda: call_handler(analytics.analytics_command), None),
+            ("goal", lambda: call_handler(goal_h.goal_command), None),
+            ("settlement", lambda: call_handler(settlement_h.settlement_command), None),
+            ("reorder", lambda: call_handler(reorder_h.reorder_command), None),
+        ):
+            _t0 = _time.perf_counter()
+            await _fn()
+            _dt = _time.perf_counter() - _t0
+            _timings[_name] = round(_dt * 1000)
+            assert _dt < 0.5, f"{_name} took {_dt:.3f}s (>500ms KPI, mock mode)"
+        print(f"SMOKE OK (response time, mock DB): {_timings} ms — all < 500ms")
+
         # Notifier matrix: Telegram gets parse_mode=HTML, Bale gets
         # converted Markdown with NO parse_mode and NO HTML tags.
         from notifier import DualNotifier as _DN
@@ -411,6 +524,13 @@ async def main() -> None:
             assert "parse_mode" not in _sent["bale"], _sent["bale"]
             assert_no_html_leak(_sent["bale"]["text"])
             assert "*📦 سفارش‌ها:*" in _sent["bale"]["text"], _sent["bale"]
+            # v1.1.2 (audit P2-15): alert buttons ride along on both
+            # platforms — Telegram gets the markup object, Bale the dict.
+            from telegram import InlineKeyboardButton as _IB, InlineKeyboardMarkup as _IM
+            _kb = _IM([[_IB("📦 دیدن سفارش", callback_data="orders:detail:393606467")]])
+            assert await _dn.notify_all(1, 2, _sample, _kb) == {"telegram": True, "bale": True}
+            assert _sent["telegram"].get("reply_markup") is _kb, _sent["telegram"]
+            assert _sent["bale"].get("reply_markup") == _kb.to_dict(), _sent["bale"]
         finally:
             _notifier_mod.httpx.AsyncClient = _orig_httpx_client
         print("SMOKE OK (notifier matrix): telegram HTML parse_mode, bale Markdown, no leak")
@@ -508,6 +628,16 @@ async def main() -> None:
         await logincode_h.logincode_command(upd2, ctx)
         assert any("کد جدیدی نرسیده" in t for t in msg2.texts), msg2.texts
         print("SMOKE OK (logincode on-demand): alert + dedup + no-new-code")
+
+        # v1.1.2 (audit P1-8): logincode retry button re-runs the check.
+        from handlers.logincode import logincode_callback as _lc_retry
+        _rq = FakeQuery("logincode:retry", FakeMsg())
+        _rq.message.chat = SimpleNamespace(id=1)
+        _upd3 = SimpleNamespace(callback_query=_rq, effective_user=SimpleNamespace(id=1),
+                                effective_chat=SimpleNamespace(id=1))
+        await _lc_retry(_upd3, SimpleNamespace(bot_data={"digikala": client, "notifier": notifier}, args=[]))
+        assert any("کد جدیدی نرسیده" in t for t in _rq.message.texts), _rq.message.texts
+        print("SMOKE OK (logincode retry): retry button re-runs the on-demand check")
 
     # Shamsi (Jalali) dates — v1.1.0: every user-facing date is Shamsi
     # with Persian month names/digits; storage/API stays Gregorian.
