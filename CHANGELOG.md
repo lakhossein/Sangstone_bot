@@ -7,6 +7,67 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.1.5 — 2026-12-07 (Chart dates Jalali-English + SF Pro Text + Bale polling fix)
+
+- **User correction 2026-12-07 20:25: chart dates are NOT Gregorian.**
+  v1.1.4 had made them Gregorian («Dec 7»); the user corrected it —
+  chart dates stay Jalali, only the script is Latin: day +
+  transliterated English month name, e.g. «16 Azar»,
+  «1 Farvardin», «18 Ordibehesht» (`utils.fmt_chart_date` now uses
+  `EN_JALALI_MONTHS` + the existing Jalali converter; verified:
+  2026-12-07 → «16 Azar», 2026-03-21 → «1 Farvardin»,
+  2026-11-16 → «25 Aban», 2026-11-23 → «2 Azar»,
+  2026-05-08 → «18 Ordibehesht»). No Gregorian month name appears
+  in any chart (asserted in preflight + smoke).
+- **Chart font is SF Pro Text** (user decision 2026-12-07 20:25),
+  Apple's small-size UI font v22.3d1e4, shipped in `fonts/` from the
+  official Apple SF-Pro.dmg (devimages-cdn.apple.com →
+  SFProFonts.pkg → SF-Pro-Text-{Regular,Medium,Semibold,Bold}.otf;
+  family name verified inside the OTFs, © 2015-2026 Apple Inc.).
+  Registered via `font_manager.addfont`; preflight asserts the
+  resolved font file is an SF-Pro-Text OTF, so a deploy can never
+  silently serve DejaVu charts. Both charts render with zero
+  missing-glyph warnings and were read back visually (clean English,
+  «2 Azar / 9 Azar / 16 Azar» ticks, em dash renders).
+- **Bale polling fix (outage 2026-12-07 20:26–20:28):** 4 user taps
+  sat pending in Bale getUpdates, never consumed, with no Bale error
+  in the journal and getMe OK. Root cause for the specific stall
+  could NOT be proven from surviving evidence (no Bale polling
+  error was logged; the restart destroyed in-memory state) — see
+  DEPLOY_REPORT.md for the full evidence timeline. Two PROVEN
+  defects in the same failure class were fixed: (1) PTB's default
+  HTTPXRequest has `connection_pool_size=1`, so one long-poll
+  getUpdates holds the only connection and concurrent sends/answers
+  can fail with «Pool timeout» (journal 2026-12-07 16:59:28 UTC
+  shutdown cleanup + 17:01:19 UTC CallbackQuery.answer). Fix:
+  polling now uses its OWN request pool (`get_updates_request`,
+  pool 2) and sends use a pool of 8 — PTB's own documented remedy.
+  (2) NEW polling-staleness watchdog: `_run()` stamps
+  `last_poll_ok` on every completed poll attempt (success or
+  timeout — either proves the loop is alive) by wrapping the
+  polling request's `post()` (wrapping `bot.get_updates` directly
+  is impossible — PTB's TelegramObject forbids it; caught by test
+  before deploy); the watchdog checks every 60s and exits for a
+  systemd restart if either platform's polling has not completed
+  an attempt for 180s. Healthy polling completes an attempt at
+  least every ~15s, so this cannot false-positive in normal
+  operation, including slow-proxy episodes.
+- **Redo discipline (learned from the failed first v1.1.5
+  attempt):** all work was done in a separate copy
+  (`work/v115/`), never in the live tree; SF Pro installed FIRST;
+  preflight updated LAST; deploy only after preflight 12/12 in
+  the copy. The first attempt had edited the live tree and added a
+  preflight check asserting a not-yet-installed font — preflight
+  failed and the service went into a restart loop until rolled
+  back to v1.1.4.
+- Not changed: no removed feature re-added, no business logic /
+  Digikala behaviour changed, voice transcription untouched
+  (ON HOLD), login-code check stays on-demand only, Shamsi
+  everywhere in bot text, DB-first replies, design B cards +
+  button design B unchanged, performance work from v1.1.3
+  untouched (charts stay pre-rendered/cached; speed gate still
+  passing, chart pages 7 ms vs the 500 ms KPI).
+
 ## v1.1.4 — 2026-12-07 (Chart language patch: English text inside charts)
 
 - **User decision 2026-12-07 19:33: chart text is ENGLISH, charts

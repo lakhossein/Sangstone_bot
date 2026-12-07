@@ -136,18 +136,28 @@ EN_MONTHS = [
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ]
 
+# Jalali month names transliterated into Latin script — for chart
+# labels only (v1.1.5). Same months as FA_MONTHS, Latin letters.
+EN_JALALI_MONTHS = [
+    "Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar",
+    "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand",
+]
+
 
 def fmt_chart_date(value) -> str:
-    """CHART-ONLY date label, v1.1.4 (user decision 2026-12-07 19:33):
-    chart text must be ENGLISH — Persian renders garbled inside
-    matplotlib images. Gregorian month abbreviation + Latin day,
-    e.g. «Dec 7». Bot TEXT (messages, captions, buttons) stays
+    """CHART-ONLY date label, v1.1.5 (user correction 2026-12-07 20:25):
+    Jalali day + English transliterated month name, e.g. «16 Azar»,
+    «1 Farvardin», «18 Ordibehesht». NOT Gregorian — v1.1.4 used
+    Gregorian «Dec 7» and the user corrected it: chart dates stay
+    Jalali, only the SCRIPT is Latin (Persian renders garbled inside
+    matplotlib images). Bot TEXT (messages, captions, buttons) stays
     Shamsi/Persian via fmt_jalali_short; only the inside of chart
     images uses this. Unparseable input is returned unchanged."""
     dt = parse_gregorian(value)
     if dt is None:
         return str(value) if value is not None else "-"
-    return f"{EN_MONTHS[dt.month - 1]} {dt.day}"
+    jy, jm, jd = gregorian_to_jalali(dt.year, dt.month, dt.day)
+    return f"{jd} {EN_JALALI_MONTHS[jm - 1]}"
 
 
 def fmt_jalali_month(month_key: str) -> str:

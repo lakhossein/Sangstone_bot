@@ -26,6 +26,7 @@ import asyncio
 import logging
 import os
 import signal
+import time
 
 from telegram.ext import (
     AIORateLimiter,
@@ -35,6 +36,8 @@ from telegram.ext import (
     MessageHandler,
     filters,
 )
+
+from telegram.request import HTTPXRequest
 
 from bale_bot import BaleBot
 from config import settings
@@ -147,15 +150,29 @@ def build_application(platform: str = "telegram") -> Application:
     # NOTE: the builder rejects .rate_limiter() when a custom Bot
     # instance is passed (.bot(...)), so on the Bale path the limiter
     # goes into the BaleBot constructor instead (ExtBot accepts it).
+    # v1.1.5 (Bale outage 2026-12-07 20:26): PTB's default HTTPXRequest
+    # has connection_pool_size=1 — one long-poll getUpdates holds the
+    # ONLY connection, and concurrent sends/answers can fail with
+    # "Pool timeout: All connections in the connection pool are
+    # occupied" (journal 2026-12-07 16:59:28 + 17:01:19 UTC). Fix: a
+    # DEDICATED request object for polling (get_updates_request), so
+    # the long-poll never shares a pool with replies, plus a pool of
+    # 8 for sends. This is PTB's own documented remedy for pool
+    # timeouts under polling.
+    poll_request = HTTPXRequest(connection_pool_size=2)
+    send_request = HTTPXRequest(connection_pool_size=8)
     builder = Application.builder()
     if platform == "bale":
         # Bale renders Markdown only (no parse_mode) — BaleBot converts
         # every outgoing HTML text/caption to Bale Markdown and drops
         # parse_mode, so the same handlers work on both platforms.
         builder = builder.bot(BaleBot(token=token, base_url="https://tapi.bale.ai/bot",
-                                      rate_limiter=AIORateLimiter()))
+                                      rate_limiter=AIORateLimiter(),
+                                      request=send_request,
+                                      get_updates_request=poll_request))
     else:
-        builder = builder.token(token).rate_limiter(AIORateLimiter())
+        builder = (builder.token(token).rate_limiter(AIORateLimiter())
+                   .request(send_request).get_updates_request(poll_request))
     # NOTE: PTB calls post_init only from run_polling/run_webhook, not
     # from initialize()/start(), and this process drives the apps manually
     # (two apps, one loop) — so _post_init is called explicitly in _run().
@@ -187,19 +204,48 @@ async def _post_init(app: Application) -> None:
 
 
 async def _watchdog(apps: list[Application]) -> None:
-    """Every 20 minutes, verify both tokens still work. If either fails,
-    exit so systemd restarts the process with fresh vault surrogates."""
+    """Two guards, checked every 60s (v1.1.5):
+    1. POLLING STALENESS — the 2026-12-07 20:26 Bale outage showed
+       polling can go silently stuck (4 taps pending in getUpdates,
+       no error in the journal, getMe OK) — the old watchdog only
+       checked getMe, which stays green while polling is dead. _run()
+       wraps each app's POLLING request post() to stamp
+       bot_data["last_poll_ok"] on every completed poll attempt
+       (success OR timeout/network error — either proves the loop is
+       alive; only a poll that never returns leaves the stamp stale).
+       If either platform's polling has not completed an attempt for
+       180s while the process is alive, exit so systemd restarts it.
+       Healthy polling completes an attempt at least every ~15s
+       (long-poll read-timeout cap), so 180s cannot false-positive
+       in normal operation, including slow-proxy episodes (failed
+       attempts still stamp). It cannot catch a fully blocked event
+       loop (the watchdog itself runs on that loop) — that case is
+       left to systemd's supervision, not this guard.
+    2. TOKEN CHECK (as before) — every 20 minutes, verify both
+       tokens still work. If either fails, exit so systemd restarts
+       the process with fresh vault surrogates."""
+    checks = 0
     while True:
-        await asyncio.sleep(20 * 60)
+        await asyncio.sleep(60)
+        checks += 1
         for app in apps:
-            try:
-                me = await app.bot.get_me()
-                logger.info("Watchdog %s getMe OK (id=%s)", app.bot_data["platform"], me.id)
-            except Exception as exc:
+            last = app.bot_data.get("last_poll_ok")
+            if last is not None and time.monotonic() - last > 180:
                 logger.critical(
-                    "Watchdog %s token check failed (%s); exiting for restart.", app.bot_data["platform"], exc
+                    "Watchdog %s polling stale for %.0fs; exiting for restart.",
+                    app.bot_data["platform"], time.monotonic() - last,
                 )
                 os._exit(2)
+        if checks % 20 == 0:
+            for app in apps:
+                try:
+                    me = await app.bot.get_me()
+                    logger.info("Watchdog %s getMe OK (id=%s)", app.bot_data["platform"], me.id)
+                except Exception as exc:
+                    logger.critical(
+                        "Watchdog %s token check failed (%s); exiting for restart.", app.bot_data["platform"], exc
+                    )
+                    os._exit(2)
 
 
 async def _run() -> None:
@@ -230,6 +276,33 @@ async def _run() -> None:
         await _post_init(app)
         await app.updater.start_polling(drop_pending_updates=True)
         logger.info("Polling started for %s", app.bot_data["platform"])
+        # v1.1.5: stamp every completed getUpdates attempt so the
+        # watchdog can tell live polling from silently-stuck polling
+        # (see _watchdog). The stamp is recorded by wrapping the
+        # POLLING request object's post() — PTB routes getUpdates (and
+        # ONLY getUpdates) through bot._request[0] (see
+        # telegram/_bot.py), so this fires on every poll attempt.
+        # The stamp is written in `finally`: a poll that RETURNS —
+        # with updates, empty, or with a timeout/network error the
+        # retry loop handles — proves the loop is alive. Only a poll
+        # that never returns at all (dead loop task, hung request)
+        # leaves the stamp stale, which is exactly the silent-stall
+        # symptom. NOTE: wrapping bot.get_updates directly does NOT
+        # work — PTB's TelegramObject forbids setting method
+        # attributes (AttributeError at runtime; caught by the copy's
+        # watchdog_test.py before deploy). The wrapper only records
+        # timing — it never changes, drops or reorders updates.
+        app.bot_data["last_poll_ok"] = time.monotonic()
+        _poll_req = app.bot._request[0]
+        _orig_post = _poll_req.post
+
+        async def _tracked_poll_post(url, request_data=None, *args, _orig=_orig_post, _app=app, **kwargs):
+            try:
+                return await _orig(url, request_data, *args, **kwargs)
+            finally:
+                _app.bot_data["last_poll_ok"] = time.monotonic()
+
+        _poll_req.post = _tracked_poll_post
 
     watchdog = asyncio.create_task(_watchdog(apps))
     try:

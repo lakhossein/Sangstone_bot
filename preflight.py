@@ -29,13 +29,19 @@ are consumed — getMe only):
     handlers (incl. chart pages p2/p5) under 500 ms, every stateless
     handler block=False, error handler registered. Any failure here
     blocks the start — a slow version can never deploy.
-11. Chart language (v1.1.4, user decision 2026-12-07 19:33): every
+11. Chart language (v1.1.5, user correction 2026-12-07 20:25): every
     string inside a chart image is English only (Latin script) —
-    Persian renders garbled in matplotlib. Renders both charts with
-    missing-glyph warnings as ERRORS (the Noto Sans Arabic font
-    dropped Latin/em-dash glyphs), asserts the Persian guard rejects
-    Persian input, and asserts the font is DejaVu Sans. A garbled
-    chart blocks the start like any other failure.
+    Persian renders garbled in matplotlib. Chart DATES are Jalali in
+    English («16 Azar», NOT Gregorian «Dec 7» as in v1.1.4) and the
+    chart font is SF Pro Text (fonts/, from the official Apple
+    SF-Pro.dmg). Renders both charts with missing-glyph warnings as
+    ERRORS (the Noto Sans Arabic font dropped Latin/em-dash glyphs),
+    asserts the Persian guard rejects Persian input, and asserts the
+    resolved chart font is SF Pro Text. A garbled chart blocks the
+    start like any other failure.
+12. Polling pools (v1.1.5, folded into check 6 "applications
+    build"): polling and sends use distinct HTTPX pools (2/8) —
+    see check 6.
 
 Usage: .venv/bin/python preflight.py   (needs the service env:
 USE_VAULT_TOKENS=1 and the egress proxy vars; ExecStartPre inherits
@@ -189,7 +195,20 @@ async def main() -> int:
         n_tg = len(tg_app.handlers.get(0, []))
         n_bale = len(bale_app.handlers.get(0, []))
         assert n_tg >= 15 and n_bale >= 15, f"handler counts tg={n_tg} bale={n_bale}"
-        check("applications build", True, f"handlers tg={n_tg} bale={n_bale}, commands={sorted(tg_cmds)}")
+        # v1.1.5 (Bale outage 2026-12-07 20:26): polling must use its
+        # OWN request pool, never the pool shared with replies —
+        # PTB default pool_size=1 produced "Pool timeout" failures in
+        # the journal (16:59:28 + 17:01:19 UTC). Bot._request is
+        # (get_updates_request, request): assert they are distinct
+        # objects with pools 2 (polling) and 8 (sends).
+        for _app, _name in ((tg_app, "telegram"), (bale_app, "bale")):
+            _poll_req, _send_req = _app.bot._request
+            assert _poll_req is not _send_req, f"{_name}: polling shares the send pool"
+            _poll_pool = _poll_req._client._transport._pool._max_connections
+            _send_pool = _send_req._client._transport._pool._max_connections
+            assert _poll_pool == 2 and _send_pool == 8, \
+                f"{_name}: pools poll={_poll_pool} send={_send_pool} (want 2/8)"
+        check("applications build", True, f"handlers tg={n_tg} bale={n_bale}, commands={sorted(tg_cmds)}, pools poll=2/send=8")
     except Exception as exc:
         check("applications build", False, str(exc)[:200])
 
@@ -402,39 +421,40 @@ async def main() -> int:
     except Exception as exc:
         check("speed gate 500ms", False, str(exc)[:200])
 
-    # 11. CHART LANGUAGE (v1.1.4): English only inside chart images.
+    # 11. CHART LANGUAGE (v1.1.5): Jalali-English dates + SF Pro Text.
     try:
         import warnings as _warnings
-        import matplotlib.pyplot as _plt
-        from charts import _assert_english, forecast_chart, sales_chart
+        from charts import _assert_english, chart_font_file, forecast_chart, sales_chart
         from utils import fmt_chart_date as _fcd
-        assert _fcd("2026-12-07") == "Dec 7", "chart date not English"
-        assert _fcd("2026-11-23") == "Nov 23", "chart date not English"
+        assert _fcd("2026-12-07") == "16 Azar", f"chart date not Jalali-English: {_fcd('2026-12-07')}"
+        assert _fcd("2026-11-23") == "2 Azar", "chart date not Jalali-English"
+        assert _fcd("2026-03-21") == "1 Farvardin", "chart date not Jalali-English"
+        for _greg in ("Dec", "Nov", "Mar", "Jan", "Feb"):
+            assert _greg not in _fcd("2026-12-07"), "Gregorian month leaked into chart date"
         for _bad in ("۱۰ آذر", "فروش روزانه", "پیش‌بینی", "مبلغ (تومان)"):
             try:
                 _assert_english(_bad)
                 raise AssertionError(f"chart guard accepted Persian: {_bad!r}")
             except ValueError:
                 pass
-        _fam = _plt.rcParams["font.family"]
-        _fam_name = _fam[0] if isinstance(_fam, (list, tuple)) else str(_fam)
-        assert "DejaVu" in _fam_name, f"chart font is not DejaVu Sans: {_fam_name}"
+        _font_file = chart_font_file()
+        assert "SF-Pro-Text" in _font_file, f"chart font is not SF Pro Text: {_font_file}"
         with _warnings.catch_warnings():
             _warnings.simplefilter("error")  # missing-glyph warning = FAIL
-            _png_s = sales_chart(["Nov 24", "Nov 25", "Dec 7"], [3.0, 5.0, 4.0],
+            _png_s = sales_chart(["24 Aban", "25 Aban", "16 Azar"], [3.0, 5.0, 4.0],
                                  "Daily Sales — Last 14 Days")
             _png_f = forecast_chart([1.0, 2.0, 3.0], [3.0, 3.5, 4.0],
                                     "Sales Forecast — Next 30 Days")
         assert len(_png_s) > 1000 and len(_png_f) > 1000, "chart PNG too small"
         # The analytics chart pages (p2/p5) must still render through
-        # the cache path with the English strings.
+        # the cache path with the Jalali-English strings.
         _t2, _c2 = await _an._page_text(2, SimpleNamespace(bot_data={}))
         _t5, _c5 = await _an._page_text(5, SimpleNamespace(bot_data={}))
         assert _c2 and len(_c2) > 1000 and _c5 and len(_c5) > 1000, "analytics chart pages missing"
-        check("chart language English", True,
-              "Dec 7 ticks, DejaVu Sans, no glyph warnings, Persian guard rejects, p2/p5 render")
+        check("chart dates Jalali-English (SF Pro Text)", True,
+              "16 Azar ticks, SF Pro Text, no glyph warnings, Persian guard rejects, p2/p5 render")
     except Exception as exc:
-        check("chart language English", False, str(exc)[:200])
+        check("chart dates Jalali-English (SF Pro Text)", False, str(exc)[:200])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

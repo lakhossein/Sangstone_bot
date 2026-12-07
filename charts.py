@@ -1,20 +1,21 @@
 """Charts with matplotlib (Agg backend, no display needed).
 
-v1.1.4 (user decision 2026-12-07 19:33): ALL text INSIDE chart
-images is ENGLISH (Latin script) — Persian renders garbled inside
-matplotlib images. Titles, axis labels, tick labels, legends and
-annotations are English; date ticks are Gregorian month
-abbreviations («Dec 7», via utils.fmt_chart_date). Bot TEXT
-(messages, captions, buttons, Shamsi dates) stays Persian/Shamsi —
-only the inside of the chart images changed. The font is DejaVu
-Sans (matplotlib's default Latin font, covers A–Z, digits and the
-em dash), NOT Noto Sans Arabic: that font was missing Latin glyphs
-and the journal showed «Glyph 8212 (EM DASH) / 108 (l) / 112 (p)
-missing from font(s) Noto Sans Arabic» on every render. The
-arabic_reshaper / python-bidi shaping is gone with the Persian
-labels — there is nothing left to shape. Any Persian string passed
-to a chart function raises ValueError (fail fast, never render a
-garbled chart).
+v1.1.5 (user correction 2026-12-07 20:25): chart DATE ticks are
+Jalali in English — day + transliterated month name («16 Azar»,
+«1 Farvardin», via utils.fmt_chart_date). v1.1.4 had made them
+Gregorian («Dec 7»); the user corrected that — the dates stay
+Jalali, only the script is Latin. Chart FONT is SF Pro Text
+(Apple's small-size UI font, v22.3d1e4, shipped in fonts/ from the
+official Apple SF-Pro.dmg). Titles, axis labels, tick labels,
+legends and annotations stay English (v1.1.4); bot TEXT (messages,
+captions, buttons, Shamsi dates) stays Persian/Shamsi — only the
+inside of the chart images changed. NOT Noto Sans Arabic: that font
+was missing Latin glyphs and the journal showed «Glyph 8212
+(EM DASH) / 108 (l) / 112 (p) missing from font(s) Noto Sans
+Arabic» on every render. The arabic_reshaper / python-bidi shaping
+is gone with the Persian labels — there is nothing left to shape.
+Any Persian string passed to a chart function raises ValueError
+(fail fast, never render a garbled chart).
 
 v1.1.3 (performance): matplotlib rendering is SYNC CPU work
 (measured 168–386 ms per chart) and used to run inline in the async
@@ -68,23 +69,52 @@ def _assert_english(text: str) -> str:
     return text
 
 
+# SF Pro Text files shipped with the bot (fonts/ next to this file).
+# Source: the official Apple SF-Pro.dmg (devimages-cdn.apple.com),
+# SFProFonts.pkg → SF-Pro-Text-{Regular,Medium,Semibold,Bold}.otf.
+# Family name inside the OTFs is "SF Pro Text" (verified v22.3d1e4,
+# © 2015-2026 Apple Inc.). Only these four weights: charts use
+# regular text + bold/semibold titles, no italics, no Display face.
+SF_PRO_TEXT_DIR = Path(__file__).resolve().parent / "fonts"
+SF_PRO_TEXT_FILES = (
+    "SF-Pro-Text-Regular.otf",
+    "SF-Pro-Text-Medium.otf",
+    "SF-Pro-Text-Semibold.otf",
+    "SF-Pro-Text-Bold.otf",
+)
+
+
 def _set_chart_font() -> None:
-    """DejaVu Sans — matplotlib's default Latin font, covers A–Z,
-    digits and the em dash used in chart titles. Explicitly NOT
-    Noto Sans Arabic (missing Latin glyphs: EM DASH, 'l', 'p', …)."""
+    """SF Pro Text (v1.1.5) — registered from fonts/ via
+    font_manager.addfont, family "SF Pro Text". Falls back to DejaVu
+    Sans ONLY if the files are missing — preflight FAILS in that
+    case (check 11 asserts the resolved font is SF Pro Text), so a
+    deploy can never silently serve DejaVu charts."""
     try:
-        for f in font_manager.fontManager.ttflist:
-            if "DejaVuSans" in f.fname and f.fname.endswith("DejaVuSans.ttf"):
-                font_manager.fontManager.addfont(f.fname)
-                plt.rcParams["font.family"] = font_manager.FontProperties(
-                    fname=f.fname).get_name()
-                return
+        found = False
+        for name in SF_PRO_TEXT_FILES:
+            path = SF_PRO_TEXT_DIR / name
+            if path.exists():
+                font_manager.fontManager.addfont(str(path))
+                found = True
+        if found:
+            plt.rcParams["font.family"] = "SF Pro Text"
+            return
     except Exception:
         pass
     plt.rcParams["font.family"] = "DejaVu Sans"
 
 
 _set_chart_font()
+
+
+def chart_font_file() -> str:
+    """Resolved font file for family "SF Pro Text" — preflight and
+    smoke assert this points at an SF-Pro-Text OTF, never DejaVu."""
+    try:
+        return font_manager.findfont("SF Pro Text", fallback_to_default=False)
+    except Exception:
+        return ""
 
 
 def _png(fig) -> bytes:
@@ -96,8 +126,8 @@ def _png(fig) -> bytes:
 
 
 def sales_chart(days: list[str], amounts: list[float], title: str = "Daily Sales") -> bytes:
-    # v1.1.4: English only inside the chart — days are Gregorian
-    # «Dec 7» labels (utils.fmt_chart_date), title/ylabel English.
+    # v1.1.5: English only inside the chart — days are Jalali-English
+    # «16 Azar» labels (utils.fmt_chart_date), title/ylabel English.
     for d in days:
         _assert_english(d)
     _assert_english(title)
@@ -200,7 +230,8 @@ async def render_and_cache_charts(db_path: str, stamp: str) -> dict[str, int]:
 
     history = await list_sales_history_db(db_path, 30)
     amounts = [float(h["amount"]) for h in history]
-    # v1.1.4: English date ticks («Dec 7») — NOT fmt_jalali_short.
+    # v1.1.5: Jalali-English date ticks («16 Azar») — NOT Gregorian,
+    # NOT fmt_jalali_short (Persian script garbles inside matplotlib).
     labels = [fmt_chart_date(h["day"]) for h in history[-14:]]
     sales_png, forecast_png = await asyncio.gather(
         asyncio.to_thread(sales_chart, labels, amounts[-14:], "Daily Sales — Last 14 Days"),
