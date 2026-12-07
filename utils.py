@@ -193,9 +193,14 @@ def assert_no_html_leak(text: str) -> None:
 
 
 def fa_num(value) -> str:
-    """Render an int/float with Persian digits and thousands separators."""
+    """Render an int/float with Persian digits and thousands separators.
+    Floats use ONE decimal, no trailing zero (v1.1.1 audit M14/L4:
+    «۳۳٫۳۰٪» and «۰٫۲۰ در روز» were wrong — now «۳۳٫۳٪» / «۰٫۲ در روز»)."""
     if isinstance(value, float):
-        text = f"{value:,.0f}" if value == int(value) else f"{value:,.2f}"
+        if value == int(value):
+            text = f"{value:,.0f}"
+        else:
+            text = f"{value:,.1f}"
     else:
         text = f"{value:,}"
     return text.translate(FA_DIGITS)

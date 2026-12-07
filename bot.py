@@ -72,6 +72,7 @@ _scheduler_started = False
 
 def register_handlers(app: Application) -> None:
     app.add_handler(CommandHandler("start", menu.start))
+    app.add_handler(CommandHandler("help", menu.help_command))  # v1.1.1 (audit H6)
     app.add_handler(CommandHandler("orders", orders.orders_command))
     app.add_handler(CommandHandler("order", orders.order_command))
     app.add_handler(CallbackQueryHandler(orders.orders_callback, pattern=r"^orders:"))
@@ -88,10 +89,13 @@ def register_handlers(app: Application) -> None:
     app.add_handler(CallbackQueryHandler(refresh.refresh_callback, pattern=r"^refresh:"))
     app.add_handler(CallbackQueryHandler(buyer_questions.question_callback, pattern=r"^(q|draft):"))
     app.add_handler(CallbackQueryHandler(analytics.analytics_callback, pattern=r"^analytics:"))
+    app.add_handler(CallbackQueryHandler(qa.qa_callback, pattern=r"^qa:"))
     app.add_handler(CallbackQueryHandler(lambda u, c: u.callback_query.answer(), pattern=r"^noop$"))
     # Voice: downloaded and queued for Muse transcription (handlers/voice.py).
     app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, voice.voice_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_menu.text_menu_handler))
+    # v1.1.1 (audit H6): unknown commands used to get NO reply at all.
+    app.add_handler(MessageHandler(filters.COMMAND, menu.unknown_command))
 
 
 def build_application(platform: str = "telegram") -> Application:

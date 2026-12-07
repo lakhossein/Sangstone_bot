@@ -84,6 +84,6 @@ async def voice_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         f"{title('🎙', 'پیام صوتی دریافت شد')}\n"
         "پیام صوتی‌ات ذخیره شد، اما رونویسی فارسی آن فعلاً ممکن نیست؛ "
         "Muse نمی‌تواند فایل صوتی را مستقیم بشنود و سرویس رونویسی ابری "
-        "هم هنوز وصل نیست. به‌محض وصل‌شدن سرویس رونویسی، خبر می‌دهم.",
+        "هم هنوز وصل نیست؛ برای پیگیری، متن پیامت را تایپ کن.",
         reply_markup=InlineKeyboardMarkup([home_row()]), parse_mode="HTML",
     )

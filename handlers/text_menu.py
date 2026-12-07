@@ -42,7 +42,8 @@ async def text_menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         await update.message.reply_text("➕ بیشتر — صفحه ۱ از ۳", reply_markup=menu.more_menu_keyboard(1))
         return
     if text in ("🏠 منوی اصلی",):
-        await update.message.reply_text(menu.MAIN_TEXT, reply_markup=menu.main_menu_keyboard())
+        await update.message.reply_text("منوی اصلی سنگستوون — یک گزینه را انتخاب کن.",
+                                        reply_markup=menu.main_menu_keyboard())
         return
     fn = _SIMPLE.get(text)
     if fn is not None:

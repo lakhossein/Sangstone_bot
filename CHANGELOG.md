@@ -7,6 +7,41 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.1.1 — 2026-12-07 (UI/UX patch, Design B)
+
+- **Design process (user-confirmed 4 steps):** 4 subagents reviewed designs
+  (Telegram best practice, Bale API, current-bot audit, Persian UX); 4 designs
+  shortlisted (A compact tables, B card sections, C minimal drill-down,
+  D label:value only); 4 test workers rendered each variant for Telegram
+  (HTML) + Bale (Markdown) against the bot's real features and scored them
+  (B 4.5, C 4.33, D 4.0, A 3.5); winner **B — Card-Style Short Sections**
+  implemented, borrowing C's 5-item caps and D's label:value lines (no
+  `<pre>` tables anywhere). Full record: `UI_DESIGN_VARIANTS.md`.
+- **New look:** every screen is a card — bold title, key number first,
+  `• label: value` lines, italic freshness line last, breadcrumb
+  («خانه › سفارش‌ها»), Back/Home on every screen, edit-in-place
+  navigation; shared `card()`/`kv()` renderer in `handlers/format.py`.
+- **Fixed display gaps:** refresh re-renders the current view («👀 دیدن
+  داده‌های تازه»); shipping reminders deduped (one alert per deadline);
+  choosing a question draft sends it as a separate message and keeps all
+  3 drafts visible; login-code sender escaped (no raw `<…>`); dead
+  settlement-mismatch warning removed; `/help` + unknown-command replies;
+  suggest/analytics/reorder capped at 5; analytics 30-day chart fixed
+  (was 7-day series), chart pages delete the stub message, returns stub
+  page removed (analytics now 10 pages); order detail shows order date,
+  timeline reads «از … به …»; refresh completion uses Persian dataset
+  names; weekly report has per-day totals + previous-week comparison;
+  goal set shows progress; logincode edits in place (one message);
+  Q&A fallback offers tappable buttons; voice row removed from «➕ بیشتر»
+  and the false «خبر می‌دهم» promise removed (transcription stays ON HOLD).
+- **No behaviour change:** no removed feature re-added, no business
+  logic / Digikala behaviour changed, voice transcription untouched,
+  login-code check stays on-demand only, Shamsi display everywhere,
+  DB-first replies unchanged.
+- **Validation:** preflight now 8 checks (incl. UI design B assertions);
+  smoke test updated to the new design (10 analytics pages, draft
+  preservation, no `<pre>`, /help + unknown-command replies).
+
 ## v1.1.0 — 2026-12-07
 
 - **Removals (user instruction):** manual order registration

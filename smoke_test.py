@@ -190,7 +190,7 @@ async def main() -> None:
                 raise AssertionError(f"removed module still importable: {_removed}")
             except ModuleNotFoundError:
                 pass
-        assert analytics.N_PAGES == 11, analytics.N_PAGES
+        assert analytics.N_PAGES == 10, analytics.N_PAGES  # v1.1.1: returns page removed
         from handlers.format import fmt_table
         _tbl = fmt_table(["کالا", "قیمت"], [["تست", "۱۰۰"]])
         assert "<pre>" in _tbl and "تست" in _tbl
@@ -207,6 +207,9 @@ async def main() -> None:
                 self.photos.append(caption or "")
                 return None
             async def edit_message_text(self, text, **kwargs):
+                self.edits.append(text)
+                return None
+            async def edit_text(self, text, **kwargs):
                 self.edits.append(text)
                 return None
 
@@ -285,12 +288,15 @@ async def main() -> None:
         msg = await call_callback(buyer_questions.question_callback, f"q:{_qid}")
         assert msg.edits and "پیش‌نویس" in msg.edits[0]
         _matrix["question_detail"] = msg.edits[0]
+        # v1.1.1 (audit H3): choosing a draft sends it as a SEPARATE
+        # message and leaves the detail (all 3 drafts) untouched.
         msg = await call_callback(buyer_questions.question_callback, f"draft:{_qid}:0")
-        assert msg.edits and "پیش‌نویس ۱ انتخاب شد" in msg.edits[0]
+        assert msg.texts and "پیش‌نویس ۱ انتخاب شد" in msg.texts[0], msg.texts
+        assert not msg.edits, "draft choice must not edit the detail away"
         msg = await call_callback(buyer_questions.question_callback, "q:list")
         assert msg.edits and "سوال بی‌پاسخ" in msg.edits[0]
 
-        # Analytics: all 11 pages, no search-ads page.
+        # Analytics: all 10 pages (v1.1.1: returns page removed), no search-ads page.
         for _p in range(1, analytics.N_PAGES + 1):
             _text, _chart = await analytics._page_text(_p, SimpleNamespace(bot_data={}))
             assert _text and "آخرین به‌روزرسانی" in _text, f"page {_p}"
@@ -302,7 +308,8 @@ async def main() -> None:
         assert "تبلیغات جستجو" not in _all_pages, "search-ads page still present"
         _matrix["analytics_p1"] = (await analytics._page_text(1, SimpleNamespace(bot_data={})))[0]
         _matrix["analytics_p3"] = (await analytics._page_text(3, SimpleNamespace(bot_data={})))[0]
-        assert "<pre>" in _matrix["analytics_p3"]  # table page (Telegram)
+        assert "<pre>" not in _matrix["analytics_p3"]  # v1.1.1: no tables anywhere
+        assert "•" in _matrix["analytics_p3"]  # label:value lines
         msg = await call_callback(analytics.analytics_callback, "analytics:3")
         assert msg.edits and "پرفروش‌ترین‌ها" in msg.edits[0]
 
@@ -344,12 +351,23 @@ async def main() -> None:
         assert msg.texts and "بیشتر" in msg.texts[0]
         msg = await call_handler(text_menu.text_menu_handler, "🏠 منوی اصلی")
         assert msg.texts and "سنگستوون" in msg.texts[0]
+        # v1.1.1 (audit H6): /help and unknown commands must reply.
+        msg = await call_handler(menu_h.help_command)
+        assert msg.texts and "راهنمای ربات" in msg.texts[0], msg.texts
+        msg = await call_handler(menu_h.unknown_command)
+        assert msg.texts and "نمی‌شناسم" in msg.texts[0], msg.texts
+        # v1.1.1 Design B: suggest capped at top 5, no <pre> table.
+        msg = await call_handler(suggest_h.suggest_command)
+        assert "<pre>" not in msg.texts[0] and "پرفروش‌ترین" in msg.texts[0], msg.texts
+        # v1.1.1: no analytics page mentions returns; 30-day page chart.
+        assert "مرجوعی" not in _all_pages, "returns page still present"
+        _t5, _c5 = await analytics._page_text(5, SimpleNamespace(bot_data={}))
+        assert _c5 and len(_c5) > 1000 and "۳۰ روز" in _t5, "page 5 must be the 30-day forecast"
 
         # Platform matrix: Telegram HTML vs Bale Markdown, no HTML leak.
         for _name, _tg_text in _matrix.items():
             assert "<b>" in _tg_text or "<pre>" in _tg_text, f"{_name}: no HTML formatting on Telegram"
-            if _name != "question_detail":  # draft view has no date/freshness line by design
-                assert "آخرین به‌روزرسانی" in _tg_text or "آذر" in _tg_text, f"{_name}: no Shamsi/freshness"
+            assert "آخرین به‌روزرسانی" in _tg_text or "آذر" in _tg_text, f"{_name}: no Shamsi/freshness"
             _bale = to_bale_markdown(_tg_text)
             assert_no_html_leak(_bale)
             assert "<b>" not in _bale and "<pre>" not in _bale, f"{_name}: HTML leaked to Bale"

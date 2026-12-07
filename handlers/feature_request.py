@@ -1,8 +1,10 @@
 """In-bot feature requests (v1.1): stored in SQLite, acknowledged to user."""
 from __future__ import annotations
 
-from telegram import Update
+from telegram import InlineKeyboardMarkup, Update
 from telegram.ext import CommandHandler, ContextTypes, ConversationHandler, MessageHandler, filters
+
+from handlers.format import home_row
 
 from config import settings
 from db import add_feature_request
@@ -21,12 +23,12 @@ async def feature_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         await update.message.reply_text("متن خالی است؛ دوباره بنویس یا /cancel را بزن.")
         return ASK_TEXT
     rid = await add_feature_request(settings.database_path, update.effective_user.id, text)
-    await update.message.reply_text(f"✅ ثبت شد (شماره {rid}). ممنون از پیشنهادت!")
+    await update.message.reply_text(f"✅ ثبت شد (شماره {rid}). ممنون از پیشنهادت!", reply_markup=InlineKeyboardMarkup([home_row()]))
     return ConversationHandler.END
 
 
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    await update.message.reply_text("لغو شد.")
+    await update.message.reply_text("لغو شد.", reply_markup=InlineKeyboardMarkup([home_row()]))
     return ConversationHandler.END
 
 

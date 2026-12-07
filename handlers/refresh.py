@@ -4,8 +4,16 @@ Triggers the background refresh job immediately (rate-limited to once
 per 2 minutes) and replies INSTANTLY from the cache saying a refresh is
 running — no handler ever awaits a live Digikala call before replying.
 When the refresh finishes, the bot sends the new last-updated time.
+
+Design B, v1.1.1 (audit H1 + M5): the completion message now uses
+PERSIAN dataset labels (no raw English names) and carries a
+«👀 دیدن داده‌های تازه» button that re-renders the section the user
+was viewing (format.remember_view/last_view) instead of leaving the
+user on a stale screen.
 """
 from __future__ import annotations
+
+from types import SimpleNamespace
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ContextTypes
@@ -13,19 +21,103 @@ from telegram.ext import ContextTypes
 from cache import request_refresh
 from config import settings
 from db import list_cache_meta
-from utils import tehran_now_jalali
+from handlers.format import last_view, title
+from utils import fa_num, tehran_now_jalali
+
+DATASET_FA = {
+    "orders": "سفارش‌ها", "orders_open": "سفارش‌های باز",
+    "orders_history": "سابقه سفارش‌ها", "products": "کالاها",
+    "products_seller": "کل کالاهای فروشنده", "questions": "سوال‌ها",
+    "packages": "بسته‌ها", "shipments": "محموله‌ها",
+    "settlements": "تسویه‌ها", "sales_history": "تاریخچه فروش",
+    "performance": "عملکرد فروشنده", "promotions": "پروموشن‌ها",
+}
 
 
 async def _on_done(counts: dict, chat_id: int, context: ContextTypes.DEFAULT_TYPE) -> None:
     try:
         meta = await list_cache_meta(settings.database_path)
-        lines = [f"• {m['dataset']}: {m['row_count']} ردیف" for m in meta]
+        lines = [f"• {DATASET_FA.get(m['dataset'], m['dataset'])}: {fa_num(m['row_count'])} ردیف" for m in meta]
         await context.bot.send_message(
             chat_id=chat_id,
-            text=f"✅ به‌روزرسانی کامل شد — {tehran_now_jalali()}\n" + "\n".join(lines),
+            text=f"{title('✅', 'به‌روزرسانی کامل شد')} — {tehran_now_jalali()}\n" + "\n".join(lines),
+            reply_markup=InlineKeyboardMarkup([[
+                InlineKeyboardButton("👀 دیدن داده‌های تازه", callback_data="refresh:reopen")]]),
+            parse_mode="HTML",
         )
     except Exception:
         pass
+
+
+async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Re-render the section the user was viewing (audit H1)."""
+    from handlers import analytics, goal, orders, questions, reorder, settlement, suggest
+    from handlers import buyer_questions
+    view = last_view(context)
+    query = update.callback_query
+    if not view:
+        await query.edit_message_text("داده‌ها تازه شد؛ از منوی اصلی یک بخش را انتخاب کن.",
+                                      reply_markup=InlineKeyboardMarkup([[
+                                          InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]]))
+        return
+    kind, page, arg = view.get("kind"), view.get("page", 0), view.get("arg", "")
+    msg = query.message
+    upd = SimpleNamespace(message=msg, effective_user=query.from_user,
+                          effective_chat=msg.chat if hasattr(msg, "chat") else None)
+    if kind == "orders":
+        text, rows, has_next, total_pages = await orders._orders_page_text(page)
+        await query.edit_message_text(text, reply_markup=orders._list_keyboard(rows, page, has_next, total_pages), parse_mode="HTML")
+    elif kind == "order_detail" and arg:
+        from db import get_order, list_status_history
+        stored = await get_order(settings.database_path, arg)
+        if stored:
+            timeline = await list_status_history(settings.database_path, arg)
+            fresh = await orders.freshness_line(settings.database_path, "orders")
+            from html import escape
+            kb = InlineKeyboardMarkup([
+                [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
+                [InlineKeyboardButton("🔄 به‌روزرسانی", callback_data="refresh:now"),
+                 InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")],
+            ])
+            await query.edit_message_text(orders._detail_text(stored, timeline) + f"\n\n<i>{escape(fresh)}</i>", reply_markup=kb, parse_mode="HTML")
+        else:
+            await query.edit_message_text("سفارش پیدا نشد.")
+    elif kind == "analytics":
+        text, chart = await analytics._page_text(page, context)
+        if chart:
+            try:
+                await query.message.delete()
+            except Exception:
+                pass
+            await query.message.reply_photo(photo=chart, caption=text, reply_markup=analytics._keyboard(page), parse_mode="HTML")
+        else:
+            await query.edit_message_text(text, reply_markup=analytics._keyboard(page), parse_mode="HTML")
+    elif kind == "questions":
+        rows, has_next, total_pages = await buyer_questions._page_rows(page)
+        fresh = await buyer_questions._fresh()
+        await query.edit_message_text(buyer_questions._list_text(rows, page, total_pages, fresh),
+                                      reply_markup=buyer_questions._list_keyboard(rows, page, has_next), parse_mode="HTML")
+    elif kind == "question_detail" and arg:
+        from db import get_question_cache
+        q = await get_question_cache(settings.database_path, arg)
+        if q:
+            fresh = await buyer_questions._fresh()
+            await query.edit_message_text(buyer_questions._detail_text(q, fresh),
+                                          reply_markup=buyer_questions._detail_keyboard(q), parse_mode="HTML")
+        else:
+            await query.edit_message_text("سوال پیدا نشد.")
+    elif kind == "goal":
+        await goal.goal_command(upd, context)
+    elif kind == "settlement":
+        await settlement.settlement_command(upd, context)
+    elif kind == "reorder":
+        await reorder.reorder_command(upd, context)
+    elif kind == "suggest":
+        await suggest.suggest_command(upd, context)
+    else:
+        await query.edit_message_text("داده‌ها تازه شد؛ از منوی اصلی یک بخش را انتخاب کن.",
+                                      reply_markup=InlineKeyboardMarkup([[
+                                          InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]]))
 
 
 async def refresh_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -54,6 +146,10 @@ async def refresh_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 async def refresh_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     await query.answer()
+    data = query.data or ""
+    if data == "refresh:reopen":
+        await _reopen_view(update, context)
+        return
     client = context.bot_data.get("digikala")
     notifier = context.bot_data.get("notifier")
     chat_id = update.effective_chat.id

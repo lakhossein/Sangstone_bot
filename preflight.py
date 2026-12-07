@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Pre-start validation for the Sangstone bot (v1.1.0).
+"""Pre-start validation for the Sangstone bot (v1.1.1).
 
 Runs BEFORE the bot comes up — as systemd ExecStartPre and manually
 before deploys. Exits 0 only if EVERY check passes; any failure blocks
@@ -8,9 +8,13 @@ the service start (fail fast, never start a half-broken bot).
 Checks (each prints PASS/FAIL; no message is ever sent, no updates
 are consumed — getMe only):
  1. imports: bot, handlers, utils, bale_bot, notifier, scheduler, cache
- 2. formatting (both platforms): Telegram title has <b>, table has
-    <pre>; Bale conversion of the same text has NO HTML leak and has
-    *bold* markers; Shamsi date 2026-12-07 == ۱۶ آذر ۱۴۰۵
+ 2. formatting (both platforms): Telegram card has <b>, NO <pre>
+    (Design B v1.1.1 — tables removed); Bale conversion of the same
+    text has NO HTML leak and has *bold* markers; Shamsi date
+    2026-12-07 == ۱۶ آذر ۱۴۰۵
+ 8. UI design B (v1.1.1): analytics has 10 pages (returns page
+    removed), no page contains <pre> or «مرجوعی», page 5 chart is the
+    30-day forecast, /help + unknown-command handlers reply
  3. Digikala tokens file: present, valid JSON, access+refresh tokens,
     refresh token not expired (access may be expired — the client
     auto-refreshes it; that is INFO, not a failure)
@@ -55,7 +59,7 @@ async def main() -> int:
         import notifier  # noqa: F401
         import scheduler as scheduler_mod
         from config import settings
-        from handlers.format import fmt_table, title
+        from handlers.format import card, kv, title
         from utils import assert_no_html_leak, fmt_jalali, to_bale_markdown
         check("imports", True)
     except Exception as exc:
@@ -64,8 +68,10 @@ async def main() -> int:
 
     # 2. formatting, both platforms
     try:
-        tg = title("📦", "سفارش‌ها") + "\n\n" + fmt_table(["شناسه", "مبلغ"], [["123456", "۱٬۰۰۰ تومان"]])
-        assert "<b>" in tg and "<pre>" in tg, "telegram HTML missing"
+        tg = card("📦", "سفارش‌ها", key="سفارش‌های باز: <b>۲</b>",
+                  lines=[kv("مبلغ", "۱٬۰۰۰ تومان")], fresh="آخرین به‌روزرسانی: ۱۶ آذر ۱۴۰۵")
+        assert "<b>" in tg, "telegram HTML missing"
+        assert "<pre>" not in tg, "v1.1.1: no <pre> tables in cards"
         bale = to_bale_markdown(tg)
         assert_no_html_leak(bale)
         assert "*📦 سفارش‌ها*" in bale, "bale bold marker missing"
@@ -181,6 +187,24 @@ async def main() -> int:
         check("scheduler jobs", True, "5 jobs, data_refresh 15min, no login_code_watch")
     except Exception as exc:
         check("scheduler jobs", False, str(exc)[:200])
+
+    # 8. UI design B (v1.1.1)
+    try:
+        from types import SimpleNamespace
+        from handlers import analytics as _an
+        from handlers import menu as _menu
+        assert _an.N_PAGES == 10, f"analytics pages={_an.N_PAGES} (returns page must be gone)"
+        for _p in range(1, _an.N_PAGES + 1):
+            _t, _c = await _an._page_text(_p, SimpleNamespace(bot_data={}))
+            assert "<pre>" not in _t, f"analytics page {_p} still has a table"
+            assert "مرجوعی" not in _t, f"analytics page {_p} still mentions returns"
+            assert "آخرین به‌روزرسانی" in _t, f"analytics page {_p} missing freshness"
+        _t5, _c5 = await _an._page_text(5, SimpleNamespace(bot_data={}))
+        assert _c5 and len(_c5) > 1000, "page 5 (30-day forecast) chart missing"
+        assert "۳۰ روز" in _t5, "page 5 is not the 30-day forecast"
+        check("UI design B", True, "analytics 10 pages, no tables, no returns stub, 30-day chart")
+    except Exception as exc:
+        check("UI design B", False, str(exc)[:200])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

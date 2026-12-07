@@ -25,15 +25,17 @@ from apscheduler.triggers.cron import CronTrigger
 from cache import refresh_all
 from config import settings
 from db import (
+    daily_sales,
     get_goal,
     list_orders,
     list_settlements_cache,
     list_users,
     monthly_sales_total,
+    notification_sent_once,
 )
 from digikala_client import DigikalaClient
 from notifier import DualNotifier
-from utils import fmt_jalali, fmt_jalali_month, fmt_jalali_short, month_key_today, tehran_now_jalali, fmt_toman
+from utils import fa_num, fmt_jalali, fmt_jalali_month, fmt_jalali_short, month_key_today, tehran_now_jalali, fmt_toman
 
 ORDER_STATUS_FA = {
     "awaiting_shipment": "در انتظار ارسال",
@@ -96,9 +98,13 @@ async def shipping_reminders(client: DigikalaClient, notifier: DualNotifier) -> 
         delta = deadline - now
         hours = delta.total_seconds() / 3600
         if 23 <= hours <= 25:
-            await _notify_admins(notifier, f"⏰ مهلت ارسال سفارش {order['order_id']} ({order.get('product_title')}) تا ۲۴ ساعت دیگر است.")
+            key = f"ship24:{oid}:{deadline.date().isoformat()}"
+            if await notification_sent_once(settings.database_path, "shipping_reminder", key):
+                await _notify_admins(notifier, f"<b>⏰ مهلت ارسال سفارش</b>\nسفارش {order['order_id']} ({order.get('product_title')}) تا ۲۴ ساعت دیگر است.")
         elif 5 <= hours <= 7:
-            await _notify_admins(notifier, f"⏰ مهلت ارسال سفارش {order['order_id']} ({order.get('product_title')}) تا ۶ ساعت دیگر است.")
+            key = f"ship6:{oid}:{deadline.date().isoformat()}"
+            if await notification_sent_once(settings.database_path, "shipping_reminder", key):
+                await _notify_admins(notifier, f"<b>⏰ مهلت ارسال سفارش</b>\nسفارش {order['order_id']} ({order.get('product_title')}) تا ۶ ساعت دیگر است.")
 
 
 async def settlements_reminder(client: DigikalaClient, notifier: DualNotifier) -> None:
@@ -109,25 +115,35 @@ async def settlements_reminder(client: DigikalaClient, notifier: DualNotifier) -
         except ValueError:
             continue
         if due == today + timedelta(days=1):
-            await _notify_admins(notifier, f"💰 تسویه فردا: {fmt_toman(s['amount'])}")
+            key = f"settlement:tomorrow:{s.get('settlement_id') or s['due_date']}:{today.isoformat()}"
+            if await notification_sent_once(settings.database_path, "settlement_reminder", key):
+                await _notify_admins(notifier, f"<b>💰 تسویه فردا</b>\nمبلغ: {fmt_toman(s['amount'])}")
         elif due == today:
-            await _notify_admins(notifier, f"💰 تسویه امروز: {fmt_toman(s['amount'])}")
-        if s.get("expected_amount") is not None and s["expected_amount"] != s["amount"]:
-            await _notify_admins(
-                notifier,
-                f"⚠️ اختلاف مبلغ تسویه {fmt_jalali(s['due_date'])}: مبلغ {fmt_toman(s['amount'])} با مورد انتظار {fmt_toman(s['expected_amount'])} فرق دارد.",
-            )
+            key = f"settlement:today:{s.get('settlement_id') or s['due_date']}:{today.isoformat()}"
+            if await notification_sent_once(settings.database_path, "settlement_reminder", key):
+                await _notify_admins(notifier, f"<b>💰 تسویه امروز</b>\nمبلغ: {fmt_toman(s['amount'])}")
 
 
 async def weekly_report(client: DigikalaClient, notifier: DualNotifier) -> None:
     from db import list_sales_history_db
     history = await list_sales_history_db(settings.database_path, 7)
     total = sum(h["amount"] for h in history)
+    prev = await list_sales_history_db(settings.database_path, 14)
+    prev_total = sum(h["amount"] for h in prev[7:]) if len(prev) > 7 else 0
     if history:
         span = f"{fmt_jalali_short(history[0]['day'])} تا {fmt_jalali_short(history[-1]['day'])}"
     else:
         span = tehran_now_jalali()
-    await _notify_admins(notifier, f"📅 گزارش هفتگی سنگستوون — {span}\nفروش ۷ روز گذشته: {fmt_toman(total)}\nجزئیات کامل: /analytics")
+    lines = [f"<b>📅 گزارش هفتگی سنگستوون</b> — {span}",
+             f"فروش ۷ روز گذشته: <b>{fmt_toman(total)}</b>"]
+    if prev_total:
+        diff = total - prev_total
+        arrow = "▲" if diff >= 0 else "▼"
+        lines.append(f"هفته قبل: {fmt_toman(prev_total)} ({arrow} {fmt_toman(abs(diff))})")
+    for h in history:
+        lines.append(f"• {fmt_jalali_short(h['day'])}: {fmt_toman(h['amount'])}")
+    lines.append("جزئیات کامل: /analytics")
+    await _notify_admins(notifier, "\n".join(lines))
 
 
 async def login_code_watch(notifier: DualNotifier) -> None:
@@ -165,6 +181,9 @@ async def daily_goal_check(client: DigikalaClient, notifier: DualNotifier) -> No
         target = goal["target_amount"]
         pct = (total / target * 100) if target else 0
         if total >= target:
+            key = f"goal:reached:{user['user_id']}:{month}"
+            if not await notification_sent_once(settings.database_path, "goal_reached", key):
+                continue
             text = f"🎉 به هدف فروش {month_fa} رسیدی! فروش: {fmt_toman(total)} از {fmt_toman(target)}"
         elif pct < 50 and date.today().day >= 20:
             text = f"⚠️ هدف {month_fa}: {fmt_toman(total)} از {fmt_toman(target)} — از هدف عقبی."

@@ -1,13 +1,22 @@
-"""Sales analyses (v1.1.0: 11 pages) + forecast / profit / trends.
+"""Sales analyses (v1.1.1: 10 pages) + forecast / profit / trends.
 
 DB-first: every page reads from SQLite (filled by the background refresh
 job), never from Digikala on a click. Each page shows a freshness line.
 
-/analytics shows page 1; «بعدی/قبلی» paginates through all 11 pages:
+/analytics shows page 1; «بعدی/قبلی» paginates through all 10 pages:
 1 خلاصه فروش، 2 فروش روزانه، 3 پرفروش‌ترین‌ها، 4 پیش‌بینی ۷ روزه،
 5 پیش‌بینی ۳۰ روزه، 6 سود هر کالا، 7 کالاهای ترند، 8 موجودی و شارژ،
-9 مرجوعی‌ها (فقط ارجاع به پنل — مسیر API ندارد)، 10 تسویه‌ها، 11 هدف ماهانه.
-The search-ads page was removed in v1.1.0 (Open API 404, empty stub).
+9 تسویه‌ها، 10 هدف ماهانه.
+The search-ads page was removed in v1.1.0 (Open API 404, empty stub);
+the returns page was removed in v1.1.1 (audit H10: dead-end stub, no
+API route — returns live in the seller panel).
+
+Design B, v1.1.1: no <pre> tables (label:value lines, audit H11);
+lists capped at 5 (Design C); page indicator as plain text, never a
+noop button (M1); chart pages DELETE the old message and send the
+chart photo as the only message (audit H9 — the old code left a dead
+stub «نمودار در پیام بعدی است»); page 5 chart is now the 30-day
+forecast (audit H8 — it was built with the 7-day series).
 """
 from __future__ import annotations
 
@@ -18,7 +27,10 @@ from telegram.ext import ContextTypes
 
 from charts import forecast_chart, sales_chart
 from config import settings
-from handlers.format import fmt_jalali, fmt_jalali_month, fmt_jalali_short, fmt_table
+from handlers.format import (
+    PAGE_SIZE, breadcrumb, card, fmt_jalali, fmt_jalali_month,
+    fmt_jalali_short, home_row, kv, page_text, remember_view,
+)
 from db import (
     freshness_line,
     get_cache_meta,
@@ -36,23 +48,21 @@ from utils import fa_num, fmt_toman, month_key_today
 ANALYSIS_TITLES = [
     "۱. خلاصه فروش", "۲. فروش روزانه", "۳. پرفروش‌ترین‌ها", "۴. پیش‌بینی ۷ روزه",
     "۵. پیش‌بینی ۳۰ روزه", "۶. سود هر کالا", "۷. کالاهای ترند",
-    "۸. موجودی و شارژ", "۹. مرجوعی‌ها", "۱۰. تسویه‌ها", "۱۱. هدف ماهانه",
+    "۸. موجودی و شارژ", "۹. تسویه‌ها", "۱۰. هدف ماهانه",
 ]
 N_PAGES = len(ANALYSIS_TITLES)
+STOCK_LOW_THRESHOLD = 3  # L5: threshold now labelled in the text
 
 
 def _keyboard(page: int) -> InlineKeyboardMarkup:
     nav = []
     if page > 1:
         nav.append(InlineKeyboardButton("◀️ قبلی", callback_data=f"analytics:{page-1}"))
-    nav.append(InlineKeyboardButton(f"{fa_num(page)} از {fa_num(N_PAGES)}", callback_data="noop"))
     if page < N_PAGES:
         nav.append(InlineKeyboardButton("بعدی ▶️", callback_data=f"analytics:{page+1}"))
-    return InlineKeyboardMarkup([
-        nav,
-        [InlineKeyboardButton("🔄 به‌روزرسانی", callback_data="refresh:now"),
-         InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")],
-    ])
+    rows = [nav] if nav else []
+    rows.append(home_row())
+    return InlineKeyboardMarkup(rows)
 
 
 async def _fresh(dataset: str = "sales_history") -> str:
@@ -66,65 +76,93 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
     f = forecast(amounts)
     products = await list_products_cache(db_path)
     fresh = await _fresh("sales_history")
-    chart = None
+    crumb = breadcrumb("home", "تحلیل‌ها")
+    page_line = page_text(page, N_PAGES)
+
     if page == 1:
         total = sum(amounts)
         meta = await get_cache_meta(db_path, "products_seller")
-        seller_total = f"\nکالاهای فروشنده: {fa_num(meta['row_count'])}" if meta else ""
-        text = (f"<b>📊 {ANALYSIS_TITLES[0]}</b>\n"
-                f"فروش ۳۰ روز گذشته: <b>{fmt_toman(total)}</b>\n"
-                f"میانگین روزانه: {fmt_toman(f['avg_7d'])}\n"
-                f"تعداد کالا: {fa_num(len(products))}{seller_total}\n\n{ fresh}")
-        return (text, None)
+        lines = [
+            kv("فروش ۳۰ روز گذشته", fmt_toman(total)),
+            kv("میانگین روزانه", fmt_toman(f["avg_7d"])),
+            kv("کالاهای فعال", fa_num(len(products))),
+        ]
+        if meta:
+            lines.append(kv("کل کالاهای فروشنده", fa_num(meta["row_count"])))
+        lines.append(page_line)
+        return (card("📊", ANALYSIS_TITLES[0], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 2:
         chart = sales_chart([fmt_jalali_short(h["day"]) for h in history[-14:]], amounts[-14:], "فروش روزانه — ۱۴ روز گذشته")
-        return (f"<b>📊 {ANALYSIS_TITLES[1]}</b>\nنمودار فروش ۱۴ روز گذشته ضمیمه شد.\n\n{fresh}", chart)
+        text = card("📊", ANALYSIS_TITLES[1], lines=[page_line], fresh=fresh, crumb=crumb)
+        return (text, chart)
     if page == 3:
-        top = sorted(products, key=lambda p: p.get("sales_per_day") or 0, reverse=True)
-        table = fmt_table(["کالا", "فروش/روز", "موجودی"],
-                          [[p["title"][:20], fa_num(p.get("sales_per_day") or 0), fa_num(p.get("stock") or 0)] for p in top])
-        return (f"<b>📊 {ANALYSIS_TITLES[2]}</b>\n\n{table}\n\n{fresh}", None)
+        top = sorted(products, key=lambda p: p.get("sales_per_day") or 0, reverse=True)[:PAGE_SIZE]
+        lines = []
+        for p in top:
+            lines.append(f"• <b>{escape((p['title'] or '')[:24])}</b>")
+            lines.append(f"  {kv('فروش روزانه', fa_num(round(float(p.get('sales_per_day') or 0), 1)))}")
+            lines.append(f"  {kv('موجودی', fa_num(p.get('stock') or 0))}")
+        lines.append(page_line)
+        return (card("📊", ANALYSIS_TITLES[2], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 4:
-        return (f"<b>🔮 {ANALYSIS_TITLES[3]}</b>\nپیش‌بینی فروش ۷ روز آینده: <b>{fmt_toman(f['total_7d'])}</b>\n"
-                f"(میانگین روزانه {fmt_toman(f['daily_forecast'])})\n\n{fresh}", None)
+        lines = [
+            kv("پیش‌بینی فروش ۷ روز آینده", fmt_toman(f["total_7d"])),
+            kv("میانگین روزانه", fmt_toman(f["daily_forecast"])),
+            page_line,
+        ]
+        return (card("🔮", ANALYSIS_TITLES[3], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 5:
-        chart = forecast_chart(amounts, forecast_series(amounts, 7), "پیش‌بینی فروش — ۷ روز آینده")
-        return (f"<b>🔮 {ANALYSIS_TITLES[4]}</b>\nپیش‌بینی فروش ۳۰ روز آینده: <b>{fmt_toman(f['total_30d'])}</b>\n"
-                f"نمودار پیش‌بینی ضمیمه شد.\n\n{fresh}", chart)
+        # H8 fix: 30-day page now built with the 30-day series.
+        chart = forecast_chart(amounts, forecast_series(amounts, 30), "پیش‌بینی فروش — ۳۰ روز آینده")
+        lines = [
+            kv("پیش‌بینی فروش ۳۰ روز آینده", fmt_toman(f["total_30d"])),
+            page_line,
+        ]
+        return (card("🔮", ANALYSIS_TITLES[4], lines=lines, fresh=fresh, crumb=crumb), chart)
     if page == 6:
-        rows = []
-        for p in products:
+        rows = sorted(products, key=lambda p: profit_after_commission(p["price"], p.get("cost") or 0, p.get("commission_rate") or 0.25), reverse=True)[:PAGE_SIZE]
+        lines = []
+        for p in rows:
             profit = profit_after_commission(p["price"], p.get("cost") or 0, p.get("commission_rate") or 0.25)
-            rows.append([p["title"][:20], fmt_toman(p["price"]), fmt_toman(profit)])
-        table = fmt_table(["کالا", "قیمت", "سود پس از کمیسیون"], rows)
-        return (f"<b>💹 {ANALYSIS_TITLES[5]}</b>\n\n{table}\n\n{fresh}", None)
+            lines.append(f"• <b>{escape((p['title'] or '')[:24])}</b>")
+            lines.append(f"  {kv('قیمت', fmt_toman(p['price']))}")
+            lines.append(f"  {kv('سود پس از کمیسیون', fmt_toman(profit))}")
+        lines.append(page_line)
+        return (card("💹", ANALYSIS_TITLES[5], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 7:
         trending = sorted(products, key=lambda p: p.get("sales_per_day") or 0, reverse=True)[:3]
-        lines = [f"💎 {escape(p['title'])} — {fa_num(p.get('sales_per_day') or 0)} در روز" for p in trending]
-        return (f"<b>💎 {ANALYSIS_TITLES[6]}</b>\n" + "\n".join(lines) + f"\n\n{fresh}", None)
+        lines = [f"• {escape(p['title'])} — {fa_num(round(float(p.get('sales_per_day') or 0), 1))} در روز" for p in trending]
+        lines.append(page_line)
+        return (card("💎", ANALYSIS_TITLES[6], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 8:
+        top = sorted(products, key=lambda p: p.get("stock") or 0)[:PAGE_SIZE]
         lines = []
-        for p in products:
-            need = "⚠️ نیاز به شارژ" if (p.get("stock") or 0) <= 3 else "✅ کافی"
-            lines.append(f"{escape(p['title'])} — موجودی: {fa_num(p.get('stock') or 0)} ({need})")
-        return (f"<b>📦 {ANALYSIS_TITLES[7]}</b>\n" + "\n".join(lines) + f"\n\n{await _fresh('products')}", None)
+        for p in top:
+            stock = p.get("stock") or 0
+            need = "⚠️ نیاز به شارژ" if stock <= STOCK_LOW_THRESHOLD else "✅ کافی"
+            lines.append(f"• <b>{escape((p['title'] or '')[:24])}</b> — موجودی: {fa_num(stock)} ({need})")
+        lines.append(f"آستانه شارژ: موجودی {fa_num(STOCK_LOW_THRESHOLD)} یا کمتر")
+        lines.append(page_line)
+        return (card("📦", ANALYSIS_TITLES[7], lines=lines, fresh=await _fresh("products"), crumb=crumb), None)
     if page == 9:
-        # Returns were removed in v1.1.0 (no Open API route); this page
-        # now points the seller to the panel instead of showing an empty stub.
-        return (f"<b>↩️ {ANALYSIS_TITLES[8]}</b>\nمرجوعی‌ها در Open API دیجی‌کالا مسیر ندارند؛ در پنل فروشنده دیده می‌شوند.\n\n{fresh}", None)
-    if page == 10:
         settlements = await list_settlements_cache(db_path)
-        lines = [f"{fmt_jalali(s['due_date'])}: {fmt_toman(s['amount'])}" for s in settlements]
-        return (f"<b>💰 {ANALYSIS_TITLES[9]}</b>\n" + ("\n".join(lines) if lines else "تسویه‌ای ثبت نشده است.") + f"\n\n{await _fresh('settlements')}", None)
-    # page 11
+        lines = [f"• {fmt_jalali(s['due_date'])}: {fmt_toman(s['amount'])}" for s in settlements]
+        if not lines:
+            lines = ["تسویه‌ای ثبت نشده است."]
+        lines.append(page_line)
+        return (card("💰", ANALYSIS_TITLES[8], lines=lines, fresh=await _fresh("settlements"), crumb=crumb), None)
+    # page 10
     month = month_key_today()
     month_fa = fmt_jalali_month(month)
     total = await monthly_sales_total(settings.database_path, month)
-    return (f"<b>🎯 {ANALYSIS_TITLES[10]}</b>\nفروش {month_fa} (ثبت‌شده): {fmt_toman(total)}\n"
-            f"برای هدف شخصی خودت /goal را بزن.\n\n{fresh}", None)
+    lines = [kv(f"فروش {month_fa} (ثبت‌شده)", fmt_toman(total)),
+             "برای هدف شخصی خودت /goal را بزن.",
+             page_line]
+    return (card("🎯", ANALYSIS_TITLES[9], lines=lines, fresh=fresh, crumb=crumb), None)
 
 
 async def analytics_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    remember_view(context, "analytics", 1)
     text, chart = await _page_text(1, context)
     if chart:
         await update.message.reply_photo(photo=chart, caption=text, reply_markup=_keyboard(1), parse_mode="HTML")
@@ -137,9 +175,15 @@ async def analytics_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
     await query.answer()
     page = int((query.data or "analytics:1").split(":")[1])
     page = max(1, min(N_PAGES, page))
+    remember_view(context, "analytics", page)
     text, chart = await _page_text(page, context)
     if chart:
+        # H9 fix: delete the old message and send the chart photo as the
+        # only message — no dead stub left behind.
+        try:
+            await query.message.delete()
+        except Exception:
+            pass
         await query.message.reply_photo(photo=chart, caption=text, reply_markup=_keyboard(page), parse_mode="HTML")
-        await query.edit_message_text(f"📊 {ANALYSIS_TITLES[page-1]} — نمودار در پیام بعدی است.", reply_markup=_keyboard(page))
     else:
         await query.edit_message_text(text, reply_markup=_keyboard(page), parse_mode="HTML")

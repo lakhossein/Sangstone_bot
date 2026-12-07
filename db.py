@@ -664,3 +664,21 @@ async def search_orders_db(path: str, term: str) -> list[dict]:
             (like, like),
         ) as cur:
             return [dict(r) for r in await cur.fetchall()]
+
+
+async def notification_sent_once(path: str, kind: str, key: str) -> bool:
+    """Dedup for scheduler alerts (v1.1.1 audit H2): return True only
+    the FIRST time a (kind, key) alert is recorded; later calls with
+    the same key return False so the same reminder is never re-sent."""
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+            "SELECT 1 FROM notifications_log WHERE kind = ? AND text = ? LIMIT 1",
+            (kind, key),
+        ) as cur:
+            if await cur.fetchone():
+                return False
+        await db.execute(
+            "INSERT INTO notifications_log (kind, text) VALUES (?, ?)", (kind, key)
+        )
+        await db.commit()
+        return True

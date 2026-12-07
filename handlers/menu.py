@@ -41,7 +41,7 @@ GUIDE_TEXT = (
     "💡 <b>پیشنهاد قیمت</b> — فقط پیشنهاد است؛ قیمت هیچ کالایی تغییر نمی‌کند: /suggest\n"
     "📊 <b>تحلیل‌ها</b> — فروش، پیش‌بینی، سود و کالاهای ترند: /analytics\n"
     "🎯 <b>هدف ماهانه</b> — هدف فروش ماه را بگذار و پیشرفت را ببین: /goal\n"
-    "💰 <b>تسویه‌ها</b> — تسویه بعدی و اختلاف مبلغ: /settlement\n"
+    "💰 <b>تسویه‌ها</b> — تسویه بعدی: /settlement\n"
     "🛒 <b>سفارش مجدد</b> — پیشنهاد شارژ کالا بر اساس فروش و موجودی: /reorder\n"
     "🔄 <b>به‌روزرسانی</b> — تازه‌کردن داده‌ها از دیجی‌کالا: /refresh\n"
     "💡 <b>درخواست فیچر</b> — ایده یا قابلیت جدید بخواه: /feature\n"
@@ -74,9 +74,9 @@ MORE_PAGES: list[list[tuple[str, str]]] = [
         ("💡 درخواست فیچر", "more:feature"),
         ("📅 گزارش هفتگی", "more:weekly"),
     ],
-    # page 3
+    # page 3 — voice row REMOVED in v1.1.1 (audit M11): transcription is
+    # ON HOLD and the row advertised a broken feature.
     [
-        ("🎙 پیام صوتی", "more:voice"),
         ("🔐 کد ورود دیجی‌کالا", "more:logincode"),
         ("❓ راهنما", "more:help"),
     ],
@@ -98,15 +98,17 @@ def main_menu_keyboard() -> ReplyKeyboardMarkup:
 
 
 def more_menu_keyboard(page: int) -> InlineKeyboardMarkup:
+    # v1.1.1: page indicator is plain text in the message (audit M1) —
+    # the middle «صفحه N از ۳» button was a dead noop button.
     page = max(1, min(3, page))
     rows = [[InlineKeyboardButton(label, callback_data=cb)] for label, cb in MORE_PAGES[page - 1]]
     nav = []
     if page > 1:
         nav.append(InlineKeyboardButton("◀️ قبلی", callback_data=f"more:page:{page-1}"))
-    nav.append(InlineKeyboardButton(f"صفحه {page} از ۳", callback_data="noop"))
     if page < 3:
         nav.append(InlineKeyboardButton("بعدی ▶️", callback_data=f"more:page:{page+1}"))
-    rows.append(nav)
+    if nav:
+        rows.append(nav)
     rows.append([InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")])
     return InlineKeyboardMarkup(rows)
 
@@ -137,8 +139,12 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     await query.answer()
     data = query.data or ""
     if data == "more:home":
-        await query.edit_message_text("منوی اصلی ⬇️")
-        await query.message.reply_text(MAIN_TEXT, reply_markup=main_menu_keyboard())
+        # v1.1.1 (audit M10): edit in place, short text, no stub message
+        # and no re-greeting — MAIN_TEXT repeats the /start greeting.
+        await query.edit_message_text(
+            "منوی اصلی سنگستوون — یک گزینه را انتخاب کن.",
+            reply_markup=main_menu_keyboard(),
+        )
         return
     if data.startswith("more:page:"):
         page = int(data.rsplit(":", 1)[1])
@@ -174,14 +180,6 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
                 InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]]),
             parse_mode="HTML")
         return
-    if data == "more:voice":
-        await query.edit_message_text(
-            "🎙 <b>پیام صوتی</b>\n\nپیام صوتی‌ات ذخیره می‌شود، اما رونویسی فارسی آن فعلاً ممکن نیست؛ "
-            "Muse نمی‌تواند فایل صوتی را مستقیم بشنود و سرویس رونویسی ابری هم هنوز وصل نیست.",
-            reply_markup=InlineKeyboardMarkup([[
-                InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]]),
-            parse_mode="HTML")
-        return
     if data == "more:help":
         # Same GUIDE_TEXT as /start — the two never drift.
         await query.edit_message_text(
@@ -191,3 +189,16 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             parse_mode="HTML")
         return
     await query.edit_message_text("منوی اصلی", reply_markup=more_menu_keyboard(1))
+
+
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """v1.1.1 (audit H6): /help used to get no reply at all."""
+    await update.message.reply_text(GUIDE_TEXT, reply_markup=main_menu_keyboard(), parse_mode="HTML")
+
+
+async def unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """v1.1.1 (audit H6): unknown commands used to get no reply at all."""
+    await update.message.reply_text(
+        "این دستور را نمی‌شناسم. از منوی اصلی یک گزینه را انتخاب کن، یا /help را بزن.",
+        reply_markup=main_menu_keyboard(),
+    )
