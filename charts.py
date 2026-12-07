@@ -1,12 +1,20 @@
 """Charts with matplotlib (Agg backend, no display needed).
 
-v1.1.0: all chart text is Persian (Shamsi dates, Persian digits) —
-rendered with Noto Sans Arabic + arabic_reshaper + python-bidi, which
-shape and order Persian text correctly in headless rendering (verified
-by rendering a test chart and reading it back). If those libraries or
-the font are missing, labels fall back to plain text rather than
-crashing the chart. Values are the same numbers shown in the Persian
-bot text.
+v1.1.4 (user decision 2026-12-07 19:33): ALL text INSIDE chart
+images is ENGLISH (Latin script) — Persian renders garbled inside
+matplotlib images. Titles, axis labels, tick labels, legends and
+annotations are English; date ticks are Gregorian month
+abbreviations («Dec 7», via utils.fmt_chart_date). Bot TEXT
+(messages, captions, buttons, Shamsi dates) stays Persian/Shamsi —
+only the inside of the chart images changed. The font is DejaVu
+Sans (matplotlib's default Latin font, covers A–Z, digits and the
+em dash), NOT Noto Sans Arabic: that font was missing Latin glyphs
+and the journal showed «Glyph 8212 (EM DASH) / 108 (l) / 112 (p)
+missing from font(s) Noto Sans Arabic» on every render. The
+arabic_reshaper / python-bidi shaping is gone with the Persian
+labels — there is nothing left to shape. Any Persian string passed
+to a chart function raises ValueError (fail fast, never render a
+garbled chart).
 
 v1.1.3 (performance): matplotlib rendering is SYNC CPU work
 (measured 168–386 ms per chart) and used to run inline in the async
@@ -38,30 +46,45 @@ logger = logging.getLogger(__name__)
 CHARTS_DIR = Path(__file__).resolve().parent / "data" / "charts"
 CHART_KINDS = ("sales", "forecast")
 
-try:
-    import arabic_reshaper as _reshaper
-    from bidi.algorithm import get_display as _bidi_display
+# Persian/Arabic Unicode ranges — any char in them inside a chart
+# string means a garbled label. (Arabic block, Arabic Supplement,
+# Arabic Presentation Forms-A/B, Arabic-Indic + Extended Arabic-Indic
+# digits, Arabic diacritics.)
+_PERSIAN_RANGES = (
+    (0x0600, 0x06FF), (0x0750, 0x077F), (0x08A0, 0x08FF),
+    (0xFB50, 0xFDFF), (0xFE70, 0xFEFF),
+)
 
-    def _fa(text: str) -> str:
-        return _bidi_display(_reshaper.reshape(str(text)))
-except Exception:  # pragma: no cover - fallback: plain text
-    def _fa(text: str) -> str:
-        return str(text)
+
+def _assert_english(text: str) -> str:
+    """Fail fast if a Persian/Arabic string reaches a chart (v1.1.4).
+    Chart text must be English only — a garbled label must never be
+    rendered and silently served from the cache."""
+    text = str(text)
+    for ch in text:
+        cp = ord(ch)
+        if any(lo <= cp <= hi for lo, hi in _PERSIAN_RANGES):
+            raise ValueError(f"Persian text in chart (v1.1.4): {text!r}")
+    return text
 
 
-def _set_persian_font() -> None:
+def _set_chart_font() -> None:
+    """DejaVu Sans — matplotlib's default Latin font, covers A–Z,
+    digits and the em dash used in chart titles. Explicitly NOT
+    Noto Sans Arabic (missing Latin glyphs: EM DASH, 'l', 'p', …)."""
     try:
         for f in font_manager.fontManager.ttflist:
-            if "NotoSansArabic" in f.fname and "Regular" in f.fname:
+            if "DejaVuSans" in f.fname and f.fname.endswith("DejaVuSans.ttf"):
                 font_manager.fontManager.addfont(f.fname)
                 plt.rcParams["font.family"] = font_manager.FontProperties(
                     fname=f.fname).get_name()
                 return
     except Exception:
         pass
+    plt.rcParams["font.family"] = "DejaVu Sans"
 
 
-_set_persian_font()
+_set_chart_font()
 
 
 def _png(fig) -> bytes:
@@ -72,19 +95,26 @@ def _png(fig) -> bytes:
     return buf.read()
 
 
-def sales_chart(days: list[str], amounts: list[float], title: str = "فروش روزانه") -> bytes:
+def sales_chart(days: list[str], amounts: list[float], title: str = "Daily Sales") -> bytes:
+    # v1.1.4: English only inside the chart — days are Gregorian
+    # «Dec 7» labels (utils.fmt_chart_date), title/ylabel English.
+    for d in days:
+        _assert_english(d)
+    _assert_english(title)
     fig, ax = plt.subplots(figsize=(8, 4))
-    ax.bar([_fa(d) for d in days], amounts)
-    ax.set_title(_fa(title))
-    ax.set_ylabel(_fa("مبلغ (تومان)"))
+    ax.bar(list(days), amounts)
+    ax.set_title(title)
+    ax.set_ylabel("Amount (Toman)")
     ax.tick_params(axis="x", rotation=45)
     fig.tight_layout()
     return _png(fig)
 
 
-def forecast_chart(history: list[float], forecast_values: list[float], title: str = "پیش‌بینی فروش") -> bytes:
+def forecast_chart(history: list[float], forecast_values: list[float], title: str = "Sales Forecast") -> bytes:
+    # v1.1.4: English only — legend «Past» / «Forecast», title/ylabel English.
+    _assert_english(title)
     fig, ax = plt.subplots(figsize=(8, 4))
-    ax.plot(range(len(history)), history, marker="o", label=_fa("گذشته"))
+    ax.plot(range(len(history)), history, marker="o", label="Past")
     if history:
         start = len(history) - 1
         ax.plot(
@@ -92,12 +122,12 @@ def forecast_chart(history: list[float], forecast_values: list[float], title: st
             [history[-1]] + list(forecast_values),
             marker="s",
             linestyle="--",
-            label=_fa("پیش‌بینی"),
+            label="Forecast",
         )
     else:
-        ax.plot(range(len(forecast_values)), forecast_values, marker="s", linestyle="--", label=_fa("پیش‌بینی"))
-    ax.set_title(_fa(title))
-    ax.set_ylabel(_fa("مبلغ (تومان)"))
+        ax.plot(range(len(forecast_values)), forecast_values, marker="s", linestyle="--", label="Forecast")
+    ax.set_title(title)
+    ax.set_ylabel("Amount (Toman)")
     ax.legend()
     fig.tight_layout()
     return _png(fig)
@@ -166,14 +196,15 @@ async def render_and_cache_charts(db_path: str, stamp: str) -> dict[str, int]:
     in threads so the event loop never blocks; returns {kind: bytes}."""
     from db import list_sales_history_db
     from forecast import forecast_series
-    from utils import fmt_jalali_short
+    from utils import fmt_chart_date
 
     history = await list_sales_history_db(db_path, 30)
     amounts = [float(h["amount"]) for h in history]
-    labels = [fmt_jalali_short(h["day"]) for h in history[-14:]]
+    # v1.1.4: English date ticks («Dec 7») — NOT fmt_jalali_short.
+    labels = [fmt_chart_date(h["day"]) for h in history[-14:]]
     sales_png, forecast_png = await asyncio.gather(
-        asyncio.to_thread(sales_chart, labels, amounts[-14:], "فروش روزانه — ۱۴ روز گذشته"),
-        asyncio.to_thread(forecast_chart, amounts, forecast_series(amounts, 30), "پیش‌بینی فروش — ۳۰ روز آینده"),
+        asyncio.to_thread(sales_chart, labels, amounts[-14:], "Daily Sales — Last 14 Days"),
+        asyncio.to_thread(forecast_chart, amounts, forecast_series(amounts, 30), "Sales Forecast — Next 30 Days"),
     )
     save_cached_chart("sales", sales_png, stamp)
     save_cached_chart("forecast", forecast_png, stamp)

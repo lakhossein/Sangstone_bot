@@ -731,10 +731,42 @@ async def main() -> None:
     for _f in list(_Path6("handlers").glob("*.py")) + [_Path6("scheduler.py")]:
         _src = _f.read_text(encoding="utf-8")
         assert "strftime" not in _src, f"strftime left in {_f}"
-    # Charts render with Persian (Shamsi) labels.
-    _png = sales_chart(["۱۰ آذر", "۱۱ آذر"], [3.0, 5.0], "فروش روزانه — ۱۴ روز گذشته")
+    # Charts render with ENGLISH labels only (v1.1.4, user decision
+    # 2026-12-07 19:33 — Persian renders garbled inside matplotlib).
+    # Bot TEXT stays Shamsi/Persian (asserted above); only the inside
+    # of chart images is English (Gregorian «Dec 7» ticks).
+    from utils import fmt_chart_date
+    from charts import _assert_english
+    assert fmt_chart_date("2026-12-07") == "Dec 7"
+    assert fmt_chart_date("2026-11-23") == "Nov 23"
+    assert fmt_chart_date("2026-03-21") == "Mar 21"
+    for _bad in ("۱۰ آذر", "فروش روزانه", "پیش‌بینی", "مبلغ (تومان)"):
+        try:
+            _assert_english(_bad)
+            raise AssertionError(f"chart guard accepted Persian: {_bad!r}")
+        except ValueError:
+            pass
+    import warnings as _warnings
+    with _warnings.catch_warnings():
+        # Any missing-glyph warning (e.g. Noto Sans Arabic dropping
+        # Latin/em-dash glyphs) FAILS the render — the font must cover
+        # every char in the chart.
+        _warnings.simplefilter("error")
+        _png = sales_chart(["Nov 24", "Nov 25", "Dec 7"], [3.0, 5.0, 4.0],
+                           "Daily Sales — Last 14 Days")
+        _png2 = forecast_chart([1.0, 2.0, 3.0], [3.0, 3.5, 4.0],
+                               "Sales Forecast — Next 30 Days")
     assert isinstance(_png, bytes) and len(_png) > 1000, len(_png)
-    print("SMOKE OK (shamsi): known dates + 300 cross-checks + freshness + charts")
+    assert isinstance(_png2, bytes) and len(_png2) > 1000, len(_png2)
+    # No Persian string may reach a chart function at all.
+    for _fn, _args in ((sales_chart, (["Dec 7"], [1.0], "فروش روزانه")),
+                       (forecast_chart, ([1.0], [1.0], "پیش‌بینی فروش"))):
+        try:
+            _fn(*_args)
+            raise AssertionError(f"{_fn.__name__} accepted a Persian title")
+        except ValueError:
+            pass
+    print("SMOKE OK (shamsi): known dates + 300 cross-checks + freshness + charts (English, no glyph warnings)")
 
     # /start: every /start sends welcome + full v1.1.0 capability guide.
     from handlers.menu import GUIDE_TEXT, WELCOME_TEXT, start as _start

@@ -7,6 +7,50 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.1.4 — 2026-12-07 (Chart language patch: English text inside charts)
+
+- **User decision 2026-12-07 19:33: chart text is ENGLISH, charts
+  only** — Persian renders garbled inside matplotlib images. Every
+  string inside a rendered chart is now Latin script: titles
+  «Daily Sales — Last 14 Days» / «Sales Forecast — Next 30 Days»
+  (were «فروش روزانه — ۱۴ روز گذشته» / «پیش‌بینی فروش — ۳۰ روز
+  آینده»), y-axis «Amount (Toman)» (was «مبلغ (تومان)»), legend
+  «Past» / «Forecast» (were «گذشته» / «پیش‌بینی»), date ticks
+  Gregorian month abbreviations «Dec 7» / «Nov 23» via the new
+  `utils.fmt_chart_date` (were Shamsi «۱۶ آذر» via
+  `fmt_jalali_short`). Exact choice recorded: Gregorian «Mon DD»
+  (e.g. «Dec 7»), NOT transliterated Jalali month names — the
+  underlying sales_history days are Gregorian ISO dates, so the
+  Gregorian label is the honest one.
+- **Font fix:** charts now use DejaVu Sans (matplotlib's default
+  Latin font, covers A–Z, digits and the em dash) instead of Noto
+  Sans Arabic. The journal showed «Glyph 8212 (EM DASH) / 108 (l)
+  / 112 (p) missing from font(s) Noto Sans Arabic» on every render
+  under v1.1.3. The arabic_reshaper / python-bidi shaping is gone
+  with the Persian labels. Verified: both charts render with
+  missing-glyph warnings as errors (zero warnings) and were read
+  back visually — clean English, em dash renders.
+- **Fail-fast guard:** `charts._assert_english` rejects any string
+  containing Persian/Arabic Unicode ranges before it reaches
+  matplotlib; both chart functions and both call sites (pre-render
+  in `render_and_cache_charts` + the on-cache-miss fallbacks in
+  `handlers/analytics.py` pp. 2/5) use English strings only.
+- **Tests:** smoke test renders both charts with warnings-as-errors
+  + asserts the guard rejects Persian input + asserts
+  `fmt_chart_date` («Dec 7», «Nov 23», «Mar 21»); preflight has a
+  new check 11 «chart language English» (12/12 PASS — renders both
+  charts, asserts DejaVu Sans, asserts the guard, asserts analytics
+  pp. 2/5 still render through the cache path). Speed gate
+  unchanged and still passing: chart pages 8 ms handler-side
+  (KPI 500 ms), charts stay pre-rendered/cached per refresh round.
+- **Not changed:** all bot TEXT (messages, captions, buttons,
+  menus, Shamsi dates) stays Persian/Shamsi exactly as before;
+  no removed feature re-added, no business logic / Digikala
+  behaviour changed, voice transcription untouched (ON HOLD),
+  login-code check stays on-demand only, DB-first replies,
+  Design B cards + button design B + v1.1.3 performance work
+  untouched.
+
 ## v1.1.3 — 2026-12-07 (Performance / refactor patch, 500 ms KPI)
 
 - **Decision: STAY IN PYTHON (no language change).** 4 subagents audited

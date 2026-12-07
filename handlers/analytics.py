@@ -30,7 +30,7 @@ from config import settings
 from handlers.format import (
     answer_query,
     PAGE_SIZE, breadcrumb, card, fmt_jalali, fmt_jalali_month,
-    fmt_jalali_short, home_row, kv, page_text, remember_view,
+    home_row, kv, page_text, remember_view,
 )
 from db import (
     freshness_line,
@@ -44,7 +44,7 @@ from db import (
 )
 from forecast import forecast, forecast_series
 from pricing import profit_after_commission
-from utils import fa_num, fmt_toman, month_key_today
+from utils import fa_num, fmt_chart_date, fmt_toman, month_key_today
 
 ANALYSIS_TITLES = [
     "۱. خلاصه فروش", "۲. فروش روزانه", "۳. پرفروش‌ترین‌ها", "۴. پیش‌بینی ۷ روزه",
@@ -130,10 +130,12 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
     if page == 2:
         # v1.1.3: serve the pre-rendered PNG (refresh round) — render
         # in a thread only on a cache miss, never in the event loop.
+        # v1.1.4: chart fallback renders English too («Dec 7» ticks,
+        # «Daily Sales» title) — same strings as the pre-render.
         chart = await get_chart_png(
             "sales", chart_stamp,
-            lambda: sales_chart([fmt_jalali_short(h["day"]) for h in history[-14:]],
-                                amounts[-14:], "فروش روزانه — ۱۴ روز گذشته"))
+            lambda: sales_chart([fmt_chart_date(h["day"]) for h in history[-14:]],
+                                amounts[-14:], "Daily Sales — Last 14 Days"))
         text = card("📊", ANALYSIS_TITLES[1], lines=[page_line], fresh=fresh, crumb=crumb)
         return (text, chart)
     if page == 3:
@@ -155,9 +157,10 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
     if page == 5:
         # H8 fix: 30-day page now built with the 30-day series.
         # v1.1.3: cached PNG (see page 2) instead of inline rendering.
+        # v1.1.4: chart fallback renders English too.
         chart = await get_chart_png(
             "forecast", chart_stamp,
-            lambda: forecast_chart(amounts, forecast_series(amounts, 30), "پیش‌بینی فروش — ۳۰ روز آینده"))
+            lambda: forecast_chart(amounts, forecast_series(amounts, 30), "Sales Forecast — Next 30 Days"))
         lines = [
             kv("پیش‌بینی فروش ۳۰ روز آینده", fmt_toman(f["total_30d"])),
             page_line,

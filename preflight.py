@@ -29,6 +29,13 @@ are consumed — getMe only):
     handlers (incl. chart pages p2/p5) under 500 ms, every stateless
     handler block=False, error handler registered. Any failure here
     blocks the start — a slow version can never deploy.
+11. Chart language (v1.1.4, user decision 2026-12-07 19:33): every
+    string inside a chart image is English only (Latin script) —
+    Persian renders garbled in matplotlib. Renders both charts with
+    missing-glyph warnings as ERRORS (the Noto Sans Arabic font
+    dropped Latin/em-dash glyphs), asserts the Persian guard rejects
+    Persian input, and asserts the font is DejaVu Sans. A garbled
+    chart blocks the start like any other failure.
 
 Usage: .venv/bin/python preflight.py   (needs the service env:
 USE_VAULT_TOKENS=1 and the egress proxy vars; ExecStartPre inherits
@@ -394,6 +401,40 @@ async def main() -> int:
               "stateless handlers non-blocking; error handler set")
     except Exception as exc:
         check("speed gate 500ms", False, str(exc)[:200])
+
+    # 11. CHART LANGUAGE (v1.1.4): English only inside chart images.
+    try:
+        import warnings as _warnings
+        import matplotlib.pyplot as _plt
+        from charts import _assert_english, forecast_chart, sales_chart
+        from utils import fmt_chart_date as _fcd
+        assert _fcd("2026-12-07") == "Dec 7", "chart date not English"
+        assert _fcd("2026-11-23") == "Nov 23", "chart date not English"
+        for _bad in ("۱۰ آذر", "فروش روزانه", "پیش‌بینی", "مبلغ (تومان)"):
+            try:
+                _assert_english(_bad)
+                raise AssertionError(f"chart guard accepted Persian: {_bad!r}")
+            except ValueError:
+                pass
+        _fam = _plt.rcParams["font.family"]
+        _fam_name = _fam[0] if isinstance(_fam, (list, tuple)) else str(_fam)
+        assert "DejaVu" in _fam_name, f"chart font is not DejaVu Sans: {_fam_name}"
+        with _warnings.catch_warnings():
+            _warnings.simplefilter("error")  # missing-glyph warning = FAIL
+            _png_s = sales_chart(["Nov 24", "Nov 25", "Dec 7"], [3.0, 5.0, 4.0],
+                                 "Daily Sales — Last 14 Days")
+            _png_f = forecast_chart([1.0, 2.0, 3.0], [3.0, 3.5, 4.0],
+                                    "Sales Forecast — Next 30 Days")
+        assert len(_png_s) > 1000 and len(_png_f) > 1000, "chart PNG too small"
+        # The analytics chart pages (p2/p5) must still render through
+        # the cache path with the English strings.
+        _t2, _c2 = await _an._page_text(2, SimpleNamespace(bot_data={}))
+        _t5, _c5 = await _an._page_text(5, SimpleNamespace(bot_data={}))
+        assert _c2 and len(_c2) > 1000 and _c5 and len(_c5) > 1000, "analytics chart pages missing"
+        check("chart language English", True,
+              "Dec 7 ticks, DejaVu Sans, no glyph warnings, Persian guard rejects, p2/p5 render")
+    except Exception as exc:
+        check("chart language English", False, str(exc)[:200])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
