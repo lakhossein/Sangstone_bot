@@ -70,6 +70,10 @@ CREATE INDEX IF NOT EXISTS idx_order_status_history_order ON order_status_histor
 -- at 10k rows and growing linearly). This index serves the SQL-side
 -- pagination (source + created_at) with no temp sort.
 CREATE INDEX IF NOT EXISTS idx_orders_source_created ON orders(source, created_at DESC, order_id DESC);
+-- v1.2.0 (orders filter): status filtering is one WHERE clause on
+-- this index instead of a full scan; ship_deadline is included so
+-- the «برای ارسال» view can sort by deadline without a temp sort.
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(source, status, ship_deadline);
 CREATE TABLE IF NOT EXISTS notifications_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT, platform TEXT, user_id INTEGER,
     kind TEXT, text TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -193,16 +197,29 @@ async def get_order(path: str, order_id: str) -> dict | None:
             return dict(row) if row else None
 
 
-async def list_orders(path: str, limit: int = 50, offset: int = 0, source: str | None = None) -> list[dict]:
+async def list_orders(path: str, limit: int = 50, offset: int = 0, source: str | None = None,
+                    statuses: tuple[str, ...] | None = None, order_by_deadline: bool = False) -> list[dict]:
+    """List orders, SQL-side pagination. v1.2.0: optional status filter
+    (WHERE status IN (...)) and deadline-ascending sort for the
+    «برای ارسال» view (soonest deadline first, NULL deadlines last)."""
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row
+        where = []
+        args: list = []
         if source:
-            sql = "SELECT * FROM orders WHERE source=? ORDER BY created_at DESC, order_id DESC LIMIT ? OFFSET ?"
-            args: tuple = (source, limit, offset)
+            where.append("source=?")
+            args.append(source)
+        if statuses:
+            where.append(f"status IN ({','.join('?' * len(statuses))})")
+            args.extend(statuses)
+        where_sql = ("WHERE " + " AND ".join(where)) if where else ""
+        if order_by_deadline:
+            order_sql = "ORDER BY (ship_deadline IS NULL), ship_deadline ASC, created_at DESC, order_id DESC"
         else:
-            sql = "SELECT * FROM orders ORDER BY created_at DESC, order_id DESC LIMIT ? OFFSET ?"
-            args = (limit, offset)
-        async with db.execute(sql, args) as cur:
+            order_sql = "ORDER BY created_at DESC, order_id DESC"
+        sql = f"SELECT * FROM orders {where_sql} {order_sql} LIMIT ? OFFSET ?"
+        args.extend([limit, offset])
+        async with db.execute(sql, tuple(args)) as cur:
             return [dict(r) for r in await cur.fetchall()]
 
 
@@ -219,15 +236,34 @@ async def count_orders(path: str, source: str | None = None) -> int:
 
 async def orders_summary(path: str, source: str = "digikala") -> dict:
     """v1.1.3: one SQL aggregate for the orders page header (total +
-    open count) — the old code counted from a 1000-row Python list."""
+    open count) — the old code counted from a 1000-row Python list.
+    v1.2.0: the same single aggregate also returns the per-filter
+    group counts (all/ship/proc/cancel/return), so the filter chips
+    never need one query per chip (500 ms KPI)."""
     async with aiosqlite.connect(path) as db:
         async with db.execute(
-            "SELECT COUNT(*), COALESCE(SUM(CASE WHEN status NOT IN ('canceled','returned')"
-            " THEN 1 ELSE 0 END), 0) FROM orders WHERE source=?",
+            "SELECT COUNT(*),"
+            " COALESCE(SUM(CASE WHEN status NOT IN ('canceled','returned') THEN 1 ELSE 0 END), 0),"
+            " COALESCE(SUM(CASE WHEN status IN ('awaiting_shipment','awaited_drop_off','delayed_drop_off') THEN 1 ELSE 0 END), 0),"
+            " COALESCE(SUM(CASE WHEN status IN ('pending','processing','processed','edited') THEN 1 ELSE 0 END), 0),"
+            " COALESCE(SUM(CASE WHEN status IN ('canceled','rejected') THEN 1 ELSE 0 END), 0),"
+            " COALESCE(SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END), 0)"
+            " FROM orders WHERE source=?",
             (source,),
         ) as cur:
             row = await cur.fetchone()
-            return {"total": int(row[0] or 0), "open": int(row[1] or 0)}
+            total = int(row[0] or 0)
+            return {
+                "total": total,
+                "open": int(row[1] or 0),
+                "groups": {
+                    "all": total,
+                    "ship": int(row[2] or 0),
+                    "proc": int(row[3] or 0),
+                    "cancel": int(row[4] or 0),
+                    "return": int(row[5] or 0),
+                },
+            }
 
 
 async def add_status_history(path: str, order_id: str, old_status: str | None, new_status: str, source: str = "digikala") -> None:

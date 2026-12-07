@@ -287,6 +287,17 @@ async def main() -> int:
             _audit_kb(_an._list_keyboard(_p), f"analytics jump p{_p}")
         _sample_orders = [{"order_id": "393606467"}, {"order_id": "393606468"}]
         _audit_kb(_ord._list_keyboard(_sample_orders, 0, True, 2), "orders list")
+        # v1.2.0: filter chips — all five present, ASCII callbacks,
+        # active chip marked ✓, primary ship chip full-width row 1.
+        _counts = {"all": 15, "ship": 2, "proc": 3, "cancel": 9, "return": 1}
+        _fkb = _ord._list_keyboard(_sample_orders, 0, True, 2, "ship", _counts)
+        _audit_kb(_fkb, "orders filter list")
+        _flabels = [b.text for r in _fkb.inline_keyboard for b in r]
+        assert any("✓ 🚚 برای ارسال • ۲" in t for t in _flabels), f"active ship chip missing: {_flabels}"
+        assert any("همه • ۱۵" in t for t in _flabels), "all chip missing"
+        assert _fkb.inline_keyboard[0][0].callback_data == "orders:f:ship:0", "ship chip not row 1"
+        assert all(b.callback_data.startswith("orders:f:") for r in _fkb.inline_keyboard[:3] for b in r), \
+            "filter chip callback shape wrong"
         _sample_qs = [{"question_id": "1", "product_title": "دستبند عقیق مدل X",
                        "question": "اصل است؟", "status": "unanswered"},
                       {"question_id": "2", "product_title": "گردنبند یشم",
@@ -399,6 +410,7 @@ async def main() -> int:
                 await _timeit("analytics_p2_chart", _an3._page_text(2, _ctx))
                 await _timeit("analytics_p5_chart", _an3._page_text(5, _ctx))
                 await _timeit("orders_page", _ord3._orders_page_text(0))
+                await _timeit("orders_filter_ship", _ord3._orders_page_text(0, "ship"))
                 break
             except Exception as _busy:
                 if "locked" in str(_busy) and _attempt < 2:
@@ -455,6 +467,73 @@ async def main() -> int:
               "16 Azar ticks, SF Pro Text, no glyph warnings, Persian guard rejects, p2/p5 render")
     except Exception as exc:
         check("chart dates Jalali-English (SF Pro Text)", False, str(exc)[:200])
+
+    # 12. ORDERS FILTER (v1.2.0): status filters from one aggregate,
+    # ship view sorted by deadline, richer detail (weekday + remaining),
+    # filter-preserving Back. Runs against the LIVE DB (read-only).
+    # NOTE for the v1.1.5 rebase: v1.1.5 rewrites check 11 (chart
+    # language/font); this check stays the last one and must be kept.
+    try:
+        from db import orders_summary as _osum
+        from handlers import orders as _ord12
+        from utils import fmt_time_remaining as _ftr
+        _sum = await _osum(settings.database_path, "digikala")
+        _g = _sum["groups"]
+        assert _g["all"] == _sum["total"] and _g["all"] >= 0
+        assert _g["ship"] + _g["proc"] + _g["cancel"] + _g["return"] == _g["all"], \
+            f"filter groups do not sum to total: {_g}"
+        # Ship view: only must-ship statuses, deadline-ascending.
+        _t_s, _r_s, _n_s, _p_s, _c_s = await _ord12._orders_page_text(0, "ship")
+        assert all(r["status"] in ("awaiting_shipment", "awaited_drop_off", "delayed_drop_off") for r in _r_s), \
+            "ship filter leaked a non-ship order"
+        _dls = [r["ship_deadline"] for r in _r_s if r.get("ship_deadline")]
+        assert _dls == sorted(_dls), "ship view is not deadline-ascending"
+        assert "برای ارسال" in _t_s, "ship view missing its breadcrumb/key line"
+        # Cancel view: only canceled/rejected.
+        _t_c, _r_c, _n_c, _p_c, _c_c = await _ord12._orders_page_text(0, "cancel")
+        assert all(r["status"] in ("canceled", "rejected") for r in _r_c), "cancel filter leaked"
+        # Bogus filter falls back to «همه».
+        _t_b, _r_b, _n_b, _p_b, _c_b = await _ord12._orders_page_text(0, "zzz")
+        assert _r_b == (await _ord12._orders_page_text(0, "all"))[1], "bogus filter did not fall back to all"
+        # Detail: open order shows weekday registration + deadline +
+        # remaining; closed order shows NO deadline lines.
+        _open_rows = [r for r in _r_s] or [r for r in (await _ord12._orders_page_text(0, "all"))[1]
+                                            if r["status"] in _ord12.OPEN_STATUSES]
+        if _open_rows:
+            from db import get_order as _go, list_status_history as _lsh
+            _o = await _go(settings.database_path, _open_rows[0]["order_id"])
+            _tl = await _lsh(settings.database_path, _o["order_id"])
+            _dt = _ord12._detail_text(_o, _tl)
+            assert "ثبت" in _dt and any(w in _dt for w in ("شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه")), \
+                "detail registration missing weekday"
+            if _o.get("ship_deadline"):
+                assert "مهلت ارسال" in _dt and "زمان باقی‌مانده" in _dt, "open detail missing deadline/remaining"
+                assert "مانده" in _dt or "گذشته" in _dt, "remaining text missing"
+        _closed = [r for r in _r_c[:1]]
+        if _closed:
+            from db import get_order as _go2, list_status_history as _lsh2
+            _o2 = await _go2(settings.database_path, _closed[0]["order_id"])
+            _dt2 = _ord12._detail_text(_o2, await _lsh2(settings.database_path, _o2["order_id"]))
+            assert "مهلت ارسال" not in _dt2 and "زمان باقی‌مانده" not in _dt2, \
+                "closed order must not show deadline lines"
+        # Remaining-time helper sanity (fixed reference time).
+        from datetime import datetime as _dtm
+        from zoneinfo import ZoneInfo as _ZI
+        _ref = _dtm(2026, 12, 7, 20, 34, tzinfo=_ZI("Asia/Tehran"))
+        assert _ftr("2026-12-09T00:00:00+03:30", _ref) == "۱ روز و ۳ ساعت مانده", _ftr("2026-12-09T00:00:00+03:30", _ref)
+        assert "گذشته" in (_ftr("2026-12-05T00:00:00+03:30", _ref) or ""), "overdue wording missing"
+        assert _ftr("not-a-date", _ref) is None, "unparseable deadline must return None"
+        # Filter-preserving Back: detail keyboard points at the
+        # filtered list, not hard-wired page 0 of «همه».
+        _dkb = _ord12._detail_keyboard("ship", 2)
+        assert _dkb.inline_keyboard[0][0].callback_data == "orders:f:ship:2", \
+            f"detail Back does not preserve filter: {_dkb.inline_keyboard[0][0].callback_data}"
+        check("orders filter v1.2.0", True,
+              f"groups sum to total={_g['all']} (ship={_g['ship']}, proc={_g['proc']}, "
+              f"cancel={_g['cancel']}, return={_g['return']}); ship sorted by deadline; "
+              "detail weekday+remaining; closed orders omit deadline; Back preserves filter")
+    except Exception as exc:
+        check("orders filter v1.2.0", False, str(exc)[:200])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

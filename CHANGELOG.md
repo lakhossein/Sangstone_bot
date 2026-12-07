@@ -7,6 +7,50 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.2.0 — 2026-12-07 (Orders filter patch: filter by status + richer order info)
+
+- **User decision 2026-12-07 20:33: orders are now filterable by
+  status** — five chips on the /orders list, counts from one SQL
+  aggregate: `همه` (all), `🚚 برای ارسال` (must ship — the primary
+  view, full-width row 1), `پردازش`, `لغوشده`, `مرجوع‌شده`. Grouping:
+  ship = awaiting_shipment + awaited_drop_off + delayed_drop_off;
+  proc = pending + processing + processed + edited; cancel = canceled
+  + rejected; return = returned. Default stays `همه` (stable); ship
+  is 1 tap away. All five chips always show, including • ۰.
+- **«برای ارسال» sorts by ship deadline, soonest first** (nulls
+  last); other views keep newest-first. Ship list lines show the
+  deadline («مهلت ۱۸ آذر»); other filtered lines show the
+  registration date («ثبت ۱۴ آذر»); «همه» lines are unchanged.
+- **Order detail shows more real info:** registration with weekday
+  («شنبه ۱۴ آذر ۱۴۰۵، ساعت ۰۷:۱۱»), ship deadline with weekday
+  («چهارشنبه ۱۸ آذر ۱۴۰۵») + time remaining («۱ روز و ۳ ساعت مانده»,
+  overdue wording «… از مهلت گذشته»), and the variant id. The
+  deadline is Digikala's real `commitment_date` (copied verbatim
+  into `ship_deadline`) — never computed, never invented. Open
+  orders without a deadline say so honestly («مهلت ارسال در
+  دیجی‌کالا ثبت نشده است»); closed orders (processed / canceled /
+  returned) show no deadline lines at all.
+- **Detail Back preserves the filter + page** the user came from
+  (`orders:f:<filter>:<page>`); refresh «دیدن داده‌های تازه»
+  re-renders the filtered view instead of dropping the filter.
+- **Scheduler fix (found by the deadline audit):** the 24h/6h
+  shipping-reminder job used a timezone-naive `now` against a
+  tz-aware deadline, so `deadline - now` raised TypeError and the
+  job died on the first open order — the reminders likely never
+  fired live. Both sides are Tehran-aware now.
+- **Not available from the Digikala API (not invented):** buyer
+  name/address/phone, a delivery date separate from the ship
+  deadline, tracking/shipment state for DK orders, cancellation
+  reason (returned by /orders/history but dropped before storage).
+  Known data quirk: one history row shares an `order_id` with an
+  open order, so the DB shows 3 processed vs the API's 4 — the
+  `orders.order_id` primary key collapses multi-item orders; not
+  changed in this patch (schema change, out of scope).
+- **Speed gate still passing:** filter taps are one aggregate + one
+  5-row page query, DB-first, no live Digikala call; preflight 13/13
+  incl. the new orders-filter check, smoke OK with the new filter
+  section.
+
 ## v1.1.5 — 2026-12-07 (Chart dates Jalali-English + SF Pro Text + Bale polling fix)
 
 - **User correction 2026-12-07 20:25: chart dates are NOT Gregorian.**

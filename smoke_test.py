@@ -297,6 +297,60 @@ async def main() -> None:
         assert msg.edits and _oid in msg.edits[0]
         _matrix["orders_list"] = msg.edits[0]
 
+        # ---- ORDERS FILTER (v1.2.0): status chips, ship view, richer
+        # detail, filter-preserving Back. Mock cache holds 4 orders:
+        # 2 open (awaiting_shipment) + 1 processed + 1 canceled, so
+        # groups are all=4, ship=2, proc=1, cancel=1, return=0 — the
+        # assertions are about the filter mechanics, not the live
+        # counts (preflight checks those against the live DB).
+        _counts = {"all": 4, "ship": 2, "proc": 1, "cancel": 1, "return": 0}
+        _fkb = orders_h._list_keyboard(
+            [{"order_id": _oid}], 0, False, 1, "ship", _counts)
+        _flabels = [b.text for r in _fkb.inline_keyboard for b in r]
+        assert any("✓ 🚚 برای ارسال • ۲" in t for t in _flabels), _flabels
+        assert any("همه • ۴" in t for t in _flabels), _flabels
+        assert any("مرجوع‌شده • ۰" in t for t in _flabels), _flabels
+        assert _fkb.inline_keyboard[0][0].callback_data == "orders:f:ship:0"
+        msg = await call_callback(orders_h.orders_callback, "orders:f:ship:0")
+        assert msg.edits and "برای ارسال" in msg.edits[0], msg.edits
+        assert "مهلت" in msg.edits[0], msg.edits  # ship list line shows the deadline
+        msg = await call_callback(orders_h.orders_callback, "orders:f:cancel:0")
+        assert msg.edits and "۱ سفارش لغوشده" in msg.edits[0], msg.edits
+        assert "لغوشده" in msg.edits[0], msg.edits
+        msg = await call_callback(orders_h.orders_callback, "orders:f:return:0")
+        assert msg.edits and "مرجوع‌شده‌ای نیست" in msg.edits[0], msg.edits  # empty state
+        msg = await call_callback(orders_h.orders_callback, "orders:f:zzz:0")
+        assert msg.edits and "سفارش‌های باز" in msg.edits[0], msg.edits  # bogus filter → all
+        # Detail from the ship list: registration with weekday +
+        # deadline + remaining; Back returns to the ship list.
+        # NOTE: the stock call_callback makes a fresh context per call,
+        # so remember_view state would not survive between taps — use
+        # one shared context here, like PTB's per-user user_data.
+        _shared_ctx = SimpleNamespace(
+            bot_data={"digikala": client, "notifier": notifier}, args=[], user_data={})
+
+        async def _call_cb_shared(fn, data, ctx):
+            _m = FakeMsg()
+            _q = FakeQuery(data, _m)
+            _u = SimpleNamespace(callback_query=_q, effective_user=SimpleNamespace(id=1),
+                                 effective_chat=SimpleNamespace(id=1))
+            await fn(_u, ctx)
+            return _m, _q
+
+        _m, _q = await _call_cb_shared(orders_h.orders_callback, "orders:f:ship:0", _shared_ctx)
+        assert _m.edits and "برای ارسال" in _m.edits[0], _m.edits
+        # Refresh-reopen re-renders the FILTERED view (remember_view arg).
+        _m, _q = await _call_cb_shared(refresh_h.refresh_callback, "refresh:reopen", _shared_ctx)
+        assert _m.edits and "برای ارسال" in _m.edits[0], _m.edits
+        _m, _q = await _call_cb_shared(orders_h.orders_callback, f"orders:detail:{_oid}", _shared_ctx)
+        assert _m.edits and "ثبت" in _m.edits[0], _m.edits
+        assert "مهلت ارسال" in _m.edits[0] and "زمان باقی‌مانده" in _m.edits[0], _m.edits
+        _dcbs = [b.callback_data for r in _q.last_kwargs["reply_markup"].inline_keyboard for b in r]
+        assert "orders:f:ship:0" in _dcbs, _dcbs
+        print("SMOKE OK (orders filter v1.2.0): chips, ship view, empty cancel, "
+              "bogus→all, detail weekday+deadline+remaining, Back preserves filter, "
+              "refresh-reopen keeps filter")
+
         # Questions + drafts.
         _qs = await list_questions_cache(db2)
         assert len(_qs) == 2, _qs
@@ -431,7 +485,8 @@ async def main() -> None:
         for _p in (1, 2):
             _audit_kb(analytics._list_keyboard(_p), f"analytics jump p{_p}")
         _audit_kb(orders_h._list_keyboard(
-            [{"order_id": "393606467"}], 0, True, 2), "orders list")
+            [{"order_id": "393606467"}], 0, True, 2, "ship",
+            {"all": 2, "ship": 2, "proc": 0, "cancel": 0, "return": 0}), "orders list")
         _audit_kb(buyer_questions._list_keyboard(
             [{"question_id": "1", "product_title": "تست", "question": "اصل؟",
               "status": "unanswered"}], 0, False), "questions list")
@@ -478,6 +533,7 @@ async def main() -> None:
         _timings = {}
         for _name, _fn, _args in (
             ("orders_list", lambda: call_callback(orders_h.orders_callback, "orders:page:0"), None),
+            ("orders_filter_ship", lambda: call_callback(orders_h.orders_callback, "orders:f:ship:0"), None),
             ("order_detail", lambda: call_callback(orders_h.orders_callback, f"orders:detail:{_oid}"), None),
             ("questions", lambda: call_handler(buyer_questions.questions_command), None),
             ("suggest", lambda: call_handler(suggest_h.suggest_command), None),
@@ -540,7 +596,7 @@ async def main() -> None:
             settings.database_path = _big_db
             try:
                 _t0 = _time.perf_counter()
-                _btext, _brows, _bnext, _bpages = await orders_h._orders_page_text(0)
+                _btext, _brows, _bnext, _bpages, _bcounts = await orders_h._orders_page_text(0)
                 _dt_big = _time.perf_counter() - _t0
                 assert len(_brows) == 5 and _bpages == 2000, (_brows, _bpages)
                 assert _dt_big < 0.5, f"orders page at 10k rows took {_dt_big:.3f}s"

@@ -56,7 +56,12 @@ async def _on_done(counts: dict, chat_id: int, context: ContextTypes.DEFAULT_TYP
 
 async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Re-render the section the user was viewing (audit H1)."""
-    from handlers import analytics, goal, orders, questions, reorder, settlement, suggest
+    # v1.2.0 fix: this imported a non-existent `handlers.questions`
+    # module (the module is `buyer_questions`, imported below) — the
+    # ImportError meant «دیدن داده‌های تازه» crashed on EVERY reopen,
+    # so the filtered view could never be re-rendered. The live smoke
+    # test never exercised _reopen_view, which is why it went unnoticed.
+    from handlers import analytics, goal, orders, reorder, settlement, suggest
     from handlers import buyer_questions
     view = last_view(context)
     query = update.callback_query
@@ -70,27 +75,35 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     upd = SimpleNamespace(message=msg, effective_user=query.from_user,
                           effective_chat=msg.chat if hasattr(msg, "chat") else None)
     if kind == "orders":
-        text, rows, has_next, total_pages = await orders._orders_page_text(page)
-        await query.edit_message_text(text, reply_markup=orders._list_keyboard(rows, page, has_next, total_pages), parse_mode="HTML")
+        # v1.2.0: the remembered view arg carries the filter, so
+        # «دیدن داده‌های تازه» re-renders the FILTERED view instead
+        # of dropping the filter (audit H1, filter edition).
+        filter_key = orders._valid_filter(arg) if arg else "all"
+        text, rows, has_next, total_pages, counts = await orders._orders_page_text(page, filter_key)
+        await query.edit_message_text(text, reply_markup=orders._list_keyboard(rows, page, has_next, total_pages, filter_key, counts), parse_mode="HTML")
     elif kind == "order_detail" and arg:
         from db import get_order, list_status_history
-        stored = await get_order(settings.database_path, arg)
+        # v1.2.0: arg is "order_id|filter:page" (plain order_id from
+        # older views still works — filter defaults to «همه» page 0).
+        order_id, _, back = arg.partition("|")
+        filter_key, _, back_page = (back or "all:0").partition(":")
+        try:
+            back_page_n = int(back_page)
+        except ValueError:
+            back_page_n = 0
+        stored = await get_order(settings.database_path, order_id)
         if stored:
-            timeline = await list_status_history(settings.database_path, arg)
+            timeline = await list_status_history(settings.database_path, order_id)
             fresh = await orders.freshness_line(settings.database_path, "orders")
             from html import escape
-            kb = InlineKeyboardMarkup([
-                [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
-                [InlineKeyboardButton("🔄 تازه‌کردن", callback_data="refresh:now"),
-                 InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")],
-            ])
+            kb = orders._detail_keyboard(filter_key, back_page_n)
             await query.edit_message_text(orders._detail_text(stored, timeline) + f"\n\n<i>{escape(fresh)}</i>", reply_markup=kb, parse_mode="HTML")
         else:
             # v1.1.2 (audit P1-4): error edits used to strip all buttons.
             await query.edit_message_text(
                 "سفارش پیدا نشد.",
                 reply_markup=InlineKeyboardMarkup([
-                    [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
+                    [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
                     home_row(),
                 ]))
     elif kind == "analytics":

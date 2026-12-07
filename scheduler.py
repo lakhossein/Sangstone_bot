@@ -35,7 +35,7 @@ from db import (
 )
 from digikala_client import DigikalaClient
 from notifier import DualNotifier
-from utils import fa_num, fmt_jalali, fmt_jalali_month, fmt_jalali_short, month_key_today, tehran_now_jalali, fmt_toman
+from utils import fa_num, fmt_jalali, fmt_jalali_month, fmt_jalali_short, month_key_today, parse_gregorian, tehran_now_jalali, fmt_toman, TEHRAN_TZ
 
 ORDER_STATUS_FA = {
     "awaiting_shipment": "در انتظار ارسال",
@@ -88,7 +88,13 @@ async def data_refresh(client: DigikalaClient, notifier: DualNotifier) -> None:
 
 
 async def shipping_reminders(client: DigikalaClient, notifier: DualNotifier) -> None:
-    now = datetime.now()
+    # v1.2.0 fix (deadline audit): `now` used to be timezone-NAIVE
+    # while the stored deadline is tz-aware (+03:30), so
+    # `deadline - now` raised TypeError on the first open order with
+    # a real deadline — outside the try, so the whole 24h/6h reminder
+    # job died and the reminders likely never fired live. Both sides
+    # are Tehran-aware now (parse_gregorian handles the stored ISO).
+    now = datetime.now(TEHRAN_TZ)
     stored = await list_orders(settings.database_path, limit=100)
     seen_ids: set[str] = set()
     for order in stored:
@@ -98,9 +104,8 @@ async def shipping_reminders(client: DigikalaClient, notifier: DualNotifier) -> 
         if not oid or oid in seen_ids or order.get("source") == "manual" or oid.startswith("LOCAL-"):
             continue
         seen_ids.add(oid)
-        try:
-            deadline = datetime.fromisoformat(str(order["ship_deadline"]))
-        except (KeyError, ValueError, TypeError):
+        deadline = parse_gregorian(order.get("ship_deadline"))
+        if deadline is None:
             continue
         delta = deadline - now
         hours = delta.total_seconds() / 3600

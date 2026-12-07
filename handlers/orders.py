@@ -7,6 +7,17 @@ shows the order date (M3) and the timeline reads «از … به …» (M4);
 the dead timeline button is gone (M2). Refresh re-renders the current
 view via format.remember_view (H1).
 
+v1.2.0 (orders filter): /orders is filterable by status — five chips
+(همه / 🚚 برای ارسال / پردازش / لغوشده / مرجوع‌شده) with live counts
+from one SQL aggregate. «برای ارسال» is the primary view: the new
+orders that must be shipped, sorted by ship deadline (soonest first).
+Order detail shows more real info: registration with weekday, ship
+deadline with weekday + time remaining (only for open orders, only
+when Digikala actually provides a deadline — never invented), and the
+variant id. Detail Back preserves the filter + page the user came
+from. Filtering is DB-first (one aggregate + one page query, no live
+Digikala call on tap).
+
 Manual order registration (/neworder) was REMOVED in v1.1.0: only real
 Digikala orders are shown. Order status is REPORT-ONLY (seller
 instruction 2026-12-07): the bot never changes an order's status.
@@ -29,10 +40,13 @@ from db import (
 )
 from handlers.format import (
     answer_query,
-    PAGE_SIZE, breadcrumb, card, empty_state, home_row, kv,
+    PAGE_SIZE, breadcrumb, card, empty_state, footer_rows, home_row, kv,
     last_view, page_text, remember_view, title,
 )
-from utils import fa_num, fmt_toman
+from utils import (
+    fa_num, fmt_jalali_dt_weekday, fmt_jalali_short, fmt_jalali_weekday_date,
+    fmt_time_remaining, fmt_toman,
+)
 
 STATUS_FA = {
     "awaiting_shipment": "در انتظار ارسال",
@@ -46,6 +60,58 @@ STATUS_FA = {
     "awaited_drop_off": "در انتظار تحویل",
     "delayed_drop_off": "تاخیر در تحویل",
 }
+
+# v1.2.0 — filter groups. Ten raw statuses would be unusable as chips,
+# so they are grouped by what the seller must DO. Grouping of statuses
+# never seen live (awaited_drop_off, delayed_drop_off, rejected,
+# edited, pending, processing) is a judgement call, not data.
+FILTERS: dict[str, dict] = {
+    "all": {
+        "label": "همه", "statuses": None,
+        "crumb": None, "key_noun": None,
+        "empty": "سفارشی ثبت نشده است.",
+    },
+    "ship": {
+        # Primary: the new orders that must be shipped.
+        "label": "🚚 برای ارسال",
+        "statuses": ("awaiting_shipment", "awaited_drop_off", "delayed_drop_off"),
+        "crumb": "برای ارسال", "key_noun": "سفارش برای ارسال",
+        "empty": "سفارشی برای ارسال نیست.",
+    },
+    "proc": {
+        "label": "پردازش",
+        "statuses": ("pending", "processing", "processed", "edited"),
+        "crumb": "پردازش", "key_noun": "سفارش در پردازش",
+        "empty": "سفارشی در حال پردازش نیست.",
+    },
+    "cancel": {
+        "label": "لغوشده",
+        "statuses": ("canceled", "rejected"),
+        "crumb": "لغوشده", "key_noun": "سفارش لغوشده",
+        "empty": "سفارش لغوشده‌ای نیست.",
+    },
+    "return": {
+        "label": "مرجوع‌شده",
+        "statuses": ("returned",),
+        "crumb": "مرجوع‌شده", "key_noun": "سفارش مرجوع‌شده",
+        "empty": "سفارش مرجوع‌شده‌ای نیست.",
+    },
+}
+FILTER_ORDER = ["ship", "all", "proc", "cancel", "return"]
+
+# Statuses for which a ship deadline is applicable. Closed orders
+# (processed / canceled / returned / rejected) never show deadline
+# lines — a deadline is meaningless once the order is closed, and
+# history rows carry no commitment_date anyway (only the 2 open
+# orders have ship_deadline in the live DB).
+OPEN_STATUSES = (
+    "awaiting_shipment", "awaited_drop_off", "delayed_drop_off",
+    "pending", "processing",
+)
+
+
+def _valid_filter(value: str | None) -> str:
+    return value if value in FILTERS else "all"
 
 
 def _status_fa(status: str | None) -> str:
@@ -63,14 +129,25 @@ def _is_digikala(o: dict) -> bool:
     return o.get("source") != "manual" and not str(o.get("order_id") or "").startswith("LOCAL-")
 
 
-def _order_line(o: dict) -> str:
-    """One line per order (Design C): id isolated, amount + status."""
-    return (f"• سفارش <code>{escape(str(o['order_id']))}</code> — "
-            f"{fmt_toman(o.get('amount') or 0)} — {_status_fa(o.get('status'))}")
+def _order_line(o: dict, filter_key: str = "all") -> str:
+    """One line per order (Design C): id isolated, amount + one
+    trailing field that varies by view — status in «همه» (redundant
+    inside a single-status view), ship deadline in «برای ارسال»,
+    registration date in the other filtered views."""
+    base = (f"• سفارش <code>{escape(str(o['order_id']))}</code> — "
+            f"{fmt_toman(o.get('amount') or 0)}")
+    if filter_key == "ship":
+        if o.get("ship_deadline"):
+            return base + f" — مهلت {fmt_jalali_short(o['ship_deadline'])}"
+        return base + " — مهلت ثبت نشده"
+    if filter_key != "all":
+        if o.get("created_at"):
+            return base + f" — ثبت {fmt_jalali_short(o['created_at'])}"
+        return base
+    return base + f" — {_status_fa(o.get('status'))}"
 
 
 def _detail_text(o: dict, timeline: list[dict]) -> str:
-    from handlers.format import fmt_jalali_dt
     lines = [
         kv("کالا", o.get("product_title") or "—"),
         kv("تعداد", fa_num(o.get("quantity") or 1)),
@@ -78,19 +155,36 @@ def _detail_text(o: dict, timeline: list[dict]) -> str:
         kv("مبلغ کل", fmt_toman(o.get("amount") or 0)),
         kv("وضعیت", _status_fa(o.get("status"))),
         kv("نوع ارسال", o.get("shipping_type") or "—"),
-        kv("مهلت ارسال", _deadline_short(o.get("ship_deadline"))),
     ]
     if o.get("created_at"):
-        lines.append(kv("ثبت", fmt_jalali_dt(o.get("created_at"))))
+        # v1.2.0: registration with weekday («شنبه ۱۴ آذر ۱۴۰۵، ساعت ۰۷:۱۱»).
+        lines.append(kv("ثبت", fmt_jalali_dt_weekday(o.get("created_at"))))
+    if o.get("product_variant_id"):
+        lines.append(kv("شناسه تنوع", str(o["product_variant_id"])))
     if o.get("order_item_id"):
         lines.append(kv("شناسه قلم", str(o["order_item_id"])))
+    if o.get("status") in OPEN_STATUSES:
+        # v1.2.0: deadline is Digikala's real commitment_date, copied
+        # verbatim into ship_deadline — never computed, never invented.
+        # The stored value is always midnight, so the date is shown
+        # with weekday and no time.
+        if o.get("ship_deadline"):
+            lines.append(kv("مهلت ارسال", fmt_jalali_weekday_date(o.get("ship_deadline"))))
+            remaining = fmt_time_remaining(o.get("ship_deadline"))
+            if remaining:
+                lines.append(kv("زمان باقی‌مانده", remaining))
+        else:
+            lines.append(kv("مهلت ارسال", "مهلت ارسال در دیجی‌کالا ثبت نشده است"))
+    # Closed orders (processed / canceled / returned / rejected) show
+    # no deadline lines at all — not applicable, and history rows
+    # carry no deadline in the API.
     if timeline:
         lines.append("")
         lines.append("<b>🕐 خط زمانی وضعیت:</b>")
         for h in reversed(timeline):
             old = _status_fa(h.get("old_status")) if h.get("old_status") else "—"
             # RTL-safe: «از … به …», no arrow (audit M4).
-            lines.append(f"  {fmt_jalali_dt(h.get('changed_at', ''))}: از {old} به {_status_fa(h.get('new_status'))}")
+            lines.append(f"  {fmt_jalali_dt_weekday(h.get('changed_at', ''))}: از {old} به {_status_fa(h.get('new_status'))}")
     return card(
         "📦", f"سفارش {o['order_id']}",
         key=f"مبلغ کل: <b>{fmt_toman(o.get('amount') or 0)}</b>",
@@ -106,49 +200,98 @@ async def _maybe_refresh(context) -> None:
         await request_refresh(client, notifier)
 
 
-def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int) -> InlineKeyboardMarkup:
-    kb_rows = [[InlineKeyboardButton(f"جزئیات {o['order_id']}", callback_data=f"orders:detail:{o['order_id']}")] for o in rows]
+def _filter_chip(filter_key: str, active: str, counts: dict | None) -> InlineKeyboardButton:
+    """One filter chip: label + live count. The active chip gets a ✓
+    prefix (redundant cue — never colour/style alone, old Bale
+    clients ignore style). Tapping the active chip re-renders page 0
+    — a real action, never a noop/disabled button (Bale has none)."""
+    n = (counts or {}).get(filter_key, 0)
+    label = FILTERS[filter_key]["label"]
+    text = ("✓ " if filter_key == active else "") + f"{label} • {fa_num(n)}"
+    return InlineKeyboardButton(text, callback_data=f"orders:f:{filter_key}:0")
+
+
+def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int,
+                   filter_key: str = "all", counts: dict | None = None) -> InlineKeyboardMarkup:
+    # v1.2.0 filter chips (Design B + button Design B): primary
+    # «برای ارسال» full-width on row 1, the rest 2 per row. All five
+    # chips always show, including • ۰ — stable layout, and a zero
+    # count is information ("nothing to ship").
+    kb_rows: list[list[InlineKeyboardButton]] = [
+        [_filter_chip("ship", filter_key, counts)],
+        [_filter_chip("all", filter_key, counts), _filter_chip("proc", filter_key, counts)],
+        [_filter_chip("cancel", filter_key, counts), _filter_chip("return", filter_key, counts)],
+    ]
+    kb_rows += [[InlineKeyboardButton(f"جزئیات {o['order_id']}", callback_data=f"orders:detail:{o['order_id']}")] for o in rows]
     nav = []
     if page > 0:
         # RTL arrows (v1.1.2): back points right, forward points left.
-        nav.append(InlineKeyboardButton("قبلی ▶", callback_data=f"orders:page:{page - 1}"))
+        nav.append(InlineKeyboardButton("قبلی ▶", callback_data=f"orders:f:{filter_key}:{page - 1}"))
     if has_next:
-        nav.append(InlineKeyboardButton("◀ بعدی", callback_data=f"orders:page:{page + 1}"))
+        nav.append(InlineKeyboardButton("◀ بعدی", callback_data=f"orders:f:{filter_key}:{page + 1}"))
     if nav:
         kb_rows.append(nav)
     kb_rows.append(home_row())
     return InlineKeyboardMarkup(kb_rows)
 
 
-async def _orders_page_text(page: int) -> tuple[str, list[dict], bool, int]:
+async def _orders_page_text(page: int, filter_key: str = "all") -> tuple[str, list[dict], bool, int, dict]:
     # v1.1.3 (performance): SQL-side pagination — the old code fetched
     # 1000 rows and filtered/sliced in Python on every page click
     # (SCAN + TEMP B-TREE; 15 ms at 10k rows, growing linearly).
     # The header counts come from one SQL aggregate instead.
+    # v1.2.0: the same single aggregate also yields the per-filter
+    # group counts, and the page query filters by status in SQL.
+    filter_key = _valid_filter(filter_key)
     summary = await orders_summary(settings.database_path, "digikala")
-    total = summary["total"]
+    counts = summary["groups"]
+    total = counts[filter_key]
     total_pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
     page = max(0, min(page, total_pages - 1))
     rows = await list_orders(settings.database_path, limit=PAGE_SIZE,
-                             offset=page * PAGE_SIZE, source="digikala")
+                             offset=page * PAGE_SIZE, source="digikala",
+                             statuses=FILTERS[filter_key]["statuses"],
+                             order_by_deadline=(filter_key == "ship"))
     has_next = page < total_pages - 1
     fresh = await freshness_line(settings.database_path, "orders")
     if not rows:
-        return empty_state("📦", "سفارش‌ها", "سفارشی ثبت نشده است.", fresh), rows, has_next, total_pages
-    open_count = summary["open"]
+        return empty_state("📦", "سفارش‌ها", FILTERS[filter_key]["empty"], fresh), rows, has_next, total_pages, counts
+    if filter_key == "all":
+        key = f"سفارش‌های باز: <b>{fa_num(summary['open'])}</b> — از {fa_num(summary['total'])} سفارش"
+        crumb = breadcrumb("home", "سفارش‌ها")
+    else:
+        key = (f"<b>{fa_num(total)} {FILTERS[filter_key]['key_noun']}</b>"
+               f" — از {fa_num(summary['total'])} سفارش")
+        crumb = breadcrumb("home", "سفارش‌ها", FILTERS[filter_key]["crumb"])
     text = card(
         "📦", "سفارش‌ها",
-        key=f"سفارش‌های باز: <b>{fa_num(open_count)}</b> — از {fa_num(total)} سفارش",
-        lines=[_order_line(o) for o in rows] + [page_text(page + 1, total_pages)],
+        key=key,
+        lines=[_order_line(o, filter_key) for o in rows] + [page_text(page + 1, total_pages)],
         fresh=fresh,
-        crumb=breadcrumb("home", "سفارش‌ها"),
+        crumb=crumb,
     )
-    return text, rows, has_next, total_pages
+    return text, rows, has_next, total_pages, counts
 
 
-async def _send_orders_page(message, page: int) -> None:
-    text, rows, has_next, total_pages = await _orders_page_text(page)
-    await message.reply_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages), parse_mode="HTML")
+async def _send_orders_page(message, page: int, filter_key: str = "all") -> None:
+    text, rows, has_next, total_pages, counts = await _orders_page_text(page, filter_key)
+    await message.reply_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages, filter_key, counts), parse_mode="HTML")
+
+
+def _detail_keyboard(filter_key: str = "all", page: int = 0) -> InlineKeyboardMarkup:
+    """Detail footer: Back returns to the exact filtered page the user
+    came from (v1.2.0), not hard-wired to page 0 of «همه»."""
+    return InlineKeyboardMarkup(footer_rows(f"orders:f:{_valid_filter(filter_key)}:{max(0, page)}"))
+
+
+def _view_filter_page(context) -> tuple[str, int]:
+    """Filter + page of the list view the user is currently on (for
+    the detail Back button). Defaults to «همه» page 0 — e.g. scheduler
+    deep links and /order <id> have no list context."""
+    view = last_view(context) or {}
+    if view.get("kind") == "orders":
+        return _valid_filter(view.get("arg")), int(view.get("page") or 0)
+    return "all", 0
 
 
 async def orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -157,8 +300,8 @@ async def orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         await order_command(update, context)
         return
     await _maybe_refresh(context)
-    remember_view(context, "orders", 0)
-    await _send_orders_page(update.message, 0)
+    remember_view(context, "orders", 0, "all")
+    await _send_orders_page(update.message, 0, "all")
 
 
 async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -168,7 +311,7 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await update.message.reply_text(
             "شناسه سفارش را بفرست: /order <شناسه>\nمثال: /order 393606467",
             reply_markup=InlineKeyboardMarkup([
-                [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
+                [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
                 home_row(),
             ]))
         return
@@ -181,7 +324,7 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await update.message.reply_text(
             f"سفارش {order_id} پیدا نشد.\nفهرست سفارش‌ها: /orders",
             reply_markup=InlineKeyboardMarkup([
-                [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
+                [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
                 home_row(),
             ]))
         return
@@ -189,22 +332,33 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     remember_view(context, "order_detail", 0, order_id)
     timeline = await list_status_history(settings.database_path, order_id)
     fresh = await freshness_line(settings.database_path, "orders")
-    kb = InlineKeyboardMarkup([
-        [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
-        home_row(),
-    ])
-    await update.message.reply_text(_detail_text(stored, timeline) + f"\n\n<i>{escape(fresh)}</i>", reply_markup=kb, parse_mode="HTML")
+    await update.message.reply_text(_detail_text(stored, timeline) + f"\n\n<i>{escape(fresh)}</i>", reply_markup=_detail_keyboard(), parse_mode="HTML")
 
 
 async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     answer_query(query)
     data = query.data or ""
+    if data.startswith("orders:f:"):
+        parts = data.split(":")
+        filter_key = _valid_filter(parts[2] if len(parts) > 2 else None)
+        try:
+            page = int(parts[3]) if len(parts) > 3 else 0
+        except ValueError:
+            page = 0
+        remember_view(context, "orders", page, filter_key)
+        text, rows, has_next, total_pages, counts = await _orders_page_text(page, filter_key)
+        await query.edit_message_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages, filter_key, counts), parse_mode="HTML")
+        return
     if data.startswith("orders:page:"):
-        page = int(data.rsplit(":", 1)[1])
-        remember_view(context, "orders", page)
-        text, rows, has_next, total_pages = await _orders_page_text(page)
-        await query.edit_message_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages), parse_mode="HTML")
+        # Legacy callback (old messages, preflight/smoke): same as «همه».
+        try:
+            page = int(data.rsplit(":", 1)[1])
+        except ValueError:
+            page = 0
+        remember_view(context, "orders", page, "all")
+        text, rows, has_next, total_pages, counts = await _orders_page_text(page, "all")
+        await query.edit_message_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages, "all", counts), parse_mode="HTML")
         return
     if data.startswith("orders:detail:"):
         order_id = data.rsplit(":", 1)[1]
@@ -214,16 +368,15 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             await query.edit_message_text(
                 "سفارش پیدا نشد.",
                 reply_markup=InlineKeyboardMarkup([
-                    [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
+                    [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
                     home_row(),
                 ]))
             return
-        remember_view(context, "order_detail", 0, order_id)
+        filter_key, page = _view_filter_page(context)
+        # arg carries "order_id|filter:page" so refresh-reopen can
+        # rebuild the same filter-preserving Back button.
+        remember_view(context, "order_detail", 0, f"{order_id}|{filter_key}:{page}")
         timeline = await list_status_history(settings.database_path, order_id)
         fresh = await freshness_line(settings.database_path, "orders")
-        kb = InlineKeyboardMarkup([
-            [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:page:0")],
-            home_row(),
-        ])
-        await query.edit_message_text(_detail_text(stored, timeline) + f"\n\n<i>{escape(fresh)}</i>", reply_markup=kb, parse_mode="HTML")
+        await query.edit_message_text(_detail_text(stored, timeline) + f"\n\n<i>{escape(fresh)}</i>", reply_markup=_detail_keyboard(filter_key, page), parse_mode="HTML")
         return

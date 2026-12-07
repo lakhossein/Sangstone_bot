@@ -21,6 +21,11 @@ FA_MONTHS = [
     "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
 ]
 
+# Weekday names, Monday=0 (datetime.weekday()). Saturday is 5 → «شنبه».
+FA_WEEKDAYS = [
+    "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه",
+]
+
 try:  # jdatetime is the primary converter (requirements.txt).
     import jdatetime as _jdatetime
 except Exception:  # pragma: no cover - fallback path
@@ -129,6 +134,65 @@ def fmt_jalali_short(value) -> str:
         return str(value) if value is not None else "—"
     jy, jm, jd = gregorian_to_jalali(dt.year, dt.month, dt.day)
     return f"{fa_digits(jd)} {FA_MONTHS[jm - 1]}"
+
+
+def fmt_jalali_weekday(value) -> str:
+    """Weekday name in Persian, e.g. «شنبه» (2026-12-05 is a Saturday)."""
+    dt = parse_gregorian(value)
+    if dt is None:
+        return ""
+    return FA_WEEKDAYS[dt.weekday()]
+
+
+def fmt_jalali_dt_weekday(value) -> str:
+    """Date + time with weekday, e.g. «شنبه ۱۴ آذر ۱۴۰۵، ساعت ۰۷:۱۱»."""
+    dt = parse_gregorian(value)
+    if dt is None:
+        return str(value) if value is not None else "—"
+    return f"{FA_WEEKDAYS[dt.weekday()]} {fmt_jalali(value, with_time=True)}"
+
+
+def fmt_jalali_weekday_date(value) -> str:
+    """Date with weekday, e.g. «چهارشنبه ۱۸ آذر ۱۴۰۵». The stored ship
+    deadline is always midnight, so no time is shown (an hour of
+    ۰۰:۰۰ would be misleading)."""
+    dt = parse_gregorian(value)
+    if dt is None:
+        return str(value) if value is not None else "—"
+    return f"{FA_WEEKDAYS[dt.weekday()]} {fmt_jalali(value)}"
+
+
+def fmt_time_remaining(deadline, now=None) -> str | None:
+    """Time left until a deadline, in Persian, e.g. «۱ روز و ۳ ساعت
+    مانده» / «۵ ساعت مانده» / «۴۵ دقیقه مانده» / «۲ روز از مهلت
+    گذشته» (overdue). Returns None when the deadline is unparseable.
+    Computed at display time from the cached value — sub-millisecond,
+    no DB query, no live call (500 ms KPI safe)."""
+    dt = parse_gregorian(deadline)
+    if dt is None:
+        return None
+    ref = now if now is not None else _datetime.now(TEHRAN_TZ)
+    if ref.tzinfo is None:
+        ref = ref.replace(tzinfo=TEHRAN_TZ)
+    total = (dt - ref).total_seconds()
+    overdue = total < 0
+    total = abs(total)
+    days = int(total // 86400)
+    hours = int((total % 86400) // 3600)
+    minutes = int((total % 3600) // 60)
+    if days >= 1:
+        text = f"{fa_digits(days)} روز"
+        if hours:
+            text += f" و {fa_digits(hours)} ساعت"
+    elif hours >= 1:
+        text = f"{fa_digits(hours)} ساعت"
+        if not overdue and dt.date() == ref.date():
+            text = "امروز — " + text
+    elif minutes >= 1:
+        text = f"{fa_digits(minutes)} دقیقه"
+    else:
+        text = "کمتر از یک دقیقه"
+    return text + (" از مهلت گذشته" if overdue else " مانده")
 
 
 EN_MONTHS = [
