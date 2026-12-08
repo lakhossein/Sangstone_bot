@@ -47,7 +47,7 @@ GUIDE_TEXT = (
     "🔄 <b>تازه‌کردن</b> — تازه‌کردن داده‌ها از دیجی‌کالا: /refresh\n"
     "📝 <b>درخواست فیچر</b> — ایده یا قابلیت جدید بخواه: /feature\n"
     "📅 <b>گزارش هفتگی</b> — هر شنبه ساعت ۹ صبح به‌صورت خودکار می‌آید\n"
-    "🔐 <b>کد ورود دیجی‌کالا</b> — فقط وقتی خودت بخواهی، جیمیل بررسی می‌شود: /logincode — اگر کسی در ربات درخواست کد بدهد، مدیر خبر می‌شود و کد را برایش می‌فرستد"
+    "🔐 <b>کد ورود دیجی‌کالا</b> — فقط وقتی خودت بخواهی، جیمیل بررسی می‌شود: /logincode — اگر کسی در ربات درخواست کد بدهد، کد به‌صورت خودکار خوانده و برایش فرستاده می‌شود؛ اگر ارسال خودکار انجام نشد، مدیر خبر می‌شود و کد را برایش می‌فرستد"
     # NOTE: no voice-transcription line — transcription is BLOCKED
     # (Muse cannot hear audio files; see handlers/voice.py), so it is
     # not listed as a working capability.
@@ -87,9 +87,14 @@ MORE_PAGES: list[list[tuple[str, str]]] = [
 
 
 def main_menu_keyboard() -> ReplyKeyboardMarkup:
+    # v1.2.6: «🔐 کد ورود دیجی‌کالا» is row 2, full width, one tap from
+    # /start (was 4 taps: بیشتر → بعدی → بعدی → logincode). Orders stays
+    # row 1 — the orders-first layout is untouched. The label is wired
+    # already (handlers/text_menu.py:35), so no dispatch change.
     return ReplyKeyboardMarkup(
         [
             [KeyboardButton("📦 سفارش‌ها"), KeyboardButton("❓ سوال‌های مشتری")],
+            [KeyboardButton("🔐 کد ورود دیجی‌کالا")],
             [KeyboardButton("💡 پیشنهاد قیمت"), KeyboardButton("📊 تحلیل‌ها")],
             [KeyboardButton("🎯 هدف فروش"), KeyboardButton("💰 تسویه‌ها")],
             [KeyboardButton("🛒 سفارش مجدد"), KeyboardButton("🔄 تازه‌کردن")],
@@ -103,10 +108,12 @@ def main_menu_keyboard() -> ReplyKeyboardMarkup:
 # Inline version of the main menu (v1.1.2, audit P0-1): the inline
 # «🏠 منوی اصلی» button must edit in place, and edit_message_text
 # only accepts an InlineKeyboardMarkup — the old code passed the
-# ReplyKeyboardMarkup here and Telegram rejected the edit. Same 9
-# actions, same order, as inline callbacks.
+# ReplyKeyboardMarkup here and Telegram rejected the edit. Same 10
+# actions, same order, as inline callbacks. v1.2.6: logincode is row 2
+# here too (same one-tap placement as the reply keyboard).
 HOME_INLINE: list[list[tuple[str, str]]] = [
     [("📦 سفارش‌ها", "more:orders"), ("❓ سوال‌های مشتری", "more:questions")],
+    [("🔐 کد ورود دیجی‌کالا", "more:logincode")],
     [("💡 پیشنهاد قیمت", "more:suggest"), ("📊 تحلیل‌ها", "more:analytics")],
     [("🎯 هدف فروش", "more:goal"), ("💰 تسویه‌ها", "more:settlement")],
     [("🛒 سفارش مجدد", "more:reorder"), ("🔄 تازه‌کردن", "refresh:now")],

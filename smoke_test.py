@@ -569,10 +569,17 @@ async def main() -> None:
         _main_labels = [b.text for row in _main_kb.keyboard for b in row]
         assert "🎯 هدف فروش" in _main_labels and "🔄 تازه‌کردن" in _main_labels
         assert not any("به‌روزرسانی" in t for t in _main_labels)
+        # v1.2.6: logincode is row 2, full width, one tap from /start.
+        assert "🔐 کد ورود دیجی‌کالا" in _main_labels, "logincode missing from main keyboard"
+        assert len(_main_kb.keyboard[1]) == 1 \
+            and _main_kb.keyboard[1][0].text == "🔐 کد ورود دیجی‌کالا", \
+            "logincode is not the full-width row 2"
         _home_inline = menu_h.home_inline_keyboard()
         assert isinstance(_home_inline, _IKM)
         _audit_kb(_home_inline, "home_inline")
-        assert sum(len(r) for r in _home_inline.inline_keyboard) == 9
+        assert sum(len(r) for r in _home_inline.inline_keyboard) == 10
+        _home_labels = [b.text for r in _home_inline.inline_keyboard for b in r]
+        assert "🔐 کد ورود دیجی‌کالا" in _home_labels, "logincode missing from home inline"
         for _pg in (1, 2, 3):
             _audit_kb(menu_h.more_menu_keyboard(_pg), f"more p{_pg}")
         for _p in range(1, analytics.N_PAGES + 1):
@@ -1051,6 +1058,78 @@ async def main() -> None:
             print("SMOKE OK (logincode forward v1.2.3): specific + fallback (owner chats + Heydar Bale) + single-use + no-leak")
         finally:
             settings.database_path = _prev_db6
+
+    # v1.2.6 automatic send: the requester's reply promises automatic
+    # delivery; the hook script polls ONLY the local DB (bash -n clean,
+    # no Gmail/network in it); and the worker's claim → send →
+    # resolve-delivered path works with a FAKE code that never lands in
+    # the DB or any file. The browser read itself has no browser here —
+    # it is verified by the live end-to-end test after deploy.
+    with tempfile.TemporaryDirectory() as tmp7:
+        from db import (
+            add_login_code_request as _add_req7,
+            claim_login_code_request as _claim_req7,
+            get_login_code_request as _get_req7,
+            get_pending_login_code_request as _pend_req7,
+            log_login_code_delivery as _log_del7,
+            resolve_login_code_request as _res_req7,
+        )
+        from handlers import logincode as _lc7
+        _db7 = os.path.join(tmp7, "auto.db")
+        await init_db(_db7)
+        _prev_db7 = settings.database_path
+        settings.database_path = _db7
+        try:
+            import pathlib as _pl7
+            import subprocess as _sp7
+            _hook7 = _pl7.Path("hooks/sangstone-logincode-watch.sh")
+            assert _hook7.is_file(), "hook script missing"
+            _r7 = _sp7.run(["bash", "-n", str(_hook7)], capture_output=True, text=True)
+            assert _r7.returncode == 0, f"hook script syntax error: {_r7.stderr[:200]}"
+            _hs7 = _hook7.read_text()
+            assert "login_code_requests" in _hs7 and "mail.google" not in _hs7 \
+                and "curl" not in _hs7 and "hatch_gws" not in _hs7, \
+                "hook script must poll the local DB only"
+            assert "claim_login_code_request" in _pl7.Path(
+                "hooks/LOGINCODE_AUTO_WORKER.md").read_text(), "worker doc lacks the claim"
+            # (a) Non-owner tap: reply promises the automatic send.
+            _fn7 = _FakeNotifier6()
+            _m7a = FakeMsg()
+            _m7a.chat = SimpleNamespace(id=222)
+            _upd7a = SimpleNamespace(message=_m7a, effective_user=SimpleNamespace(id=222),
+                                     effective_chat=SimpleNamespace(id=222))
+            _ctx7a = SimpleNamespace(bot_data={"notifier": _fn7}, user_data={},
+                                     application=SimpleNamespace(bot_data={"platform": "telegram"}))
+            logincode_h._search_code_emails = lambda since_days=2: []
+            await logincode_h.logincode_command(_upd7a, _ctx7a)
+            assert any("به‌صورت خودکار" in t for t in _m7a.texts), _m7a.texts
+            _pend7 = await _pend_req7(_db7)
+            assert _pend7 and _pend7["requester_chat_id"] == 222, _pend7
+            # (b) Worker path with a FAKE code: claim → send → delivered.
+            _FAKE7 = "789012"  # FAKE — test constant only, never a real code
+            assert await _claim_req7(_db7, _pend7["id"]) is True, "claim lost a live request"
+            assert await _claim_req7(_db7, _pend7["id"]) is False, "claim is not single-winner"
+            _sent7 = await _fn7.send_telegram(
+                222, f"🔐 کد ورود دیجی‌کالا\n\n{_FAKE7}\n\nفقط یک بار قابل استفاده است.")
+            assert _sent7 is True, "fake send failed"
+            await _res_req7(_db7, _pend7["id"], "delivered")
+            await _log_del7(_db7, f"req-{_pend7['id']}")
+            assert (await _get_req7(_db7, _pend7["id"]))["status"] == "delivered"
+            assert await _pend_req7(_db7) is None, "delivered request stayed pending"
+            # (c) The fake code is nowhere persistent.
+            import sqlite3 as _sq7
+            _con7 = _sq7.connect(_db7)
+            for (_t7,) in _con7.execute("SELECT name FROM sqlite_master WHERE type='table'"):
+                for _row7 in _con7.execute(f"SELECT * FROM {_t7}"):
+                    for _v7 in _row7:
+                        assert _FAKE7 not in str(_v7), f"fake code leaked into {_t7}: {_v7!r}"
+            _con7.close()
+            for _p7 in _pl7.Path(tmp7).rglob("*"):
+                if _p7.is_file() and _p7.suffix in (".db", ".json", ".log", ".txt", ".md"):
+                    assert _FAKE7 not in _p7.read_text(errors="ignore"), f"fake code in {_p7}"
+            print("SMOKE OK (logincode auto v1.2.6): one-tap button + auto promise + DB-only hook + claim/send/delivered + no-leak")
+        finally:
+            settings.database_path = _prev_db7
 
 
     # Shamsi (Jalali) dates — v1.1.0: every user-facing date is Shamsi

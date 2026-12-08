@@ -271,10 +271,17 @@ async def main() -> int:
         assert "🎯 هدف فروش" in _main_labels, "main menu still has bare «هدف»"
         assert "🔄 تازه‌کردن" in _main_labels, "main menu still has «به‌روزرسانی»"
         assert not any("به‌روزرسانی" in t for t in _main_labels), "old refresh label left"
+        # v1.2.6: logincode is row 2, full width, one tap from /start.
+        assert "🔐 کد ورود دیجی‌کالا" in _main_labels, "logincode button missing from main keyboard"
+        assert len(_main.keyboard[1]) == 1 \
+            and _main.keyboard[1][0].text == "🔐 کد ورود دیجی‌کالا", \
+            "logincode button is not the full-width row 2"
         _home_inline = _menu.home_inline_keyboard()
         assert isinstance(_home_inline, _IKM), "home inline keyboard is not inline"
         _audit_kb(_home_inline, "home_inline")
-        assert sum(len(r) for r in _home_inline.inline_keyboard) == 9, "home inline must have 9 actions"
+        assert sum(len(r) for r in _home_inline.inline_keyboard) == 10, "home inline must have 10 actions"
+        _home_labels = [b.text for r in _home_inline.inline_keyboard for b in r]
+        assert "🔐 کد ورود دیجی‌کالا" in _home_labels, "logincode missing from home inline"
         for _pg in (1, 2, 3):
             _audit_kb(_menu.more_menu_keyboard(_pg), f"more p{_pg}")
         assert "📝 درخواست فیچر" in [b.text for r in _menu.more_menu_keyboard(2).inline_keyboard for b in r]
@@ -1008,6 +1015,42 @@ async def main() -> int:
               "no تومان label in live code (releases/work excluded) outside the documented legacy strip")
     except Exception as exc:
         check("price units Rial", False, str(exc)[:200])
+
+
+    # 17. LOGIN-CODE AUTO SEND (v1.2.6): the get-code button is one tap
+    # away (main keyboard row 2, full width — re-checked here, not
+    # only in check 9), the hook script polls ONLY the local DB (no
+    # Gmail, no network in the script), and the bot's reply text tells
+    # the requester the code comes automatically. The browser read
+    # itself cannot be tested in preflight (no browser here) — it is
+    # verified by the live end-to-end test after deploy.
+    try:
+        import pathlib as _pl17
+        import subprocess as _sp17
+        _hook = _pl17.Path("hooks/sangstone-logincode-watch.sh")
+        assert _hook.is_file(), "hook script missing from the release tree"
+        _r17 = _sp17.run(["bash", "-n", str(_hook)], capture_output=True, text=True)
+        assert _r17.returncode == 0, f"hook script syntax error: {_r17.stderr[:200]}"
+        _hook_src = _hook.read_text()
+        assert "login_code_requests" in _hook_src, "hook does not watch login_code_requests"
+        # The script documents (in comments) that it never touches
+        # Gmail — so check for actual access, not the word: no Gmail
+        # host, no fetch, no Gmail CLI.
+        assert "mail.google" not in _hook_src, "hook script must never touch Gmail"
+        assert "curl" not in _hook_src, "hook script must not fetch anything"
+        assert "hatch_gws" not in _hook_src, "hook script must not call the Gmail CLI"
+        _worker = _pl17.Path("hooks/LOGINCODE_AUTO_WORKER.md")
+        assert _worker.is_file(), "hook worker instruction missing"
+        _worker_src = _worker.read_text()
+        assert "claim_login_code_request" in _worker_src, "worker doc lacks the atomic claim"
+        assert "send_bot_message.py" in _worker_src, "worker doc lacks the send path"
+        _lc_src17 = _pl17.Path("handlers/logincode.py").read_text()
+        assert "به‌صورت خودکار" in _lc_src17, "logincode reply does not mention automatic send"
+        check("logincode auto v1.2.6", True,
+              "button row 2 one-tap; hook script syntax OK, DB-only (no Gmail/network); "
+              "worker doc has claim + send path; bot text promises automatic send")
+    except Exception as exc:
+        check("logincode auto v1.2.6", False, str(exc)[:200])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

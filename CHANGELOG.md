@@ -7,6 +7,45 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.2.6 — 2026-12-08 (Login-code automatic send + one-tap button)
+
+- **User request 2026-12-08 23:56: (1) when someone requests a login
+  code in the bot, Muse itself opens the browser, reads the code, and
+  sends it to all bot users — without the owner typing it; (2) make
+  the get-code button more accessible.**
+- **Automatic send:** a hook (`hooks/sangstone-logincode-watch.sh`,
+  poll 30 s) watches ONLY the bot's local DB table
+  `login_code_requests` for a fresh pending request — it never touches
+  Gmail (the 2026-12-07 no-automatic-Gmail-polling decision still
+  stands; the trigger is the in-bot tap only). On a new request it
+  wakes a worker agent (instruction in
+  `hooks/LOGINCODE_AUTO_WORKER.md`), which atomically claims the
+  request, reads the code from the Gmail WEB UI in the live browser
+  (mail.google.com — the Gmail API connector redacts the digits, so
+  only the browser can see them), and sends it once to the requester
+  with `tools/send_bot_message.py`. The code lives only in the
+  worker's memory and in the single `--text` argument of the send
+  call — never in the DB, logs, files, snapshots, or reports.
+  Single-use via the atomic claim; unknown send outcome is never
+  retried with the same code. On any failure the worker notifies the
+  requester + owner plainly and the v1.2.3 manual flow (owner types
+  the code) remains the fallback.
+- **One-tap button:** «🔐 کد ورود دیجی‌کالا» is now row 2, full width,
+  of the main reply keyboard and of the inline home menu (was 4 taps:
+  بیشتر → بعدی → بعدی → logincode; now 1 tap from /start, on both
+  Telegram and Bale). Orders stays row 1. The «➕ بیشتر» p.3 entry
+  stays as a secondary route. No dispatch change — the label was
+  already wired in `handlers/text_menu.py:35`.
+- **Not verified in preflight:** the browser read itself (no browser
+  in preflight) — it is verified by the REQUIRED live end-to-end test
+  after deploy: a real panel sign-in from the browser task, code
+  delivered in the bot, login completed with that code. Until that
+  test passes, the automatic flow must not be claimed as working.
+- **Unchanged:** on-demand only, voice ON HOLD, no removed feature
+  re-added, Shamsi everywhere, DB-first replies, design B, charts
+  v1.1.5, orders filter v1.2.0, images v1.2.2, price units Rial v1.2.4,
+  500 ms handler KPI.
+
 ## v1.2.5 — 2026-12-08 (Login-code fallback: add Heydar on Bale)
 
 - **User decision 2026-12-08 23:54: the login-code fallback must reach

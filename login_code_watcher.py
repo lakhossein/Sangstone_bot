@@ -18,6 +18,14 @@ and time, so the user knows to open Gmail. The code itself is never
 read, stored, logged or sent anywhere by this module — by design it
 only ever looks at message metadata (id, date, subject, sender).
 
+AUTOMATIC SEND (v1.2.6): the digits ARE obtainable — but only from
+the Gmail WEB UI in the live browser (mail.google.com), never from
+this connector. A hook (hooks/sangstone-logincode-watch.sh) watches
+the bot's local login_code_requests table (DB only, never Gmail) and
+wakes a worker that reads the code in the browser and sends it once
+to the requester; the v1.2.3 manual flow stays as the fallback.
+See handlers/logincode.py and hooks/LOGINCODE_AUTO_WORKER.md.
+
 Dedup: only Gmail message ids are stored, in
 data/login_code_seen.json (never a code). A message id is marked seen
 only after its alert was sent (or in dry-run, never).
