@@ -17,7 +17,7 @@ from db import freshness_line, list_settlements_cache
 from handlers.format import (
     breadcrumb, card, empty_state, fmt_jalali, home_row, remember_view,
 )
-from utils import fmt_toman
+from utils import fmt_rial
 
 
 async def settlement_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -34,9 +34,9 @@ async def settlement_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
     for i, s in enumerate(settlements):
         label = f"تسویه {fmt_jalali(s['due_date'])}"
         if i == 0:
-            lines.append(f"• <b>تسویه بعدی — {label}</b>: {fmt_toman(s['amount'])} — {s['status']}")
+            lines.append(f"• <b>تسویه بعدی — {label}</b>: {fmt_rial(s['amount'])} — {s['status']}")
         else:
-            lines.append(f"• {label}: {fmt_toman(s['amount'])} — {s['status']}")
+            lines.append(f"• {label}: {fmt_rial(s['amount'])} — {s['status']}")
     await update.message.reply_text(
         card("💰", "تسویه‌ها", lines=lines, fresh=fresh, crumb=breadcrumb("home", "تسویه‌ها")),
         reply_markup=kb, parse_mode="HTML")

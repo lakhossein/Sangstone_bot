@@ -299,12 +299,17 @@ def fa_num(value) -> str:
     return text.translate(FA_DIGITS)
 
 
-def fmt_toman(amount) -> str:
-    return f"{fa_num(amount)} تومان"
+def fmt_rial(amount) -> str:
+    """Format a Digikala/Basalam amount. Amounts are Rial — the label
+    used to say تومان (v1.2.3 and earlier), which overstated every
+    amount 10x. No numeric conversion: the stored value already is Rial."""
+    return f"{fa_num(amount)} ریال"
 
 
 def parse_price(text: str) -> int | None:
-    """Parse a user-typed price (Persian/Arabic digits, commas, spaces)."""
+    """Parse a user-typed price in Rial (Persian/Arabic digits, commas, spaces).
+    «تومان» is still stripped for backward compatibility and taken at face
+    value as Rial — the bot never converts; goals/prompts now say ریال."""
     if not text:
         return None
     cleaned = (
@@ -312,7 +317,8 @@ def parse_price(text: str) -> int | None:
         .replace(",", "")
         .replace("٬", "")
         .replace(" ", "")
-        .replace("تومان", "")
+        .replace("ریال", "")
+        .replace("تومان", "")  # legacy input alias, face value = Rial
         .translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789"))
         .translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
     )

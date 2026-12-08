@@ -86,7 +86,7 @@ async def main() -> int:
     # 2. formatting, both platforms
     try:
         tg = card("📦", "سفارش‌ها", key="سفارش‌های باز: <b>۲</b>",
-                  lines=[kv("مبلغ", "۱٬۰۰۰ تومان")], fresh="آخرین به‌روزرسانی: ۱۶ آذر ۱۴۰۵")
+                  lines=[kv("مبلغ", "۱٬۰۰۰ ریال")], fresh="آخرین به‌روزرسانی: ۱۶ آذر ۱۴۰۵")
         assert "<b>" in tg, "telegram HTML missing"
         assert "<pre>" not in tg, "v1.1.1: no <pre> tables in cards"
         bale = to_bale_markdown(tg)
@@ -443,7 +443,7 @@ async def main() -> int:
         assert _fcd("2026-03-21") == "1 Farvardin", "chart date not Jalali-English"
         for _greg in ("Dec", "Nov", "Mar", "Jan", "Feb"):
             assert _greg not in _fcd("2026-12-07"), "Gregorian month leaked into chart date"
-        for _bad in ("۱۰ آذر", "فروش روزانه", "پیش‌بینی", "مبلغ (تومان)"):
+        for _bad in ("۱۰ آذر", "فروش روزانه", "پیش‌بینی", "مبلغ (ریال)"):
             try:
                 _assert_english(_bad)
                 raise AssertionError(f"chart guard accepted Persian: {_bad!r}")
@@ -901,6 +901,42 @@ async def main() -> int:
     except Exception as exc:
         check("logincode forward v1.2.3", False, str(exc)[:200])
 
+
+    # 16. PRICE UNITS (price-unit patch): Digikala amounts are Rial.
+    # The bot used to label them تومان (10x overstatement). Regression guard:
+    # fmt_rial must emit ریال, parse_price must accept ریال (and the legacy
+    # تومان alias at face value), and no live code file may carry a تومان
+    # label (the documented legacy strip in utils.py parse_price is not
+    # a label and is excluded by the pattern).
+    try:
+        from utils import fmt_rial, parse_price as _pp
+        assert fmt_rial(1_000_000) == "۱,۰۰۰,۰۰۰ ریال", f"fmt_rial wrong: {fmt_rial(1_000_000)!r}"
+        assert "تومان" not in fmt_rial(1_000_000), "Toman label leaked into fmt_rial"
+        assert _pp("۴۵۰٬۰۰۰ ریال") == 450000, "parse_price must accept ریال"
+        assert _pp("۴۵۰٬۰۰۰ تومان") == 450000, "parse_price legacy تومان alias broke"
+        # A live Toman label looks like `... تومان"` or `... تومان<`
+        # (space + word + quote/tag). The documented legacy strip in
+        # utils.py (`.replace("تومان", "")`) has no leading space and
+        # docstring mentions are followed by a space, so neither matches.
+        import pathlib as _pl
+        import re as _re
+        _label_re = _re.compile(r" تومان[\"'<]")
+        # releases/ holds old version snapshots (and work/ holds dev
+        # copies) — both legitimately still contain تومان, so they are
+        # out of scope: only the LIVE code may not carry a Toman label.
+        _scan = [f for f in sorted(_pl.Path(".").rglob("*.py"))
+                 if ".venv" not in f.parts and "__pycache__" not in f.parts
+                 and "releases" not in f.parts and "work" not in f.parts
+                 and f.name not in ("preflight.py", "smoke_test.py")]
+        for _f in _scan:
+            _hits = [ln.strip() for ln in _f.read_text().splitlines()
+                     if _label_re.search(ln)]
+            assert not _hits, f"Toman label in {_f}: {_hits[0]!r}"
+        check("price units Rial", True,
+              "fmt_rial emits ریال; parse_price accepts ریال + legacy تومان; "
+              "no تومان label in live code (releases/work excluded) outside the documented legacy strip")
+    except Exception as exc:
+        check("price units Rial", False, str(exc)[:200])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

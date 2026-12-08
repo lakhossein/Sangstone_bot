@@ -7,6 +7,47 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.2.4 — 2026-12-08 (Price units: Rial, not Toman)
+
+- **User report 2026-12-08 23:44: price units are wrong — Digikala
+  amounts are Rial, but the bot labelled them Toman.** Root cause:
+  `utils.py:302 fmt_toman()` rendered every amount as
+  `f"{fa_num(amount)} تومان"` with no /10 conversion anywhere, so raw
+  Rial amounts were displayed with a Toman label — a uniform 10x
+  overstatement on every price in the bot. The design doc even recorded
+  the intent ("Money: Toman on screen, Rial in storage") but the
+  conversion was never implemented.
+- **Fix is label-only, no numeric change:** `fmt_toman` renamed to
+  `fmt_rial`, now emitting `«ریال»` (43 occurrences renamed across 10
+  files: orders, settlements/invoices, sales analysis, forecast,
+  suggestions, goal, scheduler alerts/weekly report, voice Q&A).
+  Every Digikala-sourced amount (orders `total_price`/`unit_price`,
+  settlements `invoice_total_amount`, sales-history sums, variant
+  `price_sale`/`cash_selling_price`, computed profit/forecast) is Rial
+  and is now labelled ریال. Charts: y-axis `Amount (Toman)` →
+  `Amount (Rial)` in both `sales_chart` and `forecast_chart` (English,
+  per the chart-language rule). No amount is divided by 10 anywhere.
+- **Goal target — the one ambiguous amount:** `/goal` is the only
+  place the user types a price, and its prompts stated no unit at all,
+  so stored goals are unit-less and their intended unit is unknowable.
+  No silent conversion was applied (no guessing): the prompts now say
+  ریال explicitly (`مثال: /goal 50000000 ریال`), `parse_price` strips
+  «ریال» (and keeps stripping «تومان» as a backward-compatible alias,
+  taken at face value as Rial, documented in the docstring), and stored
+  goals are relabelled as Rial. If a goal was entered thinking Toman,
+  it should be re-entered — flagged here, not silently reinterpreted.
+- **Not displayed, not changed:** Basalam prices are never shown by
+  the bot; returns/search-ads/shipping-cost amounts never reach a
+  label. Historical CHANGELOG/README/DEPLOY_REPORT entries keep
+  «Toman» as history; only live user-facing strings changed.
+  `UI_DESIGN_VARIANTS.md` money rule updated to "Rial on screen,
+  Rial in storage".
+- **Regression guard:** preflight check 16 «price units Rial» —
+  `fmt_rial` emits ریال, `parse_price` accepts ریال + legacy تومان,
+  and a source scan fails if any live code file carries a Toman label
+  (pattern ` تومان["'<`). Smoke test asserts the same plus the legacy
+  alias. Preflight now 17 checks.
+
 ## v1.2.3 — 2026-12-08 (Login-code forwarding: enter the code in the bot, it reaches the requester)
 
 - **User request 2026-12-08 23:32: when a Digikala login code arrives,

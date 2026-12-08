@@ -23,7 +23,7 @@ from db import freshness_line, list_products_cache
 from digikala_client import Product
 from handlers.format import breadcrumb, card, empty_state, home_row, kv
 from pricing import smart_price_suggestion
-from utils import fa_num, fmt_toman
+from utils import fa_num, fmt_rial
 
 TOP_N = 5
 
@@ -55,8 +55,8 @@ async def suggest_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     lines = []
     for p, s in top:
         lines.append(f"• <b>{escape(p.title[:28])}</b>")
-        lines.append(f"  {kv('قیمت فعلی', fmt_toman(p.price))}")
-        lines.append(f"  {kv('پیشنهاد', fmt_toman(s.suggested_price))} — {escape(s.reason)}")
+        lines.append(f"  {kv('قیمت فعلی', fmt_rial(p.price))}")
+        lines.append(f"  {kv('پیشنهاد', fmt_rial(s.suggested_price))} — {escape(s.reason)}")
     text = card(
         "💡", "پیشنهاد قیمت هوشمند",
         key=f"⚠️ فقط پیشنهاد است — قیمت هیچ کالایی تغییر نمی‌کند. (پرفروش‌ترین {fa_num(TOP_N)} کالا از {fa_num(len(products))})",

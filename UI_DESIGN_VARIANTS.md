@@ -29,7 +29,7 @@ real features on Telegram + Bale, (4) implement only the single winner as v1.1.1
 - One digit rule: Persian digits `۰–۹` for everything read; Latin digits only for machine IDs (DKP, order ids) isolated in `<code>`/backticks. Never Arabic-Indic `٠–٩`. Thousands separator `٬`, decimal `٫`, percent `٪`, year never grouped (`۱۴۰۴`).
 - Shamsi canonical: weekday + day + month + year, e.g. `دوشنبه ۱۶ آذر ۱۴۰۵` (16 Azar 1405 IS a Monday — the task example saying جمعه was wrong). Short form `۱۴۰۵/۰۹/۱۶`. Time 24 h Tehran, e.g. `۱۴:۳۰`.
 - RTL: Latin IDs on their own line or in `<code>`; label first, value second; no monospace ASCII tables with Persian labels — use `label: value` lines.
-- Money: Toman on screen, Rial in storage, never both.
+- Money: Rial on screen, Rial in storage, never both.
 - Wording: short, verb-first, informal singular «تو»; buttons ≤ 2 words, ≤ ~24 chars, max 2/row; messages under 5–6 lines; bold only the one thing that matters; one glossary term per concept (سفارش، کالا، قیمت، تسویه…); Persian ی/ک + ZWNJ.
 
 ### Current audit (v1.1.0, code-verified)

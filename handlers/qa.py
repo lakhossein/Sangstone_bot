@@ -17,7 +17,7 @@ from config import settings
 from db import freshness_line, list_settlements_cache
 from handlers.format import fmt_jalali, home_row
 from handlers.format import answer_query
-from utils import fmt_toman
+from utils import fmt_rial
 
 
 async def qa_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
@@ -34,7 +34,7 @@ async def qa_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool
         else:
             s = settlements[0]
             await update.message.reply_text(
-                f"💰 <b>تسویه بعدی: {fmt_jalali(s['due_date'])}</b>\nمبلغ: {fmt_toman(s['amount'])} — وضعیت: {s['status']}\n\n{fresh}",
+                f"💰 <b>تسویه بعدی: {fmt_jalali(s['due_date'])}</b>\nمبلغ: {fmt_rial(s['amount'])} — وضعیت: {s['status']}\n\n{fresh}",
                 reply_markup=InlineKeyboardMarkup([home_row()]), parse_mode="HTML",
             )
         return True
@@ -73,7 +73,7 @@ async def qa_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         else:
             s = settlements[0]
             text = (f"💰 <b>تسویه بعدی: {fmt_jalali(s['due_date'])}</b>\n"
-                    f"مبلغ: {fmt_toman(s['amount'])} — وضعیت: {s['status']}\n\n{fresh}")
+                    f"مبلغ: {fmt_rial(s['amount'])} — وضعیت: {s['status']}\n\n{fresh}")
         await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup([home_row()]), parse_mode="HTML")
         return
     if data == "qa:reorder":

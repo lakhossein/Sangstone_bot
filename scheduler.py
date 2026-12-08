@@ -35,7 +35,7 @@ from db import (
 )
 from digikala_client import DigikalaClient
 from notifier import DualNotifier
-from utils import fa_num, fmt_jalali, fmt_jalali_month, fmt_jalali_short, month_key_today, parse_gregorian, tehran_now_jalali, fmt_toman, TEHRAN_TZ
+from utils import fa_num, fmt_jalali, fmt_jalali_month, fmt_jalali_short, month_key_today, parse_gregorian, tehran_now_jalali, fmt_rial, TEHRAN_TZ
 
 ORDER_STATUS_FA = {
     "awaiting_shipment": "در انتظار ارسال",
@@ -133,12 +133,12 @@ async def settlements_reminder(client: DigikalaClient, notifier: DualNotifier) -
         if due == today + timedelta(days=1):
             key = f"settlement:tomorrow:{s.get('settlement_id') or s['due_date']}:{today.isoformat()}"
             if await notification_sent_once(settings.database_path, "settlement_reminder", key):
-                await _notify_admins(notifier, f"<b>💰 تسویه فردا</b>\nمبلغ: {fmt_toman(s['amount'])}",
+                await _notify_admins(notifier, f"<b>💰 تسویه فردا</b>\nمبلغ: {fmt_rial(s['amount'])}",
                                      _alert_keyboard(("💰 تسویه‌ها", "more:settlement")))
         elif due == today:
             key = f"settlement:today:{s.get('settlement_id') or s['due_date']}:{today.isoformat()}"
             if await notification_sent_once(settings.database_path, "settlement_reminder", key):
-                await _notify_admins(notifier, f"<b>💰 تسویه امروز</b>\nمبلغ: {fmt_toman(s['amount'])}",
+                await _notify_admins(notifier, f"<b>💰 تسویه امروز</b>\nمبلغ: {fmt_rial(s['amount'])}",
                                      _alert_keyboard(("💰 تسویه‌ها", "more:settlement")))
 
 
@@ -153,13 +153,13 @@ async def weekly_report(client: DigikalaClient, notifier: DualNotifier) -> None:
     else:
         span = tehran_now_jalali()
     lines = [f"<b>📅 گزارش هفتگی سنگستوون</b> — {span}",
-             f"فروش ۷ روز گذشته: <b>{fmt_toman(total)}</b>"]
+             f"فروش ۷ روز گذشته: <b>{fmt_rial(total)}</b>"]
     if prev_total:
         diff = total - prev_total
         arrow = "▲" if diff >= 0 else "▼"
-        lines.append(f"هفته قبل: {fmt_toman(prev_total)} ({arrow} {fmt_toman(abs(diff))})")
+        lines.append(f"هفته قبل: {fmt_rial(prev_total)} ({arrow} {fmt_rial(abs(diff))})")
     for h in history:
-        lines.append(f"• {fmt_jalali_short(h['day'])}: {fmt_toman(h['amount'])}")
+        lines.append(f"• {fmt_jalali_short(h['day'])}: {fmt_rial(h['amount'])}")
     lines.append("جزئیات کامل: /analytics")
     await _notify_admins(notifier, "\n".join(lines),
                          _alert_keyboard(("📊 تحلیل‌ها", "more:analytics")))
@@ -203,9 +203,9 @@ async def daily_goal_check(client: DigikalaClient, notifier: DualNotifier) -> No
             key = f"goal:reached:{user['user_id']}:{month}"
             if not await notification_sent_once(settings.database_path, "goal_reached", key):
                 continue
-            text = f"🎉 به هدف فروش {month_fa} رسیدی! فروش: {fmt_toman(total)} از {fmt_toman(target)}"
+            text = f"🎉 به هدف فروش {month_fa} رسیدی! فروش: {fmt_rial(total)} از {fmt_rial(target)}"
         elif pct < 50 and date.today().day >= 20:
-            text = f"⚠️ هدف {month_fa}: {fmt_toman(total)} از {fmt_toman(target)} — از هدف عقبی."
+            text = f"⚠️ هدف {month_fa}: {fmt_rial(total)} از {fmt_rial(target)} — از هدف عقبی."
         else:
             continue
         if user.get("platform") == "bale":

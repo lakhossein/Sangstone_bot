@@ -46,10 +46,13 @@ async def main() -> None:
     from handlers.menu import main_menu_keyboard, more_menu_keyboard
     from notifier import DualNotifier
     from pricing import profit_after_commission, smart_price_suggestion
-    from utils import fa_num, parse_price
+    from utils import fa_num, fmt_rial, parse_price
 
     assert fa_num(1234567) == "۱,۲۳۴,۵۶۷", fa_num(1234567)
-    assert parse_price("۴۵۰٬۰۰۰ تومان") == 450000
+    assert parse_price("۴۵۰٬۰۰۰ تومان") == 450000  # legacy alias, face value = Rial
+    assert parse_price("۴۵۰٬۰۰۰ ریال") == 450000
+    assert fmt_rial(1_000_000) == "۱,۰۰۰,۰۰۰ ریال"
+    assert "تومان" not in fmt_rial(1_000_000), "Toman label leaked into fmt_rial"
     assert parse_price("abc") is None
     assert profit_after_commission(1_000_000, 500_000, 0.25) == 250_000
     s = smart_price_suggestion(500_000, 460_000, 0.2)
@@ -1047,7 +1050,7 @@ async def main() -> None:
     for _greg in ("Dec", "Nov", "Mar", "Jan", "Feb"):
         assert _greg not in fmt_chart_date("2026-12-07"), "Gregorian month leaked into chart date"
     assert "SF-Pro-Text" in chart_font_file(), f"chart font is not SF Pro Text: {chart_font_file()}"
-    for _bad in ("۱۰ آذر", "فروش روزانه", "پیش‌بینی", "مبلغ (تومان)"):
+    for _bad in ("۱۰ آذر", "فروش روزانه", "پیش‌بینی", "مبلغ (ریال)"):
         try:
             _assert_english(_bad)
             raise AssertionError(f"chart guard accepted Persian: {_bad!r}")

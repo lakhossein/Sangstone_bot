@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 async def answer_for_text(text: str, db_path: str) -> str | None:
     from db import freshness_line, list_settlements_cache
-    from utils import fmt_jalali, fmt_toman
+    from utils import fmt_jalali, fmt_rial
 
     t = (text or "").strip()
     if "تسویه" in t:
@@ -31,7 +31,7 @@ async def answer_for_text(text: str, db_path: str) -> str | None:
             return f"تسویه‌ای در راه نیست.\n\n{fresh}"
         s = settlements[0]
         return (f"💰 <b>تسویه بعدی: {fmt_jalali(s['due_date'])}</b>\n"
-                f"مبلغ: {fmt_toman(s['amount'])} — وضعیت: {s['status']}\n\n{fresh}")
+                f"مبلغ: {fmt_rial(s['amount'])} — وضعیت: {s['status']}\n\n{fresh}")
     if "سفارش" in t and ("دوباره" in t or "چی" in t):
         return "برای پیشنهاد سفارش مجدد، /reorder را بزن — بر اساس فروش و موجودی باسلام محاسبه می‌شود."
     return None

@@ -47,7 +47,7 @@ from handlers.format import (
 from order_images import resolve_order_image_path
 from utils import (
     fa_num, fmt_jalali_dt_weekday, fmt_jalali_short, fmt_jalali_weekday_date,
-    fmt_time_remaining, fmt_toman,
+    fmt_time_remaining, fmt_rial,
 )
 
 STATUS_FA = {
@@ -137,7 +137,7 @@ def _order_line(o: dict, filter_key: str = "all") -> str:
     inside a single-status view), ship deadline in «برای ارسال»,
     registration date in the other filtered views."""
     base = (f"• سفارش <code>{escape(str(o['order_id']))}</code> — "
-            f"{fmt_toman(o.get('amount') or 0)}")
+            f"{fmt_rial(o.get('amount') or 0)}")
     if filter_key == "ship":
         if o.get("ship_deadline"):
             return base + f" — مهلت {fmt_jalali_short(o['ship_deadline'])}"
@@ -153,8 +153,8 @@ def _detail_text(o: dict, timeline: list[dict]) -> str:
     lines = [
         kv("کالا", o.get("product_title") or "—"),
         kv("تعداد", fa_num(o.get("quantity") or 1)),
-        kv("قیمت واحد", fmt_toman(o.get("unit_price") or 0)),
-        kv("مبلغ کل", fmt_toman(o.get("amount") or 0)),
+        kv("قیمت واحد", fmt_rial(o.get("unit_price") or 0)),
+        kv("مبلغ کل", fmt_rial(o.get("amount") or 0)),
         kv("وضعیت", _status_fa(o.get("status"))),
         kv("نوع ارسال", o.get("shipping_type") or "—"),
     ]
@@ -189,7 +189,7 @@ def _detail_text(o: dict, timeline: list[dict]) -> str:
             lines.append(f"  {fmt_jalali_dt_weekday(h.get('changed_at', ''))}: از {old} به {_status_fa(h.get('new_status'))}")
     return card(
         "📦", f"سفارش {o['order_id']}",
-        key=f"مبلغ کل: <b>{fmt_toman(o.get('amount') or 0)}</b>",
+        key=f"مبلغ کل: <b>{fmt_rial(o.get('amount') or 0)}</b>",
         lines=lines,
     )
 

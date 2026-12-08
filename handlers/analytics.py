@@ -44,7 +44,7 @@ from db import (
 )
 from forecast import forecast, forecast_series
 from pricing import profit_after_commission
-from utils import fa_num, fmt_chart_date, fmt_toman, month_key_today
+from utils import fa_num, fmt_chart_date, fmt_rial, month_key_today
 
 ANALYSIS_TITLES = [
     "۱. خلاصه فروش", "۲. فروش روزانه", "۳. پرفروش‌ترین‌ها", "۴. پیش‌بینی ۷ روزه",
@@ -119,8 +119,8 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
         total = sum(amounts)
         meta = await get_cache_meta(db_path, "products_seller")
         lines = [
-            kv("فروش ۳۰ روز گذشته", fmt_toman(total)),
-            kv("میانگین روزانه", fmt_toman(f["avg_7d"])),
+            kv("فروش ۳۰ روز گذشته", fmt_rial(total)),
+            kv("میانگین روزانه", fmt_rial(f["avg_7d"])),
             kv("کالاهای فعال", fa_num(len(products))),
         ]
         if meta:
@@ -149,8 +149,8 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
         return (card("📊", ANALYSIS_TITLES[2], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 4:
         lines = [
-            kv("پیش‌بینی فروش ۷ روز آینده", fmt_toman(f["total_7d"])),
-            kv("میانگین روزانه", fmt_toman(f["daily_forecast"])),
+            kv("پیش‌بینی فروش ۷ روز آینده", fmt_rial(f["total_7d"])),
+            kv("میانگین روزانه", fmt_rial(f["daily_forecast"])),
             page_line,
         ]
         return (card("🔮", ANALYSIS_TITLES[3], lines=lines, fresh=fresh, crumb=crumb), None)
@@ -162,7 +162,7 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
             "forecast", chart_stamp,
             lambda: forecast_chart(amounts, forecast_series(amounts, 30), "Sales Forecast — Next 30 Days"))
         lines = [
-            kv("پیش‌بینی فروش ۳۰ روز آینده", fmt_toman(f["total_30d"])),
+            kv("پیش‌بینی فروش ۳۰ روز آینده", fmt_rial(f["total_30d"])),
             page_line,
         ]
         return (card("🔮", ANALYSIS_TITLES[4], lines=lines, fresh=fresh, crumb=crumb), chart)
@@ -172,8 +172,8 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
         for p in rows:
             profit = profit_after_commission(p["price"], p.get("cost") or 0, p.get("commission_rate") or 0.25)
             lines.append(f"• <b>{escape((p['title'] or '')[:24])}</b>")
-            lines.append(f"  {kv('قیمت', fmt_toman(p['price']))}")
-            lines.append(f"  {kv('سود پس از کمیسیون', fmt_toman(profit))}")
+            lines.append(f"  {kv('قیمت', fmt_rial(p['price']))}")
+            lines.append(f"  {kv('سود پس از کمیسیون', fmt_rial(profit))}")
         lines.append(page_line)
         return (card("💹", ANALYSIS_TITLES[5], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 7:
@@ -193,7 +193,7 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
         return (card("📦", ANALYSIS_TITLES[7], lines=lines, fresh=await _fresh("products"), crumb=crumb), None)
     if page == 9:
         settlements = await list_settlements_cache(db_path)
-        lines = [f"• {fmt_jalali(s['due_date'])}: {fmt_toman(s['amount'])}" for s in settlements]
+        lines = [f"• {fmt_jalali(s['due_date'])}: {fmt_rial(s['amount'])}" for s in settlements]
         if not lines:
             lines = ["تسویه‌ای ثبت نشده است."]
         lines.append(page_line)
@@ -202,7 +202,7 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
     month = month_key_today()
     month_fa = fmt_jalali_month(month)
     total = await monthly_sales_total(settings.database_path, month)
-    lines = [kv(f"فروش {month_fa} (ثبت‌شده)", fmt_toman(total)),
+    lines = [kv(f"فروش {month_fa} (ثبت‌شده)", fmt_rial(total)),
              "برای هدف شخصی خودت /goal را بزن.",
              page_line]
     return (card("🎯", ANALYSIS_TITLES[9], lines=lines, fresh=fresh, crumb=crumb), None)

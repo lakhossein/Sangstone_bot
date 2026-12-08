@@ -42,7 +42,7 @@ from db import (
 )
 from digikala_client import DigikalaClient
 from notifier import DualNotifier
-from utils import fmt_jalali, fmt_toman, tehran_now_jalali
+from utils import fmt_jalali, fmt_rial, tehran_now_jalali
 
 logger = logging.getLogger(__name__)
 
@@ -169,7 +169,7 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                         if notify and notifier and not seeding:
                             await _notify_admins(notifier, (
                                 f"🛒 سفارش جدید\nشناسه: {order_id}\nکالا: {order.get('product_title') or '—'}\n"
-                                f"تعداد: {order.get('quantity') or 1} • مبلغ: {fmt_toman(order.get('amount') or order.get('total_price') or 0)}\n"
+                                f"تعداد: {order.get('quantity') or 1} • مبلغ: {fmt_rial(order.get('amount') or order.get('total_price') or 0)}\n"
                                 f"مهلت ارسال: {fmt_jalali(order.get('ship_deadline') or order.get('commitment_date'))}\n"
                                 f"وضعیت: {_status_fa(new_status)}"))
                     elif prev_status is not None and prev_status != new_status:

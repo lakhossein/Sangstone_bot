@@ -134,7 +134,7 @@ def sales_chart(days: list[str], amounts: list[float], title: str = "Daily Sales
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.bar(list(days), amounts)
     ax.set_title(title)
-    ax.set_ylabel("Amount (Toman)")
+    ax.set_ylabel("Amount (Rial)")
     ax.tick_params(axis="x", rotation=45)
     fig.tight_layout()
     return _png(fig)
@@ -157,7 +157,7 @@ def forecast_chart(history: list[float], forecast_values: list[float], title: st
     else:
         ax.plot(range(len(forecast_values)), forecast_values, marker="s", linestyle="--", label="Forecast")
     ax.set_title(title)
-    ax.set_ylabel("Amount (Toman)")
+    ax.set_ylabel("Amount (Rial)")
     ax.legend()
     fig.tight_layout()
     return _png(fig)

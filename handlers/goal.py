@@ -16,7 +16,7 @@ from handlers.format import (
     breadcrumb, card, empty_state, fmt_jalali_month, home_row, kv,
     remember_view,
 )
-from utils import fa_num, fmt_toman, month_key_today, parse_price
+from utils import fa_num, fmt_rial, month_key_today, parse_price
 
 
 async def _progress_text(update, context, month: str, month_fa: str) -> tuple[str, bool]:
@@ -26,7 +26,7 @@ async def _progress_text(update, context, month: str, month_fa: str) -> tuple[st
     if not goal:
         return empty_state(
             "🎯", f"هدف {month_fa}",
-            "هنوز هدفی برای این ماه نگذاشته‌ای. مثال: /goal 50000000",
+            "هنوز هدفی برای این ماه نگذاشته‌ای. مثال: /goal 50000000 ریال",
             fresh), False
     total = await monthly_sales_total(settings.database_path, month)
     target = goal["target_amount"]
@@ -34,7 +34,7 @@ async def _progress_text(update, context, month: str, month_fa: str) -> tuple[st
     status = "🎉 به هدف رسیدی!" if total >= target else ("⚠️ از هدف عقبی." if pct < 50 else "در مسیر هدف هستی.")
     return card(
         "🎯", f"هدف {month_fa}",
-        key=f"فروش تا امروز: <b>{fmt_toman(total)}</b> از {fmt_toman(target)} — {fa_num(round(pct, 1))}٪",
+        key=f"فروش تا امروز: <b>{fmt_rial(total)}</b> از {fmt_rial(target)} — {fa_num(round(pct, 1))}٪",
         lines=[kv("وضعیت", status)],
         fresh=fresh, crumb=breadcrumb("home", "هدف"),
     ), True
@@ -50,7 +50,7 @@ async def goal_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         if target is None:
             # v1.1.2 (audit P2-14): invalid-amount reply now has buttons.
             await update.message.reply_text(
-                "هدف معتبر نیست؛ مثلاً: /goal 50000000",
+                "هدف معتبر نیست؛ مثلاً: /goal 50000000 ریال",
                 reply_markup=InlineKeyboardMarkup([home_row()]))
             return
         await set_goal(settings.database_path, user_id, month, target)
@@ -58,7 +58,7 @@ async def goal_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         text, _ = await _progress_text(update, context, month, month_fa)
         # Keep the exact «هدف فروش … ثبت شد» line (smoke) as the key line.
         await update.message.reply_text(
-            f"🎯 هدف فروش {month_fa} ثبت شد: {fmt_toman(target)}\n\n{text}",
+            f"🎯 هدف فروش {month_fa} ثبت شد: {fmt_rial(target)}\n\n{text}",
             reply_markup=InlineKeyboardMarkup([home_row()]), parse_mode="HTML",
         )
         return
