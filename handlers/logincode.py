@@ -28,15 +28,21 @@ IN THE BOT (the update carries their chat id):
   destination, types the code, and the bot delivers it ONCE to the
   recorded requester's chat. If the requester is the owner themself,
   the bot says so plainly instead of sending a redundant copy.
-- FALLBACK (user instruction 2026-12-08 23:38): if no specific
-  pending requester can be identified (none registered, or the
-  request expired), the code goes to ALL bound users — and "all"
-  means ONLY the two owner chats (Telegram 2031059511, Bale
-  2128791021, verified from the users table 2026-12-08), never the
-  whole users table (Bale 1549620209 حیدر and any future unknown user
-  are NOT included) and never strangers. The fallback is used only
-  when no specific requester exists, only after the owner explicitly
-  confirms it on the confirm screen, and the reply text says so.
+- FALLBACK (user instruction 2026-12-08 23:38, extended 2026-12-08
+  23:54 to reach Heydar too): if no specific pending requester can
+  be identified (none registered, or the request expired), the code
+  goes to the fallback recipients — the two owner chats (Telegram
+  2031059511, Bale 2128791021) PLUS Heydar on Bale (1549620209),
+  verified from the users table 2026-12-08. "All" means ONLY those
+  three (platform, chat_id) pairs, hardcoded in FALLBACK_RECIPIENTS
+  below — never the whole users table (any future unknown user is
+  NOT included) and never strangers. Heydar has NO Telegram chat
+  (he never sent /start to @sangstonebot on Telegram, and Telegram
+  forbids messaging a user who never started the bot), so no
+  Telegram copy to him exists or is claimed. The fallback is used
+  only when no specific requester exists, only after the owner
+  explicitly confirms it on the confirm screen, and the reply text
+  names the actual recipients.
 - The code lives ONLY in a handler-local variable while it is being
   forwarded: never assigned to user_data/bot_data, never written to
   the DB (no code column exists), never logged (not even masked, not
@@ -88,8 +94,26 @@ from login_code_watcher import _load_seen, _save_seen, _search_code_emails
 _EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 
 # Owner chats — verified from the users table 2026-12-08 (both belong
-# to Ekhtesasi). The fallback recipient set is exactly these two.
+# to Ekhtesasi). Used for is_owner / _owner_gate ONLY — the fallback
+# recipient set is NOT this (see FALLBACK_RECIPIENTS below).
 OWNER_CHATS = {"telegram": 2031059511, "bale": 2128791021}
+
+# Fallback recipients (v1.2.5, user decision 2026-12-08 23:54): the
+# two owner chats PLUS Heydar on Bale (1549620209, username
+# mjavadmasoumi, verified from the users table). Hardcoded ordered
+# (platform, chat_id) pairs on purpose — the users table is an open
+# registry (every /start adds a row, is_admin is 0 for all rows), so
+# a table query would leak login codes to any future stranger who
+# starts the bot. Heydar has NO Telegram chat: he never sent /start
+# to @sangstonebot on Telegram. If he ever does, his new Telegram
+# chat id appears in the users table but is NOT auto-added here —
+# adding it is a deliberate one-line patch, not a query change.
+FALLBACK_RECIPIENTS = (
+    ("telegram", 2031059511),  # owner (Ekhtesasi)
+    ("bale", 2128791021),      # owner (Ekhtesasi)
+    ("bale", 1549620209),      # Heydar — Bale only; no Telegram chat exists
+)
+HEYDAR_BALE = 1549620209
 PLATFORM_FA = {"telegram": "تلگرام", "bale": "بله"}
 
 # v1.2.3 forwarding constants.
@@ -228,7 +252,12 @@ def _confirm_text(mode: str, req: dict | None, reason: str | None) -> str:
     return (
         f"{head}\n"
         f"{why}\n\n"
-        "در صورت تأیید، کد به هر دو چت مدیر (تلگرام و بله) فرستاده می‌شود — "
+        "در صورت تأیید، کد به این سه مقصد فرستاده می‌شود:\n"
+        "• تلگرام مدیر\n"
+        "• بله مدیر\n"
+        "• بله حیدر\n\n"
+        "به حیدر در تلگرام فرستاده نمی‌شود؛ چون هنوز ربات را در تلگرام "
+        "شروع نکرده است و تلگرام اجازهٔ پیام‌دادن به او را نمی‌دهد.\n"
         "این ارسال جایگزین است چون درخواست‌کننده مشخصی نیست.\n"
         "کد فقط یک بار فرستاده می‌شود و جایی ذخیره نمی‌شود."
     )
@@ -433,6 +462,7 @@ async def code_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -> i
     delivered = False
     outcome = "unknown"
     dest_label = ""
+    partial_note = ""  # fallback only: set if Heydar's copy failed
     req_id = ud.get("logincode_req_id")
     try:
         notifier = (getattr(context, "bot_data", None) or {}).get("notifier")
@@ -463,10 +493,17 @@ async def code_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -> i
             dest_label = (f"{dest.get('requester_name') or '—'} "
                           f"({PLATFORM_FA.get(dest['requester_platform'], dest['requester_platform'])})")
         else:
+            # v1.2.5 fallback: owner chats via notify_all + Heydar on
+            # Bale via a separate send (notify_all takes one Bale id
+            # only). Delivered = ANY of the three landed; the owner is
+            # told if Heydar's copy failed while the code was delivered.
             res = await notifier.notify_all(
                 OWNER_CHATS["telegram"], OWNER_CHATS["bale"], delivery_text)
-            ok = bool(res.get("telegram") or res.get("bale"))
-            dest_label = "هر دو چت مدیر (تلگرام و بله) — بدون درخواست مشخص"
+            heydar_ok = await notifier.send_bale(HEYDAR_BALE, delivery_text)
+            ok = bool(res.get("telegram") or res.get("bale") or heydar_ok)
+            if not heydar_ok:
+                partial_note = "⚠️ به بله حیدر نرسید؛ کد به دو چت مدیر رسید."
+            dest_label = "تلگرام مدیر، بله مدیر، بله حیدر — بدون درخواست مشخص"
         if ok:
             delivered = True
             if mode == "specific" and req_id:
@@ -498,10 +535,14 @@ async def code_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -> i
             await update.message.delete()
         except Exception:
             pass
-        await update.message.reply_text(
+        _confirm = (
             "✅ کد ارسال شد.\n"
             f"مقصد: {dest_label}\n"
-            f"زمان: {fmt_jalali_dt(datetime.now(ZoneInfo('Asia/Tehran')).isoformat())}",
+            f"زمان: {fmt_jalali_dt(datetime.now(ZoneInfo('Asia/Tehran')).isoformat())}")
+        if partial_note:
+            _confirm += f"\n{partial_note}"
+        await update.message.reply_text(
+            _confirm,
             reply_markup=InlineKeyboardMarkup([home_row()]), parse_mode="HTML")
     elif outcome == "failed":
         await update.message.reply_text(

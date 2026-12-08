@@ -699,10 +699,13 @@ async def main() -> int:
     # code itself is never stored, logged or echoed: this check drives
     # the whole flow with a FAKE code and a fake notifier, then sweeps
     # the test DB + temp dir for the fake code string (must be absent
-    # everywhere). The all-users fallback goes ONLY to the two owner
-    # chats (Telegram 2031059511, Bale 2128791021) — never the whole
-    # users table, never strangers. Rebased onto v1.2.2: v1.2.2's
-    # check 14 (order images) runs just above; both must be kept.
+    # everywhere). The fallback goes ONLY to FALLBACK_RECIPIENTS —
+    # the two owner chats (Telegram 2031059511, Bale 2128791021) PLUS
+    # Heydar on Bale (1549620209, v1.2.5) — never the whole users
+    # table, never strangers. Heydar has no Telegram chat (he never
+    # /start-ed the Telegram bot), so no Telegram copy to him exists
+    # or is claimed. Rebased onto v1.2.2: v1.2.2's check 14 (order
+    # images) runs just above; both must be kept.
     try:
         import aiosqlite as _aiosqlite14
         import sqlite3 as _sq3
@@ -766,7 +769,12 @@ async def main() -> int:
 
         FAKE_CODE = "123456"  # FAKE — test constant only, never a real code
         assert _lc14.OWNER_CHATS == {"telegram": 2031059511, "bale": 2128791021}, \
-            "fallback recipient set is not exactly the two owner chats"
+            "owner set is not exactly the two owner chats"
+        # v1.2.5: the fallback set is the owner chats PLUS Heydar on
+        # Bale only — hardcoded, never read from the users table.
+        assert _lc14.FALLBACK_RECIPIENTS == (
+            ("telegram", 2031059511), ("bale", 2128791021), ("bale", 1549620209)), \
+            "fallback recipient set is not exactly owner chats + Heydar Bale"
         assert _lc14._normalize_code("۱۲۳۴۵۶") == FAKE_CODE, "Persian digits not normalised"
         assert _lc14._valid_code(FAKE_CODE) and not _lc14._valid_code("12a") \
             and not _lc14._valid_code("123") and not _lc14._valid_code("123456789"), \
@@ -857,13 +865,56 @@ async def main() -> int:
                                         effective_chat=SimpleNamespace(id=2031059511))
                 await _lc14.code_received(_upd3, _ctx3)
                 assert len(_fn.bale) == 1, "second use re-sent the code"
-                # (d) Fallback: no pending request → both owner chats only.
+                # (d) Fallback: no pending request → owner chats +
+                # Heydar on Bale only (v1.2.5); no Telegram copy to
+                # Heydar — he has no Telegram chat.
                 _fn4 = _FakeN14()
                 await _drive_flow(_db14, _fn4, None, "654321")
                 assert [c for c, _ in _fn4.tg] == [2031059511], f"fallback Telegram wrong: {_fn4.tg}"
-                assert [c for c, _ in _fn4.bale] == [2128791021], f"fallback Bale wrong: {_fn4.bale}"
-                assert "654321" in _fn4.tg[0][1] and "654321" in _fn4.bale[0][1]
+                assert {c for c, _ in _fn4.bale} == {2128791021, 1549620209}, \
+                    f"fallback Bale wrong: {_fn4.bale}"
+                assert len(_fn4.bale) == 2, f"fallback Bale must be exactly 2 sends: {_fn4.bale}"
+                assert "654321" in _fn4.tg[0][1] and all("654321" in t for _, t in _fn4.bale)
                 _sweep(_db14, _td14, "654321")
+                # (h) Users-table independence (v1.2.5): the fallback
+                # ignores the users table entirely — a stranger row and
+                # a fake "Heydar on Telegram" row change nothing.
+                _con_h = _sq3.connect(_db14)
+                _con_h.execute("INSERT INTO users (user_id, platform, username, first_name)"
+                               " VALUES (999999, 'telegram', 'stranger', 'غریبه')")
+                _con_h.execute("INSERT INTO users (user_id, platform, username, first_name)"
+                               " VALUES (555555, 'telegram', 'mjavadmasoumi', 'حیدر')")
+                _con_h.commit()
+                _con_h.close()
+                _fn_h = _FakeN14()
+                await _drive_flow(_db14, _fn_h, None, "112233")
+                assert [c for c, _ in _fn_h.tg] == [2031059511], \
+                    f"stranger rows changed fallback Telegram: {_fn_h.tg}"
+                assert {c for c, _ in _fn_h.bale} == {2128791021, 1549620209}, \
+                    f"stranger rows changed fallback Bale: {_fn_h.bale}"
+                _sweep(_db14, _td14, "112233")
+                # (i) Confirm text (v1.2.5): names all three fallback
+                # destinations incl. Heydar, and says plainly that no
+                # Telegram copy to him exists — never claims one.
+                _msg_i = _FakeMsg14()
+                _msg_i.chat = SimpleNamespace(id=2031059511)
+                _q_i = _FakeQuery14("logincode:send", _msg_i)
+                _upd_i = SimpleNamespace(callback_query=_q_i,
+                                         effective_user=SimpleNamespace(id=2031059511),
+                                         effective_chat=SimpleNamespace(id=2031059511))
+                _ctx_i = SimpleNamespace(bot_data={"notifier": _FakeN14()}, user_data={},
+                                         application=SimpleNamespace(bot_data={"platform": "telegram"}))
+                _st_i = await _lc14.send_code_start(_upd_i, _ctx_i)
+                assert _st_i == _lc14.CONFIRM, f"confirm screen did not open: {_st_i}"
+                _text_i = " ".join(_msg_i.edits)
+                assert "حیدر" in _text_i and "بله حیدر" in _text_i, \
+                    f"confirm text does not name Heydar: {_text_i!r}"
+                assert "تلگرام مدیر" in _text_i and "بله مدیر" in _text_i, \
+                    f"confirm text does not list owner chats: {_text_i!r}"
+                assert "در تلگرام فرستاده نمی‌شود" in _text_i, \
+                    f"confirm text hides the Telegram limitation: {_text_i!r}"
+                assert "تلگرام حیدر" not in _text_i, \
+                    "confirm text claims a Telegram copy to Heydar"
                 # (e) Expired request cannot be claimed; owner-self resolves to fallback.
                 _rid5 = await _add_req(_db14, "telegram", 222, 222, "منقضی", ttl_seconds=600)
                 async with _aiosqlite14.connect(_db14) as _c:
@@ -893,11 +944,31 @@ async def main() -> int:
                 _entry_pats = [str(getattr(e, "pattern", "")) for e in _conv.entry_points]
                 assert any("logincode:send" in p for p in _entry_pats), "send entry missing"
                 assert set(_conv.states) == {0, 1}, f"conversation states wrong: {set(_conv.states)}"
+                # (j) Heydar is a fallback recipient ONLY (v1.2.5): he
+                # is NOT an owner — is_owner is False for his Bale
+                # chat, and the send entry refuses him like any
+                # non-owner, even though the fallback sends him a copy.
+                assert _lc14.is_owner("bale", 1549620209, 1549620209) is False, \
+                    "Heydar must not be owner-gated"
+                _msg_j = _FakeMsg14()
+                _msg_j.chat = SimpleNamespace(id=1549620209)
+                _q_j = _FakeQuery14("logincode:send", _msg_j)
+                _q_j.from_user = SimpleNamespace(id=1549620209)
+                _upd_j = SimpleNamespace(callback_query=_q_j,
+                                         effective_user=SimpleNamespace(id=1549620209),
+                                         effective_chat=SimpleNamespace(id=1549620209))
+                _ctx_j = SimpleNamespace(bot_data={"notifier": _FakeN14()}, user_data={},
+                                         application=SimpleNamespace(bot_data={"platform": "bale"}))
+                _st_j = await _lc14.send_code_start(_upd_j, _ctx_j)
+                assert _st_j == _CH14.END and any("فقط برای مدیر" in t for t in _msg_j.edits), \
+                    "Heydar was not refused at send entry"
             finally:
                 settings.database_path = _old_db_path
         check("logincode forward v1.2.3", True,
-              "specific requester + atomic claim + single use; fallback = 2 owner chats only; "
-              "expired/non-owner rejected; owner-self → fallback; fake code nowhere persistent")
+              "specific requester + atomic claim + single use; fallback = 2 owner chats + Heydar Bale only; "
+              "fallback ignores users table; confirm text names Heydar + Telegram limit; "
+              "Heydar not owner-gated; expired/non-owner rejected; owner-self → fallback; "
+              "fake code nowhere persistent")
     except Exception as exc:
         check("logincode forward v1.2.3", False, str(exc)[:200])
 

@@ -856,11 +856,13 @@ async def main() -> None:
         print("SMOKE OK (logincode retry): retry button re-runs the on-demand check")
 
 
-    # Login-code FORWARDING (v1.2.3): a bot user taps the request in
-    # the bot → pending request (metadata only) + owner notified; the
-    # owner confirms the destination, types the code, and the bot
-    # delivers it ONCE to the recorded requester. FAKE codes only.
-    # The all-users fallback goes ONLY to the two owner chats.
+    # Login-code FORWARDING (v1.2.3, fallback extended v1.2.5): a bot
+    # user taps the request in the bot → pending request (metadata
+    # only) + owner notified; the owner confirms the destination,
+    # types the code, and the bot delivers it ONCE to the recorded
+    # requester. FAKE codes only. The fallback goes ONLY to the two
+    # owner chats PLUS Heydar on Bale (1549620209) — never the whole
+    # users table, never strangers; Heydar has no Telegram chat.
     with tempfile.TemporaryDirectory() as tmp6:
         from db import (
             add_login_code_request as _add_req6,
@@ -892,6 +894,7 @@ async def main() -> None:
                     return {"telegram": bool(tg), "bale": bool(bale)}
 
             _OWNER_TG, _OWNER_BALE = 2031059511, 2128791021
+            _HEYDAR_BALE = 1549620209  # v1.2.5: fallback recipient, Bale only
             _FAKE6 = "123456"  # FAKE — test constant only, never a real code
 
             def _ctx6(fn6):
@@ -963,11 +966,28 @@ async def main() -> None:
             _m6d.text = _FAKE6
             await _lc6.code_received(_owner_upd6(_m6d), _ctx6c)
             assert len(_fn6b.bale) == 1, "second use re-sent the code"
-            # (d) Fallback: no pending request → both owner chats only.
+            # (d) Fallback: no pending request → owner chats + Heydar
+            # on Bale only (v1.2.5); no Telegram copy to Heydar.
             _fn6d = _FakeNotifier6()
             await _drive6(_fn6d, "654321")
             assert [c for c, _ in _fn6d.tg] == [_OWNER_TG], _fn6d.tg
-            assert [c for c, _ in _fn6d.bale] == [_OWNER_BALE], _fn6d.bale
+            assert {c for c, _ in _fn6d.bale} == {_OWNER_BALE, _HEYDAR_BALE}, _fn6d.bale
+            assert len(_fn6d.bale) == 2, _fn6d.bale
+            # (d2) Users-table independence (v1.2.5): a stranger row
+            # and a fake "Heydar on Telegram" row change nothing —
+            # the fallback never reads the users table.
+            import sqlite3 as _sq6d
+            _con6d = _sq6d.connect(_db6)
+            _con6d.execute("INSERT INTO users (user_id, platform, username, first_name)"
+                           " VALUES (999999, 'telegram', 'stranger', 'غریبه')")
+            _con6d.execute("INSERT INTO users (user_id, platform, username, first_name)"
+                           " VALUES (555555, 'telegram', 'mjavadmasoumi', 'حیدر')")
+            _con6d.commit()
+            _con6d.close()
+            _fn6d2 = _FakeNotifier6()
+            await _drive6(_fn6d2, "112233")
+            assert [c for c, _ in _fn6d2.tg] == [_OWNER_TG], _fn6d2.tg
+            assert {c for c, _ in _fn6d2.bale} == {_OWNER_BALE, _HEYDAR_BALE}, _fn6d2.bale
             # (e) Expired request cannot be claimed; non-owner refused.
             _rid6e = await _add_req6(_db6, "telegram", 222, 222, "منقضی", ttl_seconds=600)
             import sqlite3 as _sq6
@@ -985,6 +1005,33 @@ async def main() -> None:
                                      effective_chat=SimpleNamespace(id=999))
             _st6e = await _lc6.send_code_start(_upd6e, _ctx6(_FakeNotifier6()))
             assert _st6e == _CH6.END and any("فقط برای مدیر" in t for t in _m6e.edits), _m6e.edits
+            # (g) Heydar on Bale (v1.2.5): his /logincode tap registers
+            # him as the requester and notifies the owners — but his
+            # card has NO «📤 ارسال کد» button (owner-only row). He is
+            # a fallback recipient only, never an owner.
+            _fn6g = _FakeNotifier6()
+            _m6g = FakeMsg()
+            _m6g.markups = []
+            _orig_reply6g = _m6g.reply_text
+            async def _rec_reply6g(text, **kw):
+                _m6g.markups.append(kw.get("reply_markup"))
+                return await _orig_reply6g(text, **kw)
+            _m6g.reply_text = _rec_reply6g
+            _m6g.chat = SimpleNamespace(id=_HEYDAR_BALE)
+            _upd6g = SimpleNamespace(message=_m6g, effective_user=SimpleNamespace(id=_HEYDAR_BALE),
+                                     effective_chat=SimpleNamespace(id=_HEYDAR_BALE))
+            _ctx6g = SimpleNamespace(bot_data={"notifier": _fn6g}, user_data={},
+                                     application=SimpleNamespace(bot_data={"platform": "bale"}))
+            await logincode_h.logincode_command(_upd6g, _ctx6g)
+            _pend6g = await _pend_req6(_db6)
+            assert _pend6g and _pend6g["requester_chat_id"] == _HEYDAR_BALE \
+                and _pend6g["requester_platform"] == "bale", _pend6g
+            assert len(_fn6g.tg) == 1 and _fn6g.tg[0][0] == _OWNER_TG, _fn6g.tg
+            assert len(_fn6g.bale) == 1 and _fn6g.bale[0][0] == _OWNER_BALE, _fn6g.bale
+            _cbs6g = [b.callback_data for _mk in _m6g.markups if _mk is not None
+                      for _row in _mk.inline_keyboard for b in _row]
+            assert "logincode:send" not in _cbs6g, f"Heydar card has send button: {_cbs6g}"
+            assert "logincode:retry" in _cbs6g, "Heydar card lost the retry button"
             # (f) The fake codes appear NOWHERE persistent (DB rows +
             # files in the temp dir).
             import sqlite3 as _sq6b
@@ -992,14 +1039,16 @@ async def main() -> None:
             for (_t6,) in _con6b.execute("SELECT name FROM sqlite_master WHERE type='table'"):
                 for _row6 in _con6b.execute(f"SELECT * FROM {_t6}"):
                     for _v6 in _row6:
-                        assert "123456" not in str(_v6) and "654321" not in str(_v6), \
+                        assert "123456" not in str(_v6) and "654321" not in str(_v6) \
+                            and "112233" not in str(_v6), \
                             f"fake code leaked into {_t6}: {_v6!r}"
             _con6b.close()
             for _p6 in _Path5(tmp6).rglob("*"):
                 if _p6.is_file() and _p6.suffix in (".db", ".json", ".log", ".txt", ".md"):
                     _txt6 = _p6.read_text(errors="ignore")
-                    assert "123456" not in _txt6 and "654321" not in _txt6, f"fake code in {_p6}"
-            print("SMOKE OK (logincode forward v1.2.3): specific + fallback + single-use + no-leak")
+                    assert "123456" not in _txt6 and "654321" not in _txt6 \
+                        and "112233" not in _txt6, f"fake code in {_p6}"
+            print("SMOKE OK (logincode forward v1.2.3): specific + fallback (owner chats + Heydar Bale) + single-use + no-leak")
         finally:
             settings.database_path = _prev_db6
 

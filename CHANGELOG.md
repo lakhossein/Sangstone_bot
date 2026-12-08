@@ -7,6 +7,44 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.2.5 — 2026-12-08 (Login-code fallback: add Heydar on Bale)
+
+- **User decision 2026-12-08 23:54: the login-code fallback must reach
+  Heydar too, on both Telegram and Bale.** Verified from the users
+  table: Heydar exists ONLY on Bale (1549620209, username
+  mjavadmasoumi) — there is NO Telegram row for him, because he never
+  sent /start to @sangstonebot on Telegram, and Telegram forbids
+  messaging a user who never started the bot. So the honest scope is:
+  fallback now reaches Heydar on Bale; a Telegram copy to him is
+  impossible until he starts the bot there, and the bot says so
+  plainly instead of claiming it was sent.
+- **Change is recipient-set only:** new hardcoded constant
+  `FALLBACK_RECIPIENTS` in `handlers/logincode.py` — (telegram,
+  2031059511), (bale, 2128791021), (bale, 1549620209). The owner set
+  `OWNER_CHATS` is unchanged and still gates who may enter/confirm a
+  code; Heydar is a fallback recipient only, never an owner. The set
+  is hardcoded on purpose — the users table is an open registry
+  (every /start adds a row), so a table query would leak login codes
+  to any future stranger who starts the bot. If Heydar later starts
+  the Telegram bot, his new chat id is NOT auto-added; adding it is
+  a deliberate one-line patch.
+- **Delivery:** fallback now sends via `notify_all` (owner chats) +
+  a separate `send_bale` to Heydar; delivered = ANY of the three
+  landed. If Heydar's Bale copy fails while the code was delivered,
+  the owner sees «⚠️ به بله حیدر نرسید؛ کد به دو چت مدیر رسید.» in
+  the confirmation. The confirm screen now lists the three
+  destinations and the Telegram limitation; the delivery receipt
+  names them too. Specific-requester path, TTLs, atomic claim,
+  single-use, and the no-storage/no-logging of codes are unchanged.
+- **Regression guard:** preflight check 15 now asserts
+  `FALLBACK_RECIPIENTS` exactly, drives the fallback (Telegram
+  [2031059511], Bale {2128791021, 1549620209}), proves the fallback
+  ignores the users table (stranger + fake-Heydar-Telegram rows
+  inserted, destinations unchanged), asserts the confirm text names
+  Heydar and the Telegram limitation, and asserts Heydar is not
+  owner-gated (send entry refused). Smoke test mirrors the same.
+  Preflight still 17 checks.
+
 ## v1.2.4 — 2026-12-08 (Price units: Rial, not Toman)
 
 - **User report 2026-12-08 23:44: price units are wrong — Digikala
