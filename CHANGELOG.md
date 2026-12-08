@@ -7,6 +7,66 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.2.3 — 2026-12-08 (Login-code forwarding: enter the code in the bot, it reaches the requester)
+
+- **User request 2026-12-08 23:32: when a Digikala login code arrives,
+  the user enters the code IN THE BOT and it is sent to the person who
+  requested the code.** The bot CANNOT tell who requested a code from
+  the email — the email carries only metadata (id, date, subject,
+  sender), no requester identity. The requester is therefore the bot
+  user who tapped the login-code request IN THE BOT (the update carries
+  their chat id). Flow: any bot user taps `/logincode` (or the «🔐 کد
+  ورود دیجی‌کالا» button) → the bot records a pending request
+  (requester chat id + platform + time + 10-minute expiry) AND
+  forwards a notification to the owner chats (Telegram 2031059511,
+  Bale 2128791021) saying who requested and when. The owner taps
+  «📤 ارسال کد» on the result card, confirms the destination, types
+  the code, and the bot delivers it ONCE to the recorded requester's
+  chat. If the requester is the owner themself, the bot says so
+  plainly instead of sending a redundant copy. If no pending request
+  exists or it expired, the code is rejected with a clear reply.
+- **Fallback (user instruction 2026-12-08 23:38):** if no specific
+  pending requester can be identified, the code goes to ALL bot users
+  — and "all" means ONLY the two owner chats (Telegram 2031059511,
+  Bale 2128791021), never the whole users table (Bale 1549620209 حیدر
+  and any future unknown user are NOT included) and never strangers.
+  The fallback is used only when no specific requester exists, only
+  after the owner explicitly confirms it on the confirm screen, and
+  the bot's reply says so. An expired specific request is NEVER
+  silently switched to the fallback at confirm time — the owner must
+  start again and confirm the fallback explicitly.
+- **Security (the code never persists):** the code lives ONLY in a
+  handler-local variable while it is being forwarded — never in
+  `user_data`/`bot_data`, never in the DB (the new `login_code_requests`
+  table has deliberately NO code column and none may ever be added),
+  never in logs (not even masked, not even its length), never in
+  snapshots. Single-use via an atomic SQL claim (second claim loses);
+  pending requests expire after 10 minutes; the code-entry wait
+  expires after 5 minutes; 3 format failures end the conversation;
+  4–8 digit window (Digikala's code length is not stated anywhere in
+  the repo — do not hard-code 6). A delivery failure that proves
+  non-delivery releases the claim (the owner retypes — the bot never
+  re-sends a stored copy); an unknown outcome is never retried with
+  the same code. The typed code message is deleted best-effort after
+  delivery. A code-free receipt row (`logincode_delivery`, request id
+  or fallback key only) is written so the main-chat agent can learn
+  THAT a code was forwarded and when — never WHAT it was.
+- **Only bound/known bot users may request:** the send-code flow is
+  owner-gated at entry and at every step (a crafted callback from a
+  non-owner is refused); owner taps never register a pending request
+  (an owner checking Gmail must not wipe someone else's request).
+- **Unchanged:** login-code check stays on-demand only (no automatic
+  Gmail polling); voice transcription stays ON HOLD; no removed
+  feature re-added; Shamsi everywhere; DB-first replies; design B
+  cards + button design B; charts v1.1.5; orders filter v1.2.0;
+  images v1.2.2; 500 ms handler KPI (speed gate still passes).
+- **Tests:** preflight check 15 + smoke section drive the whole flow
+  with FAKE codes only (specific requester + atomic claim + single
+  use; fallback = 2 owner chats only; expired/non-owner rejected;
+  owner-self → fallback; fake code nowhere in DB rows or files).
+  Rebased onto v1.2.2 (kept v1.2.2's check 14 order images, db.py
+  image columns, smoke order-images section).
+
 ## v1.2.2 — 2026-12-08 (Order product images)
 
 - **User request 2026-12-08 23:31: show the product image on orders.**

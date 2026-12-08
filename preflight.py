@@ -692,6 +692,216 @@ async def main() -> int:
     except Exception as exc:
         check("order images v1.2.2", False, str(exc)[:200])
 
+    # 15. LOGIN-CODE FORWARDING (v1.2.3): a bot user taps the
+    # login-code request → pending request (metadata only) + owner
+    # notified; the owner confirms the destination, types the code,
+    # and the bot delivers it ONCE to the recorded requester. The
+    # code itself is never stored, logged or echoed: this check drives
+    # the whole flow with a FAKE code and a fake notifier, then sweeps
+    # the test DB + temp dir for the fake code string (must be absent
+    # everywhere). The all-users fallback goes ONLY to the two owner
+    # chats (Telegram 2031059511, Bale 2128791021) — never the whole
+    # users table, never strangers. Rebased onto v1.2.2: v1.2.2's
+    # check 14 (order images) runs just above; both must be kept.
+    try:
+        import aiosqlite as _aiosqlite14
+        import sqlite3 as _sq3
+        import tempfile as _tf
+        from telegram.ext import ConversationHandler as _CH14
+        from db import (
+            add_login_code_request as _add_req,
+            claim_login_code_request as _claim_req,
+            get_login_code_request as _get_req14,
+            get_pending_login_code_request as _pend_req,
+            init_db as _init_db14,
+        )
+        from handlers import logincode as _lc14
+
+        class _FakeN14:
+            """Fake notifier: records what it WOULD send, in memory
+            only; discarded at the end of the check."""
+            def __init__(self):
+                self.tg = []   # (chat_id, text)
+                self.bale = []
+            async def send_telegram(self, chat_id, text, reply_markup=None):
+                self.tg.append((chat_id, text))
+                return True
+            async def send_bale(self, chat_id, text, reply_markup=None):
+                self.bale.append((chat_id, text))
+                return True
+            async def notify_all(self, tg, bale, text, reply_markup=None):
+                if tg:
+                    self.tg.append((tg, text))
+                if bale:
+                    self.bale.append((bale, text))
+                return {"telegram": bool(tg), "bale": bool(bale)}
+
+        class _FakeMsg14:
+            def __init__(self, text=""):
+                self.text = text
+                self.texts = []
+                self.edits = []
+                self.deleted = False
+                self.chat = SimpleNamespace(id=2031059511)
+            async def reply_text(self, text, **kwargs):
+                self.texts.append(text)
+                return None
+            async def edit_text(self, text, **kwargs):
+                self.edits.append(text)
+                return None
+            async def delete(self):
+                self.deleted = True
+                return None
+
+        class _FakeQuery14:
+            def __init__(self, data, msg):
+                self.data = data
+                self.message = msg
+                self.from_user = SimpleNamespace(id=2031059511)
+            async def answer(self, *a, **k):
+                return None
+            async def edit_message_text(self, text, **kwargs):
+                self.message.edits.append(text)
+                return None
+
+        FAKE_CODE = "123456"  # FAKE — test constant only, never a real code
+        assert _lc14.OWNER_CHATS == {"telegram": 2031059511, "bale": 2128791021}, \
+            "fallback recipient set is not exactly the two owner chats"
+        assert _lc14._normalize_code("۱۲۳۴۵۶") == FAKE_CODE, "Persian digits not normalised"
+        assert _lc14._valid_code(FAKE_CODE) and not _lc14._valid_code("12a") \
+            and not _lc14._valid_code("123") and not _lc14._valid_code("123456789"), \
+            "code validation window wrong"
+        # No code column may ever exist in the request table.
+        _schema_src = HERE.joinpath("db.py").read_text()
+        _lc_table = _schema_src.split("login_code_requests")[1].split(");")[0]
+        assert "code" not in _lc_table.lower(), "login_code_requests has a code column"
+
+        async def _drive_flow(db_path, fake_notifier, requester, code_text):
+            """Drive send → confirm → type-code for one scenario.
+            Returns (notifier, ctx, owner_msg)."""
+            ctx = SimpleNamespace(bot_data={"notifier": fake_notifier}, user_data={},
+                                  application=SimpleNamespace(bot_data={"platform": "telegram"}))
+            msg = _FakeMsg14()
+            msg.chat = SimpleNamespace(id=2031059511)
+            q = _FakeQuery14("logincode:send", msg)
+            upd = SimpleNamespace(callback_query=q, effective_user=SimpleNamespace(id=2031059511),
+                                  effective_chat=SimpleNamespace(id=2031059511))
+            state = await _lc14.send_code_start(upd, ctx)
+            assert state == _lc14.CONFIRM, f"send_code_start did not enter CONFIRM: {state}"
+            q2 = _FakeQuery14("logincode:confirm", msg)
+            upd2 = SimpleNamespace(callback_query=q2, effective_user=SimpleNamespace(id=2031059511),
+                                   effective_chat=SimpleNamespace(id=2031059511))
+            state = await _lc14.send_code_confirm(upd2, ctx)
+            assert state == _lc14.ASK_CODE, f"confirm did not enter ASK_CODE: {state}"
+            m2 = _FakeMsg14(code_text)
+            m2.chat = SimpleNamespace(id=2031059511)
+            upd3 = SimpleNamespace(message=m2, effective_user=SimpleNamespace(id=2031059511),
+                                   effective_chat=SimpleNamespace(id=2031059511))
+            state = await _lc14.code_received(upd3, ctx)
+            assert state == _CH14.END, f"code_received did not end: {state}"
+            return fake_notifier, ctx, m2
+
+        def _sweep(db_path, tmpdir, needle):
+            """The fake code must appear NOWHERE persistent: no DB
+            table/column (incl. notifications_log, WAL) and no file."""
+            con = _sq3.connect(db_path)
+            tables = [r[0] for r in con.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'")]
+            for t in tables:
+                cols = [c[1] for c in con.execute(f"PRAGMA table_info({t})")]
+                for row in con.execute(f"SELECT * FROM {t}"):
+                    for v in row:
+                        assert needle not in str(v), f"fake code leaked into {t}: {v!r}"
+            con.close()
+            for _p in Path(tmpdir).rglob("*"):
+                if _p.is_file() and _p.suffix in (".db", ".json", ".log", ".txt", ".md"):
+                    assert needle not in _p.read_text(errors="ignore"), \
+                        f"fake code leaked into file {_p}"
+
+        with _tf.TemporaryDirectory() as _td14:
+            _db14 = os.path.join(_td14, "lc.db")
+            await _init_db14(_db14)
+            _old_db_path = settings.database_path
+            settings.database_path = _db14
+            try:
+                # (a) Registration + atomic claim.
+                _rid = await _add_req(_db14, "bale", 111, 111, "تست", ttl_seconds=600)
+                _req = await _pend_req(_db14)
+                assert _req and _req["id"] == _rid and _req["expires_at"] > int(__import__("time").time())
+                assert await _claim_req(_db14, _rid) is True, "first claim must win"
+                assert await _claim_req(_db14, _rid) is False, "second claim must lose"
+                # (b) Happy path, specific requester.
+                _rid2 = await _add_req(_db14, "bale", 111, 111, "تست", ttl_seconds=600)
+                _fn = _FakeN14()
+                _fn2, _ctx2, _m2 = await _drive_flow(_db14, _fn, None, FAKE_CODE)
+                assert len(_fn.bale) == 1 and _fn.bale[0][0] == 111, f"code not sent to requester: {_fn.bale}"
+                assert FAKE_CODE in _fn.bale[0][1], "delivery text missing the code"
+                assert not _fn.tg, "specific delivery must not go to Telegram too"
+                _after = await _pend_req(_db14)
+                assert _after is None, "delivered request must not stay pending"
+                _row2 = await _get_req14(_db14, _rid2)
+                assert _row2["status"] == "delivered", f"request not delivered: {_row2['status']}"
+                assert _m2.deleted, "typed code message was not deleted"
+                assert any("✅ کد ارسال شد" in t for t in _m2.texts), "no delivery confirmation"
+                assert not any(FAKE_CODE in t for t in _m2.texts), "confirmation echoed the code"
+                _sweep(_db14, _td14, FAKE_CODE)
+                # (c) Second use of the same request is refused.
+                _ctx3 = SimpleNamespace(bot_data={"notifier": _fn}, user_data={},
+                                        application=SimpleNamespace(bot_data={"platform": "telegram"}))
+                _ctx3.user_data.update({"logincode_mode": "specific", "logincode_req_id": _rid2,
+                                        "logincode_prompted_at": __import__("time").monotonic(),
+                                        "logincode_attempts": 0})
+                _m3 = _FakeMsg14(FAKE_CODE)
+                _m3.chat = SimpleNamespace(id=2031059511)
+                _upd3 = SimpleNamespace(message=_m3, effective_user=SimpleNamespace(id=2031059511),
+                                        effective_chat=SimpleNamespace(id=2031059511))
+                await _lc14.code_received(_upd3, _ctx3)
+                assert len(_fn.bale) == 1, "second use re-sent the code"
+                # (d) Fallback: no pending request → both owner chats only.
+                _fn4 = _FakeN14()
+                await _drive_flow(_db14, _fn4, None, "654321")
+                assert [c for c, _ in _fn4.tg] == [2031059511], f"fallback Telegram wrong: {_fn4.tg}"
+                assert [c for c, _ in _fn4.bale] == [2128791021], f"fallback Bale wrong: {_fn4.bale}"
+                assert "654321" in _fn4.tg[0][1] and "654321" in _fn4.bale[0][1]
+                _sweep(_db14, _td14, "654321")
+                # (e) Expired request cannot be claimed; owner-self resolves to fallback.
+                _rid5 = await _add_req(_db14, "telegram", 222, 222, "منقضی", ttl_seconds=600)
+                async with _aiosqlite14.connect(_db14) as _c:
+                    await _c.execute("UPDATE login_code_requests SET expires_at=? WHERE id=?",
+                                     (int(__import__("time").time()) - 1, _rid5))
+                    await _c.commit()
+                assert await _claim_req(_db14, _rid5) is False, "expired request was claimable"
+                _rid6 = await _add_req(_db14, "bale", 2128791021, 2128791021, "خودم", ttl_seconds=600)
+                _mode6, _req6, _reason6 = await _lc14._resolve_destination(_db14)
+                assert _mode6 == "fallback" and _reason6 == "owner-self", \
+                    f"owner-self did not resolve to fallback: {_mode6}/{_reason6}"
+                # (f) Non-owner is refused at the send entry.
+                _msg6 = _FakeMsg14()
+                _msg6.chat = SimpleNamespace(id=999)
+                _q6 = _FakeQuery14("logincode:send", _msg6)
+                _q6.from_user = SimpleNamespace(id=999)
+                _upd6 = SimpleNamespace(callback_query=_q6, effective_user=SimpleNamespace(id=999),
+                                       effective_chat=SimpleNamespace(id=999))
+                _ctx6 = SimpleNamespace(bot_data={"notifier": _FakeN14()}, user_data={},
+                                        application=SimpleNamespace(bot_data={"platform": "telegram"}))
+                _st6 = await _lc14.send_code_start(_upd6, _ctx6)
+                assert _st6 == _CH14.END and any("فقط برای مدیر" in t for t in _msg6.edits), \
+                    "non-owner was not refused at send entry"
+                # (g) ConversationHandler wiring: entry + states + cancel fallback.
+                _conv = _lc14.logincode_conversation()
+                assert isinstance(_conv, _CH14), "logincode_conversation is not a ConversationHandler"
+                _entry_pats = [str(getattr(e, "pattern", "")) for e in _conv.entry_points]
+                assert any("logincode:send" in p for p in _entry_pats), "send entry missing"
+                assert set(_conv.states) == {0, 1}, f"conversation states wrong: {set(_conv.states)}"
+            finally:
+                settings.database_path = _old_db_path
+        check("logincode forward v1.2.3", True,
+              "specific requester + atomic claim + single use; fallback = 2 owner chats only; "
+              "expired/non-owner rejected; owner-self → fallback; fake code nowhere persistent")
+    except Exception as exc:
+        check("logincode forward v1.2.3", False, str(exc)[:200])
+
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

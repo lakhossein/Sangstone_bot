@@ -852,6 +852,155 @@ async def main() -> None:
         assert any("کد جدیدی نرسیده" in t for t in _rq.message.texts), _rq.message.texts
         print("SMOKE OK (logincode retry): retry button re-runs the on-demand check")
 
+
+    # Login-code FORWARDING (v1.2.3): a bot user taps the request in
+    # the bot → pending request (metadata only) + owner notified; the
+    # owner confirms the destination, types the code, and the bot
+    # delivers it ONCE to the recorded requester. FAKE codes only.
+    # The all-users fallback goes ONLY to the two owner chats.
+    with tempfile.TemporaryDirectory() as tmp6:
+        from db import (
+            add_login_code_request as _add_req6,
+            claim_login_code_request as _claim_req6,
+            get_login_code_request as _get_req6,
+            get_pending_login_code_request as _pend_req6,
+        )
+        from handlers import logincode as _lc6
+        from telegram.ext import ConversationHandler as _CH6
+        _db6 = os.path.join(tmp6, "forward.db")
+        await init_db(_db6)
+        _prev_db6 = settings.database_path
+        settings.database_path = _db6
+        try:
+            class _FakeNotifier6:
+                def __init__(self):
+                    self.tg, self.bale = [], []
+                async def send_telegram(self, chat_id, text, reply_markup=None):
+                    self.tg.append((chat_id, text))
+                    return True
+                async def send_bale(self, chat_id, text, reply_markup=None):
+                    self.bale.append((chat_id, text))
+                    return True
+                async def notify_all(self, tg, bale, text, reply_markup=None):
+                    if tg:
+                        self.tg.append((tg, text))
+                    if bale:
+                        self.bale.append((bale, text))
+                    return {"telegram": bool(tg), "bale": bool(bale)}
+
+            _OWNER_TG, _OWNER_BALE = 2031059511, 2128791021
+            _FAKE6 = "123456"  # FAKE — test constant only, never a real code
+
+            def _ctx6(fn6):
+                return SimpleNamespace(
+                    bot_data={"notifier": fn6},
+                    user_data={},
+                    application=SimpleNamespace(bot_data={"platform": "telegram"}))
+
+            def _owner_upd6(msg6):
+                msg6.chat = SimpleNamespace(id=_OWNER_TG)
+                return SimpleNamespace(message=msg6, effective_user=SimpleNamespace(id=_OWNER_TG),
+                                       effective_chat=SimpleNamespace(id=_OWNER_TG))
+
+            def _owner_q_upd6(data6, msg6):
+                msg6.chat = SimpleNamespace(id=_OWNER_TG)
+                q6 = FakeQuery(data6, msg6)
+                q6.from_user = SimpleNamespace(id=_OWNER_TG)
+                return SimpleNamespace(callback_query=q6, effective_user=SimpleNamespace(id=_OWNER_TG),
+                                       effective_chat=SimpleNamespace(id=_OWNER_TG))
+
+            async def _drive6(fn6, code_text):
+                ctx6 = _ctx6(fn6)
+                m6 = FakeMsg()
+                st = await _lc6.send_code_start(_owner_q_upd6("logincode:send", m6), ctx6)
+                assert st == _lc6.CONFIRM, st
+                m6b = FakeMsg()
+                st = await _lc6.send_code_confirm(_owner_q_upd6("logincode:confirm", m6b), ctx6)
+                assert st == _lc6.ASK_CODE, st
+                m6c = FakeMsg()
+                m6c.text = code_text
+                st = await _lc6.code_received(_owner_upd6(m6c), ctx6)
+                assert st == _CH6.END, st
+                return ctx6, m6c
+
+            # (a) Non-owner tap registers the pending request and
+            # notifies the owner; owner tap never registers.
+            _fn6a = _FakeNotifier6()
+            _m6a = FakeMsg()
+            _m6a.chat = SimpleNamespace(id=111)
+            _upd6a = SimpleNamespace(message=_m6a, effective_user=SimpleNamespace(id=111),
+                                     effective_chat=SimpleNamespace(id=111))
+            _ctx6a = SimpleNamespace(bot_data={"notifier": _fn6a}, user_data={},
+                                     application=SimpleNamespace(bot_data={"platform": "bale"}))
+            logincode_h._search_code_emails = lambda since_days=2: []
+            await logincode_h.logincode_command(_upd6a, _ctx6a)
+            _pend6a = await _pend_req6(_db6)
+            assert _pend6a and _pend6a["requester_chat_id"] == 111 \
+                and _pend6a["requester_platform"] == "bale", _pend6a
+            assert len(_fn6a.tg) == 1 and _fn6a.tg[0][0] == _OWNER_TG, _fn6a.tg
+            assert len(_fn6a.bale) == 1 and _fn6a.bale[0][0] == _OWNER_BALE, _fn6a.bale
+            assert any("درخواستت ثبت شد" in t for t in _m6a.texts), _m6a.texts
+            # (b) Happy path: code delivered ONCE to the requester.
+            _fn6b = _FakeNotifier6()
+            _ctx6b, _m6c = await _drive6(_fn6b, _FAKE6)
+            assert len(_fn6b.bale) == 1 and _fn6b.bale[0][0] == 111, _fn6b.bale
+            assert _FAKE6 in _fn6b.bale[0][1] and not _fn6b.tg, _fn6b
+            assert _m6c.deleted, "typed code message not deleted"
+            assert any("✅ کد ارسال شد" in t for t in _m6c.texts), _m6c.texts
+            assert not any(_FAKE6 in t for t in _m6c.texts), "confirmation echoed the code"
+            assert await _pend_req6(_db6) is None, "delivered request stayed pending"
+            assert (await _get_req6(_db6, _pend6a["id"]))["status"] == "delivered"
+            # (c) Second use of the same request is refused, no resend.
+            _ctx6c = _ctx6(_fn6b)
+            _ctx6c.user_data.update({"logincode_mode": "specific",
+                                     "logincode_req_id": _pend6a["id"],
+                                     "logincode_prompted_at": __import__("time").monotonic(),
+                                     "logincode_attempts": 0})
+            _m6d = FakeMsg()
+            _m6d.text = _FAKE6
+            await _lc6.code_received(_owner_upd6(_m6d), _ctx6c)
+            assert len(_fn6b.bale) == 1, "second use re-sent the code"
+            # (d) Fallback: no pending request → both owner chats only.
+            _fn6d = _FakeNotifier6()
+            await _drive6(_fn6d, "654321")
+            assert [c for c, _ in _fn6d.tg] == [_OWNER_TG], _fn6d.tg
+            assert [c for c, _ in _fn6d.bale] == [_OWNER_BALE], _fn6d.bale
+            # (e) Expired request cannot be claimed; non-owner refused.
+            _rid6e = await _add_req6(_db6, "telegram", 222, 222, "منقضی", ttl_seconds=600)
+            import sqlite3 as _sq6
+            _con6 = _sq6.connect(_db6)
+            _con6.execute("UPDATE login_code_requests SET expires_at=? WHERE id=?",
+                          (int(__import__("time").time()) - 1, _rid6e))
+            _con6.commit()
+            _con6.close()
+            assert await _claim_req6(_db6, _rid6e) is False, "expired request claimable"
+            _m6e = FakeMsg()
+            _m6e.chat = SimpleNamespace(id=999)
+            _q6e = FakeQuery("logincode:send", _m6e)
+            _q6e.from_user = SimpleNamespace(id=999)
+            _upd6e = SimpleNamespace(callback_query=_q6e, effective_user=SimpleNamespace(id=999),
+                                     effective_chat=SimpleNamespace(id=999))
+            _st6e = await _lc6.send_code_start(_upd6e, _ctx6(_FakeNotifier6()))
+            assert _st6e == _CH6.END and any("فقط برای مدیر" in t for t in _m6e.edits), _m6e.edits
+            # (f) The fake codes appear NOWHERE persistent (DB rows +
+            # files in the temp dir).
+            import sqlite3 as _sq6b
+            _con6b = _sq6b.connect(_db6)
+            for (_t6,) in _con6b.execute("SELECT name FROM sqlite_master WHERE type='table'"):
+                for _row6 in _con6b.execute(f"SELECT * FROM {_t6}"):
+                    for _v6 in _row6:
+                        assert "123456" not in str(_v6) and "654321" not in str(_v6), \
+                            f"fake code leaked into {_t6}: {_v6!r}"
+            _con6b.close()
+            for _p6 in _Path5(tmp6).rglob("*"):
+                if _p6.is_file() and _p6.suffix in (".db", ".json", ".log", ".txt", ".md"):
+                    _txt6 = _p6.read_text(errors="ignore")
+                    assert "123456" not in _txt6 and "654321" not in _txt6, f"fake code in {_p6}"
+            print("SMOKE OK (logincode forward v1.2.3): specific + fallback + single-use + no-leak")
+        finally:
+            settings.database_path = _prev_db6
+
+
     # Shamsi (Jalali) dates — v1.1.0: every user-facing date is Shamsi
     # with Persian month names/digits; storage/API stays Gregorian.
     from utils import (

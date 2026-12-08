@@ -78,6 +78,19 @@ CREATE TABLE IF NOT EXISTS notifications_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT, platform TEXT, user_id INTEGER,
     kind TEXT, text TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+-- v1.2.3 (login-code forwarding): pending-request metadata ONLY.
+-- There is deliberately NO code column here, and none may ever be
+-- added: the code itself lives only in a handler-local variable
+-- while it is being forwarded and is never stored, logged or
+-- snapshotted. expires_at is a Unix epoch (seconds, UTC) so the
+-- atomic claim can compare it in SQL against strftime('%s','now').
+CREATE TABLE IF NOT EXISTS login_code_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, requester_platform TEXT NOT NULL,
+    requester_chat_id INTEGER NOT NULL, requester_user_id INTEGER NOT NULL,
+    requester_name TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    created_epoch INTEGER NOT NULL, expires_at INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending', delivered_at TEXT
+);
 -- DB-first cache (2026-12-07): every live dataset the bot reads is stored
 -- here by the background refresh job, so handlers reply from the DB
 -- instantly instead of calling Digikala on each click.
@@ -853,3 +866,109 @@ async def notification_sent_once(path: str, kind: str, key: str) -> bool:
         )
         await db.commit()
         return cur.rowcount == 1
+# -- Login-code forwarding (v1.2.3) --------------------------------------
+# A pending request is METADATA ONLY: who tapped the login-code request
+# in the bot (platform + chat + user + name), when, and when it expires.
+# There is no code column anywhere in this table and none may ever be
+# added — the code itself lives only in a handler-local variable while
+# it is being forwarded, and is never stored, logged or snapshotted.
+# Single active request: registering a new one supersedes any pending
+# one, so a code can only ever go to the latest requester.
+# Expiry is a Unix epoch so the atomic claim can compare it in SQL.
+import time as _time
+
+
+async def add_login_code_request(path: str, platform: str, chat_id: int,
+                                user_id: int, name: str | None,
+                                ttl_seconds: int = 600) -> int:
+    """Register a pending login-code request; supersedes any pending one.
+    Returns the new request id. No code is involved at this stage."""
+    now = int(_time.time())
+    async with aiosqlite.connect(path) as db:
+        await db.execute(
+            "UPDATE login_code_requests SET status='superseded' WHERE status='pending'")
+        cur = await db.execute(
+            "INSERT INTO login_code_requests (requester_platform, requester_chat_id,"
+            " requester_user_id, requester_name, created_epoch, expires_at)"
+            " VALUES(?,?,?,?,?,?)",
+            (platform, int(chat_id), int(user_id), name or "", now, now + int(ttl_seconds)),
+        )
+        await db.commit()
+        return cur.lastrowid
+
+
+async def get_pending_login_code_request(path: str) -> dict | None:
+    """The latest still-pending request (expiry is checked by the caller,
+    so an expired row is returned too and can be reported as expired)."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+            "SELECT * FROM login_code_requests WHERE status='pending'"
+            " ORDER BY id DESC LIMIT 1",
+        ) as cur:
+            row = await cur.fetchone()
+            return dict(row) if row else None
+
+
+async def get_login_code_request(path: str, request_id: int) -> dict | None:
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+            "SELECT * FROM login_code_requests WHERE id=?", (int(request_id),)
+        ) as cur:
+            row = await cur.fetchone()
+            return dict(row) if row else None
+
+
+async def claim_login_code_request(path: str, request_id: int) -> bool:
+    """Atomically claim a pending, unexpired request for delivery.
+    Exactly one handler invocation can win the claim (same pattern as
+    notification_sent_once: the WHERE clause + rowcount decide)."""
+    async with aiosqlite.connect(path) as db:
+        cur = await db.execute(
+            "UPDATE login_code_requests SET status='delivering'"
+            " WHERE id=? AND status='pending'"
+            " AND expires_at > CAST(strftime('%s','now') AS INTEGER)",
+            (int(request_id),),
+        )
+        await db.commit()
+        return cur.rowcount == 1
+
+
+async def resolve_login_code_request(path: str, request_id: int, status: str) -> None:
+    """Mark a claimed request delivered / failed / expired."""
+    async with aiosqlite.connect(path) as db:
+        await db.execute(
+            "UPDATE login_code_requests SET status=?,"
+            " delivered_at=CASE WHEN ?='delivered' THEN datetime('now') ELSE delivered_at END"
+            " WHERE id=?",
+            (status, status, int(request_id)),
+        )
+        await db.commit()
+
+
+async def release_login_code_request(path: str, request_id: int) -> None:
+    """Release a claim back to pending (delivery provably did not happen,
+    e.g. the destination was unreachable) so the owner can retry with a
+    freshly typed code. The code itself is never re-sent from storage."""
+    async with aiosqlite.connect(path) as db:
+        await db.execute(
+            "UPDATE login_code_requests SET status='pending'"
+            " WHERE id=? AND status='delivering'",
+            (int(request_id),),
+        )
+        await db.commit()
+
+
+async def log_login_code_delivery(path: str, key: str) -> None:
+    """Code-free delivery receipt (worker-3 option B): only the request
+    id / fallback key, platform-agnostic, no digits, no chat id. Lets
+    the main-chat agent learn THAT a code was forwarded and when —
+    never WHAT the code was."""
+    async with aiosqlite.connect(path) as db:
+        await db.execute(
+            "INSERT INTO notifications_log (kind, text) VALUES ('logincode_delivery', ?)"
+            " ON CONFLICT DO NOTHING",
+            (key,),
+        )
+        await db.commit()

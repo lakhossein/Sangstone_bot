@@ -47,7 +47,7 @@ GUIDE_TEXT = (
     "🔄 <b>تازه‌کردن</b> — تازه‌کردن داده‌ها از دیجی‌کالا: /refresh\n"
     "📝 <b>درخواست فیچر</b> — ایده یا قابلیت جدید بخواه: /feature\n"
     "📅 <b>گزارش هفتگی</b> — هر شنبه ساعت ۹ صبح به‌صورت خودکار می‌آید\n"
-    "🔐 <b>کد ورود دیجی‌کالا</b> — فقط وقتی خودت بخواهی، جیمیل بررسی می‌شود: /logincode"
+    "🔐 <b>کد ورود دیجی‌کالا</b> — فقط وقتی خودت بخواهی، جیمیل بررسی می‌شود: /logincode — اگر کسی در ربات درخواست کد بدهد، مدیر خبر می‌شود و کد را برایش می‌فرستد"
     # NOTE: no voice-transcription line — transcription is BLOCKED
     # (Muse cannot hear audio files; see handlers/voice.py), so it is
     # not listed as a working capability.

@@ -112,6 +112,11 @@ def register_handlers(app: Application) -> None:
     app.add_handler(CommandHandler("analytics", analytics.analytics_command, block=False))
     app.add_handler(CommandHandler("refresh", refresh.refresh_command, block=False))
     app.add_handler(CommandHandler("logincode", logincode.logincode_command, block=False))
+    # v1.2.3: the send-code ConversationHandler must come BEFORE the
+    # generic logincode: callback handler below, so «logincode:send» /
+    # «logincode:confirm» / «logincode:cancel» are claimed here and
+    # «logincode:retry» still falls through to logincode_callback.
+    app.add_handler(logincode.logincode_conversation())
     app.add_handler(feature_request.feature_conversation())
     app.add_handler(CallbackQueryHandler(menu.more_callback, pattern=r"^more:", block=False))
     app.add_handler(CallbackQueryHandler(refresh.refresh_callback, pattern=r"^refresh:", block=False))
