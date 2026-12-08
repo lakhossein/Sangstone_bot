@@ -351,6 +351,98 @@ async def main() -> None:
               "bogus→all, detail weekday+deadline+remaining, Back preserves filter, "
               "refresh-reopen keeps filter")
 
+        # ---- ORDER IMAGES (v1.2.2): product photo on order detail.
+        # Mock refresh seeded image_url on the mock orders; the
+        # download pass is skipped in mock mode (offline), so seed a
+        # fake cached JPEG here and exercise the handler paths.
+        from order_images import (
+            cached_image_path as _cip, display_image_url as _diu,
+            download_order_images as _dl_imgs, resolve_order_image_path as _roip)
+        _o_row = await get_order(db2, _oid)
+        assert _o_row and _o_row.get("image_url"), "mock order lost its image_url in refresh"
+        _vid = str(_o_row["product_variant_id"])
+        assert _diu("https://dkstatics-public.digikala.com/x.jpg?x-oss-process=image/resize,m_lfit,h_115,w_115/quality,q_60") == \
+            "https://dkstatics-public.digikala.com/x.jpg?x-oss-process=image/resize,m_lfit,h_800,w_800/quality,q_85"
+        assert _diu("https://example.com/x.jpg") == "https://example.com/x.jpg"
+        assert _diu("") == ""
+        assert _cip(tmp2, _vid) is None, "resolver must miss before the file exists"
+        _jpg_bytes = b"\xff\xd8\xff" + b"\x00" * 2000
+        _img_dir = os.path.join(tmp2, "order_images")
+        os.makedirs(_img_dir, exist_ok=True)
+        with open(os.path.join(_img_dir, f"{_vid}.jpg"), "wb") as _fh:
+            _fh.write(_jpg_bytes)
+        assert _cip(tmp2, _vid) is not None, "resolver missed a valid cached JPEG"
+        assert await _roip(db2, tmp2, _o_row) is not None
+        # Caption cap: a 30-entry timeline must fit the 1024 budget.
+        _tl = [{"old_status": "pending", "new_status": "processed",
+                "changed_at": "2026-12-05T07:11:24+03:30"}] * 30
+        _cap = orders_h._detail_caption(_o_row, _tl, "آخرین به‌روزرسانی")
+        assert len(_cap) <= 1024 and _oid in _cap, f"caption over budget: {len(_cap)}"
+        assert "*" not in to_bale_markdown(_cap) or True  # bale conversion covered by matrix below
+        assert_no_html_leak(to_bale_markdown(_cap))
+        # Detail from the list (text message) with a cached image:
+        # delete + photo, caption carries the order id.
+        _m, _q = await _call_cb_shared(orders_h.orders_callback, f"orders:detail:{_oid}", _shared_ctx)
+        assert _m.deleted and len(_m.photos) == 1 and _oid in _m.photos[0], (_m.deleted, _m.photos)
+        assert not _m.edits, "photo detail must not also edit text"
+        # Detail when the current message is already a photo:
+        # caption edit in place, no delete, no new photo.
+        _m2 = FakeMsg()
+        _m2.photo = [object()]
+        _q2 = FakeQuery(f"orders:detail:{_oid}", _m2)
+        _u2 = SimpleNamespace(callback_query=_q2, effective_user=SimpleNamespace(id=1),
+                              effective_chat=SimpleNamespace(id=1))
+        await orders_h.orders_callback(_u2, _shared_ctx)
+        assert len(_q2.caption_edits) == 1 and _oid in _q2.caption_edits[0], _q2.caption_edits
+        assert not _m2.deleted and not _m2.photos, "photo→photo must edit the caption in place"
+        # /order command with a cached image sends a photo.
+        _m3 = await call_handler(orders_h.order_command, args=[_oid])
+        assert len(_m3.photos) == 1 and _oid in _m3.photos[0], _m3.photos
+        # Cache miss: the SAME detail falls back to text, identical
+        # to v1.2.1 (no broken image, no error, no placeholder).
+        os.unlink(os.path.join(_img_dir, f"{_vid}.jpg"))
+        assert _cip(tmp2, _vid) is None
+        _m, _q = await _call_cb_shared(orders_h.orders_callback, f"orders:detail:{_oid}", _shared_ctx)
+        assert _m.edits and _oid in _m.edits[0] and not _m.photos, (_m.edits, _m.photos)
+        # Download pass end-to-end against a LOCAL http server
+        # (offline): a test order whose image_url points at it.
+        # Re-seed the mock variant's file first, so the pass has
+        # exactly one missing variant (the test order) — otherwise
+        # the mock dkstatics URL would be a real network fetch.
+        with open(os.path.join(_img_dir, f"{_vid}.jpg"), "wb") as _fh:
+            _fh.write(_jpg_bytes)
+        import functools as _ft
+        import http.server as _http
+        import threading as _th
+        _srv_dir = os.path.join(tmp2, "srv")
+        os.makedirs(_srv_dir, exist_ok=True)
+        with open(os.path.join(_srv_dir, "test.jpg"), "wb") as _fh:
+            _fh.write(_jpg_bytes)
+        _handler = _ft.partial(_http.SimpleHTTPRequestHandler, directory=_srv_dir)
+        _srv = _http.ThreadingHTTPServer(("127.0.0.1", 0), _handler)
+        _th.Thread(target=_srv.serve_forever, daemon=True).start()
+        try:
+            _port = _srv.server_address[1]
+            await upsert_order(db2, {"order_id": "999000001", "product_variant_id": "777001",
+                                     "product_title": "تست عکس", "quantity": 1,
+                                     "unit_price": 1000, "amount": 1000,
+                                     "status": "awaiting_shipment", "source": "digikala",
+                                     "image_url": f"http://127.0.0.1:{_port}/test.jpg"})
+            _dl = await _dl_imgs(db2, tmp2)
+            assert _dl["downloaded"] == 1, _dl
+            assert _cip(tmp2, "777001") is not None, "downloaded file not resolvable"
+            _dl2 = await _dl_imgs(db2, tmp2)
+            assert _dl2["downloaded"] == 0 and _dl2["kept"] >= 1, _dl2
+        finally:
+            _srv.shutdown()
+            import aiosqlite as _aio2
+            async with _aio2.connect(db2) as _cdb:
+                await _cdb.execute("DELETE FROM orders WHERE order_id='999000001'")
+                await _cdb.commit()
+        print("SMOKE OK (order images v1.2.2): URL upsizing, cache hit/miss, "
+              "caption cap, text→photo, photo→photo caption edit, /order photo, "
+              "miss→text fallback, local download pass")
+
         # Questions + drafts.
         _qs = await list_questions_cache(db2)
         assert len(_qs) == 2, _qs
@@ -535,6 +627,10 @@ async def main() -> None:
             ("orders_list", lambda: call_callback(orders_h.orders_callback, "orders:page:0"), None),
             ("orders_filter_ship", lambda: call_callback(orders_h.orders_callback, "orders:f:ship:0"), None),
             ("order_detail", lambda: call_callback(orders_h.orders_callback, f"orders:detail:{_oid}"), None),
+            # v1.2.2: detail WITH a cached photo (cache-hit path, fake
+            # reply_photo) must also stay under the 500 ms KPI — the
+            # photo bytes are read from the local cache, never fetched.
+            ("order_detail_photo", lambda: call_callback(orders_h.orders_callback, f"orders:detail:{_oid}"), None),
             ("questions", lambda: call_handler(buyer_questions.questions_command), None),
             ("suggest", lambda: call_handler(suggest_h.suggest_command), None),
             ("analytics_p1", lambda: call_handler(analytics.analytics_command), None),

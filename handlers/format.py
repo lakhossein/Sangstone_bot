@@ -36,7 +36,44 @@ __all__ = [
     "fmt_jalali", "fmt_jalali_dt", "fmt_jalali_month", "fmt_jalali_short",
     "kv", "card", "empty_state", "page_text", "breadcrumb",
     "remember_view", "last_view", "PAGE_SIZE", "answer_query",
+    "edit_text_or_caption", "delete_message_quietly", "is_photo_message",
 ]
+
+
+def is_photo_message(message) -> bool:
+    """True when a message carries a photo (v1.2.2).
+
+    A photo message cannot be edited into a text message or vice
+    versa — only delete + resend converts between the two types."""
+    return bool(getattr(message, "photo", None))
+
+
+async def delete_message_quietly(message) -> None:
+    """Delete a message, ignoring every failure (already gone, too
+    old for Bale's 48h delete window, etc.). Never raises."""
+    if message is None:
+        return
+    try:
+        await message.delete()
+    except Exception:
+        pass
+
+
+async def edit_text_or_caption(query, text: str, markup) -> None:
+    """Edit a message that may be text or a photo (v1.2.2).
+
+    Generalised from analytics._edit_text_or_caption (v1.1.2 P0-2):
+    a photo message gets its caption edited, a text message its
+    text. Falls back to a plain text edit if the caption edit fails
+    (e.g. an old message whose caption cannot be edited)."""
+    msg = query.message
+    if is_photo_message(msg):
+        try:
+            await query.edit_message_caption(caption=text, reply_markup=markup, parse_mode="HTML")
+            return
+        except Exception:
+            pass
+    await query.edit_message_text(text, reply_markup=markup, parse_mode="HTML")
 
 
 def answer_query(query, text: str | None = None) -> None:

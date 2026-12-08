@@ -73,6 +73,11 @@ class Product:
     sales_per_day: float = 0.0
     cost: int = 0
     commission_rate: float = 0.25
+    # v1.2.2 (order images): raw `image_src` from GET /variants
+    # (dkstatics-public URL, 115px thumb params). Stored in
+    # products_cache as the fallback image for orders whose own
+    # payload carries no image.
+    image_url: str = ""
 
 
 # Deterministic sample catalogue (mock only) — Sangestoon-style items.
@@ -94,7 +99,8 @@ MOCK_ORDERS = [
      "amount": 5_012_400, "total_price": 5_012_400, "order_created_at": "2026-12-05T07:11:24.000000+03:30",
      "commitment_date": "2026-12-09T00:00:00.000000+03:30", "ship_deadline": "2026-12-09T00:00:00.000000+03:30",
      "warehouse_status_at": "2026-12-05T07:15:00.000000+03:30", "cancelable": True,
-     "supplier_code": "ZB36", "shipping_type": "digikala", "status": "awaiting_shipment", "source": "digikala"},
+     "supplier_code": "ZB36", "shipping_type": "digikala", "status": "awaiting_shipment", "source": "digikala",
+     "image_url": "https://dkstatics-public.digikala.com/digikala-products/c9a63ceb797ac5dbe2f51404ebbc2f79e7b61312_1781870293.jpg?x-oss-process=image/resize,m_lfit,h_115,w_115/quality,q_60"},
     {"order_id": "389581685", "order_item_id": "1196911220", "product_variant_id": "5443102",
      "product_title": "دستبند سنگ عقیق مدل A1", "quantity": 1, "selling_price": 5_527_000,
      "amount": 5_527_000, "total_price": 5_527_000, "order_created_at": "2026-11-24T11:31:33.000000+03:30",
@@ -108,7 +114,8 @@ MOCK_HISTORY = [
      "product_title": "گردنبند یشم مدل B2", "quantity": 1, "unit_price": 890_000, "total_price": 890_000,
      "order_created_at": "2026-11-20T10:00:00.000000+03:30", "order_status": "processed",
      "order_status_title": "پردازش‌شده", "shipping_type": "digikala", "payment_type": "cash",
-     "category": "گردنبند زنانه", "cancellation_info": None, "source": "digikala"},
+     "category": "گردنبند زنانه", "cancellation_info": None, "source": "digikala",
+     "image_url": "https://dkstatics-public.digikala.com/digikala-products/e372acb3cfe21729581b123b5d06a1aaf5721c2c_1641025452.jpg?x-oss-process=image/resize,m_lfit,h_115,w_115/quality,q_60"},
     {"order_id": "382589586", "order_item_id": "1180000002", "shipment_id": "391691100",
      "product_title": "تسبیح عقیق مدل D4", "quantity": 1, "unit_price": 620_000, "total_price": 620_000,
      "order_created_at": "2026-11-15T09:00:00.000000+03:30", "order_status": "canceled",
@@ -361,6 +368,8 @@ class DigikalaClient:
                 buybox_price=int(item["buy_box_price"]) if item.get("buy_box_price") else None,
                 sales_per_day=0.0,
                 cost=0,
+                # v1.2.2: variant image (fallback source for order photos).
+                image_url=str(item.get("image_src") or ""),
             ))
         return products
 
@@ -404,6 +413,10 @@ class DigikalaClient:
             "total_price": int(item.get("total_price") or 0),
             "order_created_at": item.get("order_created_at") or "",
             "commitment_date": item.get("commitment_date") or "",
+            # v1.2.2 (order images): raw /orders items carry
+            # `product_image_url` (dkstatics-public, 115px thumb
+            # params — order_images.display_image_url upsizes it).
+            "image_url": str(item.get("product_image_url") or ""),
             "ship_deadline": item.get("commitment_date") or "",
             "warehouse_status_at": item.get("warehouse_status_at") or "",
             "cancelable": bool(item.get("cancelable")),
@@ -430,6 +443,9 @@ class DigikalaClient:
             "total_price": int(item.get("total_price") or 0),
             "amount": int(item.get("total_price") or 0),
             "order_created_at": item.get("order_created_at") or "",
+            # v1.2.2 (order images): raw /orders/history items carry
+            # `image_src` (same dkstatics-public host as /variants).
+            "image_url": str(item.get("image_src") or ""),
             "order_status": status.get("key") or "",
             "order_status_title": status.get("title") or "",
             "status": status.get("key") or "",

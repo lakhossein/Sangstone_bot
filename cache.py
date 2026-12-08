@@ -250,7 +250,8 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                          "stock": p.stock, "buybox_price": p.buybox_price,
                          "sales_per_day": round(per_variant.get(str(p.product_id), 0) / 30, 2)
                          if per_variant.get(str(p.product_id)) else float(p.sales_per_day or 0),
-                         "cost": p.cost, "commission_rate": p.commission_rate}
+                         "cost": p.cost, "commission_rate": p.commission_rate,
+                         "image_url": p.image_url}
                     prod_rows.append(d)
                 await upsert_products_cache(db_path, prod_rows)
                 counts["products"] = len(prod_rows)
@@ -258,6 +259,24 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
 
             except Exception as exc:
                 logger.warning("refresh_all: products fetch failed, keeping cached data: %s", exc)
+            # --- order product images (v1.2.2) ---
+            # Background only, after orders AND variants are stored:
+            # one display-size download per distinct variant in the
+            # orders set. A failure here never aborts the round and
+            # never blocks a tap — handlers fall back to text detail.
+            # Skipped in mock mode (smoke tests are offline; mock
+            # image URLs are never fetched).
+            if not client.mock_mode:
+                try:
+                    from order_images import download_order_images
+                    _img = await download_order_images(
+                        db_path, settings.data_dir())
+                    counts["order_images"] = _img["downloaded"] + _img["kept"]
+                    await set_cache_meta(db_path, "order_images", counts["order_images"],
+                                         "live")
+                    logger.info("refresh_all: order images: %s", _img)
+                except Exception as exc:
+                    logger.warning("refresh_all: order image download failed: %s", exc)
             # --- products/seller total (count only, one page) ---
             try:
                 total = _need(_fetched["products_seller_total"])

@@ -21,7 +21,7 @@ from telegram.ext import ContextTypes
 from cache import request_refresh
 from config import settings
 from db import list_cache_meta
-from handlers.format import home_row, last_view, title
+from handlers.format import delete_message_quietly, home_row, is_photo_message, last_view, title
 from handlers.format import answer_query
 from utils import fa_num, tehran_now_jalali
 
@@ -78,9 +78,17 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         # v1.2.0: the remembered view arg carries the filter, so
         # «دیدن داده‌های تازه» re-renders the FILTERED view instead
         # of dropping the filter (audit H1, filter edition).
+        # v1.2.2: the current message may be a photo detail if the
+        # user refreshed from there — edit caption, else text.
         filter_key = orders._valid_filter(arg) if arg else "all"
         text, rows, has_next, total_pages, counts = await orders._orders_page_text(page, filter_key)
-        await query.edit_message_text(text, reply_markup=orders._list_keyboard(rows, page, has_next, total_pages, filter_key, counts), parse_mode="HTML")
+        kb = orders._list_keyboard(rows, page, has_next, total_pages, filter_key, counts)
+        if is_photo_message(query.message):
+            # A list is always text: delete the photo, send the list.
+            await delete_message_quietly(query.message)
+            await query.message.reply_text(text, reply_markup=kb, parse_mode="HTML")
+        else:
+            await query.edit_message_text(text, reply_markup=kb, parse_mode="HTML")
     elif kind == "order_detail" and arg:
         from db import get_order, list_status_history
         # v1.2.0: arg is "order_id|filter:page" (plain order_id from
@@ -95,17 +103,13 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         if stored:
             timeline = await list_status_history(settings.database_path, order_id)
             fresh = await orders.freshness_line(settings.database_path, "orders")
-            from html import escape
-            kb = orders._detail_keyboard(filter_key, back_page_n)
-            await query.edit_message_text(orders._detail_text(stored, timeline) + f"\n\n<i>{escape(fresh)}</i>", reply_markup=kb, parse_mode="HTML")
+            # v1.2.2: photo-aware re-render — caption edit when the
+            # detail is already a photo, delete + photo when a text
+            # detail gains an image, delete + text when it loses one.
+            await orders._edit_order_detail(query, stored, timeline, fresh, filter_key, back_page_n)
         else:
             # v1.1.2 (audit P1-4): error edits used to strip all buttons.
-            await query.edit_message_text(
-                "سفارش پیدا نشد.",
-                reply_markup=InlineKeyboardMarkup([
-                    [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
-                    home_row(),
-                ]))
+            await orders._edit_order_not_found(query)
     elif kind == "analytics":
         text, chart = await analytics._page_text(page, context)
         if chart:

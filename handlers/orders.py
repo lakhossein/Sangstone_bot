@@ -40,9 +40,11 @@ from db import (
 )
 from handlers.format import (
     answer_query,
-    PAGE_SIZE, breadcrumb, card, empty_state, footer_rows, home_row, kv,
+    PAGE_SIZE, breadcrumb, card, delete_message_quietly, edit_text_or_caption,
+    empty_state, footer_rows, home_row, is_photo_message, kv,
     last_view, page_text, remember_view, title,
 )
+from order_images import resolve_order_image_path
 from utils import (
     fa_num, fmt_jalali_dt_weekday, fmt_jalali_short, fmt_jalali_weekday_date,
     fmt_time_remaining, fmt_toman,
@@ -192,6 +194,107 @@ def _detail_text(o: dict, timeline: list[dict]) -> str:
     )
 
 
+# v1.2.2 (order images): photo captions are capped at 1024 chars by
+# Telegram (Bale's limit is undocumented — assume the same). The full
+# detail card fits today (354 chars, 496 with a 2-entry timeline),
+# but a long title + long status history can exceed it.
+CAPTION_MAX_CHARS = 900
+
+
+def _detail_caption(o: dict, timeline: list[dict], fresh: str) -> str:
+    """Order detail as a photo caption: the full card, trimmed to the
+    caption budget. Timeline lines are dropped oldest-first (they are
+    the least useful part); the result is never cut mid-line. The
+    text detail (_detail_text) is never capped — only captions are."""
+    from html import escape as _escape
+    text = _detail_text(o, timeline)
+    timeline = list(timeline or [])
+    while len(text) + len(fresh) + 2 > CAPTION_MAX_CHARS and timeline:
+        timeline = timeline[1:]
+        text = _detail_text(o, timeline)
+    caption = text + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else "")
+    if len(caption) > CAPTION_MAX_CHARS:
+        cut = caption[:CAPTION_MAX_CHARS].rsplit("\n", 1)[0]
+        caption = (cut if cut else caption[:CAPTION_MAX_CHARS]) + "…"
+    return caption
+
+
+async def _order_image(order: dict):
+    """Cached product photo for an order (Path), or None.
+
+    DB-first: the file was downloaded by the background refresh
+    round. A miss returns None — the caller shows the text detail.
+    Never downloads inline (that would put network in the handler
+    path and break the 500 ms KPI)."""
+    try:
+        return await resolve_order_image_path(
+            settings.database_path, settings.data_dir(), order)
+    except Exception:
+        return None
+
+
+async def _reply_order_detail(message, order: dict, timeline: list[dict],
+                              fresh: str, filter_key: str = "all", page: int = 0) -> None:
+    """Send order detail as a NEW message (/order command): photo +
+    caption when a cached image exists, else the text detail."""
+    kb = _detail_keyboard(filter_key, page)
+    image = await _order_image(order)
+    if image is not None:
+        await message.reply_photo(photo=image.read_bytes(),
+                                  caption=_detail_caption(order, timeline, fresh),
+                                  reply_markup=kb, parse_mode="HTML")
+        return
+    from html import escape as _escape
+    await message.reply_text(
+        _detail_text(order, timeline) + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else ""),
+        reply_markup=kb, parse_mode="HTML")
+
+
+async def _edit_order_detail(query, order: dict, timeline: list[dict],
+                             fresh: str, filter_key: str = "all", page: int = 0) -> None:
+    """Show order detail on the CURRENT message (callback / refresh
+    reopen). Text and photo messages cannot be converted in place —
+    only delete + resend converts between them (v1.1.2 H9 pattern):
+    text→photo deletes the list and sends the photo; photo→photo
+    edits the caption in place; photo→text (image lost) deletes the
+    photo and sends text; text→text edits in place."""
+    kb = _detail_keyboard(filter_key, page)
+    image = await _order_image(order)
+    msg = query.message
+    if image is not None:
+        if is_photo_message(msg):
+            await query.edit_message_caption(
+                caption=_detail_caption(order, timeline, fresh),
+                reply_markup=kb, parse_mode="HTML")
+            return
+        await delete_message_quietly(msg)
+        await msg.reply_photo(photo=image.read_bytes(),
+                              caption=_detail_caption(order, timeline, fresh),
+                              reply_markup=kb, parse_mode="HTML")
+        return
+    from html import escape as _escape
+    text = _detail_text(order, timeline) + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else "")
+    if is_photo_message(msg):
+        await delete_message_quietly(msg)
+        await msg.reply_text(text, reply_markup=kb, parse_mode="HTML")
+        return
+    await query.edit_message_text(text, reply_markup=kb, parse_mode="HTML")
+
+
+async def _edit_order_not_found(query, filter_key: str = "all", page: int = 0) -> None:
+    """'Order not found' on the current message — photo-aware
+    (v1.1.2 P1-4: error edits used to strip all buttons)."""
+    kb = InlineKeyboardMarkup([
+        [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
+        home_row(),
+    ])
+    if is_photo_message(query.message):
+        await delete_message_quietly(query.message)
+        await query.message.reply_text("سفارش پیدا نشد.", reply_markup=kb)
+        return
+    await query.edit_message_text("سفارش پیدا نشد.", reply_markup=kb)
+
+
 async def _maybe_refresh(context) -> None:
     from cache import request_refresh
     client = context.bot_data.get("digikala")
@@ -332,7 +435,9 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     remember_view(context, "order_detail", 0, order_id)
     timeline = await list_status_history(settings.database_path, order_id)
     fresh = await freshness_line(settings.database_path, "orders")
-    await update.message.reply_text(_detail_text(stored, timeline) + f"\n\n<i>{escape(fresh)}</i>", reply_markup=_detail_keyboard(), parse_mode="HTML")
+    # v1.2.2: photo + caption when a cached product image exists,
+    # else the text detail exactly as before.
+    await _reply_order_detail(update.message, stored, timeline, fresh)
 
 
 async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -364,13 +469,7 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         order_id = data.rsplit(":", 1)[1]
         stored = await get_order(settings.database_path, order_id)
         if not stored or not _is_digikala(stored):
-            # v1.1.2 (audit P1-4): error edits used to strip all buttons.
-            await query.edit_message_text(
-                "سفارش پیدا نشد.",
-                reply_markup=InlineKeyboardMarkup([
-                    [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
-                    home_row(),
-                ]))
+            await _edit_order_not_found(query)
             return
         filter_key, page = _view_filter_page(context)
         # arg carries "order_id|filter:page" so refresh-reopen can
@@ -378,5 +477,8 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         remember_view(context, "order_detail", 0, f"{order_id}|{filter_key}:{page}")
         timeline = await list_status_history(settings.database_path, order_id)
         fresh = await freshness_line(settings.database_path, "orders")
-        await query.edit_message_text(_detail_text(stored, timeline) + f"\n\n<i>{escape(fresh)}</i>", reply_markup=_detail_keyboard(filter_key, page), parse_mode="HTML")
+        # v1.2.2: photo + caption when a cached product image exists
+        # (text list → delete + photo; photo → caption edit in place),
+        # else the text detail exactly as before.
+        await _edit_order_detail(query, stored, timeline, fresh, filter_key, page)
         return

@@ -121,6 +121,10 @@ ORDERS_EXTRA_COLUMNS = [
     ("created_at", "TEXT"), ("shipping_type", "TEXT"),
     ("source", "TEXT NOT NULL DEFAULT 'digikala'"), ("customer_name", "TEXT"),
     ("notes", "TEXT"), ("updated_at", "TEXT NOT NULL DEFAULT (datetime('now'))"),
+    # v1.2.2 (order images): raw Digikala image URL from the order
+    # payload (`product_image_url` on /orders, `image_src` on
+    # /orders/history). Empty when the API did not provide one.
+    ("image_url", "TEXT"),
 ]
 
 
@@ -139,6 +143,13 @@ async def init_db(path: str) -> None:
         for name, ddl in ORDERS_EXTRA_COLUMNS:
             if name not in have:
                 await db.execute(f"ALTER TABLE orders ADD COLUMN {name} {ddl}")
+        # v1.2.2 (order images): variant fallback image from /variants
+        # (`image_src`) lives on products_cache; migrate old DBs that
+        # were created before this column existed.
+        async with db.execute("PRAGMA table_info(products_cache)") as cur:
+            _have_pc = {row[1] for row in await cur.fetchall()}
+        if "image_url" not in _have_pc:
+            await db.execute("ALTER TABLE products_cache ADD COLUMN image_url TEXT")
         # UNIQUE dedup key for notifications_log (v1.1.3): closes the
         # SELECT-then-INSERT race that could double-send a reminder.
         # Guarded: if an old DB somehow holds duplicates, log and carry
@@ -165,8 +176,8 @@ async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
         await db.execute(
             "INSERT INTO orders(order_id, order_item_id, product_variant_id, product_title,"
             " quantity, unit_price, amount, ship_deadline, created_at, status, shipping_type,"
-            " source, customer_name, notes, updated_at)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))"
+            " source, customer_name, notes, image_url, updated_at)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))"
             " ON CONFLICT(order_id) DO UPDATE SET"
             " order_item_id=COALESCE(excluded.order_item_id, orders.order_item_id),"
             " product_variant_id=COALESCE(excluded.product_variant_id, orders.product_variant_id),"
@@ -175,6 +186,7 @@ async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
             " amount=excluded.amount, ship_deadline=COALESCE(excluded.ship_deadline, orders.ship_deadline),"
             " created_at=COALESCE(excluded.created_at, orders.created_at),"
             " status=excluded.status, shipping_type=COALESCE(excluded.shipping_type, orders.shipping_type),"
+            " image_url=COALESCE(NULLIF(excluded.image_url, ''), orders.image_url),"
             " source=excluded.source, updated_at=datetime('now')",
             (oid, order.get("order_item_id"), order.get("product_variant_id"),
              order.get("product_title"), int(order.get("quantity") or 1),
@@ -183,7 +195,8 @@ async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
              order.get("ship_deadline") or order.get("commitment_date"),
              order.get("order_created_at") or order.get("created_at"),
              order.get("status"), order.get("shipping_type"),
-             order.get("source", "digikala"), order.get("customer_name"), order.get("notes")),
+             order.get("source", "digikala"), order.get("customer_name"), order.get("notes"),
+             order.get("image_url") or ""),
         )
         await db.commit()
         return (row is None, prev)
@@ -493,21 +506,39 @@ async def _prune_missing(db, table: str, id_col: str, fresh_ids: list[str]) -> N
         f"DELETE FROM {table} WHERE {id_col} NOT IN ({placeholders})", fresh_ids)
 
 
+async def get_variant_image_url(path: str, variant_id: str) -> str | None:
+    """Fallback product image URL for a variant (from /variants).
+
+    v1.2.2: used when an order row itself carries no image_url.
+    Returns None when the variant is unknown or has no image."""
+    if not variant_id:
+        return None
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT image_url FROM products_cache WHERE product_id=?",
+                (str(variant_id),)) as cur:
+            row = await cur.fetchone()
+            return row[0] if row and row[0] else None
+
+
 async def upsert_products_cache(path: str, products: list[dict]) -> int:
     async with aiosqlite.connect(path) as db:
         for p in products:
             await db.execute(
                 "INSERT INTO products_cache(product_id, title, price, stock, buybox_price,"
-                " sales_per_day, cost, commission_rate, updated_at) VALUES(?,?,?,?,?,?,?,?,?)"
+                " sales_per_day, cost, commission_rate, image_url, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)"
                 " ON CONFLICT(product_id) DO UPDATE SET title=excluded.title, price=excluded.price,"
                 " stock=excluded.stock, buybox_price=excluded.buybox_price,"
                 " sales_per_day=excluded.sales_per_day, cost=excluded.cost,"
-                " commission_rate=excluded.commission_rate, updated_at=excluded.updated_at",
+                " commission_rate=excluded.commission_rate,"
+                " image_url=COALESCE(NULLIF(excluded.image_url, ''), products_cache.image_url),"
+                " updated_at=excluded.updated_at",
                 (str(p.get("product_id") or p.get("id") or ""),
                  p.get("title") or "", int(p.get("price") or 0), int(p.get("stock") or 0),
                  int(p["buybox_price"]) if p.get("buybox_price") else None,
                  float(p.get("sales_per_day") or 0), int(p.get("cost") or 0),
-                 float(p.get("commission_rate") or 0.25), tehran_now_str()),
+                 float(p.get("commission_rate") or 0.25), p.get("image_url") or "",
+                 tehran_now_str()),
             )
         await _prune_missing(db, "products_cache", "product_id",
                              [str(p.get("product_id") or p.get("id") or "") for p in products])

@@ -7,6 +7,43 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.2.2 — 2026-12-08 (Order product images)
+
+- **User request 2026-12-08 23:31: show the product image on orders.**
+  Image source found by live raw-payload probe (2026-12-08): open
+  orders `GET /orders` carry `product_image_url`, history
+  `GET /orders/history` and variants `GET /variants` carry `image_src`
+  — all dkstatics-public.digikala.com URLs (115px thumb params).
+  The host IS reachable from this VM (dkstatics.com itself is not —
+  different host). Downloads request the same file at 800x800/q85
+  (verified: 200, 800x800 JPEG, ~42 KB).
+- **Order detail is now a photo + caption** (the order card as the
+  caption, same filter-preserving Back/Home buttons); the list stays
+  text-only. First (only stored) item's image — orders store one
+  variant per row, and a media group cannot carry a keyboard. Text↔
+  photo transitions delete + resend (in-place conversion is
+  impossible on either platform); photo→photo edits the caption in
+  place. Refresh-reopen and «🏠 منوی اصلی» / «➕ بیشتر» are
+  photo-aware. Caption capped at ~900 chars (Telegram limit 1024;
+  timeline trimmed oldest-first).
+- **Caching (mirrors charts):** downloads happen ONLY in the
+  background refresh round, one 800px file per distinct variant
+  under `data/order_images/{variant_id}.jpg` (JPEG validated,
+  .tmp + atomic replace, prune + 50 files / 20 MB cap). Handlers
+  serve local bytes (~1–2 ms); a cache miss falls back to the exact
+  text detail — never a live download on a tap, never a broken
+  image, never a guessed URL. No image exists for an order → text
+  detail exactly as v1.2.1.
+- **Speed:** handler-side photo detail measured in the smoke gate
+  (cache-hit, fake reply_photo) under the 500 ms KPI; the photo
+  upload itself is network-bound and reported separately, as with
+  chart pages. Preflight check 14 + smoke section cover URL
+  upsizing, DB round-trip, cache hit/miss, caption cap, and all
+  three transitions.
+- **Not changed:** filters (v1.2.0), charts (Jalali-English + SF
+  Pro), buttons, Shamsi dates, DB-first replies, voice ON HOLD,
+  login-code on-demand only, no removed feature re-added.
+
 ## v1.2.1 — 2026-12-08 (Reliability patch: the bot now recovers itself)
 
 - **User decision 2026-12-08 10:49: solve the bot keeps stopping.** Root

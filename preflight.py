@@ -581,6 +581,117 @@ async def main() -> int:
     except Exception as exc:
         check("reliability v1.2.1", False, str(exc)[:200])
 
+    # 14. ORDER IMAGES (v1.2.2): product photo on order detail.
+    # The live DB rows only gain image_url once the NEW refresh runs,
+    # so this check gates the PIPELINE (URL upsizing, DB round-trip,
+    # cache resolver, caption cap, photo/text transitions), not
+    # pre-existing cached files — a missing cache must degrade to
+    # text detail, never block startup.
+    try:
+        import tempfile as _tf
+        from db import get_order as _go14, init_db as _init14, upsert_order as _up14
+        from order_images import (
+            cached_image_path as _cip14, display_image_url as _diu14,
+            resolve_order_image_path as _roip14)
+        from handlers import orders as _ord14
+        # (a) URL upsizing: 115px thumb params → 800x800/q85; other
+        # URLs untouched; empty stays empty (never reconstructed).
+        _thumb = ("https://dkstatics-public.digikala.com/digikala-products/abc.jpg"
+                  "?x-oss-process=image/resize,m_lfit,h_115,w_115/quality,q_60")
+        assert _diu14(_thumb) == ("https://dkstatics-public.digikala.com/digikala-products/abc.jpg"
+                                  "?x-oss-process=image/resize,m_lfit,h_800,w_800/quality,q_85"), _diu14(_thumb)
+        assert _diu14("https://example.com/x.jpg") == "https://example.com/x.jpg"
+        assert _diu14("") == "" and _diu14(None) == ""
+        # (b) DB round-trip: image_url survives upsert/get.
+        with _tf.TemporaryDirectory() as _td14:
+            _db14 = os.path.join(_td14, "img.db")
+            await _init14(_db14)
+            await _up14(_db14, {"order_id": "393606467", "product_variant_id": "80529320",
+                                "product_title": "دستبند چرمی مدل حدید", "quantity": 1,
+                                "unit_price": 1000, "amount": 1000, "status": "awaiting_shipment",
+                                "source": "digikala",
+                                "image_url": "https://dkstatics-public.digikala.com/x.jpg"})
+            _o14 = await _go14(_db14, "393606467")
+            assert _o14 and _o14.get("image_url", "").endswith("/x.jpg"), "image_url lost in upsert"
+            # (c) Cache resolver: valid JPEG found, missing/invalid → None.
+            _dd14 = os.path.join(_td14, "data")
+            _jpg = b"\xff\xd8\xff" + b"\x00" * 2000
+            _p14 = _cip14(_dd14, "80529320")
+            assert _p14 is None, "resolver must miss before download"
+            from order_images import image_path_for as _ipf14
+            _f14 = _ipf14(_dd14, "80529320")
+            _f14.parent.mkdir(parents=True, exist_ok=True)
+            _f14.write_bytes(_jpg)
+            assert _cip14(_dd14, "80529320") == _f14, "resolver missed a valid cached JPEG"
+            assert await _roip14(_db14, _dd14, _o14) == _f14, "order resolver missed the cached file"
+            _f14.unlink()
+            assert await _roip14(_db14, _dd14, _o14) is None, "resolver must miss after delete"
+            # (d) Caption cap: a 30-entry timeline must fit ≤1024 chars.
+            _tl14 = [{"old_status": "pending", "new_status": "processed",
+                      "changed_at": "2026-12-05T07:11:24+03:30"}] * 30
+            _cap14 = _ord14._detail_caption(_o14, _tl14, "آخرین به‌روزرسانی: ۱۷ آذر ۱۴۰۵")
+            assert len(_cap14) <= 1024, f"caption over budget: {len(_cap14)}"
+            assert "393606467" in _cap14 and "دستبند" in _cap14, "caption lost the order"
+            # (e) Photo/text transitions with fakes (photo send on a
+            # cache hit, caption edit when already a photo, text
+            # fallback on a miss) — no network, no live DB writes.
+            from config import settings as _s14
+            _orig_dd = _s14.data_dir
+            _s14.data_dir = lambda: Path(_dd14)
+            try:
+                _f14.write_bytes(_jpg)
+
+                class _FakeMsg14:
+                    def __init__(self, photo=None):
+                        self.photo = photo
+                        self.photos = []
+                        self.texts = []
+                        self.edits = []
+                        self.deleted = False
+                    async def reply_photo(self, photo, caption=None, **kw):
+                        self.photos.append(caption or "")
+                    async def reply_text(self, text, **kw):
+                        self.texts.append(text)
+                    async def delete(self):
+                        self.deleted = True
+
+                class _FakeQuery14:
+                    def __init__(self, msg):
+                        self.message = msg
+                        self.caption_edits = []
+                        self.edits = []
+                    async def answer(self, *a, **k):
+                        pass
+                    async def edit_message_caption(self, caption=None, **kw):
+                        self.caption_edits.append(caption or "")
+                    async def edit_message_text(self, text, **kw):
+                        self.edits.append(text)
+
+                _m14 = _FakeMsg14(photo=None)
+                _q14 = _FakeQuery14(_m14)
+                await _ord14._edit_order_detail(_q14, _o14, [], "آخرین به‌روزرسانی", "all", 0)
+                assert _m14.deleted and len(_m14.photos) == 1 and "393606467" in _m14.photos[0], \
+                    "text→photo transition failed"
+                _m14b = _FakeMsg14(photo=[object()])
+                _q14b = _FakeQuery14(_m14b)
+                await _ord14._edit_order_detail(_q14b, _o14, [], "آخرین به‌روزرسانی", "all", 0)
+                assert len(_q14b.caption_edits) == 1 and "393606467" in _q14b.caption_edits[0], \
+                    "photo→photo caption edit failed"
+                _f14.unlink()
+                _m14c = _FakeMsg14(photo=None)
+                _q14c = _FakeQuery14(_m14c)
+                await _ord14._edit_order_detail(_q14c, _o14, [], "آخرین به‌روزرسانی", "all", 0)
+                assert len(_q14c.edits) == 1 and "393606467" in _q14c.edits[0], \
+                    "cache-miss text fallback failed"
+            finally:
+                _s14.data_dir = _orig_dd
+        check("order images v1.2.2", True,
+              "dkstatics URL upsized 115→800px; image_url survives upsert; cache resolver "
+              "hit/miss; caption ≤1024 with long timeline; text→photo, photo→photo, "
+              "miss→text transitions all work")
+    except Exception as exc:
+        check("order images v1.2.2", False, str(exc)[:200])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

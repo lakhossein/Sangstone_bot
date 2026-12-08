@@ -162,18 +162,30 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     query = update.callback_query
     answer_query(query)
     data = query.data or ""
+    # v1.2.2 (order images): Home / «بیشتر» buttons also sit under a
+    # photo detail message, and edit_message_text fails on a photo.
+    # Delete the photo and send the menu as a new text message.
+    from handlers.format import delete_message_quietly, is_photo_message
+
+    async def _say_text(text: str, markup) -> None:
+        if is_photo_message(query.message):
+            await delete_message_quietly(query.message)
+            await query.message.reply_text(text, reply_markup=markup, parse_mode="HTML")
+        else:
+            await query.edit_message_text(text, reply_markup=markup, parse_mode="HTML")
+
     if data == "more:home":
         # v1.1.2 (audit P0-1): edit in place with an INLINE keyboard —
         # the old code passed main_menu_keyboard() (ReplyKeyboardMarkup)
         # to edit_message_text and Telegram rejected the edit.
-        await query.edit_message_text(
+        await _say_text(
             "منوی اصلی سنگستوون — یک گزینه را انتخاب کن.",
-            reply_markup=home_inline_keyboard(),
+            home_inline_keyboard(),
         )
         return
     if data.startswith("more:page:"):
         page = int(data.rsplit(":", 1)[1])
-        await query.edit_message_text(f"➕ بیشتر — صفحه {page} از ۳", reply_markup=more_menu_keyboard(page))
+        await _say_text(f"➕ بیشتر — صفحه {page} از ۳", more_menu_keyboard(page))
         return
     # Section shortcuts — open the section itself, not just a description.
     from handlers import analytics, buyer_questions, goal, logincode, orders, reorder, settlement, suggest
@@ -195,6 +207,13 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         # scheduler alerts carry content and must not be deleted.
         # (Capture the text BEFORE editing it to «در حال باز کردن…».)
         was_more_menu = (query.message.text or "").startswith("➕ بیشتر")
+        if is_photo_message(query.message):
+            # v1.2.2: a photo message cannot be edited to
+            # «در حال باز کردن…» — delete it and open the section
+            # directly (no stub message left behind).
+            await delete_message_quietly(query.message)
+            await _run_simple_command(sections[data], update, context)
+            return
         await query.edit_message_text("در حال باز کردن…")
         try:
             await _run_simple_command(sections[data], update, context)
@@ -206,26 +225,26 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
                 pass
         return
     if data == "more:feature":
-        await query.edit_message_text(
+        await _say_text(
             "📝 <b>درخواست فیچر</b>\n\nدرخواستی که داری را با دستور /feature بفرست؛ در ربات ثبت می‌شود.",
-            reply_markup=InlineKeyboardMarkup([[
+            InlineKeyboardMarkup([[
                 InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]]),
-            parse_mode="HTML")
+        )
         return
     if data == "more:weekly":
-        await query.edit_message_text(
+        await _say_text(
             "📅 <b>گزارش هفتگی</b>\nهر شنبه ساعت ۹ صبح (به وقت تهران) به‌صورت خودکار ارسال می‌شود.",
-            reply_markup=InlineKeyboardMarkup([[
+            InlineKeyboardMarkup([[
                 InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]]),
-            parse_mode="HTML")
+        )
         return
     if data == "more:help":
         # Same GUIDE_TEXT as /start — the two never drift.
-        await query.edit_message_text(
+        await _say_text(
             GUIDE_TEXT,
-            reply_markup=InlineKeyboardMarkup([[
+            InlineKeyboardMarkup([[
                 InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]]),
-            parse_mode="HTML")
+        )
         return
     await query.edit_message_text("منوی اصلی", reply_markup=more_menu_keyboard(1))
 
