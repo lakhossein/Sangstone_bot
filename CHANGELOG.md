@@ -7,6 +7,34 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.2.8 — 2026-12-09 (Owner's own login-code tap registers a request)
+
+- **Bug fixed:** the owner's own tap on «🔐 کد ورود دیجی‌کالا» never
+  registered a pending request (v1.2.3 rule), so when the owner
+  tapped it to get a code for his own Digikala login, no DB row was
+  created, the hook saw nothing, and no code ever arrived (reported
+  by the user 2026-12-09 00:55). An owner tap now registers the
+  owner as the requester — but only when no LIVE pending request
+  from a non-owner exists, so an owner checking Gmail can never wipe
+  someone else's pending request; with one live, the owner tap
+  registers nothing and the owner just sees the manual-send UI.
+- **Implementation:** `handlers/logincode.py` (`logincode_command`
+  only) — the live-other check (`get_pending_login_code_request` +
+  expiry + `is_owner`) runs before the same
+  `add_login_code_request` path (metadata only, 10-minute expiry);
+  no owner notification is sent for a self-request (the owner is the
+  requester). The in-chat reply tells the owner plainly the code is
+  on its way. Fallback recipients, the manual send flow, claim /
+  resolve, and the 10-minute expiry are unchanged; email only, no
+  SMS path. Module doc comment updated (forwarding + automatic-send
+  sections, incl. the 2026-12-09 00:50 arrangement that the main
+  agent does the Gmail read on every request).
+- **Tests:** smoke test (v1.2.3 section) gains (h) owner tap
+  registers the owner + reply promises the code + no self
+  notification, and (i) owner tap with a live non-owner request
+  registers nothing and leaves the other request untouched; the
+  stale "(a) owner tap never registers" comment is corrected.
+
 ## v1.2.7 — 2026-12-09 (Login-code arrival alert to all bot users)
 
 - **User decision 2026-12-09 00:05 («هشدار رو به همه ارسال کن»):

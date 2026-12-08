@@ -1,11 +1,16 @@
-# Login-code automatic send — hook worker instruction (v1.2.6)
+# Login-code automatic send — hook worker instruction
 #
-# This is the instruction given to the worker agent woken by the
-# `sangstone-logincode-auto` hook. The hook polls ONLY the bot's local
-# DB for a pending login-code request; this worker does the browser
-# read and the send. Keep a copy here so the instruction is reviewable
-# and snapshotted with the release; the registered hook prompt mirrors
-# this file.
+# CHANGED 2026-12-09 00:50 Tehran (user's instruction: the main agent
+# takes this part over, always). The old design (worker reads Gmail
+# in its own browser) FAILED 3 times (requests 2, 3, 4): a background
+# worker has no Gmail session and cannot use the saved login or pass
+# Google's phone approval, so it could never read the code. The live
+# test on 2026-12-09 00:46 succeeded only when the MAIN AGENT did the
+# steps by hand (Gmail browser task + send_bot_message.py + panel
+# entry). New design: the hook worker ONLY hands the request to the
+# main agent; the main agent reads the code and delivers it, every
+# time. The old worker steps below are kept for reference only and
+# must NOT be executed by the hook worker anymore.
 #
 # SECURITY — read first, no exceptions:
 # - The login code digits live ONLY in your working memory and in the

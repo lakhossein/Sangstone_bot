@@ -1062,3 +1062,62 @@ history built from order history + open orders.
   (رسید/نرسید، زمان درخواست تا تحویل، موفقیت ورود) باید گزارش شود.
   تا وقتی این تست نگذرد، جریان خودکار را نباید کارکرده دانست. کد در
   هیچ مرحله‌ای از تست در دیسک/دیتابیس/لاگ/گزارش نوشته نمی‌شود.
+
+## v1.2.7 — 2026-12-08 20:41 UTC / 2026-12-09 00:11 Tehran (Login-code arrival alert to all)
+
+- **User decision 2026-12-09 00:05 («هشدار رو به همه ارسال کن»):** the
+  "code arrived" alert now goes to all bot users — owner Telegram
+  2031059511, owner Bale 2128791021, Heydar Bale 1549620209.
+- **Bug fixed (two layers):** (1) recipients — `check_and_alert`
+  picked the first user per platform from the users table; by
+  numeric-id order the first Bale row was Heydar, so the owner Bale
+  chat got nothing; (2) wiring — the whole `check_and_alert` path was
+  dead code (nothing called it; the /logincode handler replied only
+  in the triggering chat), so nobody reliably got a broadcast alert.
+- **Implementation (in `work/logincode-alert-all/`, rebased on live
+  v1.2.6):** new `login_code_watcher.send_arrival_alert` broadcasts
+  sender + Shamsi time only (never code digits) to the SAME hardcoded
+  `FALLBACK_RECIPIENTS` as the v1.2.3/v1.2.5 code-forwarding fallback
+  (lazy import — handlers.logincode imports the watcher at top level,
+  so a top-level import would be circular); the users table is never
+  read. The handler calls it best-effort after its in-chat reply;
+  `check_and_alert` uses it too. The watcher also applies the
+  `_safe_sender` fix (bare escaped email, no raw «Name <addr>» —
+  v1.1.1 audit H4+M15). Stale docstrings claiming the handler calls
+  `login_code_watch` were corrected (scheduler.py + watcher). The
+  seen-marking-on-failure wart is deliberately unchanged (a failed
+  alert is lost, not retried — pre-existing behaviour, flagged not
+  silently changed).
+- **Deploy gotcha hit and fixed:** the first standalone preflight run
+  in the copy failed 6 checks ("no such table") — an early smoke run
+  had created a real `data/` dir in the copy, so `ln -sfn ../../data
+  data` put the symlink inside it and preflight opened a fresh empty
+  DB (same as v1.2.5). Removed the stray dir, re-created the symlink
+  properly, preflight 18/18. Same lesson: never let a test run create
+  `data/` inside a work copy before linking.
+- **Deploy and verification (2026-12-08 20:41 UTC / 00:11 Tehran):**
+  deployed with `./deploy.sh 1.2.7 --from work/logincode-alert-all`
+  (dry-run OK first); gates in copy passed (smoke OK, handlers=25 +
+  preflight 18/18, check 15 extended with sub-test (k) "arrival
+  alert"); snapshot `releases/v1.2.7/` created (no secrets/, live DB);
+  `rollback.sh 1.2.7 --dry-run` OK. Service `active (running)`, Main
+  PID 22492, started 20:41:38 UTC, `live_digikala=True`, Telegram
+  8449990464 + Bale 2124372822 polling, preflight 18/18 in the
+  journal, 5 scheduler jobs, 0 errors in the new process journal
+  (ERROR/Traceback lines in the window belong to old PID 19419
+  shutting down). Live data (cache_meta, fresh 00:11 Tehran): orders
+  15 (2 open), history 14, products 26, seller products 1,350,
+  questions 4, packages 5, settlements 1, promotions 25, sales
+  history 30 days, order images 7. Hook `sangstone-logincode-auto`
+  still enabled; no pending/delivering login-code requests at deploy
+  time (the v1.2.6 live-test request id 2 had already resolved to
+  status 'failed' — the parent's live test, untouched by this patch).
+- **Announcement (new style rule, user instruction 2026-12-09 00:09):**
+  release notes in the bot are short product announcements — one or
+  two lines of what is new, Shamsi dated — never a work report, never
+  a reply to the user's message; no preflight counts, no PIDs, no
+  report tone. The v1.2.7 note was sent in that style to both admin
+  chats (Telegram 2031059511, Bale 2128791021 — verified from the
+  users table first); result `{'telegram': True, 'bale': True}`. Not
+  sent to Heydar. Rule recorded in README ("نسخه‌بندی و بازگشت") and
+  CHANGELOG v1.2.7 so future patches keep it.

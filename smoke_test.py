@@ -984,7 +984,9 @@ async def main() -> None:
                 return ctx6, m6c
 
             # (a) Non-owner tap registers the pending request and
-            # notifies the owner; owner tap never registers.
+            # notifies the owner. (Owner taps are covered in (h)/(i)
+            # below — v1.2.8: an owner tap registers the owner, unless
+            # a live non-owner request exists.)
             _fn6a = _FakeNotifier6()
             _m6a = FakeMsg()
             _m6a.chat = SimpleNamespace(id=111)
@@ -1059,6 +1061,41 @@ async def main() -> None:
                                      effective_chat=SimpleNamespace(id=999))
             _st6e = await _lc6.send_code_start(_upd6e, _ctx6(_FakeNotifier6()))
             assert _st6e == _CH6.END and any("فقط برای مدیر" in t for t in _m6e.edits), _m6e.edits
+            # (h) Owner tap (v1.2.8): with no live request, the owner
+            # tap registers the OWNER as the requester, the reply says
+            # the code is on its way, and no owner notification is
+            # sent (the owner is the requester). (Only the expired
+            # row from (e) is pending here, so no live request blocks
+            # the registration.)
+            _fn6h = _FakeNotifier6()
+            _m6h = FakeMsg()
+            _m6h.chat = SimpleNamespace(id=_OWNER_TG)
+            _upd6h = SimpleNamespace(message=_m6h, effective_user=SimpleNamespace(id=_OWNER_TG),
+                                      effective_chat=SimpleNamespace(id=_OWNER_TG))
+            _ctx6h = SimpleNamespace(bot_data={"notifier": _fn6h}, user_data={},
+                                      application=SimpleNamespace(bot_data={"platform": "telegram"}))
+            await logincode_h.logincode_command(_upd6h, _ctx6h)
+            _pend6h = await _pend_req6(_db6)
+            assert _pend6h and _pend6h["requester_chat_id"] == _OWNER_TG \
+                and _pend6h["requester_platform"] == "telegram", _pend6h
+            assert any("درخواستت ثبت شد" in t for t in _m6h.texts), _m6h.texts
+            assert not _fn6h.tg and not _fn6h.bale, "owner tap notified the owner about themself"
+            # (i) Owner tap with a LIVE non-owner request: registers
+            # nothing — the other request survives untouched (same id
+            # and requester), and the reply promises no auto-send.
+            _rid6i = await _add_req6(_db6, "telegram", 333, 333, "دیگری", ttl_seconds=600)
+            _fn6i = _FakeNotifier6()
+            _m6i = FakeMsg()
+            _m6i.chat = SimpleNamespace(id=_OWNER_TG)
+            _upd6i = SimpleNamespace(message=_m6i, effective_user=SimpleNamespace(id=_OWNER_TG),
+                                      effective_chat=SimpleNamespace(id=_OWNER_TG))
+            _ctx6i = SimpleNamespace(bot_data={"notifier": _fn6i}, user_data={},
+                                      application=SimpleNamespace(bot_data={"platform": "telegram"}))
+            await logincode_h.logincode_command(_upd6i, _ctx6i)
+            _pend6i = await _pend_req6(_db6)
+            assert _pend6i and _pend6i["id"] == _rid6i \
+                and _pend6i["requester_chat_id"] == 333, _pend6i
+            assert not any("درخواستت ثبت شد" in t for t in _m6i.texts), _m6i.texts
             # (g) Heydar on Bale (v1.2.5): his /logincode tap registers
             # him as the requester and notifies the owners — but his
             # card has NO «📤 ارسال کد» button (owner-only row). He is

@@ -27,10 +27,14 @@ tell who requested a code from the email — the email carries only
 metadata (id, date, subject, sender), no requester identity. The
 requester is therefore the bot user who tapped the login-code request
 IN THE BOT (the update carries their chat id):
-- A tap by a non-owner registers a pending request (metadata only,
-  db.login_code_requests — NO code column) and notifies the owner
-  chats with who requested and when. Owner taps never register (an
-  owner checking Gmail must not wipe someone else's pending request).
+- A tap registers a pending request (metadata only,
+  db.login_code_requests — NO code column). A tap by a non-owner also
+  notifies the owner chats with who requested and when. An owner tap
+  registers the OWNER as the requester (v1.2.8) — but only when no
+  LIVE pending request from a non-owner exists: an owner checking
+  Gmail must never wipe someone else's pending request, so with one
+  live the owner tap registers nothing and the owner just sees the
+  manual-send UI.
 - The owner taps «📤 ارسال کد» on the result card, confirms the
   destination, types the code, and the bot delivers it ONCE to the
   recorded requester's chat. If the requester is the owner themself,
@@ -60,21 +64,26 @@ IN THE BOT (the update carries their chat id):
   never re-sends a stored copy); unknown outcomes are never retried
   with the same code.
 
-Automatic send (v1.2.6, user request 2026-12-08 23:56): the owner no
-longer has to type the code. When a non-owner taps the request, the
-bot still registers the pending request — and a hook
+Automatic send (v1.2.6, user request 2026-12-08 23:56; v1.2.8
+extends it to owner taps): the owner no longer has to type the code.
+When anyone taps the request — a non-owner, or the owner themself
+(v1.2.8, only when no live non-owner request exists) — the bot
+registers the pending request, and a hook
 (hooks/sangstone-logincode-watch.sh, poll 30 s, local DB only, never
-Gmail) wakes a worker agent, which claims the request, reads the code
-from the Gmail WEB UI in the live browser (mail.google.com — the
-Gmail API connector redacts the digits, so only the browser can see
-them), and sends it to the requester with tools/send_bot_message.py.
-The code lives only in that worker's memory and in the single --text
-argument of the send call; it is never written to disk/DB/logs/
-snapshots. On any failure the worker notifies the requester + owner
-plainly and the v1.2.3 manual flow above remains the fallback (the
-owner types the code). The trigger is the in-bot tap only — still NO
-automatic Gmail polling: the hook polls the LOCAL DB, never Gmail.
-The button is one tap away now (main keyboard row 2, v1.2.6).
+Gmail) wakes the main agent, who reads the code from the Gmail WEB
+UI in the live browser (mail.google.com — the Gmail API connector
+redacts the digits, so only the browser can see them) and sends it
+to the requester with tools/send_bot_message.py. (Before 2026-12-09
+00:50 a hook worker did the read itself; it failed three times — a
+background worker has no Gmail session and cannot use the saved
+login or pass Google's phone approval — so the main agent now does
+this part on every request.) The code lives only in the main agent's
+memory and in the single --text argument of the send call; it is
+never written to disk/DB/logs/snapshots. On any failure the v1.2.3
+manual flow above remains the fallback (the owner types the code).
+The trigger is the in-bot tap only — still NO automatic Gmail
+polling: the hook polls the LOCAL DB, never Gmail. The button is one
+tap away now (main keyboard row 2, v1.2.6).
 
 Design B, v1.1.1 (audit H4 + M15): the reply EDITs the
 «در حال بررسی…» message in place (one message, not two), and the
@@ -301,27 +310,46 @@ async def logincode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     chat_id = chat.id if chat is not None else None
     platform = _platform_of(context, chat_id)
     owner = bool(user) and is_owner(platform, chat_id, user.id)
-    # v1.2.3: a tap by a NON-owner registers a pending request (the
-    # tapper IS the requester — the update carries their chat id) and
-    # notifies the owner. Owner taps never register: an owner checking
-    # Gmail must not wipe someone else's pending request. Registration
-    # must never break the Gmail check, so failures are swallowed.
-    if user is not None and chat_id is not None and not owner:
+    # v1.2.3: a tap registers a pending request (the tapper IS the
+    # requester — the update carries their chat id). A tap by a
+    # NON-owner also notifies the owner. v1.2.8: an owner tap registers
+    # the OWNER as the requester — but only when no LIVE pending
+    # request from a non-owner exists (an owner checking Gmail must
+    # never wipe someone else's pending request; add_login_code_request
+    # supersedes all pending rows, so the live-other check comes
+    # first). Registration must never break the Gmail check, so
+    # failures are swallowed.
+    owner_registered = False
+    if user is not None and chat_id is not None:
         try:
-            await add_login_code_request(
-                settings.database_path, platform, chat_id, user.id,
-                _display_name(user))
-            notifier = (getattr(context, "bot_data", None) or {}).get("notifier")
-            if notifier is not None:
-                await notifier.notify_all(
-                    OWNER_CHATS["telegram"], OWNER_CHATS["bale"],
-                    "🔐 درخواست کد ورود دیجی‌کالا\n"
-                    f"{escape(_display_name(user) or '—')} "
-                    f"({PLATFORM_FA.get(platform, platform)}) در "
-                    f"{fmt_jalali_dt(datetime.now(ZoneInfo('Asia/Tehran')).isoformat())} "
-                    "درخواست کد کرد.\n"
-                    "کد به‌صورت خودکار خوانده و برایش فرستاده می‌شود؛ "
-                    "اگر ارسال خودکار انجام نشد، برای ارسال دستی /logincode را بزن و «📤 ارسال کد» را انتخاب کن.")
+            if not owner:
+                await add_login_code_request(
+                    settings.database_path, platform, chat_id, user.id,
+                    _display_name(user))
+                notifier = (getattr(context, "bot_data", None) or {}).get("notifier")
+                if notifier is not None:
+                    await notifier.notify_all(
+                        OWNER_CHATS["telegram"], OWNER_CHATS["bale"],
+                        "🔐 درخواست کد ورود دیجی‌کالا\n"
+                        f"{escape(_display_name(user) or '—')} "
+                        f"({PLATFORM_FA.get(platform, platform)}) در "
+                        f"{fmt_jalali_dt(datetime.now(ZoneInfo('Asia/Tehran')).isoformat())} "
+                        "درخواست کد کرد.\n"
+                        "کد به‌صورت خودکار خوانده و برایش فرستاده می‌شود؛ "
+                        "اگر ارسال خودکار انجام نشد، برای ارسال دستی /logincode را بزن و «📤 ارسال کد» را انتخاب کن.")
+            else:
+                pending = await get_pending_login_code_request(settings.database_path)
+                live_other = (
+                    pending is not None
+                    and pending["expires_at"] > int(time.time())
+                    and not is_owner(pending["requester_platform"],
+                                     pending["requester_chat_id"],
+                                     pending["requester_user_id"]))
+                if not live_other:
+                    await add_login_code_request(
+                        settings.database_path, platform, chat_id, user.id,
+                        _display_name(user))
+                    owner_registered = True
         except Exception:
             pass
     sent = await update.message.reply_text("🔐 در حال بررسی جیمیل…")
@@ -347,6 +375,11 @@ async def logincode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         if not owner:
             text += ("\n\nدرخواستت ثبت شد؛ کد به‌صورت خودکار خوانده و برایت "
                      "فرستاده می‌شود. اگر ارسال خودکار انجام نشد، مدیر خبر می‌شود و کد را برایت می‌فرستد.")
+        elif owner_registered:
+            # v1.2.8: the owner's own request is registered — the code
+            # is on its way to this chat.
+            text += ("\n\nدرخواستت ثبت شد؛ کد به‌صورت خودکار خوانده و همین‌جا "
+                     "برایت فرستاده می‌شود.")
         await _deliver(update, sent, text, kb)
         return
     e = new[0]
@@ -360,6 +393,9 @@ async def logincode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     if not owner:
         text += ("\n\nدرخواستت ثبت شد؛ کد به‌صورت خودکار خوانده و برایت "
                  "فرستاده می‌شود. اگر ارسال خودکار انجام نشد، مدیر خبر می‌شود و کد را برایت می‌فرستد.")
+    elif owner_registered:
+        text += ("\n\nدرخواستت ثبت شد؛ کد به‌صورت خودکار خوانده و همین‌جا "
+                 "برایت فرستاده می‌شود.")
     await _deliver(update, sent, text, kb)
     # v1.2.7: broadcast the arrival alert to ALL recipients (owner
     # chats + Heydar on Bale) — the in-chat card above reaches only
