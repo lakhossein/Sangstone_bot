@@ -10,11 +10,31 @@
 Description=Sangstone bot (@sangstonebot) - Telegram + Bale, live Digikala
 After=network-online.target
 Wants=network-online.target
+# v1.2.1: StartLimit* MUST live in [Unit] — systemd silently ignores
+# them in [Service] (journal: "Unknown key name 'StartLimitIntervalSec'
+# in section 'Service', ignoring"), so the intended 5-in-300s limit was
+# never in effect and a preflight-failure loop ran forever. With the
+# limit correctly placed, 5 failed starts in 300s put the unit in
+# `failed` (start-limit-hit) until `systemctl reset-failed` — the
+# 5-minute watchdog cron runs reset-failed before every start, so a
+# genuinely broken tree is reported instead of looped over.
+StartLimitIntervalSec=300
+StartLimitBurst=5
 
 [Service]
 Type=simple
 User=root
 WorkingDirectory=/home/hatch/workspace/sangstonebot
+# v1.2.1: bounded resources + longer start window. The bot uses ~135 MB
+# RSS; 512M leaves headroom and gives the OOM-killer a bounded target
+# instead of letting it pick the bot under host memory pressure (host
+# had only ~1 GB free on 2026-12-08). Preflight is ~11s today but its
+# getMe calls alone can add 40s on a slow-proxy day, so 90s (default)
+# risks false start failures — 180s is the safe bound.
+TimeoutStartSec=180
+MemoryMax=512M
+CPUQuota=50%
+OOMScoreAdjust=-200
 # Pre-start validation (v1.1.0): preflight.py checks imports, formatting
 # on BOTH platforms, Digikala tokens, Telegram+Bale getMe, DB, app
 # handler registration and scheduler jobs. Any failure exits non-zero
@@ -23,8 +43,6 @@ ExecStartPre=/home/hatch/workspace/sangstonebot/.venv/bin/python /home/hatch/wor
 ExecStart=/home/hatch/workspace/sangstonebot/.venv/bin/python bot.py
 Restart=on-failure
 RestartSec=10
-StartLimitIntervalSec=300
-StartLimitBurst=5
 KillMode=control-group
 TimeoutStopSec=30
 Environment=USE_VAULT_TOKENS=1

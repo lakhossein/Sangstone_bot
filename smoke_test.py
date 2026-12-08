@@ -886,6 +886,64 @@ async def main() -> None:
         assert await answer_for_text("سلام", _db4) is None
         print("SMOKE OK (voice queue): item queued, answer_text runs")
 
+    # Reliability (v1.2.1): unit hardening, token-refresh preservation,
+    # deploy guard + fixed rollback.
+    import configparser as _cp2
+    from pathlib import Path as _PathR
+    _root = _PathR(__file__).resolve().parent
+    _unit = _cp2.ConfigParser(strict=False)  # unit repeats Environment= lines
+    _unit.read(_root / "sangstonebot.service")
+    assert _unit.has_option("Unit", "StartLimitIntervalSec"), "StartLimit not in [Unit]"
+    assert _unit.has_option("Unit", "StartLimitBurst"), "StartLimitBurst not in [Unit]"
+    assert not _unit.has_option("Service", "StartLimitIntervalSec"), "StartLimit still in [Service]"
+    assert _unit.get("Service", "MemoryMax") == "512M", "MemoryMax not 512M"
+    assert _unit.get("Service", "TimeoutStartSec") == "180", "TimeoutStartSec not 180"
+    _bot_src = (_root / "bot.py").read_text()
+    assert "poll_health.json" in _bot_src and "Watchdog poll age" in _bot_src, "poll-health missing"
+    _deploy = _root / "deploy.sh"
+    assert _deploy.exists() and os.access(_deploy, os.X_OK), "deploy.sh missing/not executable"
+    _rb_src = (_root / "rollback.sh").read_text()
+    assert "reset-failed" in _rb_src and "seq 1 24" in _rb_src, "rollback.sh not fixed (no reset-failed / poll loop)"
+    # Token refresh must never lose the refresh token: a response that
+    # omits refresh_token keeps the old one; one that rotates it saves
+    # the new one. (Values here are fake test tokens, never real ones.)
+    with tempfile.TemporaryDirectory() as _tmp5:
+        _tf = os.path.join(_tmp5, "tokens.json")
+        _json.dump({"status": "ok", "data": {"access_token": "OLD-ACCESS",
+                                              "refresh_token": "OLD-REFRESH",
+                                              "access_token_expires_at": "2026-12-08T12:00:00+03:30"}},
+                   open(_tf, "w"))
+
+        class _FakeResp:
+            def __init__(self, payload):
+                self._payload = payload
+            def raise_for_status(self):
+                pass
+            def json(self):
+                return self._payload
+
+        class _FakeHttp:
+            def __init__(self, payload):
+                self._payload = payload
+            async def post(self, *a, **k):
+                return _FakeResp(self._payload)
+
+        _dc = DigikalaClient(mock_mode=True, tokens_file=_tf)
+        _dc._get_client = lambda: _FakeHttp({"data": {"access_token": "NEW-ACCESS",
+                                                      "access_token_expires_at": "2026-12-08T13:00:00+03:30"}})
+        await _dc._refresh()
+        _saved = _json.load(open(_tf))["data"]
+        assert _saved["access_token"] == "NEW-ACCESS", _saved
+        assert _saved["refresh_token"] == "OLD-REFRESH", "refresh token lost on rotation"
+        _dc2 = DigikalaClient(mock_mode=True, tokens_file=_tf)
+        _dc2._get_client = lambda: _FakeHttp({"data": {"access_token": "NEW2-ACCESS",
+                                                       "refresh_token": "NEW-REFRESH",
+                                                       "access_token_expires_at": "2026-12-08T14:00:00+03:30"}})
+        await _dc2._refresh()
+        _saved2 = _json.load(open(_tf))["data"]
+        assert _saved2["refresh_token"] == "NEW-REFRESH", "rotated refresh token not saved"
+    print("SMOKE OK (reliability): unit StartLimit in [Unit] + MemoryMax 512M, poll-health present, deploy.sh + fixed rollback.sh, token refresh preserves refresh_token")
+
     assert main_menu_keyboard().keyboard  # reply keyboard (v1.1.0 UI)
     for page in (1, 2, 3):
         assert more_menu_keyboard(page).inline_keyboard

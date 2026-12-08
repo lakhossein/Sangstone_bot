@@ -535,6 +535,52 @@ async def main() -> int:
     except Exception as exc:
         check("orders filter v1.2.0", False, str(exc)[:200])
 
+    # 13. RELIABILITY (v1.2.1): the bot must survive VM replacement and
+    # a bad deploy must be impossible, not just detectable. Checks: the
+    # systemd unit exists in /etc and matches the canonical copy in
+    # persistent home (a VM replacement wipes /etc — 5 outages in
+    # 2 days, 4 on 2026-12-08 alone); StartLimit* lives in [Unit]
+    # (systemd silently ignores it in [Service] — journal-proven);
+    # resource bounds are set; the poll-health observability from
+    # bot.py is present; deploy.sh exists and is executable; the
+    # 5-minute self-healing watchdog cron is registered (its
+    # definition file lives under the goal's crons/ dir).
+    try:
+        import configparser as _cp
+        import glob as _glob
+        _root = Path(__file__).resolve().parent
+        _canon = _root / "sangstonebot.service"
+        _installed = Path("/etc/systemd/system/sangstonebot.service")
+        assert _canon.exists(), "canonical unit missing from persistent home"
+        assert _installed.exists(), "installed unit missing from /etc (VM replacement?)"
+        assert _installed.read_bytes() == _canon.read_bytes(), "installed unit differs from canonical copy"
+        _cfg = _cp.ConfigParser(strict=False)  # unit repeats Environment= lines
+        _cfg.read(_canon)
+        assert _cfg.has_option("Unit", "StartLimitIntervalSec"), "StartLimitIntervalSec not in [Unit]"
+        assert _cfg.has_option("Unit", "StartLimitBurst"), "StartLimitBurst not in [Unit]"
+        assert not _cfg.has_option("Service", "StartLimitIntervalSec"), "StartLimitIntervalSec still in [Service]"
+        assert _cfg.get("Service", "MemoryMax", fallback="") == "512M", "MemoryMax not 512M"
+        assert _cfg.get("Service", "TimeoutStartSec", fallback="") == "180", "TimeoutStartSec not 180"
+        _bot_src = (_root / "bot.py").read_text()
+        assert "poll_health.json" in _bot_src and "Watchdog poll age" in _bot_src, \
+            "poll-health observability missing from bot.py"
+        _deploy = _root / "deploy.sh"
+        assert _deploy.exists() and os.access(_deploy, os.X_OK), "deploy.sh missing or not executable"
+        _rb_src = (_root / "rollback.sh").read_text()
+        assert "reset-failed" in _rb_src and "seq 1 24" in _rb_src, "rollback.sh not fixed (no reset-failed / poll loop)"
+        # NOTE: do NOT use Path.home() here — under systemd HOME is
+        # /root, not /home/hatch, and the glob would miss the file
+        # (this exact bug blocked the first v1.2.1 start). The cron
+        # definition lives in persistent home; use the absolute path.
+        # (Deriving it from _root fails in a dev copy under work/.)
+        _cron_files = _glob.glob("/home/hatch/workspace/goals/sangstone-bot-rebuild/crons/*/sangstone-bot-watchdog-5min*")
+        assert _cron_files, "5-minute watchdog cron definition not found under the goal's crons/"
+        check("reliability v1.2.1", True,
+              "unit installed + matches canonical; StartLimit in [Unit]; MemoryMax 512M; "
+              "poll-health logging present; deploy.sh + fixed rollback.sh; 5-min watchdog cron registered")
+    except Exception as exc:
+        check("reliability v1.2.1", False, str(exc)[:200])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

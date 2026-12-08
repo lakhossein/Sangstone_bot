@@ -23,10 +23,12 @@ a warning and runs Telegram-only.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import os
 import signal
 import time
+from pathlib import Path
 
 from telegram.ext import (
     AIORateLimiter,
@@ -228,6 +230,30 @@ async def _watchdog(apps: list[Application]) -> None:
     while True:
         await asyncio.sleep(60)
         checks += 1
+        # v1.2.1: expose poll freshness outside the process. The 2026-12-07
+        # Bale stall left NO trace because last_poll_ok lived only in
+        # memory and the restart destroyed it. Each cycle now logs the
+        # per-platform poll age (INFO, so the journal shows it) and
+        # writes data/poll_health.json (persistent home — survives a
+        # VM replacement, unlike the journal) so an external check can
+        # tell live polling from a silently-stuck poller without the
+        # disruptive getUpdates probe (a concurrent getUpdates 409s
+        # the live poller — proven 2026-12-07 17:26:59 UTC).
+        _ages: dict[str, float | None] = {}
+        for app in apps:
+            last = app.bot_data.get("last_poll_ok")
+            _ages[app.bot_data["platform"]] = (
+                round(time.monotonic() - last, 1) if last is not None else None
+            )
+        logger.info("Watchdog poll age (s): %s", _ages)
+        try:
+            _health_path = Path(settings.database_path).parent / "poll_health.json"
+            _health_path.parent.mkdir(parents=True, exist_ok=True)
+            _health_path.write_text(json.dumps(
+                {"checked_at": time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime()),
+                 "poll_age_seconds": _ages}, ensure_ascii=False))
+        except Exception as exc:  # observability must never kill the bot
+            logger.warning("Watchdog could not write poll_health.json: %s", exc)
         for app in apps:
             last = app.bot_data.get("last_poll_ok")
             if last is not None and time.monotonic() - last > 180:

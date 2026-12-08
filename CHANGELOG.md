@@ -7,6 +7,68 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.2.1 — 2026-12-08 (Reliability patch: the bot now recovers itself)
+
+- **User decision 2026-12-08 10:49: solve the bot keeps stopping.** Root
+  causes, ranked by evidence (full audit in DEPLOY_REPORT.md): (1) VM
+  replacement wipes the /etc unit — PROVEN, 5 outages in 2 days, 4 on
+  2026-12-08 alone (08:23, 09:17, 10:17, 10:49), ≥82 min known-down;
+  the hourly watchdog reacted up to 60 min late. (2) Preflight-fail
+  restart loop from a half-finished live-tree edit — PROVEN
+  (2026-12-07 20:29, SF Pro font). (3) `shipping_reminders` TypeError
+  — PROVEN pre-fix, fixed in v1.2.0 (post-fix run not yet observed in
+  a surviving journal). (4) Connection-pool exhaustion — PROVEN
+  defect, fixed in v1.1.5. (5) Bale polling silent stall 20:26–20:28
+  — PROVEN event, UNPROVEN cause; pool split + 180s watchdog are the
+  defences. (6) Telegram NetworkError 20:05 — UNPROVEN, zero hits in
+  any surviving source. No DB lock / OOM / token-refresh failure was
+  ever found; token refresh has succeeded every time.
+- **THE KEY FIX: 5-minute self-healing watchdog cron**
+  (`sangstone-bot-watchdog-5min`, goal `sangstone-bot-rebuild`,
+  runtime cron — survives VM replacement because it lives outside
+  the VM). Every 5 min it checks: unit file present (reinstall from
+  the canonical copy + daemon-reload + enable + start if missing);
+  service active (`reset-failed` first — see below); exactly one bot
+  process; DB freshness (`cache_meta` older than 30 min while
+  `active` = wedged event loop → restart); only if the DB is stale,
+  a read-only `getUpdates` probe with NO offset (409 Conflict =
+  healthy polling, never a failure — proven 2026-12-07). Silent when
+  healthy; messages the user in Persian on recovery/failure. The
+  hourly watchdog is kept as a backup.
+- **Unit hardened:** `StartLimitIntervalSec`/`StartLimitBurst` moved
+  from `[Service]` to `[Unit]` — systemd silently ignored them in
+  `[Service]` (journal-proven: "Unknown key name
+  'StartLimitIntervalSec' in section 'Service', ignoring"), so the
+  intended 5-in-300s limit never existed; `TimeoutStartSec=180`
+  (preflight alone is ~11s, getMe can add 40s on a slow-proxy day);
+  `MemoryMax=512M` (bot uses ~135 MB RSS; host had only ~1 GB free);
+  `CPUQuota=50%`; `OOMScoreAdjust=-200`.
+- **Deploy guard (`deploy.sh`, new):** the only supported deploy
+  path. Refuses unless run with `--from <copy-dir>` whose VERSION
+  matches, the copy carries no secrets/data/.env, and the live tree
+  is a known release; snapshots live first; runs smoke + preflight
+  in the copy; promotes only on pass; verifies preflight + both
+  pollings in the journal (poll loop, never a fixed sleep); auto
+  rollbacks on verification failure. `rollback.sh` fixed the same
+  way (`sleep 5` falsely reported ERROR on successful rollbacks —
+  preflight alone takes ~11s; now polls up to 120s, runs
+  `reset-failed`, verifies, snapshots the current tree first).
+- **Poll-health observability:** the in-process watchdog now logs
+  per-platform poll age every 60s and writes
+  `data/poll_health.json` (persistent home — survives VM
+  replacement, unlike the journal), so an external check can tell
+  live polling from a silently-stuck poller without the disruptive
+  getUpdates probe.
+- **Token-refresh hardening:** `_refresh()` now preserves the old
+  `refresh_token` when the server response omits it and asserts both
+  tokens survive the save — previously a rotation response without
+  `refresh_token` would silently lose it and preflight would block
+  startup forever (manual RSA re-auth the only way back).
+- Preflight now has 14 checks (new: reliability — unit installed +
+  matches canonical, StartLimit in [Unit], MemoryMax, poll-health
+  present, deploy.sh + fixed rollback.sh, 5-min cron registered).
+  Speed gate still passing (500 ms KPI).
+
 ## v1.2.0 — 2026-12-07 (Orders filter patch: filter by status + richer order info)
 
 - **User decision 2026-12-07 20:33: orders are now filterable by

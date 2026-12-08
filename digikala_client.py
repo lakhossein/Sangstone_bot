@@ -240,7 +240,22 @@ class DigikalaClient:
         new_tokens = data.get("data") or data
         if "access_token" not in new_tokens:
             raise DigikalaNotConfigured("Token refresh returned no access_token.")
+        # v1.2.1: never lose the refresh token on rotation. _save_tokens
+        # overwrites the whole file with whatever the server returned;
+        # if a refresh response ever omits refresh_token, the old file
+        # would silently lose it, every later refresh would fail, and
+        # preflight check 3 would block startup forever (manual RSA
+        # re-auth would be the only way back). Preserve the old value
+        # when the response omits it, and assert both tokens survive.
+        if "refresh_token" not in new_tokens:
+            old_refresh = tokens.get("refresh_token")
+            if old_refresh:
+                new_tokens["refresh_token"] = old_refresh
+                logger.warning("Token refresh response had no refresh_token; kept the previous one.")
         self._save_tokens(new_tokens)
+        saved = self._load_tokens()
+        if "access_token" not in saved or "refresh_token" not in saved:
+            raise DigikalaNotConfigured("Token refresh saved an incomplete token file.")
         logger.info("Digikala access token refreshed; new expiry %s", new_tokens.get("access_token_expires_at"))
 
     async def _ensure_token(self) -> str:
