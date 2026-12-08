@@ -13,10 +13,14 @@ raw message body, and the Markdown copy saved on disk — all verified on
 the 2026-11-16 email). No code running on this machine through that
 connector can see the digits, so this watcher CANNOT forward the code
 itself. What it does: it detects a NEW code email within minutes of
-arrival and alerts the admin chats (Telegram + Bale) with the sender
-and time, so the user knows to open Gmail. The code itself is never
-read, stored, logged or sent anywhere by this module — by design it
-only ever looks at message metadata (id, date, subject, sender).
+arrival and alerts ALL recipients (v1.2.7: the two owner chats
+Telegram 2031059511 + Bale 2128791021, PLUS Heydar on Bale
+1549620209 — the same hardcoded FALLBACK_RECIPIENTS set as the
+v1.2.3/v1.2.5 code-forwarding fallback, never the users table) with
+the sender and time, so the user knows to open Gmail. The code itself
+is never read, stored, logged or sent anywhere by this module — by
+design it only ever looks at message metadata (id, date, subject,
+sender).
 
 AUTOMATIC SEND (v1.2.6): the digits ARE obtainable — but only from
 the Gmail WEB UI in the live browser (mail.google.com), never from
@@ -36,8 +40,11 @@ Live: ON-DEMAND ONLY (user decision 2026-12-07 17:07, «هر وقت خودم د�
 and the 15-min check were both cancelled. Trigger: /logincode or the
 «🔐 کد ورود دیجی‌کالا» button (handlers/logincode.py), which checks
 Gmail ONCE under the one-time authorization, with zero per-check
-approvals from the user. scheduler.login_code_watch() is the same
-check, kept for the handler to call — it is not a scheduled job.
+approvals from the user, and then broadcasts the arrival alert to
+all recipients via send_arrival_alert() below. scheduler.
+login_code_watch() is the same check, kept for programmatic use — it
+is not a scheduled job, and the handler does not call it (the
+docstring that claimed otherwise was stale until v1.2.7).
 """
 from __future__ import annotations
 
@@ -45,9 +52,11 @@ import asyncio
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
+from html import escape
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -102,12 +111,59 @@ def _search_code_emails(since_days: int = 2) -> list[dict]:
     return out
 
 
-async def check_and_alert(notifier, dry_run: bool = False, since_days: int = 2) -> list[dict]:
-    """Check for new code emails; alert bound admins for each new one.
-    Returns the list of new emails found (empty if none)."""
-    from db import list_users
-    from config import settings
+_EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 
+
+def _safe_sender(raw: str) -> str:
+    """Show only the bare email address, HTML-escaped — never a raw
+    «Name <addr>» string (angle brackets break Bale/Telegram parsing;
+    v1.1.1 audit H4+M15 fixed this in handlers/logincode.py, the
+    watcher still had the old form until v1.2.7)."""
+    m = _EMAIL_RE.search(raw or "")
+    return escape(m.group(0)) if m else escape(raw or "—")
+
+
+async def send_arrival_alert(notifier, email: dict) -> dict:
+    """Broadcast a code-arrival alert (sender + time only, never code
+    digits) to ALL recipients in FALLBACK_RECIPIENTS.
+
+    v1.2.7 (user decision 2026-12-09 00:05, «هشدار رو به همه ارسال
+    کن»): the alert goes to everyone — the two owner chats (Telegram
+    2031059511, Bale 2128791021) PLUS Heydar on Bale (1549620209).
+    The recipient set is the SAME hardcoded constant as the
+    v1.2.3/v1.2.5 code-forwarding fallback, imported lazily here
+    (handlers/logincode imports this module at top level, so a
+    top-level import would be circular). It is NEVER read from the
+    users table: that table is an open registry (every /start adds a
+    row, is_admin is 0 for all rows), so a query would alert any
+    future stranger — the old first-row pick had exactly that flaw
+    (it sent the Bale copy to Heydar only because his numeric id
+    sorts first, and the owner Bale chat got nothing). If Heydar
+    later starts the Telegram bot, his new chat id is NOT auto-added
+    here — that needs a deliberate patch to FALLBACK_RECIPIENTS.
+    Returns {(platform, chat_id): bool} per recipient."""
+    from handlers.logincode import FALLBACK_RECIPIENTS
+    from utils import fmt_jalali_dt
+    text = (
+        "🔐 <b>کد ورود دیجی‌کالا رسید</b>\n"
+        f"فرستنده: {_safe_sender(email.get('from'))}\n"
+        f"زمان: {fmt_jalali_dt(email.get('date'))}\n\n"
+        "کد در ایمیل است؛ لطفاً جیمیل را باز کن و کد را از آنجا بردار.\n"
+        "(ربات به متن کد دسترسی ندارد — جیمیل کد را نشان نمی‌دهد.)"
+    )
+    jobs = []
+    for platform, chat_id in FALLBACK_RECIPIENTS:
+        if platform == "telegram":
+            jobs.append(((platform, chat_id), notifier.send_telegram(chat_id, text)))
+        else:
+            jobs.append(((platform, chat_id), notifier.send_bale(chat_id, text)))
+    outcomes = await asyncio.gather(*(j[1] for j in jobs), return_exceptions=True)
+    return {key: ok is True for (key, _), ok in zip(jobs, outcomes)}
+
+
+async def check_and_alert(notifier, dry_run: bool = False, since_days: int = 2) -> list[dict]:
+    """Check for new code emails; alert all recipients for each new one.
+    Returns the list of new emails found (empty if none)."""
     # v1.1.3: the Gmail CLI is a sync subprocess — never run it inline
     # in the async loop (see handlers/logincode.py).
     emails = await asyncio.to_thread(_search_code_emails, since_days)
@@ -117,23 +173,16 @@ async def check_and_alert(notifier, dry_run: bool = False, since_days: int = 2) 
     new = [e for e in emails if e["id"] and e["id"] not in seen]
     if not new:
         return []
-    users = await list_users(settings.database_path)
-    telegram_id = next((u["user_id"] for u in users if u.get("platform") == "telegram"), None)
-    bale_id = next((u["user_id"] for u in users if u.get("platform") == "bale"), None)
-    from utils import fmt_jalali_dt
     for e in new:
-        text = (
-            "🔐 <b>کد ورود دیجی‌کالا رسید</b>\n"
-            f"فرستنده: {e['from']}\n"
-            f"زمان: {fmt_jalali_dt(e['date'])}\n\n"
-            "کد در ایمیل است؛ لطفاً جیمیل را باز کن و کد را از آنجا بردار.\n"
-            "(ربات به متن کد دسترسی ندارد — جیمیل کد را نشان نمی‌دهد.)"
-        )
         if dry_run:
             logger.info("DRY RUN: would alert about code email %s (%s)", e["id"], e["date"])
             continue
-        result = await notifier.notify_all(telegram_id, bale_id, text)
+        result = await send_arrival_alert(notifier, e)
         logger.info("login-code alert sent for %s: %s", e["id"], result)
+        # Deliberate, pre-existing behaviour (kept in v1.2.7): the id
+        # is marked seen after the send attempt even if every send
+        # failed — a failed alert is lost, not retried. Changing it
+        # would alter dedup semantics; flagged, not silently changed.
         seen.add(e["id"])
     if not dry_run:
         _save_seen(seen)

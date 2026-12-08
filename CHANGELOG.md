@@ -7,6 +7,44 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.2.7 — 2026-12-09 (Login-code arrival alert to all bot users)
+
+- **User decision 2026-12-09 00:05 («هشدار رو به همه ارسال کن»):
+  the "code arrived" alert now goes to ALL bot users** — owner
+  Telegram 2031059511, owner Bale 2128791021, Heydar Bale 1549620209.
+- **Bug fixed (two layers):** (1) recipients — `check_and_alert`
+  picked the first user per platform from the users table, and by
+  numeric-id order the first Bale row was Heydar, so the owner Bale
+  chat got nothing; (2) wiring — the whole `check_and_alert` path
+  was dead code (nothing called it; the /logincode handler replied
+  only in the triggering chat), so nobody reliably got a broadcast
+  alert at all.
+- **Implementation:** new `login_code_watcher.send_arrival_alert`
+  broadcasts sender + Shamsi time only (never code digits) to the
+  SAME hardcoded `FALLBACK_RECIPIENTS` as the v1.2.3/v1.2.5
+  code-forwarding fallback (lazy import — handlers.logincode
+  imports the watcher at top level, so a top-level import would be
+  circular); the users table is never read (open registry — a query
+  would alert any future stranger). The handler calls it
+  best-effort after its in-chat reply; `check_and_alert` uses it
+  too. The watcher also applies the `_safe_sender` fix (bare
+  escaped email, no raw «Name <addr>» — v1.1.1 audit H4+M15).
+  Stale docstrings claiming the handler calls `login_code_watch`
+  were corrected. Seen-marking on send failure is deliberately
+  unchanged (a failed alert is lost, not retried — pre-existing
+  behaviour, flagged not silently changed).
+- **Announcement style rule (user instruction 2026-12-09 00:09):**
+  release notes in the bot are short product announcements — one
+  or two lines of what is new, Shamsi dated — never a work report
+  ("I did X / verified Y"), never a reply to the user's message;
+  no preflight counts, no PIDs, no report tone. Recorded in README
+  ("نسخه‌بندی و بازگشت") and applied to the v1.2.7 announcement.
+- Preflight still 18 checks — check 15 extended with sub-test (k)
+  "arrival alert recipients" (all 3 recipients, exact alert text,
+  stranger rows change nothing, dry-run, dedup, constant identity).
+  Smoke watcher section extended the same way. Speed KPI 500 ms
+  still holds.
+
 ## v1.2.6 — 2026-12-08 (Login-code automatic send + one-tap button)
 
 - **User request 2026-12-08 23:56: (1) when someone requests a login

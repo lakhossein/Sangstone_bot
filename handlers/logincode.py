@@ -13,7 +13,14 @@ Gmail for the code itself. The code digits are never forwarded, stored
 or logged (Gmail redacts them to a [credential] placeholder in every
 output path — verified on the 2026-11-16 email). If there is no new
 code email, the bot says so. Deduplication by Gmail message id, same
-as the watcher (login_code_watcher.py).
+as the watcher (login_code_watcher.py). v1.2.7 (user decision
+2026-12-09 00:05, «هشدار رو به همه ارسال کن»): the arrival alert is
+ALSO broadcast to all recipients (owner chats + Heydar on Bale —
+login_code_watcher.send_arrival_alert, same hardcoded
+FALLBACK_RECIPIENTS as the code-forwarding fallback, never the users
+table); the in-chat reply alone used to reach only the triggering
+chat, and the watcher's own check_and_alert path was dead code that
+nothing ever called.
 
 Forwarding (v1.2.3, user request 2026-12-08 23:32): the bot CANNOT
 tell who requested a code from the email — the email carries only
@@ -105,7 +112,7 @@ from db import (
     resolve_login_code_request,
 )
 from handlers.format import answer_query, fmt_jalali_dt, home_row, title
-from login_code_watcher import _load_seen, _save_seen, _search_code_emails
+from login_code_watcher import _load_seen, _save_seen, _search_code_emails, send_arrival_alert
 
 _EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 
@@ -354,6 +361,18 @@ async def logincode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         text += ("\n\nدرخواستت ثبت شد؛ کد به‌صورت خودکار خوانده و برایت "
                  "فرستاده می‌شود. اگر ارسال خودکار انجام نشد، مدیر خبر می‌شود و کد را برایت می‌فرستد.")
     await _deliver(update, sent, text, kb)
+    # v1.2.7: broadcast the arrival alert to ALL recipients (owner
+    # chats + Heydar on Bale) — the in-chat card above reaches only
+    # the triggering chat. Best-effort: it must never break the reply
+    # above, so failures are swallowed. The email is already marked
+    # seen, so this calls send_arrival_alert directly (NOT
+    # check_and_alert, which would find nothing new and send nothing).
+    try:
+        _notifier = (getattr(context, "bot_data", None) or {}).get("notifier")
+        if _notifier is not None:
+            await send_arrival_alert(_notifier, e)
+    except Exception:
+        pass
 
 
 async def logincode_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

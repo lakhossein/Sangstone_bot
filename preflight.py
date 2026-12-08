@@ -712,7 +712,12 @@ async def main() -> int:
     # table, never strangers. Heydar has no Telegram chat (he never
     # /start-ed the Telegram bot), so no Telegram copy to him exists
     # or is claimed. Rebased onto v1.2.2: v1.2.2's check 14 (order
-    # images) runs just above; both must be kept.
+    # images) runs just above; both must be kept. v1.2.7: the
+    # code-arrival alert (login_code_watcher.send_arrival_alert /
+    # check_and_alert) goes to the SAME three recipients — sub-test
+    # (k) below — because the watcher path was dead code until then
+    # and the handler now broadcasts the alert after its inline
+    # Gmail check.
     try:
         import aiosqlite as _aiosqlite14
         import sqlite3 as _sq3
@@ -969,12 +974,95 @@ async def main() -> int:
                 _st_j = await _lc14.send_code_start(_upd_j, _ctx_j)
                 assert _st_j == _CH14.END and any("فقط برای مدیر" in t for t in _msg_j.edits), \
                     "Heydar was not refused at send entry"
+                # (k) Arrival alert recipients (v1.2.7): the
+                # code-arrival alert goes to ALL recipients — the same
+                # hardcoded FALLBACK_RECIPIENTS as the fallback, never
+                # the users table. The watcher path was dead code
+                # until v1.2.7 (nothing called check_and_alert); the
+                # handler now broadcasts via send_arrival_alert.
+                import login_code_watcher as _lcw14
+                from handlers.format import fmt_jalali_dt as _fmt_j14
+                _old_state14 = _lcw14.STATE_FILE
+                _lcw14.STATE_FILE = Path(_td14) / "seen-k.json"
+                _lcw14._save_seen({"msg-k-seen"})
+                _lcw14._search_code_emails = lambda since_days=2: [
+                    {"id": "msg-k-new", "date": "2026-12-07T16:00:00+03:30",
+                     "subject": "مرکز فروشندگان دیجی‌کالا - اعتبارسنجی",
+                     "from": "Digikala Info <info@digikala.com>"},
+                    {"id": "msg-k-seen", "date": "2026-11-16T11:29:25+03:30",
+                     "subject": "مرکز فروشندگان دیجی‌کالا - اعتبارسنجی",
+                     "from": "Digikala Info <info@digikala.com>"},
+                ]
+                try:
+                    _fn_k = _FakeN14()
+                    _new_k = await _lcw14.check_and_alert(_fn_k, dry_run=False)
+                    assert len(_new_k) == 1 and _new_k[0]["id"] == "msg-k-new", \
+                        f"arrival alert found wrong emails: {_new_k}"
+                    assert [c for c, _ in _fn_k.tg] == [2031059511], \
+                        f"arrival alert Telegram wrong: {_fn_k.tg}"
+                    assert {c for c, _ in _fn_k.bale} == {2128791021, 1549620209}, \
+                        f"arrival alert Bale wrong: {_fn_k.bale}"
+                    assert len(_fn_k.bale) == 2, \
+                        f"arrival alert Bale must be exactly 2 sends: {_fn_k.bale}"
+                    _exp_k = (
+                        "🔐 <b>کد ورود دیجی‌کالا رسید</b>\n"
+                        "فرستنده: info@digikala.com\n"
+                        f"زمان: {_fmt_j14('2026-12-07T16:00:00+03:30')}\n\n"
+                        "کد در ایمیل است؛ لطفاً جیمیل را باز کن و کد را از آنجا بردار.\n"
+                        "(ربات به متن کد دسترسی ندارد — جیمیل کد را نشان نمی‌دهد.)"
+                    )
+                    for _c, _t in _fn_k.tg + _fn_k.bale:
+                        assert _t == _exp_k, f"arrival alert text wrong: {_t!r}"
+                    assert "Digikala Info <" not in _exp_k, "raw sender leaked angle brackets"
+                    # Stranger rows (inserted in (h) above) change
+                    # nothing: the watcher never reads the users table.
+                    _lcw14._search_code_emails = lambda since_days=2: [
+                        {"id": "msg-k-new2", "date": "2026-12-07T16:05:00+03:30",
+                         "subject": "مرکز فروشندگان دیجی‌کالا - اعتبارسنجی",
+                         "from": "Digikala Info <info@digikala.com>"},
+                    ]
+                    _fn_k2 = _FakeN14()
+                    _new_k2 = await _lcw14.check_and_alert(_fn_k2, dry_run=False)
+                    assert len(_new_k2) == 1, f"second alert run found wrong emails: {_new_k2}"
+                    assert [c for c, _ in _fn_k2.tg] == [2031059511], \
+                        f"stranger rows changed alert Telegram: {_fn_k2.tg}"
+                    assert {c for c, _ in _fn_k2.bale} == {2128791021, 1549620209}, \
+                        f"stranger rows changed alert Bale: {_fn_k2.bale}"
+                    assert not any(c in (999999, 555555)
+                                   for c, _ in _fn_k2.tg + _fn_k2.bale), \
+                        "stranger/fake-Heydar-Telegram got the arrival alert"
+                    # Dry-run sends nothing; dedup sends nothing twice.
+                    _lcw14._search_code_emails = lambda since_days=2: [
+                        {"id": "msg-k-dry", "date": "2026-12-07T16:10:00+03:30",
+                         "subject": "مرکز فروشندگان دیجی‌کالا - اعتبارسنجی",
+                         "from": "Digikala Info <info@digikala.com>"},
+                    ]
+                    _fn_k3 = _FakeN14()
+                    _new_k3 = await _lcw14.check_and_alert(_fn_k3, dry_run=True)
+                    assert len(_new_k3) == 1 and not _fn_k3.tg and not _fn_k3.bale, \
+                        "dry run sent the arrival alert"
+                    assert "msg-k-dry" not in _lcw14._load_seen(), "dry run marked seen"
+                    _new_k4 = await _lcw14.check_and_alert(_FakeN14(), dry_run=False)
+                    assert len(_new_k4) == 1, f"dry-run email not alerted live: {_new_k4}"
+                    _new_k5 = await _lcw14.check_and_alert(_FakeN14(), dry_run=False)
+                    assert _new_k5 == [], "arrival alert sent twice (dedup broken)"
+                    # Constant identity: the watcher must use the same
+                    # hardcoded set as the fallback — one place to
+                    # change, never the users table.
+                    _lcw_src = HERE.joinpath("login_code_watcher.py").read_text()
+                    assert "FALLBACK_RECIPIENTS" in _lcw_src, \
+                        "watcher does not reuse FALLBACK_RECIPIENTS"
+                    assert "list_users" not in _lcw_src, \
+                        "watcher still reads the users table"
+                finally:
+                    _lcw14.STATE_FILE = _old_state14
             finally:
                 settings.database_path = _old_db_path
         check("logincode forward v1.2.3", True,
               "specific requester + atomic claim + single use; fallback = 2 owner chats + Heydar Bale only; "
               "fallback ignores users table; confirm text names Heydar + Telegram limit; "
               "Heydar not owner-gated; expired/non-owner rejected; owner-self → fallback; "
+              "arrival alert (v1.2.7) = same 3 recipients, users-table-independent; "
               "fake code nowhere persistent")
     except Exception as exc:
         check("logincode forward v1.2.3", False, str(exc)[:200])

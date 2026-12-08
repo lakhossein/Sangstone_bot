@@ -791,6 +791,8 @@ async def main() -> None:
         print("SMOKE OK (config): digikala tokens file present")
 
     # Login-code watcher: dedup + alert text (offline — Gmail search is stubbed).
+    # v1.2.7: the arrival alert goes to ALL recipients (owner chats +
+    # Heydar on Bale), never the users table.
     import login_code_watcher as lcw
     with tempfile.TemporaryDirectory() as tmp3:
         from pathlib import Path as _Path
@@ -811,20 +813,65 @@ async def main() -> None:
         class FakeNotifier:
             def __init__(self):
                 self.sent = []
+                self.tg = []    # (chat_id, text) — v1.2.7: who got it
+                self.bale = []
             async def notify_all(self, tg, bale, text):
                 self.sent.append(text)
+                if tg:
+                    self.tg.append((tg, text))
+                if bale:
+                    self.bale.append((bale, text))
                 return {"telegram": bool(tg), "bale": bool(bale)}
+            async def send_telegram(self, chat_id, text, reply_markup=None):
+                self.tg.append((chat_id, text))
+                return True
+            async def send_bale(self, chat_id, text, reply_markup=None):
+                self.bale.append((chat_id, text))
+                return True
 
         fn = FakeNotifier()
         new = await lcw.check_and_alert(fn, dry_run=True)
         assert len(new) == 1 and new[0]["id"] == "msg-new"
-        assert fn.sent == [] and lcw._load_seen() == {"abc123"}  # dry run sends nothing, marks nothing
+        assert fn.sent == [] and fn.tg == [] and fn.bale == [] \
+            and lcw._load_seen() == {"abc123"}  # dry run sends nothing, marks nothing
         new = await lcw.check_and_alert(fn, dry_run=False)
-        assert len(fn.sent) == 1 and "کد ورود دیجی‌کالا" in fn.sent[0]
+        assert len(fn.sent) == 0  # v1.2.7: per-recipient sends, not notify_all
+        # v1.2.7: the arrival alert goes to ALL recipients — owner
+        # chats + Heydar on Bale — never the users table.
+        assert [c for c, _ in fn.tg] == [2031059511], f"alert Telegram wrong: {fn.tg}"
+        assert {c for c, _ in fn.bale} == {2128791021, 1549620209}, \
+            f"alert Bale wrong: {fn.bale}"
+        assert len(fn.bale) == 2, f"alert Bale must be exactly 2 sends: {fn.bale}"
+        assert all("کد ورود دیجی‌کالا" in t for _, t in fn.tg + fn.bale)
+        assert all("info@digikala.com" in t for _, t in fn.tg + fn.bale)
+        assert all("Digikala Info <" not in t for _, t in fn.tg + fn.bale)
         assert "msg-new" in lcw._load_seen()
         new = await lcw.check_and_alert(fn, dry_run=False)
-        assert new == [] and len(fn.sent) == 1  # dedup: never sent twice
-        print("SMOKE OK (login-code watcher): dry-run + alert + dedup")
+        assert new == [] and len(fn.tg) + len(fn.bale) == 3  # dedup: never sent twice
+        # v1.2.7: stranger rows in the users table change nothing —
+        # the watcher never reads the table (a stranger / fake
+        # Heydar-on-Telegram must never get the alert).
+        import sqlite3 as _sq3w
+        _con_w = _sq3w.connect(config_module3.settings.database_path)
+        _con_w.execute("INSERT INTO users (user_id, platform, username, first_name)"
+                       " VALUES (999999, 'telegram', 'stranger', 'غریبه')")
+        _con_w.execute("INSERT INTO users (user_id, platform, username, first_name)"
+                       " VALUES (555555, 'telegram', 'mjavadmasoumi', 'حیدر')")
+        _con_w.commit()
+        _con_w.close()
+        lcw._search_code_emails = lambda since_days=2: [
+            {"id": "msg-new2", "date": "2026-12-07T16:05:00+03:30",
+             "subject": "مرکز فروشندگان دیجی‌کالا - اعتبارسنجی", "from": "Digikala Info <info@digikala.com>"},
+        ]
+        fn2 = FakeNotifier()
+        new = await lcw.check_and_alert(fn2, dry_run=False)
+        assert len(new) == 1 and new[0]["id"] == "msg-new2"
+        assert [c for c, _ in fn2.tg] == [2031059511], f"stranger rows changed alert Telegram: {fn2.tg}"
+        assert {c for c, _ in fn2.bale} == {2128791021, 1549620209}, \
+            f"stranger rows changed alert Bale: {fn2.bale}"
+        assert not any(c in (999999, 555555) for c, _ in fn2.tg + fn2.bale), \
+            "stranger/fake-Heydar-Telegram got the arrival alert"
+        print("SMOKE OK (login-code watcher): dry-run + alert to all 3 recipients + dedup")
 
     # On-demand login-code check (/logincode): stubbed Gmail search,
     # no network; dedup by message id, reply in the triggering chat.

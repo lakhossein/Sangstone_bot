@@ -180,7 +180,11 @@ async def login_code_watch(notifier: DualNotifier) -> None:
     itself. The code digits are never forwarded, stored or logged
     (Gmail redacts them to a [credential] placeholder in every
     output path — see login_code_watcher.py). This function is kept
-    for the on-demand handler to call; it is NOT a scheduled job."""
+    for programmatic use; it is NOT a scheduled job, and the handler
+    does not call it — the handler runs its own inline Gmail check
+    and broadcasts the arrival alert via
+    login_code_watcher.send_arrival_alert (v1.2.7; the docstring that
+    claimed the handler calls this was stale)."""
     try:
         from login_code_watcher import check_and_alert
         await check_and_alert(notifier)
@@ -228,7 +232,9 @@ def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOSc
     # 2026-12-07 17:07, «هر وقت خودم در ربات گفتم»). No automatic
     # Gmail polling at any interval — neither 2 min nor 15 min.
     # Trigger: /logincode or the «🔐 کد ورود دیجی‌کالا» button
-    # (handlers/logincode.py), which calls login_code_watch() once.
+    # (handlers/logincode.py), which runs its own inline Gmail check
+    # and broadcasts the arrival alert via
+    # login_code_watcher.send_arrival_alert (v1.2.7).
     sched.add_job(shipping_reminders, "interval", minutes=30, args=[client, notifier], id="shipping_reminders")
     sched.add_job(settlements_reminder, CronTrigger(hour=8, minute=0), args=[client, notifier], id="settlements")
     sched.add_job(weekly_report, CronTrigger(day_of_week="sat", hour=9, minute=0), args=[client, notifier], id="weekly_report")
