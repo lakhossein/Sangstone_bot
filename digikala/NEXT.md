@@ -11,6 +11,8 @@
 
 - **muse-main**: [`../accounts/muse-main/NEXT.md`](../accounts/muse-main/NEXT.md)
 
+- **dot-catalog**: [پلن اصلاح عکس اصلی](../accounts/dot-catalog/NEXT.md)
+
 ## ادعاهای کار
 
 ادعاهای فعال و بسته‌شده در [`claims/`](claims/) است؛ پیش از شروع هر کار، آنجا و دیتابیس (`products.sql`) چک می‌شود.

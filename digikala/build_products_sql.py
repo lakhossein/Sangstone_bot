@@ -6,6 +6,7 @@ Sources are read, never modified:
   * work JSONs in ~/workspace/digikala-batches-handoff/work
   * approved titles / rejection notes in the goal hidden_files folder
   * the Nov-13 Basalam export only as a title lookup for matched pids
+  * panel_review_updates.json for verified follow-up review outcomes
 
 Run with the system python3; no third-party packages are needed.
 Output is deterministic for a given source tree (meta.generated_at is today).
@@ -1047,9 +1048,34 @@ def dictionary_rows():
     return [dict(zip(DICTIONARY_COLS, r)) for r in raw]
 
 
+def apply_panel_review_updates(products):
+    """Overlay verified follow-up checks without rewriting original submission history."""
+    updates = OUT.with_name("panel_review_updates.json")
+    if not updates.exists():
+        return
+    by_dkp = {p["dkp"]: p for p in products if p["dkp"]}
+    for dkp, change in json.loads(updates.read_text(encoding="utf-8")).items():
+        row = by_dkp.get(dkp)
+        if row is None or row["status"] != "completed":
+            raise ValueError(f"panel review update needs a completed product: {dkp}")
+        checked_at = dt.date.fromisoformat(change["review_checked_at"]).isoformat()
+        status = change["review_status"]
+        if status not in {"in_review", "needs_edit", "approved"}:
+            raise ValueError(f"invalid panel review status for {dkp}: {status}")
+        if (row["review_checked_at"] or "") > checked_at:
+            continue
+        row.update(review_status=status, review_checked_at=checked_at)
+        if "rejection_reason" in change:
+            row["rejection_reason"] = change["rejection_reason"]
+        note = change.get("note")
+        if note:
+            row["notes"] = " | ".join(v for v in (row.get("notes"), note) if v)
+
+
 def main():
     today = dt.date.today().isoformat()
     products = build_products(basalam_export_titles())
+    apply_panel_review_updates(products)
     batches = build_batches(products)
     catalog = build_catalog_joins()
     approved = build_approved_titles()
