@@ -7,9 +7,18 @@ Sources are read, never modified:
   * approved titles / rejection notes in the goal hidden_files folder
   * the Nov-13 Basalam export only as a title lookup for matched pids
   * panel_review_updates.json for verified follow-up review outcomes
+  * basalam_snapshot/ — committed Basalam catalog snapshot (shop, list scan,
+    per-product details, sales stats; optional digikala_panel_products.json
+    panel-list extract for title matching). See pull_basalam_catalog.py.
 
-Run with the system python3; no third-party packages are needed.
+Run with the system python3; no third-party packages are needed to rebuild.
 Output is deterministic for a given source tree (meta.generated_at is today).
+
+  python3 build_products_sql.py                    rebuild from the snapshot
+  python3 build_products_sql.py --refresh-basalam  re-pull the Basalam catalog
+                                                   (read-only, throttled,
+                                                   checkpointed), update the
+                                                   committed snapshot, rebuild
 """
 
 from __future__ import annotations
@@ -23,6 +32,9 @@ import sqlite3
 import sys
 from collections import Counter
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pull_basalam_catalog as basalam  # noqa: E402
 
 HOME = Path.home()
 GOAL = HOME / "workspace/goals/digikala-incomplete-product-completion"
@@ -875,7 +887,7 @@ def dictionary_rows():
          "Hardcoded in build_products_sql.py.",
          "One row per table (column_name='') plus one row per column. Regeneration keeps these rows; update them when the schema changes."),
         # ---- meta ----
-        ("meta", "key", "TEXT", "Setting name.", "store_digikala, seller_code, shop_basalam, schema_version, generated_at, source",
+        ("meta", "key", "TEXT", "Setting name.", "store_digikala, seller_code, shop_basalam, schema_version, generated_at, source, basalam_snapshot_at, basalam_product_count",
          "Generator constants.", "Primary key."),
         ("meta", "value", "TEXT", "Setting value as text, including dates and numeric codes.", None,
          "Generator constants; generated_at is the build date.",
@@ -1045,6 +1057,7 @@ def dictionary_rows():
          "Hardcoded in build_products_sql.py.",
          "NULL in the data generally means never recorded, not zero and not false, unless the note says otherwise."),
     ]
+    raw += basalam.dictionary_rows()
     return [dict(zip(DICTIONARY_COLS, r)) for r in raw]
 
 
@@ -1072,7 +1085,15 @@ def apply_panel_review_updates(products):
             row["notes"] = " | ".join(v for v in (row.get("notes"), note) if v)
 
 
-def main():
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if "--refresh-basalam" in argv:
+        try:
+            basalam.pull_catalog()
+        except basalam.Blocked as e:
+            print(f"STOPPED (rate limit): {e}. Checkpoint kept; rerun to resume.",
+                  file=sys.stderr)
+            return 2
     today = dt.date.today().isoformat()
     products = build_products(basalam_export_titles())
     apply_panel_review_updates(products)
@@ -1080,6 +1101,11 @@ def main():
     catalog = build_catalog_joins()
     approved = build_approved_titles()
     dictionary = dictionary_rows()
+    # Basalam catalog from the committed snapshot. find_snapshot() fails
+    # loudly when the snapshot is missing, so the basalam_* tables can never
+    # be silently dropped by a regeneration.
+    snapshot = basalam.load_snapshot(basalam.find_snapshot())
+    bas = basalam.basalam_rows(snapshot, products, catalog, approved)
 
     batch_numbers = discover_batches()
     if len(products) != 50 * len(batch_numbers):
@@ -1100,20 +1126,32 @@ def main():
         dict(key="store_digikala", value="سنگستوون (Sangestoon)"),
         dict(key="seller_code", value="1948836"),
         dict(key="shop_basalam", value="javaheri_masih"),
-        dict(key="schema_version", value="1"),
+        dict(key="schema_version", value="2"),
         dict(key="generated_at", value=today),
-        dict(key="source", value=f"closing reports batch1-{batch_numbers[-1]} + work JSONs"),
+        dict(key="source", value=f"closing reports batch1-{batch_numbers[-1]} + work JSONs"
+                                 " + Basalam catalog snapshot (basalam_snapshot/)"),
+        dict(key="basalam_snapshot_at", value=bas["snapshot_at"]),
+        dict(key="basalam_product_count", value=str(len(bas["products"]))),
     ]
 
     lines = [
         "-- Sangestoon (سنگستوون) Digikala product-import database",
         "-- All product-import work data: batches, processed drafts/products,",
-        "-- duplicate catalog joins, and approved titles read from the panel.",
+        "-- duplicate catalog joins, approved titles read from the panel, and",
+        "-- the full Basalam catalog with the Basalam<->Digikala code mapping",
+        "-- (basalam_* tables + basalam_digikala_mapping view).",
         f"-- Generated: {today} by build_products_sql.py",
         "-- Load into SQLite with:  sqlite3 sangstone.db < products.sql",
         "-- Rebuild after a new batch closes:  python3 build_products_sql.py",
         "PRAGMA foreign_keys = ON;",
         "BEGIN TRANSACTION;",
+        "DROP VIEW IF EXISTS basalam_digikala_mapping;",
+        "DROP TABLE IF EXISTS digikala_products;",
+        "DROP TABLE IF EXISTS basalam_options;",
+        "DROP TABLE IF EXISTS basalam_attributes;",
+        "DROP TABLE IF EXISTS basalam_photos;",
+        "DROP TABLE IF EXISTS basalam_products;",
+        "DROP TABLE IF EXISTS basalam_shop;",
         "DROP TABLE IF EXISTS products;",
         "DROP TABLE IF EXISTS data_dictionary;",
         "DROP TABLE IF EXISTS catalog_joins;",
@@ -1121,12 +1159,20 @@ def main():
         "DROP TABLE IF EXISTS batches;",
         "DROP TABLE IF EXISTS meta;",
         SCHEMA,
+        basalam.SCHEMA,
     ]
     lines += insert("meta", ["key", "value"], meta)
     lines += insert("batches", BATCH_COLS, batches)
     lines += insert("products", PRODUCT_COLS, products)
     lines += insert("catalog_joins", CATALOG_COLS, catalog)
     lines += insert("approved_titles", APPROVED_COLS, approved)
+    lines += insert("basalam_shop", basalam.SHOP_COLS, bas["shop"])
+    lines += insert("basalam_products", basalam.PRODUCT_COLS, bas["products"])
+    lines += insert("basalam_photos", basalam.PHOTO_COLS, bas["photos"])
+    lines += insert("basalam_attributes", basalam.ATTR_COLS, bas["attributes"])
+    lines += insert("basalam_options", basalam.OPTION_COLS, bas["options"])
+    lines += insert("digikala_products", basalam.DIGIKALA_PRODUCT_COLS,
+                    bas["digikala_products"])
     lines += insert("data_dictionary", DICTIONARY_COLS, dictionary)
     lines.append("COMMIT;")
     text = "\n".join(lines) + "\n"
@@ -1136,12 +1182,16 @@ def main():
     con.executescript(text)
     counts = {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
               for t in ("meta", "batches", "products", "catalog_joins",
-                        "approved_titles", "data_dictionary")}
+                        "approved_titles", "data_dictionary", "basalam_shop",
+                        "basalam_products", "basalam_photos",
+                        "basalam_attributes", "basalam_options",
+                        "digikala_products", "basalam_digikala_mapping")}
     fk = con.execute("PRAGMA foreign_key_check").fetchall()
     # Dictionary must cover every table and column exactly: no missing
     # column, no phantom row.
     tables = [r[0] for r in con.execute(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+        "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"
+        " AND name NOT LIKE 'sqlite_%'")]
     expected_dict = set()
     for t in tables:
         expected_dict.add((t, ""))
@@ -1150,10 +1200,17 @@ def main():
     actual_dict = set(con.execute(
         "SELECT table_name, column_name FROM data_dictionary").fetchall())
     con.close()
-    expected = {"meta": 6, "batches": len(batch_numbers),
+    expected = {"meta": 8, "batches": len(batch_numbers),
                 "products": 50 * len(batch_numbers),
                 "catalog_joins": 16, "approved_titles": 59,
-                "data_dictionary": len(expected_dict)}
+                "data_dictionary": len(expected_dict),
+                "basalam_shop": 1,
+                "basalam_products": len(bas["products"]),
+                "basalam_photos": len(bas["photos"]),
+                "basalam_attributes": len(bas["attributes"]),
+                "basalam_options": len(bas["options"]),
+                "digikala_products": len(bas["digikala_products"]),
+                "basalam_digikala_mapping": len(bas["products"])}
     if counts != expected or fk or actual_dict != expected_dict:
         raise ValueError(
             f"self-check failed: counts={counts} fk={fk} "
@@ -1164,6 +1221,10 @@ def main():
     print(f"wrote {OUT} ({len(text.encode('utf-8'))} bytes) counts={counts}")
     print("status counts:", dict(Counter(p["status"] for p in products)))
     print("park reasons:", dict(Counter(p["park_reason"] for p in products if p["park_reason"])))
+    print("basalam mapping by method:", bas["mapping_report"]["by_method"])
+    print("basalam mapping by status:", bas["mapping_report"]["by_status"])
+    print("basalam ambiguous titles left unmatched:",
+          len(bas["mapping_report"]["ambiguous_titles"]))
     return 0
 
 

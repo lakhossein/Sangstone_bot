@@ -1,0 +1,10 @@
+{
+ "snapshot_at": "2026-12-12T21:36:43+00:00",
+ "shop_product_count": 6508,
+ "list_total_reported": 6508,
+ "list_unique_pids": 6508,
+ "details_checkpointed": 6518,
+ "detail_failures": [],
+ "stats_failures": [],
+ "requests_made": 2784
+}

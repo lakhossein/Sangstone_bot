@@ -1,0 +1,205 @@
+{
+ "id": 363394,
+ "title": "جواهری مسیح",
+ "description": "حذف واسطه  قیمت واقعی اصالت کالا",
+ "created_at": "2021-12-11 07:40:48",
+ "city": {
+  "id": 2052,
+  "title": "تهران",
+  "parent_id": 10,
+  "parent": {
+   "id": 10,
+   "title": "تهران",
+   "parent_id": 2,
+   "description": null
+  }
+ },
+ "summary": "ارسال به سراسر کشور امکان پذیره\nما هرروز هفته ارسال داریم\n حضوری هم میتونید تشریف بیارید \nقبل از خرید هم از طریق چت باسلام و هم تلفنی میتونید درمورد خریدتون مشاوره بگیرید \nبرای هماهنگی بیشتر پیام بدین حتما پاسخگو هستیم🌹\nارادتمندم شما تیم جواهری مسیح\n📍دفتر مرکزی تهران بزرگراه متوسلیان خیابان خلیج فارس \n",
+ "status": {
+  "id": 2987,
+  "title": "فعال",
+  "parent_id": 2986,
+  "description": null
+ },
+ "available_cities": null,
+ "category_type": [
+  {
+   "id": 6107,
+   "title": "کارگاه تولیدی",
+   "parent_id": 3142,
+   "description": null
+  }
+ ],
+ "notice": "ارسال فوری🚀🚀\nکامل ترین فروشگاه جهت خرید سنگ و زیورآلات \nکفه قیمت بازار و به قیمت همکاری حتی برای تک\nفروش و عرضه انواع سنگ های قیمتی و نیمه قیمتی بدون واسطه \nقبول سفارش انواع نگین به صورت همکاری \nانگشتر و رکاب نقره با مرغوب ترین عیار\n قیمت همکاری و مشاوره قبل از خرید♥️🌹\nارسال به سراسر ایران\nسفارشات پذیرفته میشود♥️🙏\n",
+ "shipping_methods": [
+  {
+   "id": 3198,
+   "title": "پست پیشتاز"
+  },
+  {
+   "id": 3197,
+   "title": "پست سفارشی"
+  },
+  {
+   "id": 3259,
+   "title": "پیک موتوری"
+  }
+ ],
+ "about_your_life": null,
+ "about_your_place": null,
+ "about_your_products": "از سختی فلز و ضمختی سنگ  تا جواهری ظریف و زیبا",
+ "worth_buy": null,
+ "free_shipping_to_same_city": null,
+ "free_shipping_to_iran": null,
+ "score": 0,
+ "product_sort_type": null,
+ "shipping_version": 2,
+ "pro_enabled": false,
+ "last_activity": "2026-12-12 23:39:49",
+ "owner": {
+  "id": 4844520,
+  "name": "  جواهری مسیح (تمامی محصولات موجوده)",
+  "created_at": "2021-12-11 07:39:50",
+  "username": null,
+  "bio": "جواهری مسیح\nعرضه مستقیم زیورآلات سنگی \nسنگ طبیعی\nسنگ درمانی\n",
+  "gender": {
+   "id": 3265,
+   "title": "مرد",
+   "parent_id": 3264,
+   "description": null
+  },
+  "user_follower_count": 7546,
+  "user_following_count": 788,
+  "marked_type": null,
+  "city": {
+   "id": 2052,
+   "title": "تهران",
+   "parent_id": 10,
+   "parent": {
+    "id": 10,
+    "title": "تهران",
+    "parent_id": 2,
+    "description": null
+   }
+  },
+  "hash_id": "eOGdWq",
+  "is_banned_in_social": false,
+  "referral_journey_enum": null,
+  "pro_enabled": false,
+  "detected_first_name": "باسلامی",
+  "avatar": {
+   "id": 15955976,
+   "extra_small": "https://statics.basalam.com/public/users/eOGdWq/12-12/Mc0zPK27nZE1cAvWwl9TRKJN5yPMe6Ksq00TVchzc8SQ2gA6uW.jpg",
+   "small": "https://statics.basalam.com/public/users/eOGdWq/12-12/Mc0zPK27nZE1cAvWwl9TRKJN5yPMe6Ksq00TVchzc8SQ2gA6uW.jpg",
+   "medium": "https://statics.basalam.com/public/users/eOGdWq/12-12/Mc0zPK27nZE1cAvWwl9TRKJN5yPMe6Ksq00TVchzc8SQ2gA6uW.jpg",
+   "large": "https://statics.basalam.com/public/users/eOGdWq/12-12/Mc0zPK27nZE1cAvWwl9TRKJN5yPMe6Ksq00TVchzc8SQ2gA6uW.jpg"
+  },
+  "vendor": {
+   "id": 363394,
+   "title": "جواهری مسیح",
+   "description": "حذف واسطه  قیمت واقعی اصالت کالا",
+   "created_at": "2021-12-11 07:40:48",
+   "status": 2987,
+   "worth_buy": null,
+   "free_shipping_to_same_city": 30000000,
+   "free_shipping_to_iran": 30000000,
+   "activated_at": "2021-12-12 13:38:28",
+   "order_count": 0,
+   "pro_enabled": false,
+   "identifier": "javaheri_masih",
+   "is_active": true
+  },
+  "ban_user": {},
+  "last_activity": "2026-12-12 23:39:49"
+ },
+ "product_count": 6508,
+ "logo": {
+  "id": 38486758,
+  "extra_small": "https://statics.basalam.com/public/vendor/logo/eOGdWq/02-24/I0imL0oU7BxfPE0baqMpEBxK6jsTxUopljYOoJFBfx6eWuRGbV.jpg_50X50X70.jpg",
+  "small": "https://statics.basalam.com/public/vendor/logo/eOGdWq/02-24/I0imL0oU7BxfPE0baqMpEBxK6jsTxUopljYOoJFBfx6eWuRGbV.jpg_100X100X70.jpg",
+  "medium": "https://statics.basalam.com/public/vendor/logo/eOGdWq/02-24/I0imL0oU7BxfPE0baqMpEBxK6jsTxUopljYOoJFBfx6eWuRGbV.jpg_200X200X70.jpg",
+  "large": "https://statics.basalam.com/public/vendor/logo/eOGdWq/02-24/I0imL0oU7BxfPE0baqMpEBxK6jsTxUopljYOoJFBfx6eWuRGbV.jpg_300X300X70.jpg"
+ },
+ "cover": {
+  "id": 155312007,
+  "extra_small": "https://statics.basalam.com/public-26/vendor/cover/eOGdWq/07-22/8iEOxtiYg16SiuC6y2ULC19uB8uPqxDv2Aqa0iOf63lcQMP8qM.jpg_50X15X70.jpg",
+  "small": "https://statics.basalam.com/public-26/vendor/cover/eOGdWq/07-22/8iEOxtiYg16SiuC6y2ULC19uB8uPqxDv2Aqa0iOf63lcQMP8qM.jpg_100X30X70.jpg",
+  "medium": "https://statics.basalam.com/public-26/vendor/cover/eOGdWq/07-22/8iEOxtiYg16SiuC6y2ULC19uB8uPqxDv2Aqa0iOf63lcQMP8qM.jpg_500X150X70.jpg",
+  "large": "https://statics.basalam.com/public-26/vendor/cover/eOGdWq/07-22/8iEOxtiYg16SiuC6y2ULC19uB8uPqxDv2Aqa0iOf63lcQMP8qM.jpg_1000X300X70.jpg"
+ },
+ "video": null,
+ "gallery": [],
+ "home_tab_settings": [
+  {
+   "name": "banners",
+   "order": 1,
+   "is_active": true,
+   "extra_data": null
+  },
+  {
+   "name": "highlights",
+   "order": 2,
+   "is_active": true,
+   "extra_data": null
+  },
+  {
+   "name": "notice",
+   "order": 3,
+   "is_active": true,
+   "extra_data": null
+  },
+  {
+   "name": "shelves",
+   "order": 4,
+   "is_active": true,
+   "extra_data": null
+  },
+  {
+   "name": "coupons",
+   "order": 5,
+   "is_active": true,
+   "extra_data": null
+  },
+  {
+   "name": "summary",
+   "order": 6,
+   "is_active": true,
+   "extra_data": null
+  },
+  {
+   "name": "city",
+   "order": 7,
+   "is_active": true,
+   "extra_data": null
+  },
+  {
+   "name": "video",
+   "order": 8,
+   "is_active": true,
+   "extra_data": null
+  },
+  {
+   "name": "channels",
+   "order": 9,
+   "is_active": true,
+   "extra_data": null
+  },
+  {
+   "name": "products",
+   "order": 10,
+   "is_active": false,
+   "extra_data": null
+  },
+  {
+   "name": "main_products",
+   "order": 11,
+   "is_active": true,
+   "extra_data": null
+  }
+ ],
+ "identifier": "javaheri_masih",
+ "telegram_channel": null,
+ "instagram": "javaheri_masih",
+ "is_active": true,
+ "telegram_id": null
+}
