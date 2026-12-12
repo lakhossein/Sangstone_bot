@@ -1,0 +1,8 @@
+*.png
+*.jpg
+*.jpeg
+*.xlsx
+data/
+work/
+.venv/
+__pycache__/
