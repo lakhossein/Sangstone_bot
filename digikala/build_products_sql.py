@@ -215,8 +215,9 @@ def parse_report(batch):
         rows.append(dict(draft_id=int(m.group(1)), report_title=title,
                          report_pid=None if pid in ("—", "-", "") else fa_num(pid),
                          report_photo=photo, report_status=status))
-    if len(rows) != 50:
-        raise ValueError(f"{path.name}: expected 50 rows, got {len(rows)}")
+    # Batches 1-20 have 50 rows; batch 21 (final phase-1 batch) has 43.
+    if not rows or len({r["draft_id"] for r in rows}) != len(rows):
+        raise ValueError(f"{path.name}: expected unique draft rows, got {len(rows)}")
     return path, text, rows
 
 
@@ -871,7 +872,7 @@ def dictionary_rows():
         ("meta", "", None, "Database identity and provenance settings.", None,
          "Generator constants and generation date.",
          "One row per setting key. Query this first to identify the store, schema version, and generation date."),
-        ("batches", "", None, "Summary of each 50-draft completion batch: dates, outcome counts, panel totals before/after, weekly usage, and exceptions.", None,
+        ("batches", "", None, "Summary of each draft-completion batch (50 drafts; final phase-1 batch 21 has 43): dates, outcome counts, panel totals before/after, weekly usage, and exceptions.", None,
          "Closing reports, work JSON metadata, and verified panel totals.",
          "One row per batch. Counts are cross-checked against products during generation; a mismatch aborts the build."),
         ("products", "", None, "Every draft processed in the recorded batches with its Basalam match, submitted title/DKP where completed, photo QC outcome, park reason, sale-unit evidence, review outcome, and notes.", None,
@@ -895,12 +896,12 @@ def dictionary_rows():
         # ---- batches ----
         ("batches", "batch_no", "INTEGER", "Batch sequence number in processing order.", None,
          "Closing report file numbering.", "Primary key; products.batch_no references it."),
-        ("batches", "extracted_at", "TEXT", "Date the batch's 50 drafts were extracted from the incomplete-products list (YYYY-MM-DD).", None,
+        ("batches", "extracted_at", "TEXT", "Date the batch's drafts were extracted from the incomplete-products list (YYYY-MM-DD).", None,
          "Drafts JSON metadata and closing reports.", "Batch 11 was extracted on the night of 2026-12-08 and completed on 2026-12-09."),
-        ("batches", "closed_at", "TEXT", "Date the batch was closed with its 50-row closing report (YYYY-MM-DD).", None,
+        ("batches", "closed_at", "TEXT", "Date the batch was closed with its closing report (YYYY-MM-DD).", None,
          "Closing reports.", "Completion work may span the previous day; see products.submitted_at."),
         ("batches", "drafts_total", "INTEGER", "Number of drafts in the batch.", None,
-         "Closing report rows.", "Always 50 for batches 1-12; batch 1 includes the test-only draft."),
+         "Closing report rows.", "50 for batches 1-20, 43 for final phase-1 batch 21; batch 1 includes the test-only draft."),
         ("batches", "completed_count", "INTEGER", "Drafts completed and published for review in this batch.", None,
          "Closing reports, cross-checked against products.status='completed'.", None),
         ("batches", "parked_count", "INTEGER", "Drafts not completed in this batch, including unmatched drafts.", None,
@@ -922,7 +923,7 @@ def dictionary_rows():
          "Usage readings recorded in batch records and closing reports.",
          "NULL for batches 1-8 (not recorded). Timing differs by batch and is stated in batches.notes; do not treat values as exactly comparable."),
         ("batches", "report_file", "TEXT", "Closing report filename for the batch.", None,
-         "Goal workspace files folder.", "The report is the human-readable 50-row record behind the products rows."),
+         "Goal workspace files folder.", "The report is the human-readable per-draft record behind the products rows."),
         ("batches", "notes", "TEXT", "Batch-level exceptions and context: ordering deviations, title/photo era, sale-unit findings, usage-reading timing, and aggregate-only facts.", None,
          "Closing reports and verified batch records.", "Read before comparing batches; several totals and rules changed between eras."),
         # ---- products ----
@@ -1108,8 +1109,9 @@ def main(argv=None):
     bas = basalam.basalam_rows(snapshot, products, catalog, approved)
 
     batch_numbers = discover_batches()
-    if len(products) != 50 * len(batch_numbers):
-        raise ValueError(f"products: expected {50 * len(batch_numbers)}, got {len(products)}")
+    expected_products = sum(b["drafts_total"] for b in batches)
+    if len(products) != expected_products:
+        raise ValueError(f"products: expected {expected_products}, got {len(products)}")
     if len({p['draft_id'] for p in products}) != len(products):
         raise ValueError("duplicate draft_id in products")
     unmatched = [p for p in products if p["status"] == "unmatched"]
@@ -1201,7 +1203,7 @@ def main(argv=None):
         "SELECT table_name, column_name FROM data_dictionary").fetchall())
     con.close()
     expected = {"meta": 8, "batches": len(batch_numbers),
-                "products": 50 * len(batch_numbers),
+                "products": expected_products,
                 "catalog_joins": 16, "approved_titles": 59,
                 "data_dictionary": len(expected_dict),
                 "basalam_shop": 1,
