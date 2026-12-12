@@ -1,0 +1,21 @@
+name: digikala_seller_completion
+title: Digikala Seller Completion
+description: Complete incomplete Digikala drafts and sell duplicate products for the Sangestoon store using Basalam source photos and verified panel routines.
+category: Business
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:assistant-msg-e5d56ba2-3b6f-4a4f-9275-d02c409df4e8
+  - message:assistant-msg-03db89d2-47b3-9b32-7908-88b2cbb56b41
+  - /home/hatch/workspace/custom-skills/digikala_seller_completion/SKILL.md
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: Within 30 days, batch work loading the updated skill shows a batch that starts at the lowest unprocessed draft ID and works in ascending draft ID order, with no batch taken from the first 50 rows of the newest-first panel list.
+    window_days: 30
+  needs_review: false
+  rationale: 'Batch 12 closed 2026-12-11 with 6 completed and 44 parked, but it took the 50 newest unprocessed drafts (8754576-8752943) instead of the 50 oldest, because the full-list scan took the first 50 rows, which the panel lists newest first. The skill already said work oldest first in batches of 50, but it did not name the newest-first list trap or require sorting by draft ID ascending and verifying the start ID before processing. Adding those three bullets is the only change in this batch, preserving all existing photo, sign-in, title, sale-unit and duplicate-pricing guidance. The expired-session rejection-reason read and the repeated-handoff-suppression counts were checked and rejected for this seat: the skill already covers email-only sign-in with the newest code, and the suppression counts are a cadence policy matter with no concrete failing skill mechanism in the packet.'
+  review_after: 2027-01-10T09:55:25.661875+00:00
+  reviewed_at: 2026-12-11T09:55:25.661875+00:00
+  run_id: sirun_5d46be17260842d186088310c136905a
