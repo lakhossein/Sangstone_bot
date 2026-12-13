@@ -36,3 +36,5 @@
 [گزارش نوبت ۰۲:۰۰](../../accounts/dot-catalog/remediation-2026-12-13-0200.md)
 
 [گزارش نوبت ۰۵:۰۰](../../accounts/dot-catalog/remediation-2026-12-13-0500.md)
+
+[گزارش نوبت ۰۸:۰۰؛ ادعا هنوز باز است](../../accounts/dot-catalog/remediation-2026-12-13-0800.md)

@@ -39,3 +39,5 @@
 [گزارش نوبت ۴](../../accounts/dot-catalog/remediation-batch-001-run-04.md)
 
 [گزارش نوبت ۰۲:۰۰](../../accounts/dot-catalog/remediation-2026-12-13-0200.md)
+
+[گزارش نوبت ۰۸:۰۰؛ ادعا هنوز باز است](../../accounts/dot-catalog/remediation-2026-12-13-0800.md)
