@@ -1,0 +1,21 @@
+PRAGMA foreign_keys=ON;
+BEGIN;
+INSERT OR IGNORE INTO remediation_attempts (attempt_id,dkp,draft_id,basalam_pid,claim_ref,actor,opened_on) VALUES
+('dot-catalog-b30-23271226','DKP-23271226',NULL,24464480,'digikala/claims/dot-catalog-batch30.md','dot-catalog','2026-12-13'),
+('dot-catalog-b30-23271408','DKP-23271408',NULL,24464614,'digikala/claims/dot-catalog-batch30.md','dot-catalog','2026-12-13'),
+('dot-catalog-b30-23272221','DKP-23272221',NULL,24464992,'digikala/claims/dot-catalog-batch30.md','dot-catalog','2026-12-13'),
+('dot-catalog-b30-23272307','DKP-23272307',NULL,24464862,'digikala/claims/dot-catalog-batch30.md','dot-catalog','2026-12-13'),
+('dot-catalog-b30-23273272','DKP-23273272',NULL,24465048,'digikala/claims/dot-catalog-batch30.md','dot-catalog','2026-12-13'),
+('dot-catalog-b31-23275505','DKP-23275505',NULL,24464784,'digikala/claims/dot-catalog-batch31.md','dot-catalog','2026-12-13'),
+('dot-catalog-b31-23275875','DKP-23275875',NULL,24465179,'digikala/claims/dot-catalog-batch31.md','dot-catalog','2026-12-13'),
+('dot-catalog-b30-23272940','DKP-23272940',NULL,21725248,'digikala/claims/dot-catalog-batch30.md','dot-catalog','2026-12-13');
+INSERT OR IGNORE INTO remediation_events (event_id,attempt_id,event_seq,observed_on,observed_at,event_type,field_name,moderation_reason,before_value,after_value,evidence_ref,panel_status,note) VALUES
+('b30-23271226-1700-1701','dot-catalog-b30-23271226',1701,'2026-12-13','2026-12-13T13:35:04.453Z','blocker','title','عنوان فارسی رد شده؛ عکس هم در نوار مراحل نیاز به بررسی دارد، ولی علت دقیق عکس در نمای عنوان خوانده نشد.',NULL,NULL,'accounts/dot-catalog/remediation-2026-12-13-1700.md','نیاز به ویرایش','شرح قبلی هم ادعاهای معنوی غیرمستند و اختلاف رنگ دارد.'),
+('b30-23271408-1700-1701','dot-catalog-b30-23271408',1701,'2026-12-13','2026-12-13T13:35:14.353Z','blocker','title','عنوان فارسی رد شده؛ عکس هم در نوار مراحل نیاز به بررسی دارد، ولی علت دقیق عکس در نمای عنوان خوانده نشد.',NULL,NULL,'accounts/dot-catalog/remediation-2026-12-13-1700.md','نیاز به ویرایش','طرح آویز نامنظم طبق منبع.'),
+('b30-23272221-1700-1701','dot-catalog-b30-23272221',1701,'2026-12-13','2026-12-13T13:35:17.099Z','blocker','title','عنوان فارسی رد شده؛ عکس هم در نوار مراحل نیاز به بررسی دارد، ولی علت دقیق عکس در نمای عنوان خوانده نشد.',NULL,NULL,'accounts/dot-catalog/remediation-2026-12-13-1700.md','نیاز به ویرایش','طرح آویز نامنظم طبق منبع.'),
+('b30-23272307-1700-1701','dot-catalog-b30-23272307',1701,'2026-12-13','2026-12-13T13:35:19.898Z','blocker','title','عنوان فارسی رد شده؛ عکس هم در نوار مراحل نیاز به بررسی دارد، ولی علت دقیق عکس در نمای عنوان خوانده نشد.',NULL,NULL,'accounts/dot-catalog/remediation-2026-12-13-1700.md','نیاز به ویرایش','طرح آویز نامنظم طبق منبع.'),
+('b30-23273272-1700-1701','dot-catalog-b30-23273272',1701,'2026-12-13','2026-12-13T13:35:22.709Z','blocker','title','عنوان فارسی رد شده؛ عکس هم در نوار مراحل نیاز به بررسی دارد، ولی علت دقیق عکس در نمای عنوان خوانده نشد.',NULL,NULL,'accounts/dot-catalog/remediation-2026-12-13-1700.md','نیاز به ویرایش','طرح آویز نامنظم طبق منبع.'),
+('b31-23275505-1700-1701','dot-catalog-b31-23275505',1701,'2026-12-13','2026-12-13T13:35:25.691Z','blocker','title','عنوان فارسی رد شده؛ عکس هم در نوار مراحل نیاز به بررسی دارد، ولی علت دقیق عکس در نمای عنوان خوانده نشد.',NULL,NULL,'accounts/dot-catalog/remediation-2026-12-13-1700.md','نیاز به ویرایش','طرح آویز نامنظم طبق منبع.'),
+('b31-23275875-1700-1701','dot-catalog-b31-23275875',1701,'2026-12-13','2026-12-13T13:35:28.439Z','blocker','title','عنوان فارسی رد شده؛ عکس هم در نوار مراحل نیاز به بررسی دارد، ولی علت دقیق عکس در نمای عنوان خوانده نشد.',NULL,NULL,'accounts/dot-catalog/remediation-2026-12-13-1700.md','نیاز به ویرایش','با انتخاب عنوان عکس باز نشد؛ متن دقیق مانع عکس تأیید نشد.'),
+('b30-23272940-1700-1701','dot-catalog-b30-23272940',1701,'2026-12-13','2026-12-13T13:37:35.883Z','blocker','title','عنوان فارسی رد شده؛ عکس هم در نوار مراحل نیاز به بررسی دارد، ولی علت دقیق عکس در نمای عنوان خوانده نشد.',NULL,NULL,'accounts/dot-catalog/remediation-2026-12-13-1700.md','نیاز به ویرایش','شرح قبلی دربارهٔ مدیریت اضطراب و خواص غیرمستند است. نمونهٔ پنل DKP-19384398 است؛ برای اصلاح کامل عنوان/شرح و عکس باید با هم تأیید شوند.');
+COMMIT;
