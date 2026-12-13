@@ -1,0 +1,15 @@
+PRAGMA foreign_keys=ON;
+BEGIN;
+INSERT OR IGNORE INTO photo_preparation_events (event_id,claim_batch,original_batch,draft_id,basalam_pid,image_role,observed_on,state,asset_width,asset_height,asset_size_bytes,asset_sha256,safe_basename,note,evidence_ref) VALUES
+('photo-b35-8727924-1',35,3,8727924,22342150,'main_photo','2026-12-13','source_unavailable',NULL,NULL,NULL,NULL,NULL,'عکس از منبع فعلی دریافت نشد؛ نمای تاریخی ۶۱۱ پیکسل و زنجیر بریده بود.','accounts/dot-catalog/photo-prep-batch3-2026-12-13.md'),
+('photo-b35-8728046-1',35,3,8728046,25479352,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'فقط عکس روی دست موجود است؛ زنجیر و قفل کامل در قاب نیستند.','accounts/dot-catalog/photo-prep-batch3-2026-12-13.md'),
+('photo-b35-8728135-1',35,3,8728135,27747309,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'هر دو عکس فعلی روی کارت نوشته‌دارند و بخشی از زنجیر پشت کارت است.','accounts/dot-catalog/photo-prep-batch3-2026-12-13.md'),
+('photo-b35-8728137-1',35,3,8728137,22343208,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'عکس فعلی ۵۴۴×۵۴۴ پیکسل و زنجیر خارج قاب است.','accounts/dot-catalog/photo-prep-batch3-2026-12-13.md'),
+('photo-b35-8728145-1',35,3,8728145,18788311,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'چندین رکاب روی هم‌اند؛ تنوع طرح و واحد دقیق قابل جداسازی نیست.','accounts/dot-catalog/photo-prep-batch3-2026-12-13.md'),
+('photo-b35-8728147-1',35,3,8728147,21530152,'main_photo','2026-12-13','ready_pending_live_check',1200,1200,137391,'f98892db43424e4560f1968065376ad7198be31cdaeccdb5a0cd4ce6f637bfde','8728147-Ruby-main.jpg','نگین کامل از عکس واقعی دوم ۲۴۴۸×۲۴۴۸ جدا شد؛ JPG ۱۲۰۰×۱۲۰۰ با پس‌زمینهٔ سفید و تراش و رنگ منبع. وضعیت زنده پیش از آپلود کنترل شود.','accounts/dot-catalog/photo-prep-batch3-2026-12-13.md'),
+('photo-b35-8728150-1',35,3,8728150,22329749,'main_photo','2026-12-13','source_unavailable',NULL,NULL,NULL,NULL,NULL,'عکس از منبع فعلی دریافت نشد؛ در نمای تاریخی زنجیر نیم‌ست بریده و استند دیده می‌شد.','accounts/dot-catalog/photo-prep-batch3-2026-12-13.md'),
+('photo-b35-8728156-1',35,3,8728156,21319451,'main_photo','2026-12-13','source_unavailable',NULL,NULL,NULL,NULL,NULL,'عکس از منبع فعلی دریافت نشد؛ نمای تاریخی با کارت چاپی و طرح ترکیب شده بود.','accounts/dot-catalog/photo-prep-batch3-2026-12-13.md'),
+('photo-b35-8728159-1',35,3,8728159,21512195,'main_photo','2026-12-13','source_unavailable',NULL,NULL,NULL,NULL,NULL,'عکس از منبع فعلی دریافت نشد؛ نمای تاریخی برچسب متنی و زمینهٔ سنگی تیره داشت.','accounts/dot-catalog/photo-prep-batch3-2026-12-13.md'),
+('photo-b35-8728160-1',35,3,8728160,18506752,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'دو نمای فعلی رشته‌های مهره روی دست و با بریدگی دارند؛ عکس تک‌مهرهٔ واقعی لازم است.','accounts/dot-catalog/photo-prep-batch3-2026-12-13.md'),
+('photo-b35-8728164-1',35,3,8728164,26596212,'main_photo','2026-12-13','source_unavailable',NULL,NULL,NULL,NULL,NULL,'عکس از منبع فعلی دریافت نشد؛ نمای تاریخی چندقابی و نوشته‌دار بود.','accounts/dot-catalog/photo-prep-batch3-2026-12-13.md');
+COMMIT;
