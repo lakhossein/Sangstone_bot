@@ -1,0 +1,14 @@
+PRAGMA foreign_keys=ON;
+BEGIN;
+INSERT OR IGNORE INTO photo_preparation_events (event_id,claim_batch,original_batch,draft_id,basalam_pid,image_role,observed_on,state,asset_width,asset_height,asset_size_bytes,asset_sha256,safe_basename,note,evidence_ref) VALUES
+('photo-b38-8728461-1',38,6,8728461,22139141,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'دو نمای گروهی با چند نگین و چند رنگ؛ نسخهٔ دقیق سیترین/تنوع و بند چرمی کامل معلوم نیست.','accounts/dot-catalog/photo-prep-batch6-2026-12-13.md'),
+('photo-b38-8728464-1',38,6,8728464,17706199,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'سه نما از تودهٔ سنگ ماه یا سنگ‌ها روی دست؛ سنگ تکی ۶×۸ با حاشیهٔ کامل و وضوح لازم قابل جداکردن نبود.','accounts/dot-catalog/photo-prep-batch6-2026-12-13.md'),
+('photo-b38-8728466-1',38,6,8728466,22343142,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'تنها نما، زنجیر بریده و دارای برچسب متنی؛ نمای کامل زنجیر و قفل لازم است.','accounts/dot-catalog/photo-prep-batch6-2026-12-13.md'),
+('photo-b38-8728470-1',38,6,8728470,40479000,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'هفت نمای گروهی و رشته‌ای؛ برای فروش یک مهره، نمای مستقلِ کامل و با سوراخ/تراش قابل کنترل لازم است.','accounts/dot-catalog/photo-prep-batch6-2026-12-13.md'),
+('photo-b38-8728502-1',38,6,8728502,25874779,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'تنها عکس ۵۰۲×۵۰۲؛ کل کالا نسبتاً مشخص است، اما منبع به حداقل اندازه نمی‌رسد و بزرگ‌کردن جای جزئیات واقعی را نمی‌گیرد.','accounts/dot-catalog/photo-prep-batch6-2026-12-13.md'),
+('photo-b38-8728505-1',38,6,8728505,28024821,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'چهار عکس از چندین نگین روی دست یا روی هم؛ نگین تک عسلی G79 با حاشیهٔ کامل و شارپ کافی قابل جداسازی نبود.','accounts/dot-catalog/photo-prep-batch6-2026-12-13.md'),
+('photo-b38-8728595-1',38,6,8728595,25480209,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'یک نما روی جعبهٔ بافت‌دار؛ زنجیر/قفل کامل قابل تأیید نیست.','accounts/dot-catalog/photo-prep-batch6-2026-12-13.md'),
+('photo-b38-8728606-1',38,6,8728606,25480274,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'یک نما روی جعبه و دست؛ نمای کامل محل اتصال زنجیر و قفل وجود ندارد.','accounts/dot-catalog/photo-prep-batch6-2026-12-13.md');
+INSERT OR IGNORE INTO photo_preparation_checks (check_id,original_batch,draft_id,observed_on,stage,result,note,evidence_ref) VALUES
+('photo-check-8728219-20261213-2002',4,8728219,'2026-12-13','seller_draft_lookup','not_verified','۱۶:۳۲:۲۶Z جستجوی کد و ۱۶:۳۲:۳۹Z جستجوی G86 هر دو شمار ۱ بدون ردیف یا کنترل تکمیل؛ هیچ آپلود یا ثبت انجام نشد.','accounts/dot-catalog/photo-prep-batch6-2026-12-13.md');
+COMMIT;
