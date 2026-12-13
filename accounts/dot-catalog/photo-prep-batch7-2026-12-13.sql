@@ -1,0 +1,12 @@
+PRAGMA foreign_keys=ON;
+BEGIN;
+INSERT OR IGNORE INTO photo_preparation_events (event_id,claim_batch,original_batch,draft_id,basalam_pid,image_role,observed_on,state,asset_width,asset_height,asset_size_bytes,asset_sha256,safe_basename,note,evidence_ref) VALUES
+('photo-b39-8728670-1',39,7,8728670,14365828,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'تنها فایل قابل دریافت روی مانکن است؛ بند و قفل روی زمینهٔ ساده به‌صورت کامل دیده نمی‌شوند.','accounts/dot-catalog/photo-prep-batch7-2026-12-13.md'),
+('photo-b39-8728687-1',39,7,8728687,14365752,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'تنها فایل قابل دریافت روی دست است؛ بخش‌هایی از بند سفید هم‌پوشانی دارند. عکس کامل بند و قفل روی زمینهٔ ساده لازم است.','accounts/dot-catalog/photo-prep-batch7-2026-12-13.md'),
+('photo-b39-8728703-1',39,7,8728703,25479939,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'زنجیر و نگین داخل جعبهٔ تیره و در دست؛ عکس مستقیم از کل کالا خارج از جعبه لازم است.','accounts/dot-catalog/photo-prep-batch7-2026-12-13.md'),
+('photo-b39-8728725-1',39,7,8728725,17594880,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'سه فایل؛ عکس گروهی روی دست است و دو نمای دیگر یک بند را نشان می‌دهند. برای بستهٔ ۱۰عددی عکس کامل تعداد واقعی و قفل‌ها لازم است.','accounts/dot-catalog/photo-prep-batch7-2026-12-13.md'),
+('photo-b39-8728736-1',39,7,8728736,22088161,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'دو فایل: یک نمای دارای انگشت و نمای نزدیک دوم که توده در چهار لبه بریده است. عکس بدون دست از تودهٔ کامل با مرز واضح لازم است.','accounts/dot-catalog/photo-prep-batch7-2026-12-13.md'),
+('photo-b39-8728743-1',39,7,8728743,21860113,'main_photo','2026-12-13','blocked_source_quality',NULL,NULL,NULL,NULL,NULL,'از صفحهٔ دقیق منبع فایل عکس قابل دریافت نبود؛ گزارش قبلی فقط نمای مانکن را ثبت کرده است. عکس واقعی کامل روی زمینهٔ ساده لازم است.','accounts/dot-catalog/photo-prep-batch7-2026-12-13.md');
+INSERT OR IGNORE INTO photo_preparation_checks (check_id,original_batch,draft_id,observed_on,stage,result,note,evidence_ref) VALUES
+('photo-check-8728147-20261213-2300',3,8728147,'2026-12-13','seller_draft_lookup','not_verified','تا ۱۹:۳۵:۰۶Z جستجوی کد دقیق و یک پیگیری در جستجوی نام، ردیف دقیق یا کنترل تکمیل نشان نداد. عکس خصوصی دست‌نخورده و بدون آپلود ماند.','accounts/dot-catalog/photo-prep-batch7-2026-12-13.md');
+COMMIT;
