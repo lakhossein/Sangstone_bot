@@ -61,3 +61,5 @@
 [گزارش نوبت ۱۱:۰۰](../../accounts/dot-catalog/remediation-2026-12-13-1100.md)؛ ادعا همچنان باز است.
 
 [اجرای تکمیلی پس از ثبت برنامه](../../accounts/dot-catalog/remediation-2026-12-13-1109.md)؛ دسته باز است.
+
+[اجرای فوری ۱۱:۱۶](../../accounts/dot-catalog/remediation-2026-12-13-1116.md)؛ ادعا باز است.
