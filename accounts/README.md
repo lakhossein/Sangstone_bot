@@ -7,6 +7,7 @@
 | muse-main | وارد کردن محصولات دیجی‌کالا (دسته‌های پیش‌نویس ناقص و اصلاح تأییدنشده‌ها) و ربات سنگستون | [muse-main/NEXT.md](muse-main/NEXT.md) | `accounts/muse-main/`، ادعاها و گزارش‌های خودش |
 
 | dot-catalog | اصلاح عکس اصلی کالاهای قبلاً ثبت‌شده | [dot-catalog/NEXT.md](dot-catalog/NEXT.md) | `accounts/dot-catalog/` و گزارش بازبینی عکس اصلی |
+| muse-thomas | تکمیل کالاهای تکمیل‌نشده دیجی‌کالا، سپس اصلاح کالاهای تکمیل‌شده تأییدنشده و وارد کردن محصولات جدید از `products.sql`، فقط در دامنه‌های بدون هم‌پوشانی با ادعاهای فعال | [muse-thomas/NEXT.md](muse-thomas/NEXT.md) | `accounts/muse-thomas/`، ادعاها و گزارش‌های خودش |
 
 ## ثبت اکانت تازه
 
