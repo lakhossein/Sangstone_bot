@@ -55,3 +55,29 @@ INSERT OR IGNORE INTO sync_dictionary VALUES
 ('source_listing_snapshot','exact_cost_irr_tenths','Exact purchase cost x0.7 in tenths of IRR, without independent rounding.'),
 ('source_listing_diff','prior_basis','Which baseline was compared: same-day complete price scan or retained older catalog metadata.'),
 ('source_listing_diff','evidence_status','Not_seen is absence from comparable listing view, not removal or zero stock. Not_comparable includes missing data.');
+CREATE TABLE IF NOT EXISTS source_option_snapshot (
+  run_id TEXT NOT NULL,
+  basalam_pid INTEGER NOT NULL,
+  basalam_option_id INTEGER NOT NULL,
+  properties_json TEXT NOT NULL,
+  option_price_irr INTEGER CHECK(option_price_irr>0),
+  option_stock_reported INTEGER CHECK(option_stock_reported>=0),
+  observed_utc TEXT NOT NULL,
+  candidate_sale_irr INTEGER GENERATED ALWAYS AS (((option_price_irr*14+500)/1000)*100) STORED,
+  PRIMARY KEY(run_id,basalam_pid,basalam_option_id),
+  FOREIGN KEY(run_id,basalam_pid) REFERENCES source_listing_snapshot(run_id,basalam_pid)
+);
+INSERT OR IGNORE INTO sync_dictionary VALUES
+('source_option_snapshot','basalam_option_id','Exact Basalam option ID, not a product, DKP or DKPC.'),
+('source_option_snapshot','properties_json','Option properties and labels from the product detail.'),
+('source_option_snapshot','option_price_irr','Direct option price; NULL if not positively known. Never substitutes a base price.'),
+('source_option_snapshot','option_stock_reported','Public quantity for this option; NULL if not reported.'),
+('source_option_snapshot','candidate_sale_irr','Rounded 1.4× option price before the verified Digikala bounds.');
+
+CREATE TABLE IF NOT EXISTS source_variation_coverage (
+  run_id TEXT PRIMARY KEY REFERENCES source_sync_run(run_id),
+  publicly_advertised_product_count INTEGER NOT NULL,
+  detail_checked_product_count INTEGER NOT NULL
+);
+INSERT OR IGNORE INTO sync_dictionary VALUES
+('source_listing_diff','lead_photo_identifier','Public search-card images and older detail-album main images may have different roles and filenames; a difference across these surfaces is not proof of an actual photo change.');
