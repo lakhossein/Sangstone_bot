@@ -39,6 +39,8 @@ import pull_basalam_catalog as basalam  # noqa: E402
 HOME = Path.home()
 GOAL = HOME / "workspace/goals/digikala-incomplete-product-completion"
 REPORTS = GOAL / "files"
+if not REPORTS.exists():
+    REPORTS = Path(__file__).resolve().parent / "batches"
 HIDDEN = GOAL / "hidden_files"
 WORK = HOME / "workspace/digikala-batches-handoff/work"
 DATA = HOME / "workspace/digikala-batches-handoff/data"
@@ -415,6 +417,12 @@ def discover_batches():
 
 
 def build_products(export_titles):
+    if not WORK.exists():
+        existing = load_existing_table("products")
+        if existing:
+            for row in existing:
+                row["_close_title"] = None
+            return apply_muse_thomas_overlays(existing)
     products = []
     b1_details = batch1_park_details()
     b1_manifest = {}
@@ -669,6 +677,10 @@ def apply_review(products):
 
 
 def build_batches(products):
+    if not WORK.exists():
+        existing = load_existing_table("batches")
+        if existing:
+            return existing
     rows = []
     for batch in discover_batches():
         meta = BATCH_META.get(batch)
@@ -698,6 +710,10 @@ def build_batches(products):
 
 
 def build_catalog_joins():
+    if not (WORK / "duplicates-match.json").exists():
+        existing = load_existing_table("catalog_joins")
+        if existing:
+            return existing
     match = {r["dkp"]: r for r in rows_of(load_json(WORK / "duplicates-match.json"))}
     pricing = rows_of(load_json(WORK / "duplicates-pricing.json"))
     joins = {}
@@ -743,6 +759,10 @@ def build_catalog_joins():
 
 def build_approved_titles():
     path = HIDDEN / "approved-titles-2026-12-08.md"
+    if not path.exists():
+        existing = load_existing_table("approved_titles")
+        if existing:
+            return existing
     rows = []
     for line in path.read_text(encoding="utf-8").splitlines():
         m = re.match(r"\d+\.\s+(DKP-\d+)\s+—\s+(.+?)\s+—\s+([^-—]+?)(?:\s+\(.*\))?$", line)
@@ -1062,6 +1082,104 @@ def dictionary_rows():
     return [dict(zip(DICTIONARY_COLS, r)) for r in raw]
 
 
+def load_existing_table(table):
+    """Rows from the committed products.sql, used when the original work
+    JSONs / hidden files are not present on this machine so a rebuild
+    never silently drops recorded data."""
+    if not OUT.exists():
+        return []
+    con = sqlite3.connect(":memory:")
+    try:
+        con.executescript(OUT.read_text(encoding="utf-8"))
+        con.row_factory = sqlite3.Row
+        return [dict(r) for r in con.execute(f"SELECT * FROM {table}")]
+    except sqlite3.Error:
+        return []
+    finally:
+        con.close()
+
+
+def muse_thomas_overlays():
+    """Draft->DKP submissions and the 2026-12-15 daily panel statuses
+    recorded in accounts/muse-thomas reports (repo-committed sources)."""
+    base = OUT.parent.parent / "accounts" / "muse-thomas"
+    draft_dkp = {}
+    for name in ("batch49-submission-2026-12-14.md",
+                 "batch50-submission-2026-12-14.md",
+                 "bracelet-interior-fix-2026-12-14.md",
+                 "batch48-photo-prep-2026-12-14.md"):
+        path = base / name
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for draft, dkp in re.findall(r"\|\s*(\d{7})\s*\|[^\n]*?(DKP-\d+)", text):
+            draft_dkp[int(draft)] = dkp
+        for draft, dkp in re.findall(r"\b(\d{7})\s+(DKP-\d+)\b", text):
+            draft_dkp[int(draft)] = dkp
+        for draft, dkp in re.findall(r"(\d{7})[^\n]{0,120}?(DKP-\d+)", text):
+            draft_dkp.setdefault(int(draft), dkp)
+    daily = {}
+    path = base / "daily-status-2026-12-15.md"
+    if path.exists():
+        section = None
+        mapping = {"تأییدشده": "approved", "نیاز به ویرایش/ردشده": "needs_edit",
+                   "در حال بررسی": "in_review",
+                   "در حال بررسی تغییرات": "in_review_changes"}
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"##\s+(.+?)\s*\(\d+\)", line)
+            if m:
+                section = mapping.get(m.group(1).strip())
+                continue
+            m = re.match(r"\|\s*(DKP-\d+)\s*\|\s*([^|]+?)\s*\|(?:\s*([^|]*?)\s*\|)?", line)
+            if m and section:
+                daily[m.group(1)] = dict(panel_status=section,
+                                         title=m.group(2).strip(),
+                                         rejection_reason=(m.group(3) or "").strip() or None)
+    return draft_dkp, daily
+
+
+def apply_muse_thomas_overlays(products, digikala_products=None):
+    draft_dkp, daily = muse_thomas_overlays()
+    for row in products:
+        dkp = draft_dkp.get(row["draft_id"])
+        if dkp and row["status"] != "completed":
+            row.update(status="completed", dkp=dkp, needs_new_photo=0,
+                       submitted_at=row.get("submitted_at") or "2026-12-14")
+        change = daily.get(row.get("dkp") or "")
+        if change:
+            row["review_status"] = change["panel_status"]
+            row["review_checked_at"] = "2026-12-15"
+            if change["rejection_reason"]:
+                row["rejection_reason"] = change["rejection_reason"]
+            if change["title"]:
+                row["new_title"] = change["title"]
+                row["model_code"] = model_code(change["title"]) or row.get("model_code")
+    if digikala_products is not None:
+        by_dkp = {r["dkp"]: r for r in digikala_products if r.get("dkp")}
+        draft_by_dkp = {v: k for k, v in draft_dkp.items()}
+        for dkp, change in daily.items():
+            row = by_dkp.get(dkp)
+            if row is None:
+                row = dict(dkp=dkp, draft_id=draft_by_dkp.get(dkp), title=None,
+                           panel_status=None, basalam_pid=None,
+                           match_method="recorded", fetched_at=None)
+                digikala_products.append(row)
+                by_dkp[dkp] = row
+            row.update(title=change["title"] or row.get("title"),
+                       panel_status=change["panel_status"],
+                       fetched_at="2026-12-15")
+            if row.get("draft_id") is None:
+                row["draft_id"] = draft_by_dkp.get(dkp)
+        # Submitted drafts are no longer incomplete: drop their stale
+        # incomplete panel rows so the mapping view stays one row per
+        # Basalam product.
+        submitted = set(draft_dkp)
+        digikala_products[:] = [r for r in digikala_products
+                                if not (r.get("dkp") is None
+                                        and r.get("draft_id") in submitted)]
+    return products
+
+
 def apply_panel_review_updates(products):
     """Overlay verified follow-up checks without rewriting original submission history."""
     updates = OUT.with_name("panel_review_updates.json")
@@ -1107,8 +1225,9 @@ def main(argv=None):
     # be silently dropped by a regeneration.
     snapshot = basalam.load_snapshot(basalam.find_snapshot())
     bas = basalam.basalam_rows(snapshot, products, catalog, approved)
+    apply_muse_thomas_overlays(products, bas["digikala_products"])
 
-    batch_numbers = discover_batches()
+    batch_numbers = [b["batch_no"] for b in batches]
     expected_products = sum(b["drafts_total"] for b in batches)
     if len(products) != expected_products:
         raise ValueError(f"products: expected {expected_products}, got {len(products)}")
