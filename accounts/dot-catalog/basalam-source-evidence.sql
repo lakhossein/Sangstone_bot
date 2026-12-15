@@ -64,4 +64,7 @@ INSERT OR IGNORE INTO basalam_source_evidence VALUES
 INSERT OR IGNORE INTO basalam_source_evidence VALUES
 ('20261215-55374380-23170211-match',55374380,'DKP-23170211','match_identity','تسبیح چهار سنگ با کرکوش فلزی دو شاخه','verified',NULL,'https://basalam.com/javaheri_masih/product/55374380','2026-12-15','تصویر اصلی، ترتیب دقیق مهره‌ها و انتهای کرکوش در هر دو صفحه یکسان است و شرح هر دو صفحه همان چهار سنگ را نام می‌برد.'),
 ('20261215-55374380-23170211-unit',55374380,'DKP-23170211','sale_unit','1','verified','تسبیح','https://basalam.com/javaheri_masih/product/55374380','2026-12-15','یک رشته تسبیح واحد فروش است؛ تعداد دانه‌ها به‌عنوان تعداد واحد فروش استفاده نشد.');
+INSERT OR IGNORE INTO basalam_source_evidence VALUES
+('20261215-49728047-22056114-match',49728047,'DKP-22056114','match_identity','دستبند زبرجد بافت با بند مشکی','verified',NULL,'https://basalam.com/javaheri_masih/product/49728047','2026-12-15','عکس یکسان روی دست در دو آلبوم؛ رنگ بند، ترتیب سنگ‌ها و گره یکسان، گزینهٔ دیگری در منبع دیده نشد.'),
+('20261215-49728047-22056114-unit',49728047,'DKP-22056114','sale_unit','1','verified','دستبند','https://basalam.com/javaheri_masih/product/49728047','2026-12-15','صفحهٔ منبع یک دستبند عددی را عرضه می‌کند.');
 COMMIT;
