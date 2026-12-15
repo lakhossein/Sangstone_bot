@@ -61,4 +61,7 @@ INSERT OR IGNORE INTO basalam_source_evidence VALUES
 ('20261215-17552721-23188873-unit',17552721,'DKP-23188873','sale_unit','1','verified','یک دستبند','https://basalam.com/javaheri_masih/product/17552721','2026-12-15','از عنوان، مشخصات و تصویر جاری همان صفحه تطبیق داده شد؛ قیمت زنده در لاگ خصوصی.'),
 ('20261215-49728718-22056135-match',49728718,'DKP-22056135','match_identity','دستبند سیترین طلایی بافت چرمی بند مشکی','verified',NULL,'https://basalam.com/javaheri_masih/product/49728718','2026-12-15','نمای یکسان با جهت و آرایش دقیق سه مهرهٔ جلو و گرهٔ مشکی.'),
 ('20261215-49728718-22056135-unit',49728718,'DKP-22056135','sale_unit','1','verified','یک دستبند','https://basalam.com/javaheri_masih/product/49728718','2026-12-15','از عنوان، مشخصات و تصویر جاری همان صفحه تطبیق داده شد؛ قیمت زنده در لاگ خصوصی.');
+INSERT OR IGNORE INTO basalam_source_evidence VALUES
+('20261215-55374380-23170211-match',55374380,'DKP-23170211','match_identity','تسبیح چهار سنگ با کرکوش فلزی دو شاخه','verified',NULL,'https://basalam.com/javaheri_masih/product/55374380','2026-12-15','تصویر اصلی، ترتیب دقیق مهره‌ها و انتهای کرکوش در هر دو صفحه یکسان است و شرح هر دو صفحه همان چهار سنگ را نام می‌برد.'),
+('20261215-55374380-23170211-unit',55374380,'DKP-23170211','sale_unit','1','verified','تسبیح','https://basalam.com/javaheri_masih/product/55374380','2026-12-15','یک رشته تسبیح واحد فروش است؛ تعداد دانه‌ها به‌عنوان تعداد واحد فروش استفاده نشد.');
 COMMIT;
