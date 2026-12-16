@@ -412,6 +412,10 @@ def discover_batches():
     for path in REPORTS.glob("batch*-closing-report.md"):
         m = re.fullmatch(r"batch(\d+)-closing-report\.md", path.name)
         if m:
+            # DKP remediation has its own append-only audit and no draft IDs.
+            with path.open(encoding="utf-8") as report:
+                if report.readline().strip() == "<!-- catalog-remediation:dkp-only -->":
+                    continue
             found.append(int(m.group(1)))
     return sorted(found)
 
