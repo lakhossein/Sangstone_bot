@@ -3,6 +3,7 @@ import argparse
 import re
 from pathlib import Path
 import sqlite3
+from migrate_catalog_issues import migrate as migrate_reported_issues
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -11,7 +12,10 @@ fields={
  'title':'TITLE_FORMAT','persian_title':'TITLE_FORMAT','description':'DESCRIPTION_CONTENT',
  'category':'CATEGORY_MISMATCH','main_photo':'PHOTO_SOURCE_MISSING','photo':'PHOTO_SOURCE_MISSING',
  'album_photo':'PHOTO_ALBUM','generic_id':'ATTRIBUTE_IDENTIFIER','general_mefa_id':'ATTRIBUTE_IDENTIFIER',
- 'brand_origin':'ATTRIBUTE_ORIGIN','origin':'ATTRIBUTE_ORIGIN','material':'ATTRIBUTE_MATERIAL'
+ 'brand_origin':'ATTRIBUTE_ORIGIN','origin':'ATTRIBUTE_ORIGIN','material':'ATTRIBUTE_MATERIAL',
+ 'dimensions':'ATTRIBUTE_DIMENSIONS','attribute:dimensions':'ATTRIBUTE_DIMENSIONS',
+ 'attribute:general_mefa_id':'ATTRIBUTE_IDENTIFIER','model':'TITLE_FORMAT',
+ 'specifications':'ATTRIBUTE_OTHER','attributes':'ATTRIBUTE_OTHER','source_match':'SOURCE_NO_MATCH'
 }
 patterns=[
  ('PHOTO_BACKGROUND',r'پس.زمینه.*(?:لکه|یکدست|کثیف)|لکه.*(?:عکس|زمینه)|زمینه.*یکدست'),
@@ -63,7 +67,8 @@ def import_legacy(db, root):
                 kind == "blocker" and not detected & {"SOURCE_NO_MATCH","SOURCE_LOW_STOCK"})):
             detected.add(f)
         if not detected:
-            detected = {"LEGACY_UNCLASSIFIED"}
+            detected = ({'PHOTO_REVIEW_UNSPECIFIED'} if kind=='rejection' and field in {'main_photo','photo'}
+                        else {'LEGACY_UNCLASSIFIED'})
         evidence = ref or "Historical remediation event: " + ev
         if evidence.startswith("http") and ("?" in evidence or "@" in evidence):
             evidence = "Historical remediation event: " + ev
@@ -75,19 +80,31 @@ def import_legacy(db, root):
                 (ev + ":" + code,dkp,draft,code,kind,actor,day,ts,field,
                  detail or "Historical event recorded without a detailed reason.",
                  evidence,ev))
+    db.execute("""DELETE FROM catalog_issues AS placeholder
+        WHERE placeholder.legacy=1 AND placeholder.code='LEGACY_UNCLASSIFIED'
+          AND EXISTS (SELECT 1 FROM catalog_issues c
+                      WHERE c.actor=placeholder.actor AND c.kind=placeholder.kind
+                        AND c.source_event_id=placeholder.source_event_id
+                        AND c.code<>'LEGACY_UNCLASSIFIED')""")
     db.commit()
+
+
+def load_direct_issue_logs(db, root):
+    for log in sorted((root / "accounts").glob("*/issues-*.sql")):
+        try:
+            db.executescript(log.read_text(encoding="utf-8"))
+        except sqlite3.Error as exc:
+            raise RuntimeError(f"{log.relative_to(root)}: {exc}") from exc
 
 
 def assemble(root=ROOT):
     db = sqlite3.connect(":memory:")
     for base in ("digikala/products.sql", "digikala/catalog-issues-schema.sql"):
         db.executescript((root / base).read_text(encoding="utf-8"))
-    for log in sorted((root / "accounts").glob("*/issues-*.sql")):
-        try:
-            db.executescript(log.read_text(encoding="utf-8"))
-        except sqlite3.Error as exc:
-            raise RuntimeError(f"{log.relative_to(root)}: {exc}") from exc
+    load_direct_issue_logs(db, root)
     import_legacy(db, root)
+    with db:
+        migrate_reported_issues(db, root)
     if db.execute("PRAGMA foreign_key_check").fetchall():
         raise RuntimeError("Invalid SQLite foreign key in catalog database")
     if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):

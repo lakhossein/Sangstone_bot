@@ -35,6 +35,7 @@ INSERT INTO catalog_issue_codes(code,definition) VALUES
 ('PHOTO_LAYOUT','Unacceptable arrangement or props'),
 ('PHOTO_COUNT','Photo shows wrong or unclear number of units'),
 ('PHOTO_ALBUM','Rejected secondary or album image'),
+('PHOTO_REVIEW_UNSPECIFIED','Main photo was flagged but the exact historical reason was not recorded'),
 ('PHOTO_SOURCE_MISSING','A complete genuine source image is missing or unusable'),
 ('TITLE_FORMAT','Incorrect or incomplete title structure or model'),
 ('DESCRIPTION_CONTENT','Incorrect, insufficient or unsupported description'),
