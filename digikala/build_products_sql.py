@@ -1011,7 +1011,7 @@ def dictionary_rows():
         ("products", "submitted_at", "TEXT", "Date the product was completed/published in the panel (YYYY-MM-DD).", None,
          "Completion record run dates; batch closing date where no per-item record exists.",
          "NULL unless completed. Batch 1 is a date range (2026-11-13/2026-11-14) because per-item dates were not recorded."),
-        ("products", "review_status", "TEXT", "Last verified Digikala review outcome for a completed product.", "in_review, needs_edit, approved",
+        ("products", "review_status", "TEXT", "Last verified Digikala review outcome for a completed product.", "in_review, in_review_changes, needs_edit, needs_reedit, approved, deleted, duplicate, ready_to_publish",
          "Panel review checks and audits on review_checked_at.",
          "Only as verified on review_checked_at; later flips are not reflected until rechecked. NULL for batches 1-6 completed rows (never systematically checked) and all non-completed rows. No batch product is currently recorded approved."),
         ("products", "review_checked_at", "TEXT", "Date review_status was verified in the panel (YYYY-MM-DD).", None,
@@ -1100,7 +1100,7 @@ def load_existing_table(table):
 
 
 def muse_thomas_overlays():
-    """Draft->DKP submissions and the 2026-12-15 daily panel statuses
+    """Draft->DKP submissions and the latest daily panel statuses
     recorded in accounts/muse-thomas reports (repo-committed sources)."""
     base = OUT.parent.parent / "accounts" / "muse-thomas"
     draft_dkp = {}
@@ -1119,12 +1119,18 @@ def muse_thomas_overlays():
         for draft, dkp in re.findall(r"(\d{7})[^\n]{0,120}?(DKP-\d+)", text):
             draft_dkp.setdefault(int(draft), dkp)
     daily = {}
-    path = base / "daily-status-2026-12-15.md"
-    if path.exists():
+    daily_date = None
+    reports = sorted(base.glob("daily-status-????-??-??.md"))
+    path = reports[-1] if reports else None
+    if path is not None:
+        daily_date = path.stem.removeprefix("daily-status-")
         section = None
         mapping = {"تأییدشده": "approved", "نیاز به ویرایش/ردشده": "needs_edit",
+                   "نیاز به ویرایش مجدد": "needs_reedit",
                    "در حال بررسی": "in_review",
-                   "در حال بررسی تغییرات": "in_review_changes"}
+                   "در حال بررسی تغییرات": "in_review_changes",
+                   "حذف‌شده": "deleted", "تکراری": "duplicate",
+                   "آماده انتشار": "ready_to_publish"}
         for line in path.read_text(encoding="utf-8").splitlines():
             m = re.match(r"##\s+(.+?)\s*\(\d+\)", line)
             if m:
@@ -1132,14 +1138,17 @@ def muse_thomas_overlays():
                 continue
             m = re.match(r"\|\s*(DKP-\d+)\s*\|\s*([^|]+?)\s*\|(?:\s*([^|]*?)\s*\|)?", line)
             if m and section:
+                reason = (m.group(3) or "").strip() or None
+                if reason and reason.startswith("خوانده‌نشد"):
+                    reason = None
                 daily[m.group(1)] = dict(panel_status=section,
                                          title=m.group(2).strip(),
-                                         rejection_reason=(m.group(3) or "").strip() or None)
-    return draft_dkp, daily
+                                         rejection_reason=reason)
+    return draft_dkp, daily, daily_date
 
 
 def apply_muse_thomas_overlays(products, digikala_products=None):
-    draft_dkp, daily = muse_thomas_overlays()
+    draft_dkp, daily, daily_date = muse_thomas_overlays()
     for row in products:
         dkp = draft_dkp.get(row["draft_id"])
         if dkp and row["status"] != "completed":
@@ -1148,9 +1157,11 @@ def apply_muse_thomas_overlays(products, digikala_products=None):
         change = daily.get(row.get("dkp") or "")
         if change:
             row["review_status"] = change["panel_status"]
-            row["review_checked_at"] = "2026-12-15"
+            row["review_checked_at"] = daily_date
             if change["rejection_reason"]:
                 row["rejection_reason"] = change["rejection_reason"]
+            elif change["panel_status"] not in ("needs_edit", "needs_reedit"):
+                row["rejection_reason"] = None
             if change["title"]:
                 row["new_title"] = change["title"]
                 row["model_code"] = model_code(change["title"]) or row.get("model_code")
@@ -1167,7 +1178,7 @@ def apply_muse_thomas_overlays(products, digikala_products=None):
                 by_dkp[dkp] = row
             row.update(title=change["title"] or row.get("title"),
                        panel_status=change["panel_status"],
-                       fetched_at="2026-12-15")
+                       fetched_at=daily_date)
             if row.get("draft_id") is None:
                 row["draft_id"] = draft_by_dkp.get(dkp)
         # Submitted drafts are no longer incomplete: drop their stale
