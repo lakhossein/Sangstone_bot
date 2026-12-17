@@ -1,0 +1,5 @@
+PRAGMA foreign_keys=ON;
+BEGIN;
+INSERT INTO remediation_attempts(attempt_id,dkp,basalam_pid,claim_ref,actor,opened_on) VALUES ('dot-catalog-b80-23278489-20261217-1400','DKP-23278489','22342740','digikala/claims/dot-catalog-batch80.md','dot-catalog','2026-12-17') ON CONFLICT DO NOTHING;
+INSERT INTO remediation_events(event_id,attempt_id,event_seq,observed_on,observed_at,event_type,field_name,moderation_reason,before_value,after_value,evidence_ref,panel_status,note) VALUES ('dot-catalog-b80-23278489-20261217-1400-1','dot-catalog-b80-23278489-20261217-1400','1','2026-12-17','2026-12-17T10:31:55+00:00','blocker','main_photo',NULL,NULL,NULL,'accounts/dot-catalog/remediation-2026-12-17-1400.md','نیاز به ویرایش','عکس کامل‌تر باسلام از بالا، هر دو سر بند و مهره‌ها را نشان می‌دهد. سه ماسک رنگی برای حذف پر تزئینی و زمینه و سپس یک دوربری دستی برای داخل حلقه آزمایش شد. پارچه و سایهٔ چسبیده همچنان کنار و میان مهره‌های شفاف دیده می‌شوند؛ حذف بیشتر موجب بریدن دور مهره یا ایجاد لبهٔ غیرطبیعی می‌شود. عکس دوم همان چیدمان را با نوشته و مقیاس کوچک‌تر دارد. برای ارسال کامل، از همان دستبند عکس واضح روی سطح سفید صاف و بدون سایه یا پر لازم است.') ON CONFLICT DO NOTHING;
+COMMIT;

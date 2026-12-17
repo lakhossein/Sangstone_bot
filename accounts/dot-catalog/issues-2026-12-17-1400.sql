@@ -1,0 +1,4 @@
+PRAGMA foreign_keys=ON;
+BEGIN;
+INSERT INTO catalog_issues(issue_id,dkp,code,kind,actor,observed_on,observed_at,field_name,detail,evidence_ref,source_event_id) VALUES ('dot-catalog-b80-23278489-20261217-1400-1:PHOTO_MASK','DKP-23278489','PHOTO_MASK','blocker','dot-catalog','2026-12-17','2026-12-17T10:31:55+00:00','main_photo','عکس کامل‌تر باسلام از بالا، هر دو سر بند و مهره‌ها را نشان می‌دهد. سه ماسک رنگی برای حذف پر تزئینی و زمینه و سپس یک دوربری دستی برای داخل حلقه آزمایش شد. پارچه و سایهٔ چسبیده همچنان کنار و میان مهره‌های شفاف دیده می‌شوند؛ حذف بیشتر موجب بریدن دور مهره یا ایجاد لبهٔ غیرطبیعی می‌شود. عکس دوم همان چیدمان را با نوشته و مقیاس کوچک‌تر دارد. برای ارسال کامل، از همان دستبند عکس واضح روی سطح سفید صاف و بدون سایه یا پر لازم است.','accounts/dot-catalog/remediation-2026-12-17-1400.md','dot-catalog-b80-23278489-20261217-1400-1') ON CONFLICT DO NOTHING;
+COMMIT;
