@@ -1,0 +1,5 @@
+PRAGMA foreign_keys=ON;
+BEGIN;
+INSERT OR IGNORE INTO remediation_events (event_id,attempt_id,event_seq,observed_on,observed_at,event_type,field_name,before_value,after_value,evidence_ref,panel_status,note) VALUES ('dot-catalog-r001-23485933-20261217-1800-21','dot-catalog-r001-23485933-20261217-1800',21,'2026-12-17',NULL,'field_change','main_photo','IMG_17524874','IMG_18000480','accounts/dot-catalog/remediation-2026-12-17-1900.md',NULL,'فقط همان عکس مردود طبق دستور ثابت فروشنده حذف شد. عکس آلبوم IMG_17524875 بدون تغییر ماند. زمان دقیق حذف ثبت نشده است.');
+INSERT OR IGNORE INTO remediation_events (event_id,attempt_id,event_seq,observed_on,observed_at,event_type,field_name,before_value,after_value,evidence_ref,panel_status,note) VALUES ('dot-catalog-r001-23485933-20261217-1800-40','dot-catalog-r001-23485933-20261217-1800',40,'2026-12-17','2026-12-17T15:32:06.788Z','submission','main_photo','IMG_17524874','IMG_18000480','accounts/dot-catalog/remediation-2026-12-17-1900.md','در حال بررسی','پس از تأیید و خروج، عنوان RB04 و وضعیت در حال بررسی با جست‌وجوی شناسهٔ دقیق تأیید شد؛ زمان مشاهده، نه مهر زمانی سرور.');
+COMMIT;
