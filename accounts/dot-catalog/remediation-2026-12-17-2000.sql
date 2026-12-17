@@ -1,0 +1,6 @@
+PRAGMA foreign_keys=ON;
+BEGIN;
+INSERT OR IGNORE INTO remediation_attempts (attempt_id,dkp,basalam_pid,claim_ref,actor,opened_on) VALUES ('dot-catalog-r001-23492081-20261217-2000','DKP-23492081','27223197','digikala/claims/dot-catalog-remediation-001.md','dot-catalog','2026-12-17');
+INSERT OR IGNORE INTO remediation_events (event_id,attempt_id,event_seq,observed_on,observed_at,event_type,field_name,before_value,after_value,evidence_ref,panel_status,note) VALUES ('dot-catalog-r001-23492081-20261217-2000-20','dot-catalog-r001-23492081-20261217-2000','20','2026-12-17',NULL,'field_change','main_photo','IMG_17524992','IMG_18004645','accounts/dot-catalog/remediation-2026-12-17-2000.md',NULL,'اصل منبع با حفظ مهره‌ها و بند، حذف سایه و قاب مرکزی ۸۱٪ جایگزین شد؛ فقط عکس اصلی قبلی حذف شد و IMG_17524993 ماند.');
+INSERT OR IGNORE INTO remediation_events (event_id,attempt_id,event_seq,observed_on,observed_at,event_type,field_name,before_value,after_value,evidence_ref,panel_status,note) VALUES ('dot-catalog-r001-23492081-20261217-2000-40','dot-catalog-r001-23492081-20261217-2000','40','2026-12-17','2026-12-17T16:34:02.379Z','submission','main_photo','IMG_17524992','IMG_18004645','accounts/dot-catalog/remediation-2026-12-17-2000.md','در حال بررسی','در مدیریت کالا پس از تأیید و خروج، ردیف دقیق با وضعیت در حال بررسی دیده شد؛ زمان مشاهده است.');
+COMMIT;
