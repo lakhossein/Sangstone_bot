@@ -24,3 +24,5 @@
 [استاندارد ثبت مشکلات](CATALOG-ISSUES.md): برای ساخت دیتابیس قابل کوئری با کدهای ثابت و لاگ همهٔ اکانت‌ها، `python3 digikala/build_catalog_issues.py /tmp/catalog-issues.sqlite` را اجرا کنید.
 
 آخرین جمع‌بندی dot-catalog: [دستهٔ ۹۷](batches/batch97-closing-report.md) در ۱۷ دسامبر پس از بررسی ۵۰ کالا بسته شد. تغییر وضعیت تأییدشده نداشت؛ لاگ کددار کنار دیتابیس پایه نگهداری می‌شود.
+
+- ۱۷ دسامبر، dot-catalog: [پایان دستهٔ ۳۱](batches/batch31-closing-report.md)؛ ۵۰ نتیجه یا سابقه، بدون ارسال تازه در نوبت پایانی.
