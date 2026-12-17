@@ -1,0 +1,5 @@
+PRAGMA foreign_keys=ON;
+BEGIN;
+INSERT OR IGNORE INTO remediation_events (event_id,attempt_id,event_seq,observed_on,observed_at,event_type,field_name,before_value,after_value,evidence_ref,panel_status,note) VALUES ('dot-catalog-r001-23492119-20261217-1800-21','dot-catalog-r001-23492119-20261217-1800',21,'2026-12-18',NULL,'field_change','album','IMG_17319972',NULL,'accounts/dot-catalog/remediation-2026-12-18-SK01-resolution.md',NULL,'با تأیید مشخص فروشنده فقط کپی علامت‌خوردهٔ مردود حذف شد؛ IMG_17996965 عکس اصلی ماند و IMG_17319973 بدون تغییر در آلبوم باقی ماند.');
+INSERT OR IGNORE INTO remediation_events (event_id,attempt_id,event_seq,observed_on,observed_at,event_type,field_name,before_value,after_value,evidence_ref,panel_status,note) VALUES ('dot-catalog-r001-23492119-20261217-1800-40','dot-catalog-r001-23492119-20261217-1800',40,'2026-12-18','2026-12-17T22:03:32.179Z','submission','main_photo',NULL,'IMG_17996965','accounts/dot-catalog/remediation-2026-12-18-SK01-resolution.md','در حال بررسی','پس از تأیید و خروج، دیجی‌کالا برای ردیف DKP-23492119 عنوان SK01 و وضعیت در حال بررسی نشان داد.');
+COMMIT;
