@@ -26,4 +26,8 @@ INSERT INTO catalog_intake_screening_issues VALUES
 ('dot-catalog',17365548,'PHOTO_SOURCE_MISSING','2026-12-18T18:48:00+03:30','نخ صورتی پررنگ یک‌متری: عکس اصلی 170767147 قرقره است؛ 170764218، 170764210 و 170764168 گروهی‌اند و یک متر جدا مشخص نیست.','accounts/dot-catalog/new-intake-2026-12-18.md'),
 ('dot-catalog',17365991,'PHOTO_SOURCE_MISSING','2026-12-18T18:48:00+03:30','نخ زرد یک‌متری: عکس اصلی 170771742 قرقره است؛ 170764218، 170764210 و 170764168 گروهی‌اند و یک متر جدا مشخص نیست.','accounts/dot-catalog/new-intake-2026-12-18.md')
 ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',18363385,'PHOTO_SOURCE_MISSING','2026-12-18T19:48:00+03:30','مهره سودالیت عددی ۸ میلی‌متری: 179364535، 179364536، 179364538 و 179364539 ریسه روی دست‌اند و دو نمای تک‌مهره موجود نیست.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',17366106,'PHOTO_SOURCE_MISSING','2026-12-18T19:48:00+03:30','نخ ارغوانی واحد یک متر: عکس 170772973 قرقره و 170764218، 170764210 و 170764168 نماهای گروهی‌اند؛ طول یک متر جدا مشخص نیست.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
 COMMIT;
