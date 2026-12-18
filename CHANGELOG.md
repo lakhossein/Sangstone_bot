@@ -7,6 +7,33 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.4.3 — 2026-12-18 (order detail shows all item photos)
+
+- **Bug:** user reported «عکس فقط یک قلم کالا رو نمایش می‌ده. تمام
+  قلم‌ها رو باید نمایش بده.» Multi-item order detail showed only
+  the aggregate row's first-item photo (v1.2.2 single-photo path).
+- **Fix:** detail resolves one cached photo per order item and
+  sends them as an album (`sendMediaGroup`, 2–10 media — supported
+  by Telegram and by Bale's tapi.bale.ai) with the full detail card
+  as the first photo's caption (≤900 chars, trimmed as before);
+  inline buttons ride on a short follow-up text message because
+  media groups cannot carry a keyboard. Album-send failure falls
+  back to sequential photos. Exactly one cached photo keeps the
+  v1.2.2 single-photo detail; zero keeps the text detail. Items
+  whose photo is not cached yet are counted in a caption note
+  («عکس N قلم در حال آماده‌سازی است») and photos beyond the
+  10-album cap are noted too. Single-item orders unchanged.
+- **Prefetch:** the background image pass now downloads one photo
+  per distinct item variant across `order_items` (item image_url →
+  order row → products_cache fallback), not only each order's
+  first variant; cache caps raised to 120 files / 40 MB.
+- **Bale:** `BaleBot.send_media_group` converts album captions
+  HTML → Bale Markdown and drops parse_mode (items rebuilt —
+  PTB InputMedia is immutable).
+- Smoke: 2-item album + keyboard follow-up, /order album,
+  missing-photo note, album cap, Bale caption conversion.
+  Preflight check 14 extended with the album transitions.
+
 ## v1.4.2 — 2026-12-18 (orders count fix: Digikala counts items)
 
 - **Bug:** user reported «تعداد سفارش‌ها در دیجی‌کالا حدود ۱۰ تاست اما

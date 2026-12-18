@@ -15,6 +15,11 @@ refresh round (cache.refresh_all), never on a tap. Handlers serve
 local cached bytes (~1-2 ms); a cache miss falls back to the exact
 text detail — never a live download in the handler path, never a
 broken image, never a guessed URL.
+
+v1.4.3 (all item photos): a multi-item order shows the photo of
+EVERY item (album), so the download pass covers every item variant
+in order_items, not only each aggregate order row's first variant —
+the user reported «عکس فقط یک قلم کالا رو نمایش می‌ده».
 """
 from __future__ import annotations
 
@@ -29,8 +34,8 @@ logger = logging.getLogger(__name__)
 IMAGES_DIRNAME = "order_images"
 MAX_FILE_BYTES = 1_000_000
 MIN_FILE_BYTES = 1_000
-MAX_FILES = 50
-MAX_TOTAL_BYTES = 20_000_000
+MAX_FILES = 120
+MAX_TOTAL_BYTES = 40_000_000
 DOWNLOAD_TIMEOUT = 10.0
 DOWNLOAD_CONCURRENCY = 3
 JPEG_MAGIC = b"\xff\xd8\xff"
@@ -113,19 +118,37 @@ async def resolve_order_image_path(db_path: str, data_dir: str | Path,
         return None
 
 
+def resolve_item_image_paths(data_dir: str | Path,
+                             items: list[dict]) -> list[Path | None]:
+    """v1.4.3: cached photo per order ITEM, aligned with `items`
+    (None where that item's photo is not cached yet). Sync + cheap
+    (one stat per item) so the tap path stays under the 500 ms KPI;
+    missing photos are downloaded by the background refresh pass,
+    never inline."""
+    paths: list[Path | None] = []
+    for it in items or []:
+        try:
+            paths.append(cached_image_path(
+                data_dir, str(it.get("product_variant_id") or "")))
+        except Exception:
+            paths.append(None)
+    return paths
+
+
 async def download_order_images(db_path: str, data_dir: str | Path,
                                 timeout: float = DOWNLOAD_TIMEOUT) -> dict[str, int]:
     """Download (in the background refresh round) one display-size
-    image per distinct variant in the current orders set.
+    image per distinct variant across ALL order items (v1.4.3 — the
+    aggregate order row alone only carried the first item's variant).
 
-    Sources, in order: the order row's image_url, else the variant
-    fallback URL from products_cache. Per-file try/except (one bad
-    download never aborts the round), bounded concurrency, .tmp +
-    atomic replace, prune variants that left the orders, cap
-    50 files / 20 MB. Returns {downloaded, kept, failed, pruned}."""
+    Sources, in order: the item/order row's image_url, else the
+    variant fallback URL from products_cache. Per-file try/except
+    (one bad download never aborts the round), bounded concurrency,
+    .tmp + atomic replace, prune variants that left the orders, cap
+    120 files / 40 MB. Returns {downloaded, kept, failed, pruned}."""
     import httpx
 
-    from db import get_variant_image_url, list_orders
+    from db import get_variant_image_url, list_order_item_images, list_orders
 
     result = {"downloaded": 0, "kept": 0, "failed": 0, "pruned": 0}
     try:
@@ -133,37 +156,34 @@ async def download_order_images(db_path: str, data_dir: str | Path,
     except Exception as exc:
         logger.warning("order images: could not list orders: %s", exc)
         return result
-    # variant_id -> image URL (order rows first, fallback second).
+    # variant_id -> image URL (item rows first, order rows second,
+    # products_cache fallback last). Every distinct item variant is
+    # included even when its row carries no URL yet.
     urls: dict[str, str] = {}
-    for row in rows:
+    try:
+        item_rows = await list_order_item_images(db_path)
+    except Exception:
+        item_rows = []
+    for row in list(item_rows) + list(rows):
         vid = str(row.get("product_variant_id") or "")
         url = str(row.get("image_url") or "")
-        if vid and url and vid not in urls:
+        if not vid:
+            continue
+        if vid not in urls or (url and not urls[vid]):
             urls[vid] = url
     for vid in list(urls):
         if not urls[vid]:
-            urls.pop(vid, None)
-    missing = [vid for vid in urls if cached_image_path(data_dir, vid) is None]
-    for vid in list(urls):
-        if vid not in missing:
-            result["kept"] += 1
-    if not missing:
-        # Still prune stale files below.
-        pass
-    else:
-        # Fill gaps from the variant fallback where the order row
-        # itself has no URL.
-        for row in rows:
-            vid = str(row.get("product_variant_id") or "")
-            if vid and vid not in urls:
-                try:
-                    fallback = await get_variant_image_url(db_path, vid)
-                except Exception:
-                    fallback = None
-                if fallback:
-                    urls[vid] = fallback
-                    if cached_image_path(data_dir, vid) is None and vid not in missing:
-                        missing.append(vid)
+            try:
+                fallback = await get_variant_image_url(db_path, vid)
+            except Exception:
+                fallback = None
+            if fallback:
+                urls[vid] = fallback
+    missing = [vid for vid, url in urls.items()
+               if url and cached_image_path(data_dir, vid) is None]
+    result["kept"] = sum(1 for vid in urls
+                         if cached_image_path(data_dir, vid) is not None)
+    if missing:
         sem = asyncio.Semaphore(DOWNLOAD_CONCURRENCY)
 
         async def _one(client: "httpx.AsyncClient", vid: str, url: str) -> None:

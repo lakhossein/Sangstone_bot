@@ -325,6 +325,18 @@ async def list_order_items(path: str, order_id: str) -> list[dict]:
             return [dict(r) for r in await cur.fetchall()]
 
 
+async def list_order_item_images(path: str) -> list[dict]:
+    """v1.4.3: (variant, image_url) for EVERY item of every order —
+    the background image pass downloads one photo per distinct item
+    variant, not only the aggregate order row's first variant."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT DISTINCT product_variant_id, image_url FROM order_items"
+                " WHERE product_variant_id IS NOT NULL AND product_variant_id != ''") as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+
 async def get_order(path: str, order_id: str) -> dict | None:
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row

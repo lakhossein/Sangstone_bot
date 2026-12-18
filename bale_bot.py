@@ -10,8 +10,11 @@ This subclass converts every outgoing text/caption from the bot's HTML
 subset to Bale Markdown (utils.to_bale_markdown) and drops parse_mode,
 so the SAME handlers render correctly on both platforms: Telegram gets
 HTML, Bale gets Markdown. It covers send_message, edit_message_text,
-send_photo (caption) and edit_message_caption — every path handlers
-use (reply_text / edit_message_text / reply_photo / bot.send_message).
+send_photo (caption), edit_message_caption and send_media_group
+(album captions, v1.4.3 — Bale's tapi.bale.ai documents
+sendMediaGroup with 2-10 media, caption ≤1024) — every path handlers
+use (reply_text / edit_message_text / reply_photo / reply_media_group /
+bot.send_message).
 """
 from __future__ import annotations
 
@@ -38,6 +41,34 @@ class BaleBot(ExtBot):
     async def edit_message_caption(self, *args, **kwargs):
         args, kwargs = self._convert(args, kwargs, "caption")
         return await super().edit_message_caption(*args, **kwargs)
+
+    async def send_media_group(self, *args, **kwargs):
+        # v1.4.3 album captions: each InputMediaPhoto carries its own
+        # caption/parse_mode — convert HTML → Bale Markdown and drop
+        # parse_mode, same as send_photo. InputMedia objects are
+        # immutable in PTB, so captioned items are rebuilt.
+        from telegram import InputMediaPhoto
+
+        kwargs = dict(kwargs)
+        media = kwargs.get("media")
+        if media is None and len(args) >= 2:
+            media = args[1]
+        converted = []
+        for item in media or []:
+            caption = getattr(item, "caption", None)
+            if caption and isinstance(item, InputMediaPhoto):
+                item = InputMediaPhoto(
+                    media=item.media,
+                    caption=to_bale_markdown(caption),
+                    filename=getattr(item, "filename", None),
+                    has_spoiler=getattr(item, "has_spoiler", None),
+                )
+            converted.append(item)
+        if "media" in kwargs:
+            kwargs["media"] = converted
+        elif len(args) >= 2:
+            args = (args[0], converted) + args[2:]
+        return await super().send_media_group(*args, **kwargs)
 
     @staticmethod
     def _convert(args, kwargs, field):

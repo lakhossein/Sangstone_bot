@@ -23,6 +23,14 @@ below [Back, Refresh]; it resolves variant -> DKP -> Basalam pid
 (exact-title fallback only) and shows the Basalam photo, title and
 Toman price from cache/prefetch, fetching live only when stale.
 
+v1.4.3 (all item photos): a multi-item order detail shows the
+photo of EVERY item as an album (sendMediaGroup, supported by both
+Telegram and Bale tapi.bale.ai), caption = full detail card on the
+first photo; media groups cannot carry inline buttons, so the
+keyboard rides on a short follow-up text message. Items whose
+photo is not cached yet are counted in a caption note and fetched
+by the background refresh pass — never inline on a tap.
+
 Manual order registration (/neworder) was REMOVED in v1.1.0: only real
 Digikala orders are shown. Order status is REPORT-ONLY (seller
 instruction 2026-12-07): the bot never changes an order's status.
@@ -31,7 +39,7 @@ from __future__ import annotations
 
 from html import escape
 
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto, Update
 from telegram.ext import ContextTypes
 
 from config import settings
@@ -57,7 +65,7 @@ from handlers.format import (
     empty_state, footer_rows, home_row, is_photo_message, kv,
     last_view, page_text, remember_view, title,
 )
-from order_images import resolve_order_image_path
+from order_images import resolve_item_image_paths, resolve_order_image_path
 from utils import (
     fa_num, fmt_jalali_dt_weekday, fmt_jalali_short, fmt_jalali_weekday_date,
     fmt_time_remaining, fmt_rial, fmt_toman,
@@ -238,25 +246,31 @@ CAPTION_MAX_CHARS = 900
 
 
 def _detail_caption(o: dict, timeline: list[dict], fresh: str,
-                    items: list[dict] | None = None) -> str:
+                    items: list[dict] | None = None, note: str = "") -> str:
     """Order detail as a photo caption: the full card, trimmed to the
     caption budget. Timeline lines are dropped oldest-first (they are
     the least useful part); then item lines are dropped from the end
     with a «… و N قلم دیگر» note (v1.4.2 multi-item orders); the
     result is never cut mid-line. The text detail (_detail_text) is
-    never capped — only captions are."""
+    never capped — only captions are. `note` (v1.4.3 photo-count
+    line) is part of the budget and survives trimming."""
     from html import escape as _escape
-    text = _detail_text(o, timeline, items)
+
+    def _with_note(text: str) -> str:
+        return text + (f"\n\n<i>{_escape(note)}</i>" if note else "")
+
+    text = _with_note(_detail_text(o, timeline, items))
     timeline = list(timeline or [])
     while len(text) + len(fresh) + 2 > CAPTION_MAX_CHARS and timeline:
         timeline = timeline[1:]
-        text = _detail_text(o, timeline, items)
+        text = _with_note(_detail_text(o, timeline, items))
     shown = list(items or [])
     while len(text) + len(fresh) + 2 > CAPTION_MAX_CHARS and len(shown) > 1:
         shown = shown[:-1]
         text = _detail_text(o, timeline, shown, items_total=len(items or []))
         if len(shown) < len(items or []):
             text += f"\n• … و {fa_num(len(items) - len(shown))} قلم دیگر"
+        text = _with_note(text)
     caption = text + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else "")
     if len(caption) > CAPTION_MAX_CHARS:
         cut = caption[:CAPTION_MAX_CHARS].rsplit("\n", 1)[0]
@@ -278,49 +292,141 @@ async def _order_image(order: dict):
         return None
 
 
+# v1.4.3: album cap — Telegram and Bale both accept 2-10 media per
+# sendMediaGroup.
+ALBUM_MAX_PHOTOS = 10
+
+
+def _detail_photos(order: dict, items: list[dict]) -> tuple[list, int, int]:
+    """(cached photo paths in item order, missing count, overflow).
+
+    Multi-item orders resolve one cached photo per item; single-item
+    (or pre-v1.4.2, no order_items rows) orders keep the aggregate
+    row's variant photo. Missing = items whose photo the background
+    refresh has not cached yet; overflow = cached photos beyond the
+    album cap. Sync file stats only — no downloads on a tap."""
+    if items and len(items) > 1:
+        paths = resolve_item_image_paths(settings.data_dir(), items)
+        have = [p for p in paths if p is not None]
+        missing = len(paths) - len(have)
+    else:
+        from order_images import cached_image_path
+        single = cached_image_path(
+            settings.data_dir(), str(order.get("product_variant_id") or ""))
+        have = [single] if single is not None else []
+        missing = 0
+    overflow = max(0, len(have) - ALBUM_MAX_PHOTOS)
+    return have[:ALBUM_MAX_PHOTOS], missing, overflow
+
+
+def _photo_note(missing: int, overflow: int) -> str:
+    parts = []
+    if missing:
+        parts.append(f"عکس {fa_num(missing)} قلم در حال آماده‌سازی است؛ "
+                     "با تازه‌کردن نمایش داده می‌شود.")
+    if overflow:
+        parts.append(f"عکس {fa_num(overflow)} قلم دیگر در آلبوم جا نشد.")
+    return " ".join(parts)
+
+
+async def _send_detail_photos(message, order: dict, timeline: list[dict],
+                              fresh: str, items: list[dict], kb) -> bool:
+    """Send the order detail with EVERY item photo (v1.4.3).
+
+    ≥2 cached photos → album (caption = full detail card on the
+    first photo) + a short follow-up text carrying the keyboard
+    (media groups cannot carry inline buttons on either platform).
+    Exactly 1 → the v1.2.2 single photo + caption + keyboard.
+    0 → returns False; the caller sends the text detail.
+    An album send failure falls back to sequential photos so the
+    user still sees every item."""
+    photos, missing, overflow = _detail_photos(order, items)
+    if not photos:
+        return False
+    note = _photo_note(missing, overflow)
+    caption = _detail_caption(order, timeline, fresh, items, note=note)
+    if len(photos) == 1:
+        await message.reply_photo(photo=photos[0].read_bytes(),
+                                  caption=caption,
+                                  reply_markup=kb, parse_mode="HTML")
+        return True
+    media = [InputMediaPhoto(media=photos[0].read_bytes(),
+                             caption=caption, parse_mode="HTML")]
+    media += [InputMediaPhoto(media=p.read_bytes()) for p in photos[1:]]
+    try:
+        await message.reply_media_group(media=media)
+    except Exception:
+        # Album rejected (platform quirk) — sequential photos still
+        # show every item; keyboard on the first.
+        for idx, path in enumerate(photos):
+            await message.reply_photo(
+                photo=path.read_bytes(),
+                caption=caption if idx == 0 else None,
+                reply_markup=kb if idx == 0 else None,
+                parse_mode="HTML")
+        return True
+    total = len(items) if items else len(photos)
+    await message.reply_text(
+        f"📦 سفارش <code>{escape(str(order['order_id']))}</code> — "
+        f"{fa_num(total)} قلم، عکس همه قلم‌ها در آلبوم بالا 👆",
+        reply_markup=kb, parse_mode="HTML")
+    return True
+
+
 async def _reply_order_detail(message, order: dict, timeline: list[dict],
                               fresh: str, filter_key: str = "all", page: int = 0) -> None:
-    """Send order detail as a NEW message (/order command): photo +
-    caption when a cached image exists, else the text detail."""
+    """Send order detail as a NEW message (/order command): every
+    item photo (album when multi-item) + caption, else text."""
     items = await list_order_items(settings.database_path, order.get("order_id"))
     kb = _detail_keyboard(filter_key, page, order.get("order_id"), items)
-    image = await _order_image(order)
-    if image is not None:
-        await message.reply_photo(photo=image.read_bytes(),
-                                  caption=_detail_caption(order, timeline, fresh, items),
-                                  reply_markup=kb, parse_mode="HTML")
+    if await _send_detail_photos(message, order, timeline, fresh, items, kb):
         return
     from html import escape as _escape
+    _, missing, overflow = _detail_photos(order, items)
+    note = _photo_note(missing, overflow)
+    text = _detail_text(order, timeline, items)
+    if note:
+        text += f"\n\n<i>{_escape(note)}</i>"
     await message.reply_text(
-        _detail_text(order, timeline, items) + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else ""),
+        text + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else ""),
         reply_markup=kb, parse_mode="HTML")
 
 
 async def _edit_order_detail(query, order: dict, timeline: list[dict],
                              fresh: str, filter_key: str = "all", page: int = 0) -> None:
     """Show order detail on the CURRENT message (callback / refresh
-    reopen). Text and photo messages cannot be converted in place —
-    only delete + resend converts between them (v1.1.2 H9 pattern):
-    text→photo deletes the list and sends the photo; photo→photo
-    edits the caption in place; photo→text (image lost) deletes the
-    photo and sends text; text→text edits in place."""
+    reopen). An album cannot be edited into an existing message, so
+    a multi-photo detail always deletes the current message and
+    sends album + keyboard message (v1.4.3). Single-photo detail
+    keeps the v1.2.2 transitions: photo→photo caption edit in
+    place, text→photo delete + photo, photo→text delete + text,
+    text→text edit in place."""
     items = await list_order_items(settings.database_path, order.get("order_id"))
     kb = _detail_keyboard(filter_key, page, order.get("order_id"), items)
-    image = await _order_image(order)
+    photos, missing, overflow = _detail_photos(order, items)
     msg = query.message
-    if image is not None:
+    if len(photos) >= 2:
+        await delete_message_quietly(msg)
+        await _send_detail_photos(msg, order, timeline, fresh, items, kb)
+        return
+    if len(photos) == 1:
+        note = _photo_note(missing, overflow)
+        caption = _detail_caption(order, timeline, fresh, items, note=note)
         if is_photo_message(msg):
             await query.edit_message_caption(
-                caption=_detail_caption(order, timeline, fresh, items),
-                reply_markup=kb, parse_mode="HTML")
+                caption=caption, reply_markup=kb, parse_mode="HTML")
             return
         await delete_message_quietly(msg)
-        await msg.reply_photo(photo=image.read_bytes(),
-                              caption=_detail_caption(order, timeline, fresh, items),
+        await msg.reply_photo(photo=photos[0].read_bytes(),
+                              caption=caption,
                               reply_markup=kb, parse_mode="HTML")
         return
     from html import escape as _escape
-    text = _detail_text(order, timeline, items) + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else "")
+    note = _photo_note(missing, overflow)
+    text = _detail_text(order, timeline, items)
+    if note:
+        text += f"\n\n<i>{_escape(note)}</i>"
+    text += f"\n\n<i>{_escape(fresh)}</i>" if fresh else ""
     if is_photo_message(msg):
         await delete_message_quietly(msg)
         await msg.reply_text(text, reply_markup=kb, parse_mode="HTML")

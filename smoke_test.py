@@ -204,6 +204,7 @@ async def main() -> None:
             def __init__(self):
                 self.texts = []
                 self.photos = []
+                self.media_groups = []
                 self.edits = []
                 self.photo = None
                 self.markup_removed = False
@@ -216,6 +217,10 @@ async def main() -> None:
             async def reply_photo(self, photo, caption=None, **kwargs):
                 self.last_kwargs = kwargs
                 self.photos.append(caption or "")
+                return None
+            async def reply_media_group(self, media=None, **kwargs):
+                self.last_kwargs = kwargs
+                self.media_groups.append(list(media or []))
                 return None
             async def edit_message_text(self, text, **kwargs):
                 self.edits.append(text)
@@ -472,6 +477,69 @@ async def main() -> None:
         print("SMOKE OK (order images v1.2.2): URL upsizing, cache hit/miss, "
               "caption cap, text→photo, photo→photo caption edit, /order photo, "
               "miss→text fallback, local download pass")
+
+        # ---- ALL ITEM PHOTOS (v1.4.3): multi-item detail = album.
+        # Mock order 393606467 has 2 items (variants 5443121/5443122);
+        # 5443121's photo is cached above, seed the second item's.
+        _img2 = os.path.join(_img_dir, "5443122.jpg")
+        with open(_img2, "wb") as _fh:
+            _fh.write(_jpg_bytes)
+        _m, _q = await _call_cb_shared(orders_h.orders_callback,
+                                       "orders:detail:393606467", _shared_ctx)
+        assert _m.deleted and len(_m.media_groups) == 1, (_m.deleted, _m.media_groups)
+        _album = _m.media_groups[0]
+        assert len(_album) == 2, f"album must carry every item photo: {len(_album)}"
+        assert "393606467" in (_album[0].caption or ""), _album[0].caption
+        assert len(_album[0].caption) <= 900, len(_album[0].caption)
+        assert not _album[1].caption, "caption only on the first album photo"
+        # Keyboard rides on the follow-up text (albums carry none).
+        assert _m.texts and "آلبوم" in _m.texts[-1], _m.texts
+        _acbs = [b.callback_data for r in _m.last_kwargs["reply_markup"].inline_keyboard
+                 for b in r]
+        assert "orders:basalam:393606467:0" in _acbs and \
+            "orders:basalam:393606467:1" in _acbs, _acbs
+        # /order command: same album as a new message.
+        _m3 = await call_handler(orders_h.order_command, args=["393606467"])
+        assert len(_m3.media_groups) == 1 and len(_m3.media_groups[0]) == 2, _m3.media_groups
+        # One item photo missing → single photo + preparing note.
+        os.unlink(_img2)
+        _m, _q = await _call_cb_shared(orders_h.orders_callback,
+                                       "orders:detail:393606467", _shared_ctx)
+        assert len(_m.photos) == 1 and not _m.media_groups, (_m.photos, _m.media_groups)
+        assert "در حال آماده‌سازی" in _m.photos[0], _m.photos[0]
+        # Album cap: 12 items with cached photos → 10 shown + note.
+        _cap_items = [{"product_variant_id": f"88000{i}", "product_title": f"قلم {i}"}
+                      for i in range(12)]
+        for _it in _cap_items:
+            with open(os.path.join(_img_dir, f"{_it['product_variant_id']}.jpg"), "wb") as _fh:
+                _fh.write(_jpg_bytes)
+        _paths, _missing, _overflow = orders_h._detail_photos(_multi, _cap_items)
+        assert len(_paths) == 10 and _missing == 0 and _overflow == 2, \
+            (len(_paths), _missing, _overflow)
+        assert "جا نشد" in orders_h._photo_note(_missing, _overflow)
+        for _it in _cap_items:
+            os.unlink(os.path.join(_img_dir, f"{_it['product_variant_id']}.jpg"))
+        # Bale album captions: HTML → Markdown, parse_mode dropped.
+        from bale_bot import BaleBot as _BaleBot
+        from telegram import InputMediaPhoto as _IMP
+        _media = [_IMP(media=b"x", caption="<b>سفارش ۱</b>", parse_mode="HTML"),
+                  _IMP(media=b"y")]
+        _sent = {}
+        async def _fake_super_send(self, *a, **k):
+            _sent["media"] = k.get("media") or a[1]
+            return []
+        _orig_smg = _BaleBot.__bases__[0].send_media_group
+        _BaleBot.__bases__[0].send_media_group = _fake_super_send
+        try:
+            await _BaleBot.send_media_group(object.__new__(_BaleBot), 1, media=_media)
+        finally:
+            _BaleBot.__bases__[0].send_media_group = _orig_smg
+        assert _sent["media"][0].caption == "*سفارش ۱*", _sent["media"][0].caption
+        assert _sent["media"][0].parse_mode != "HTML"
+        assert "parse_mode" not in _sent["media"][0].to_dict()
+        print("SMOKE OK (all item photos v1.4.3): 2-item album + keyboard "
+              "follow-up, /order album, missing-photo note, album cap 10, "
+              "Bale caption conversion")
 
         # ---- BASALAM INFO (v1.3.0): button, resolver, caption, handler.
         from basalam_live import parse_product_payload as _parse_basalam

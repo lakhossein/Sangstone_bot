@@ -668,11 +668,14 @@ async def main() -> int:
                     def __init__(self, photo=None):
                         self.photo = photo
                         self.photos = []
+                        self.media_groups = []
                         self.texts = []
                         self.edits = []
                         self.deleted = False
                     async def reply_photo(self, photo, caption=None, **kw):
                         self.photos.append(caption or "")
+                    async def reply_media_group(self, media=None, **kw):
+                        self.media_groups.append(list(media or []))
                     async def reply_text(self, text, **kw):
                         self.texts.append(text)
                     async def delete(self):
@@ -706,12 +709,41 @@ async def main() -> int:
                 await _ord14._edit_order_detail(_q14c, _o14, [], "آخرین به‌روزرسانی", "all", 0)
                 assert len(_q14c.edits) == 1 and "393606467" in _q14c.edits[0], \
                     "cache-miss text fallback failed"
+                # (f) v1.4.3 all item photos: a 2-item order with both
+                # photos cached sends ONE album of 2 (caption on the
+                # first) + keyboard follow-up text; one photo missing
+                # → single photo with the preparing note.
+                _f14.write_bytes(_jpg)
+                _f14b = _ipf14(_dd14, "80529321")
+                _f14b.write_bytes(_jpg)
+                _items14 = [
+                    {"product_variant_id": "80529320", "product_title": "دستبند چرمی",
+                     "quantity": 1, "amount": 1000},
+                    {"product_variant_id": "80529321", "product_title": "مهره فلوریت",
+                     "quantity": 2, "amount": 2000},
+                ]
+                _kb14 = _ord14._detail_keyboard("all", 0, "393606467", _items14)
+                _m14d = _FakeMsg14(photo=None)
+                assert await _ord14._send_detail_photos(
+                    _m14d, _o14, [], "آخرین به‌روزرسانی", _items14, _kb14)
+                assert len(_m14d.media_groups) == 1 and \
+                    len(_m14d.media_groups[0]) == 2, \
+                    f"album must carry every item photo: {_m14d.media_groups}"
+                assert "393606467" in (_m14d.media_groups[0][0].caption or "")
+                assert _m14d.texts and "آلبوم" in _m14d.texts[-1], _m14d.texts
+                _f14b.unlink()
+                _m14e = _FakeMsg14(photo=None)
+                assert await _ord14._send_detail_photos(
+                    _m14e, _o14, [], "آخرین به‌روزرسانی", _items14, _kb14)
+                assert len(_m14e.photos) == 1 and not _m14e.media_groups
+                assert "در حال آماده‌سازی" in _m14e.photos[0], _m14e.photos[0]
             finally:
                 _s14.data_dir = _orig_dd
-        check("order images v1.2.2", True,
+        check("order images v1.2.2 + all item photos v1.4.3", True,
               "dkstatics URL upsized 115→800px; image_url survives upsert; cache resolver "
               "hit/miss; caption ≤1024 with long timeline; text→photo, photo→photo, "
-              "miss→text transitions all work")
+              "miss→text transitions; multi-item album of every item photo + keyboard "
+              "follow-up; missing-photo note")
     except Exception as exc:
         check("order images v1.2.2", False, str(exc)[:200])
 
