@@ -162007,7 +162007,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 دستبند عقیق سلیمانی، دستبند مردانه سنگ طبیعی، دستبند چرم سنگی، عقیق سلیمانی اصل، دستبند مذهبی مردانه، دستبند خاص مردانه، سنگ عقیق سلیمانی
 
 
----', 'https://basalam.com/p/39157684', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:05:04+00:00', NULL, NULL, 'not_imported', NULL);
+---', 'https://basalam.com/p/39157684', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:05:04+00:00', NULL, 'DKP-23172639', 'published', 'manual_bot_link');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (39157999, 'دستبند چشم ببر تایگر چشم ببر اصلی چرمی ', 513877, 564700, 9.0, '2026-12-18T23:59:00', 1, 46, 3, 10, 4, 0, NULL, 5.0, 2, 'مد و پوشاک > دخترانه > زیورآلات دخترانه', 218, '
 دستبند چشم ببر طبیعی بافت چرم | مهره وسط سایز 10 درشت | ترکیب مهره 6 میلی مردانه خاص
 
@@ -262466,7 +262466,7 @@ INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, 
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23173621', NULL, 'مهره رودونیت سایز 10 مدل RD21', 'needs_edit', 38494176, 'recorded', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23173620', NULL, 'دستبند 7سنگ اختصاصی متولدین دی ماه سنگ طبیعی', 'deleted', 21987544, 'title_near', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23173617', NULL, 'دستبند یا خلخال ناد علی مدل NA17', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23172639', NULL, 'دستبند عقیق سلیمانی مردانه مدل AS39', 'approved', NULL, NULL, '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23172639', NULL, 'دستبند عقیق سلیمانی مردانه مدل AS39', 'approved', 39157684, 'manual_bot_link', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23172638', NULL, 'دستبند سنگی زنانه و مردانه مدل DB028', 'needs_reedit', 23764219, 'title_exact', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23172637', NULL, 'نگین سنگ زینتی یاقوت مصنوعی مدل ya12', 'approved', NULL, NULL, '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23172634', NULL, 'دستبند آمیتیست حدید طبیعی ومعدنی سایز8', 'needs_edit', 20348815, 'title_near', '2026-12-18');

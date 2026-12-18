@@ -5543,5 +5543,15 @@
   "batch": "manual-match-sync-2026-12-19",
   "title": "مهره چشم ببر سایز 10 مدل TE32",
   "panel_status": "approved"
+ },
+ "DKP-23172639": {
+  "basalam_pid": 39157684,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=23); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند عقیق سلیمانی مردانه مدل AS39",
+  "panel_status": "approved"
  }
 }
