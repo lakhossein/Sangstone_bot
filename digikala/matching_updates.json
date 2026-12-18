@@ -5517,11 +5517,21 @@
  "DKP-23170241": {
   "basalam_pid": 18651050,
   "method": "manual_bot_link",
-  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=18); verified approved in bot live catalog sync",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=18); verified approved in bot live catalog sync; id=19 re-registration to pid 23073851 was corrected by id=20 moving that pid to DKP-23170291",
   "matched_on": "2026-12-19",
   "account": "muse-main",
   "batch": "manual-match-sync-2026-12-19",
   "title": "آویز زنانه هفت سنگ منشور مدل HS41",
+  "panel_status": "approved"
+ },
+ "DKP-23170291": {
+  "basalam_pid": 23073851,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=20, correcting id=19 placement on DKP-23170241); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "آویز گردنبند زنانه سنگ زینتی طرح قلبی مدل CB91",
   "panel_status": "approved"
  }
 }
