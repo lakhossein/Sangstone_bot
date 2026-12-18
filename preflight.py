@@ -1826,13 +1826,33 @@ async def main() -> int:
                 finally:
                     _prod21.fetch_digikala_image = _orig_fetch21
                 assert len(_m21.photos) == 1, _m21.photos
-                # No URL + draft: honest notes, text detail.
-                _m21 = _Msg21()
-                await _prod21.products_callback(_upd21(_Query21(
-                    f"products:detail:approved:unmatched:0:{_rows21[2]['product_key']}",
-                    _m21)), _ctx21)
+                # No URL (v1.6.1): ack + async title-verified public
+                # fallback; mocked failure -> honest note. Detail
+                # carries the Digikala link; reused-DKP titles reject.
+                async def _fail_fetch21(db_path, data_dir, dkp):
+                    return None
+                _prod21.fetch_digikala_image = _fail_fetch21
+                try:
+                    _m21 = _Msg21()
+                    await _prod21.products_callback(_upd21(_Query21(
+                        f"products:detail:approved:unmatched:0:{_rows21[2]['product_key']}",
+                        _m21)), _ctx21)
+                    assert _m21.texts and "در حال دریافت عکس کالا" in _m21.texts[-1]
+                    await asyncio.sleep(0.2)
+                finally:
+                    _prod21.fetch_digikala_image = _orig_fetch21
                 assert not _m21.photos and any(
-                    "عکس کالا در دسترس نیست" in t for t in _m21.edits), _m21.edits
+                    "عکس کالا در دسترس نیست" in t
+                    for t in _m21.edits + _m21.texts), _m21.edits
+                assert any(
+                    f"digikala.com/product/dkp-{_rows21[2]['dkp']}/" in t
+                    for t in _m21.edits + _m21.texts), _m21.texts
+                assert _dimg21.titles_match(
+                    "دستبند چرمی مدل آکوامارین",
+                    "دستبند چرمی، مهره‌ای مدل آکوامارین")
+                assert not _dimg21.titles_match(
+                    "دستبند چرمی مدل آکوامارین",
+                    "کاور قاب گارد طرح خرگوش مدل CHN15PP")
                 _draft21 = (await _list_cat21(
                     _db21, "incomplete_draft", "all", 1, 0))[0]
                 _m21 = _Msg21()
@@ -1868,12 +1888,12 @@ async def main() -> int:
                     _mock21, _db21) == -1
             finally:
                 settings.database_path = _old_db21
-        check("digikala photo detail v1.6.0", True,
+        check("digikala photo detail v1.6.1", True,
               "cached photo detail; cache-miss ack+async replace; "
               "failure/no-URL/draft notes; prefetch priority+bound; "
               "URL sync staleness guard; guide updated")
     except Exception as exc:
-        check("digikala photo detail v1.6.0", False, str(exc)[:200])
+        check("digikala photo detail v1.6.1", False, str(exc)[:200])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

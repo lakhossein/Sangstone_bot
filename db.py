@@ -1561,6 +1561,27 @@ async def count_digikala_image_urls(path: str) -> int:
             return int((await cur.fetchone())[0] or 0)
 
 
+async def list_catalog_missing_image_urls(path: str,
+                                          limit: int = 25) -> list[dict]:
+    """Catalog products (with DKP) that have no stored image URL —
+    the public-API fallback queue (v1.6.1). Approved first, then
+    in-review, needs-edit; oldest DKP first."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT c.dkp, c.title, c.panel_status"
+                " FROM digikala_catalog c"
+                " LEFT JOIN digikala_image_urls u ON u.dkp = c.dkp"
+                " WHERE c.dkp IS NOT NULL AND u.dkp IS NULL"
+                " ORDER BY CASE c.panel_status"
+                "   WHEN 'approved' THEN 0 WHEN 'in_review' THEN 1"
+                "   WHEN 'needs_edit' THEN 2 WHEN 'needs_reedit' THEN 3"
+                "   ELSE 4 END,"
+                " CAST(c.dkp AS INTEGER) LIMIT ?",
+                (max(1, int(limit)),)) as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+
 async def list_image_prefetch_targets(path: str, limit: int = 0) -> list[dict]:
     """Unmatched products with a known image URL, matching priority:
     approved first, then in-review, then needs-edit / needs-re-edit,

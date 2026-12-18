@@ -7,6 +7,25 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.6.1 — 2026-12-18 (photo fallback + Digikala link in detail)
+
+- **Root cause (18 imageless approved):** DKP-22055559..22056093
+  are approved in the panel snapshot but have no variant, so
+  GET /products/seller omits them; and their public DKP now belongs
+  to unrelated products (phone covers, socks, posters; 3 inactive)
+  — verified live via api.digikala.com/product/v1/products/<dkp>/
+  (working public route, needs Referer). A DKP photo fetch would
+  show a WRONG product, so it is refused.
+- **Fix:** public-API fallback for catalog products missing a
+  seller image URL, accepted only when the public title matches
+  the catalog title (`titles_match`); bounded fill (≤25) inside
+  the 6h URL sync + on-demand in detail. All 18 fail verification
+  and keep «عکس کالا در دسترس نیست» — their real photo exists
+  only in the seller panel UI.
+- **Detail link:** user: «لینک محصول در دیجی‌کالا هم اضافه کن
+  بهش.» Products detail shows the Digikala product link for every
+  DKP product (matched + unmatched); drafts get none.
+
 ## v1.6.0 — 2026-12-18 (Digikala photo in product detail)
 
 - **Feature:** user: «برای تطبیق نشده‌ها عکسش کالای ثبت شده در

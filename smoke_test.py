@@ -1353,14 +1353,34 @@ async def main() -> None:
         assert not _msg.photos and any(
             "عکس کالا در دسترس نیست" in t for t in _msg.edits + _msg.texts), \
             (_msg.edits, _msg.texts)
-        # No known URL: immediate text detail + note (no ack).
+        # No known URL (v1.6.1): ack + async title-verified public
+        # fallback; failure still lands on text detail + note.
         _nourl_target = (await _list_catalog(
             db2, "approved", "unmatched", 5, 0))[3]
-        _msg, _q, _ret = await _owner_cb(
-            products_h.products_callback,
-            f"products:detail:approved:unmatched:0:{_nourl_target['product_key']}")
+        products_h.fetch_digikala_image = _fail_fetch160
+        try:
+            _msg, _q, _ret = await _owner_cb(
+                products_h.products_callback,
+                f"products:detail:approved:unmatched:0:{_nourl_target['product_key']}")
+            assert _msg.texts and "در حال دریافت عکس کالا" in _msg.texts[-1], _msg.texts
+            await asyncio.sleep(0.2)
+        finally:
+            products_h.fetch_digikala_image = _orig_fetch160
         assert not _msg.photos and any(
-            "عکس کالا در دسترس نیست" in t for t in _msg.edits), _msg.edits
+            "عکس کالا در دسترس نیست" in t for t in _msg.edits + _msg.texts), \
+            (_msg.edits, _msg.texts)
+        # v1.6.1: Digikala link in detail (DKP products only) +
+        # public-fallback title verification (reused DKP rejected).
+        _link_text, _ = await products_h._detail_view(
+            _nourl_target, "approved", 0, "unmatched")
+        assert (f"https://www.digikala.com/product/dkp-{_nourl_target['dkp']}/"
+                in _link_text), _link_text
+        assert _dimg160.titles_match(
+            "دستبند چرمی مدل آکوامارین",
+            "دستبند چرمی، مهره‌ای مدل آکوامارین بافت")
+        assert not _dimg160.titles_match(
+            "دستبند چرمی مدل آکوامارین",
+            "کاور قاب گارد طرح خرگوش مدل CHN15PP")
         # Draft: text detail + draft photo note.
         _draft160 = (await _list_catalog(
             db2, "incomplete_draft", "all", 1, 0))[0]
@@ -1369,6 +1389,8 @@ async def main() -> None:
             f"products:detail:incomplete_draft:all:0:{_draft160['product_key']}")
         assert not _msg.photos and any(
             "عکس برای پیش‌نویس در دسترس نیست" in t for t in _msg.edits), _msg.edits
+        assert all("digikala.com/product/dkp-" not in t
+                   for t in _msg.edits), _msg.edits
         # Prefetch: priority order + per-round download bound.
         _targets160 = await _prefetch_targets(db2)
         assert _targets160 and _targets160[0]["panel_status"] == "approved"

@@ -403,6 +403,15 @@ async def _detail_view(product: dict, status: str, page: int,
         kv("شناسه", _product_id_label(product)),
         kv("وضعیت در دیجی‌کالا", label),
     ]
+    # v1.6.1 (user 2026-12-18 22:16): Digikala product link in the
+    # detail, matched and unmatched alike. Drafts have no DKP and
+    # get no link — never fabricated.
+    _dkp = str(product.get("dkp") or "").removeprefix("DKP-").strip()
+    if _dkp.isdigit():
+        lines.append(kv(
+            "لینک دیجی‌کالا",
+            f'<a href="https://www.digikala.com/product/dkp-{_dkp}/">'
+            f"مشاهده در دیجی‌کالا</a>"))
     rows = []
     pid = product.get("basalam_pid")
     if pid:
@@ -518,15 +527,9 @@ async def _send_detail(query, product: dict, status: str, page: int,
             text + "\n\n📷 عکس کالا در دسترس نیست.",
             reply_markup=kb, parse_mode="HTML")
         return
-    try:
-        image_url = await get_digikala_image_url(
-            settings.database_path, dkp)
-    except Exception:
-        image_url = None
-    if not image_url:
-        await _edit_or_send(
-            query, text + "\n\n📷 عکس کالا در دسترس نیست.", kb)
-        return
+    # v1.6.1: even with no stored URL, try the title-verified
+    # public fallback async (fetch_digikala_image) before giving
+    # the unavailable note.
     ack = await query.message.reply_text("در حال دریافت عکس کالا…")
     await delete_message_quietly(query.message)
     asyncio.get_running_loop().create_task(
