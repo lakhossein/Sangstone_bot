@@ -42,4 +42,11 @@ INSERT INTO catalog_intake_screening_issues VALUES
 ('dot-catalog',19708452,'PHOTO_SOURCE_MISSING','2026-12-18T21:48:00+03:30','دستبند آمیتیست: از میان عکس‌های 190933686، 190933939 و 190933950 فقط یک نما کامل است و دو نمای دیگر بریده‌اند.','accounts/dot-catalog/new-intake-2026-12-18.md'),
 ('dot-catalog',22014360,'PHOTO_SOURCE_MISSING','2026-12-18T21:48:00+03:30','مهره عقیق سفید عددی: تصاویر 212243134، 212243244 و 212243296 ریسه‌اند؛ نمای قابل‌استفاده از واحد تک‌مهره وجود ندارد.','accounts/dot-catalog/new-intake-2026-12-18.md')
 ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',71567109,'PANEL_ACCESS','2026-12-18T23:48:00+03:30','گالری پیش‌نویس احتمالی 4069776 در مشاهده و یک بازخوانی نمایش داده نشد؛ تطبیق این PID با پیش‌نویس هنوز قطعی نیست.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',71568709,'PANEL_ACCESS','2026-12-18T23:48:00+03:30','گالری پیش‌نویس احتمالی 4069776 در مشاهده و یک بازخوانی نمایش داده نشد؛ تطبیق این PID با پیش‌نویس هنوز قطعی نیست.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',71570194,'PANEL_ACCESS','2026-12-18T23:48:00+03:30','گالری پیش‌نویس احتمالی 4069776 در مشاهده و یک بازخوانی نمایش داده نشد؛ تطبیق این PID با پیش‌نویس هنوز قطعی نیست.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',71573491,'PANEL_ACCESS','2026-12-18T23:48:00+03:30','گالری پیش‌نویس احتمالی 4069776 در مشاهده و یک بازخوانی نمایش داده نشد؛ تطبیق این PID با پیش‌نویس هنوز قطعی نیست.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',71574708,'PANEL_ACCESS','2026-12-18T23:48:00+03:30','گالری پیش‌نویس احتمالی 4069776 در مشاهده و یک بازخوانی نمایش داده نشد؛ تطبیق این PID با پیش‌نویس هنوز قطعی نیست.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
 COMMIT;
