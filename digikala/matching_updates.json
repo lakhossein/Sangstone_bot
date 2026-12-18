@@ -5210,5 +5210,85 @@
   "matched_on": "2026-12-18",
   "account": "muse-main",
   "batch": "matching-batch11"
+ },
+ "DKP-23558236": {
+  "basalam_pid": 55747895,
+  "method": "title_strong",
+  "evidence": "unique Basalam black tourmaline stone earring in GS series; stone/type exact",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch12"
+ },
+ "DKP-23558247": {
+  "basalam_pid": 55745967,
+  "method": "title_strong",
+  "evidence": "unique plain aventurine stone earring in GS series (orange variant is separate pid); stone/type exact",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch12"
+ },
+ "DKP-23558256": {
+  "basalam_pid": 55748113,
+  "method": "title_strong",
+  "evidence": "unique plain tiger-eye stone earring in GS series; stone/type exact",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch12"
+ },
+ "DKP-23558267": {
+  "basalam_pid": 55753340,
+  "method": "title_strong",
+  "evidence": "unique ruby zoisite stone earring; stone/type exact",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch12"
+ },
+ "DKP-23558326": {
+  "basalam_pid": 55759612,
+  "method": "title_strong",
+  "evidence": "unique red agate stone earring; stone/type exact",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch12"
+ },
+ "DKP-23558441": {
+  "basalam_pid": 19267139,
+  "method": "model_code",
+  "evidence": "code atr37 in Basalam title; ring with stone title exact",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch12"
+ },
+ "DKP-23171633": {
+  "basalam_pid": 21436801,
+  "method": "recorded",
+  "evidence": "digikala/claims/muse-main-batch25.md table pair; seven-stone deformed bracelet title match (deleted status)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch12"
+ },
+ "DKP-23174368": {
+  "basalam_pid": 34862660,
+  "method": "recorded",
+  "evidence": "digikala/claims/muse-main-batch25.md table pair; seven-stone leather-woven title match (deleted status)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch12"
+ },
+ "DKP-23176070": {
+  "basalam_pid": 21659304,
+  "method": "recorded",
+  "evidence": "digikala/claims/muse-main-batch25.md table pair; seven-stone bracelet (deleted status)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch12"
+ },
+ "DKP-23170267": {
+  "basalam_pid": 22630503,
+  "method": "title_strong",
+  "evidence": "unique Basalam seven-stone heart-plaque necklace; title near-exact (deleted status)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch12"
  }
 }
