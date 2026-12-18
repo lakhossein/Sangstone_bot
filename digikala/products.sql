@@ -198004,7 +198004,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 
 مناسب برای:
 
-این دستبند برای افرادی که به زیورآلات سنگ طبیعی علاقه دارند و به دنبال یک اکسسوری ساده، طبیعی و اصل هستند، گزینه مناسبی است. رنگ آبی آکوامارین با استایل‌های متنوع هماهنگ می‌شود.', 'https://basalam.com/p/59635798', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:15:49+00:00', NULL, NULL, 'not_imported', NULL);
+این دستبند برای افرادی که به زیورآلات سنگ طبیعی علاقه دارند و به دنبال یک اکسسوری ساده، طبیعی و اصل هستند، گزینه مناسبی است. رنگ آبی آکوامارین با استایل‌های متنوع هماهنگ می‌شود.', 'https://basalam.com/p/59635798', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:15:49+00:00', NULL, 'DKP-22053760', 'published', 'manual_bot_link');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (59636275, 'دستبند مروارید شل بافت چرم سنگ مروارید شل', 576940, 634000, 9.0, '2026-12-18T23:59:00', 1, 5, 3, 20, 0, 0, NULL, NULL, 0, 'مد و پوشاک > زنانه > زیورآلات زنانه', 235, ' دستبند مروارید شل بافت چرم سنگ طبیعی
 
 توضیحات محصول
@@ -263051,6 +263051,7 @@ INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, 
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-14052042', NULL, 'دستبند زنانه مدل سنگ اوناکیت', 'approved', 17316831, 'manual_bot_link', '2026-12-19');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-14067741', NULL, 'دستبند زنانه مدل تورمالین سیاه و کریستال کوارتز', 'approved', 23632457, 'manual_bot_link', '2026-12-19');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-21508728', NULL, 'دستبند سنگی زنانه مدل آونتورین چیپسی', 'approved', 55023941, 'manual_bot_link', '2026-12-19');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-22053760', NULL, 'دستبند بافت مدل آکوامارین', 'approved', 59635798, 'manual_bot_link', '2026-12-19');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-848627', NULL, 'دستبند مدل hematit', 'approved', 21052356, 'manual_bot_link', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-9115859', NULL, 'دستبند مدل سیترین و چشم ببر طبیعی 123', 'approved', 21512157, 'manual_bot_link', '2026-12-18');
 INSERT INTO data_dictionary (table_name, column_name, data_type, description, allowed_values, source, notes) VALUES ('meta', '', NULL, 'Database identity and provenance settings.', NULL, 'Generator constants and generation date.', 'One row per setting key. Query this first to identify the store, schema version, and generation date.');
