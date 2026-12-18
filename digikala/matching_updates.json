@@ -790,5 +790,797 @@
   "matched_on": "2026-12-18",
   "account": "muse-main",
   "batch": "matching-batch1"
+ },
+ "DKP-23170224": {
+  "basalam_pid": 18484411,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch83.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170229": {
+  "basalam_pid": 18484370,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch78.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170230": {
+  "basalam_pid": 22849224,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch96-progress.sql; digikala/claims/dot-catalog-batch96.md; digikala/claims/muse-thomas-batch155-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170231": {
+  "basalam_pid": 53391862,
+  "method": "title_numeric_exact",
+  "evidence": "شمش سلنایت مراکشی 10 سانت؛ یکتا در کاتالوگ",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170232": {
+  "basalam_pid": 25512247,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/issues-2026-12-16-initial.sql; accounts/dot-catalog/remediation-2026-12-16-batch93-progress.md; digikala/claims/dot-catalog-batch93.md; digikala/claims/muse-thomas-batch155-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170233": {
+  "basalam_pid": 49062826,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch173-submission-2026-12-17.md; digikala/claims/muse-thomas-batch173-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170235": {
+  "basalam_pid": 35317390,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch123-submission-2026-12-17.md; digikala/claims/muse-main-batch24.md; digikala/claims/muse-thomas-batch123-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170236": {
+  "basalam_pid": 27558932,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch97.md; digikala/claims/muse-thomas-batch155-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170239": {
+  "basalam_pid": 57042886,
+  "method": "recorded",
+  "evidence": "digikala/claims/muse-main-batch24.md; digikala/claims/muse-thomas-batch128-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170240": {
+  "basalam_pid": 58301744,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch127-131-submission-2026-12-17.md; digikala/claims/muse-main-batch24.md; digikala/claims/muse-thomas-batch128-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170242": {
+  "basalam_pid": 25512317,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/issues-2026-12-16-initial.sql; accounts/dot-catalog/remediation-2026-12-16-batch93-progress.md; digikala/claims/dot-catalog-batch93.md; digikala/claims/muse-thomas-batch155-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170268": {
+  "basalam_pid": 51936823,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; accounts/dot-catalog/remediation-2026-12-18-0248.sql; accounts/muse-thomas/batch127-131-submission-2026-12-17.md; digikala/claims/dot-catalog-batch93.md; digikala/claims/muse-thomas-batch128-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170269": {
+  "basalam_pid": 55374591,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch173-submission-2026-12-17.md; digikala/claims/muse-thomas-batch173-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170289": {
+  "basalam_pid": 15238809,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch84.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170292": {
+  "basalam_pid": 13059209,
+  "method": "recorded",
+  "evidence": "digikala/claims/muse-main-batch24.md; digikala/claims/muse-thomas-batch169-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170297": {
+  "basalam_pid": 25874779,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/duplicate-pids-decisions-2026-12-17.md; digikala/claims/muse-thomas-batch173-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170300": {
+  "basalam_pid": 19068327,
+  "method": "title_numeric_exact",
+  "evidence": "زمرد پنجشیر 5.45 قیراطی؛ عدد قیراط یکتا",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170301": {
+  "basalam_pid": 20263749,
+  "method": "title_strong",
+  "evidence": "تنها گردنبند چهره کوروش طلاروس در کاتالوگ",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170302": {
+  "basalam_pid": 18484527,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/issues-2026-12-16-batch97.sql; accounts/dot-catalog/remediation-2026-12-16-batch97-progress.md; accounts/dot-catalog/remediation-2026-12-16-batch97-progress.sql; digikala/batches/batch97-closing-report.md; digikala/claims/dot-catalog-batch97.md; digikala/claims/muse-thomas-batch156-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170303": {
+  "basalam_pid": 22849515,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch94.md; digikala/claims/muse-thomas-batch156-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170304": {
+  "basalam_pid": 22927089,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/issues-2026-12-16-batch94.sql; accounts/dot-catalog/remediation-2026-12-16-batch94-progress.md; digikala/claims/dot-catalog-batch94.md; digikala/claims/muse-thomas-batch151-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170507": {
+  "basalam_pid": 55768683,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch123-submission-2026-12-17.md; digikala/claims/muse-main-batch24.md; digikala/claims/muse-thomas-batch123-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170509": {
+  "basalam_pid": 55769234,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch156-submission-2026-12-17.md; digikala/claims/muse-main-batch24.md; digikala/claims/muse-thomas-batch156-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170514": {
+  "basalam_pid": 55761048,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch86.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170515": {
+  "basalam_pid": 26895149,
+  "method": "recorded",
+  "evidence": "digikala/claims/muse-main-batch24.md; digikala/claims/muse-thomas-batch156-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170517": {
+  "basalam_pid": 14934151,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-0800.sql; digikala/claims/dot-catalog-batch83.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170523": {
+  "basalam_pid": 12446550,
+  "method": "recorded",
+  "evidence": "digikala/claims/muse-main-batch24.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170525": {
+  "basalam_pid": 12446436,
+  "method": "recorded",
+  "evidence": "digikala/claims/muse-main-batch24.md; digikala/claims/muse-thomas-batch156-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170529": {
+  "basalam_pid": 18547108,
+  "method": "title_strong",
+  "evidence": "تنها آویز ستاره آونتورین تراش ستاره در کاتالوگ",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23170531": {
+  "basalam_pid": 12447124,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch84.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23171014": {
+  "basalam_pid": 23633419,
+  "method": "source_evidence",
+  "evidence": "accounts/dot-catalog/basalam-source-evidence.sql; digikala/claims/dot-catalog-pricing-2026-12-15.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23171027": {
+  "basalam_pid": 16446780,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; digikala/claims/dot-catalog-batch93.md; digikala/claims/muse-thomas-batch128-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23171029": {
+  "basalam_pid": 22343454,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch122-bracelets-submission-2026-12-17.md; digikala/claims/muse-main-batch25.md; digikala/claims/muse-thomas-batch122-bracelets-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23171030": {
+  "basalam_pid": 17320517,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch92-progress.md; digikala/claims/dot-catalog-batch92.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23171640": {
+  "basalam_pid": 50000995,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch97.md; digikala/claims/muse-thomas-batch129-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23171643": {
+  "basalam_pid": 38483066,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch82.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23171645": {
+  "basalam_pid": 16446812,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; digikala/claims/dot-catalog-batch93.md; digikala/claims/muse-thomas-batch129-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23171648": {
+  "basalam_pid": 21317602,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; accounts/muse-thomas/batch140-bracelets-submission-2026-12-17.md; digikala/claims/dot-catalog-batch93.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23171649": {
+  "basalam_pid": 23763208,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch122-bracelets-submission-2026-12-17.md; digikala/claims/muse-main-batch25.md; digikala/claims/muse-thomas-batch122-bracelets-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23172628": {
+  "basalam_pid": 16446434,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch127-131-submission-2026-12-17.md; digikala/claims/dot-catalog-batch97.md; digikala/claims/muse-thomas-batch129-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23172629": {
+  "basalam_pid": 24654743,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-1300.md; digikala/claims/dot-catalog-batch89.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23172631": {
+  "basalam_pid": 21320261,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; digikala/claims/dot-catalog-batch93.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23173621": {
+  "basalam_pid": 38494176,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; digikala/claims/dot-catalog-batch93.md; digikala/claims/muse-thomas-batch129-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23173624": {
+  "basalam_pid": 54961212,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch173-submission-2026-12-17.md; digikala/claims/muse-thomas-batch173-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23173627": {
+  "basalam_pid": 23763686,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch94.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23173628": {
+  "basalam_pid": 25257844,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/issues-2026-12-16-batch97.sql; accounts/dot-catalog/remediation-2026-12-16-batch97-progress.md; accounts/dot-catalog/remediation-2026-12-16-batch97-progress.sql; digikala/batches/batch97-closing-report.md; digikala/claims/dot-catalog-batch97.md; digikala/claims/muse-thomas-batch156-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23174364": {
+  "basalam_pid": 18787721,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/duplicate-pids-decisions-2026-12-17.md; digikala/claims/dot-catalog-batch86.md; digikala/claims/muse-thomas-batch174-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23174370": {
+  "basalam_pid": 27946915,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; accounts/muse-thomas/batch140-bracelets-submission-2026-12-17.md; digikala/claims/dot-catalog-batch93.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23174373": {
+  "basalam_pid": 23764892,
+  "method": "title_exact",
+  "evidence": "عنوان هسته دقیقاً یکسان: دستبند ماه تولد اسفند هفت سنگ بافت چرمی",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23175141": {
+  "basalam_pid": 34864488,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; accounts/muse-thomas/batch140-bracelets-submission-2026-12-17.md; digikala/claims/dot-catalog-batch93.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23175149": {
+  "basalam_pid": 17320568,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/issues-2026-12-16-batch93-continuation.sql; accounts/dot-catalog/remediation-2026-12-16-batch93-progress.md; digikala/claims/dot-catalog-batch93.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23175152": {
+  "basalam_pid": 22082532,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch122-bracelets-submission-2026-12-17.md; digikala/claims/muse-main-batch25.md; digikala/claims/muse-thomas-batch122-bracelets-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23175154": {
+  "basalam_pid": 33740003,
+  "method": "source_evidence",
+  "evidence": "accounts/dot-catalog/basalam-source-evidence.sql; digikala/claims/dot-catalog-pricing-2026-12-15.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23175158": {
+  "basalam_pid": 21986307,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-17-1500.sql; digikala/claims/dot-catalog-batch80.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23175162": {
+  "basalam_pid": 25258045,
+  "method": "title_exact",
+  "evidence": "عنوان هسته دقیقاً یکسان: دستبند مجمع الخواص 55 نوع سنگ بند مشکی",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23176066": {
+  "basalam_pid": 24464761,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch94-progress.sql; digikala/claims/dot-catalog-batch94.md; digikala/claims/muse-thomas-batch156-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23176068": {
+  "basalam_pid": 17320082,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch139-bracelets-submission-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23176069": {
+  "basalam_pid": 59643983,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; accounts/muse-thomas/batch139-bracelets-submission-2026-12-17.md; digikala/claims/dot-catalog-batch93.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23176072": {
+  "basalam_pid": 17317460,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch94-progress.sql; digikala/claims/dot-catalog-batch94.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23176073": {
+  "basalam_pid": 21659022,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch139-bracelets-submission-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23176084": {
+  "basalam_pid": 25283840,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch97.md; digikala/claims/muse-thomas-batch151-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23176087": {
+  "basalam_pid": 15076773,
+  "method": "recorded",
+  "evidence": "digikala/claims/muse-thomas-batch173-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23176623": {
+  "basalam_pid": 18059242,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch139-bracelets-submission-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23176629": {
+  "basalam_pid": 21919960,
+  "method": "source_evidence",
+  "evidence": "accounts/dot-catalog/basalam-source-evidence.sql; digikala/claims/dot-catalog-pricing-2026-12-15.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23177260": {
+  "basalam_pid": 17348708,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch94-progress.sql; digikala/claims/dot-catalog-batch94.md; digikala/claims/muse-thomas-batch129-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23177261": {
+  "basalam_pid": 21659120,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch120-bracelets-submission-2026-12-17.md; digikala/claims/muse-main-batch25.md; digikala/claims/muse-thomas-batch120-bracelets-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23177262": {
+  "basalam_pid": 25581642,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch172-submission-2026-12-17.md; digikala/claims/muse-thomas-batch172-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23177263": {
+  "basalam_pid": 55751921,
+  "method": "title_strong",
+  "evidence": "تنها گوشواره رزکوارتز طبیعی در کاتالوگ",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23177264": {
+  "basalam_pid": 13058270,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch83.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23177267": {
+  "basalam_pid": 25257910,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch94.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23177681": {
+  "basalam_pid": 17480006,
+  "method": "title_strong",
+  "evidence": "تنها مهره کوارتز شفاف بیرنگ دفرمه در کاتالوگ",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23177688": {
+  "basalam_pid": 36083870,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/issues-2026-12-16-batch97.sql; accounts/dot-catalog/remediation-2026-12-16-batch97-progress.md; accounts/dot-catalog/remediation-2026-12-16-batch97-progress.sql; digikala/batches/batch97-closing-report.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23178222": {
+  "basalam_pid": 23445846,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch96.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23178223": {
+  "basalam_pid": 21320954,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch94.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23178224": {
+  "basalam_pid": 12653869,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; digikala/claims/dot-catalog-batch93.md; digikala/claims/muse-thomas-batch156-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23178225": {
+  "basalam_pid": 17320027,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-17-1500.sql; digikala/claims/dot-catalog-batch80.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23178226": {
+  "basalam_pid": 25257589,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/duplicate-pids-decisions-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23178841": {
+  "basalam_pid": 21915681,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-1400.md; accounts/dot-catalog/remediation-2026-12-16-1400.sql",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23178846": {
+  "basalam_pid": 20348657,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch96-progress.sql; accounts/muse-thomas/batch138-bracelets-submission-2026-12-17.md; digikala/claims/dot-catalog-batch96.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23178852": {
+  "basalam_pid": 55932764,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch94.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23178861": {
+  "basalam_pid": 17320586,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch120-bracelets-submission-2026-12-17.md; digikala/claims/muse-main-batch25.md; digikala/claims/muse-thomas-batch120-bracelets-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23178863": {
+  "basalam_pid": 7038894,
+  "method": "recorded",
+  "evidence": "digikala/claims/muse-thomas-batch171-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23178867": {
+  "basalam_pid": 22342493,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-1300.md; digikala/claims/dot-catalog-batch89.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23179372": {
+  "basalam_pid": 25257563,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/duplicate-pids-decisions-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23179373": {
+  "basalam_pid": 21794858,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch94-progress.sql; digikala/claims/dot-catalog-batch94.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23179377": {
+  "basalam_pid": 22139292,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch120-bracelets-submission-2026-12-17.md; digikala/claims/muse-main-batch26.md; digikala/claims/muse-thomas-batch120-bracelets-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23179380": {
+  "basalam_pid": 11896661,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch86.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23179967": {
+  "basalam_pid": 21836530,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch138-bracelets-submission-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23179970": {
+  "basalam_pid": 27436549,
+  "method": "recorded",
+  "evidence": "digikala/claims/muse-thomas-batch172-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23179974": {
+  "basalam_pid": 21328536,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; accounts/muse-thomas/batch138-bracelets-submission-2026-12-17.md; digikala/claims/dot-catalog-batch93.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23179978": {
+  "basalam_pid": 18059077,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch120-bracelets-submission-2026-12-17.md; digikala/claims/muse-main-batch26.md; digikala/claims/muse-thomas-batch120-bracelets-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23179983": {
+  "basalam_pid": 18825949,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch94.md; digikala/claims/muse-thomas-batch129-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23179987": {
+  "basalam_pid": 17552169,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/issues-2026-12-16-batch96.sql; accounts/dot-catalog/photo-model-pilot-2026-12-16.md; accounts/dot-catalog/remediation-2026-12-16-batch96-progress.md; accounts/dot-catalog/remediation-2026-12-16-batch96-progress.sql",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23180465": {
+  "basalam_pid": 14137183,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/issues-2026-12-16-batch97.sql; accounts/dot-catalog/remediation-2026-12-16-batch97-progress.md; accounts/dot-catalog/remediation-2026-12-16-batch97-progress.sql; digikala/batches/batch97-closing-report.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23180466": {
+  "basalam_pid": 16415433,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch94-progress.sql; digikala/claims/dot-catalog-batch94.md; digikala/claims/muse-thomas-batch130-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23180468": {
+  "basalam_pid": 53587065,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/issues-2026-12-16-batch97.sql; accounts/dot-catalog/remediation-2026-12-16-batch97-progress.md; accounts/dot-catalog/remediation-2026-12-16-batch97-progress.sql; digikala/batches/batch97-closing-report.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23180469": {
+  "basalam_pid": 38485627,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch94-progress.sql; digikala/claims/dot-catalog-batch94.md; digikala/claims/muse-thomas-batch130-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23180730": {
+  "basalam_pid": 27855301,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; accounts/muse-thomas/batch151-submission-2026-12-17.md; digikala/claims/dot-catalog-batch93.md; digikala/claims/muse-thomas-batch151-need-edit.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
+ },
+ "DKP-23180735": {
+  "basalam_pid": 13058804,
+  "method": "title_strong",
+  "evidence": "خرج کار کاسبرگ طرح گل پک 2 عددی؛ یکتا با همین بسته",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch2"
  }
 }
