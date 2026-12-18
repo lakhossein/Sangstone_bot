@@ -30,4 +30,10 @@ INSERT INTO catalog_intake_screening_issues VALUES
 ('dot-catalog',18363385,'PHOTO_SOURCE_MISSING','2026-12-18T19:48:00+03:30','مهره سودالیت عددی ۸ میلی‌متری: 179364535، 179364536، 179364538 و 179364539 ریسه روی دست‌اند و دو نمای تک‌مهره موجود نیست.','accounts/dot-catalog/new-intake-2026-12-18.md'),
 ('dot-catalog',17366106,'PHOTO_SOURCE_MISSING','2026-12-18T19:48:00+03:30','نخ ارغوانی واحد یک متر: عکس 170772973 قرقره و 170764218، 170764210 و 170764168 نماهای گروهی‌اند؛ طول یک متر جدا مشخص نیست.','accounts/dot-catalog/new-intake-2026-12-18.md')
 ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',22344051,'PHOTO_SOURCE_MISSING','2026-12-18T20:48:00+03:30','گردنبند رزکوارتز و کارنلین: فقط عکس 214815157؛ نمای دوم مستقل در منبع نیست.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',25257833,'PHOTO_SOURCE_MISSING','2026-12-18T20:48:00+03:30','دستبند هفت‌سنگ: فقط عکس 247546633؛ نمای دوم مستقل در منبع نیست.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',22342700,'PHOTO_SOURCE_MISSING','2026-12-18T20:48:00+03:30','دستبند سیترین: عکس‌های 214805554 و 214805603 بررسی شدند؛ نمای مستقل دوم برای واحد فروش احراز نشد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',24464810,'PHOTO_SOURCE_MISSING','2026-12-18T20:48:00+03:30','گردنبند عقیق خزه‌ای: در دو عکس 239536785 و 239536783 زنجیر از کادر بیرون یا زیر بسته‌بندی است؛ نمای کامل زنجیر وجود ندارد.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
 COMMIT;
