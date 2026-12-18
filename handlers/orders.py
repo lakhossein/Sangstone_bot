@@ -41,6 +41,10 @@ above the list. Same version: every order item line also carries
 its Digikala product link (DKP joined from products_cache by
 variant id; unknown DKP → no link, never guessed).
 
+v1.5.2 (item pagination): many-item orders show 5 items per page
+(album + caption + per-item Basalam buttons for that page only),
+with item-page navigation; no item/photo/link is dropped to fit.
+
 Manual order registration (/neworder) was REMOVED in v1.1.0: only real
 Digikala orders are shown. Order status is REPORT-ONLY (seller
 instruction 2026-12-07): the bot never changes an order's status.
@@ -201,19 +205,47 @@ def _trim_title(title: str, limit: int | None) -> str:
     return title
 
 
+ITEM_PAGE_SIZE = 5  # v1.5.2: items per detail page (Design C cap).
+
+
+def _item_pagination(items: list[dict], item_page: int = 0):
+    """(page_items, clamped_page, total_pages, start_index).
+
+    v1.5.2: a many-item order is paged 5 items at a time so the
+    album, caption and Basalam buttons all fit one screen and no
+    item is dropped. Out-of-range pages clamp to the last page
+    (refresh after items shrink keeps a valid page)."""
+    total = len(items or [])
+    pages = max(1, (total + ITEM_PAGE_SIZE - 1) // ITEM_PAGE_SIZE)
+    page = max(0, min(int(item_page or 0), pages - 1))
+    start = page * ITEM_PAGE_SIZE
+    return list(items or [])[start:start + ITEM_PAGE_SIZE], page, pages, start
+
+
 def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
                  items_total: int | None = None,
-                 title_limit: int | None = None) -> str:
+                 title_limit: int | None = None,
+                 item_page: int = 0, item_pages: int = 1,
+                 item_start: int = 0) -> str:
     # v1.4.2: multi-item order — list every item (title, qty, amount)
     # instead of pretending the order is its first item. Single-item
     # and pre-v1.4.2 rows (no order_items yet) keep the old layout.
-    multi = bool(items) and len(items) > 1
+    # v1.5.2: `items` is the current page slice; multi-ness comes
+    # from items_total so a 1-item last page keeps the item layout.
+    total_items = items_total if items_total is not None else len(items or [])
+    multi = total_items > 1
     if multi:
+        if item_pages > 1:
+            header = (f"<b>🧺 اقلام سفارش ({fa_num(total_items)} قلم) — "
+                      f"قلم‌های {fa_num(item_start + 1)} تا "
+                      f"{fa_num(item_start + len(items or []))}:</b>")
+        else:
+            header = f"<b>🧺 اقلام سفارش ({fa_num(total_items)} قلم):</b>"
         lines = [
             kv("وضعیت", _status_fa(o.get("status"))),
             kv("نوع ارسال", o.get("shipping_type") or "—"),
             "",
-            f"<b>🧺 اقلام سفارش ({fa_num(items_total or len(items))} قلم):</b>",
+            header,
         ]
         for it in items:
             qty = int(it.get("quantity") or 1)
@@ -223,6 +255,8 @@ def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
                 + (f" ×{fa_num(qty)}" if qty > 1 else "")
                 + f" — {fmt_rial(it.get('amount') or 0)}"
                 + (f" — {link}" if link else ""))
+        if item_pages > 1:
+            lines.append(f"• صفحه اقلام: {fa_num(item_page + 1)} از {fa_num(item_pages)}")
         lines.append(kv("تعداد کل", fa_num(o.get("quantity") or 1)))
     else:
         lines = [
@@ -281,51 +315,46 @@ CAPTION_MAX_CHARS = 899
 
 
 def _detail_caption(o: dict, timeline: list[dict], fresh: str,
-                    items: list[dict] | None = None, note: str = "") -> str:
-    """Order detail as a photo caption under 900 chars. Trimming
-    order (v1.5.1): timeline oldest-first, then item TITLES are
-    shortened so every item's Digikala link survives, and only
-    then are item lines dropped from the end with a «… و N قلم
-    دیگر» note (links kept for as many items as fit). The text
-    detail (_detail_text) is never capped — only captions are.
-    `note` (v1.4.3 photo-count line) survives trimming."""
+                    items: list[dict] | None = None, note: str = "",
+                    items_total: int | None = None,
+                    item_page: int = 0, item_pages: int = 1,
+                    item_start: int = 0) -> str:
+    """Order detail as a photo caption under 900 chars.
+
+    v1.5.2: `items` is one page (≤5), so trimming only drops the
+    timeline oldest-first and then shortens item TITLES — item
+    lines and their Digikala links are never dropped to fit.
+    `note` (photo-count line) survives trimming."""
     from html import escape as _escape
 
     items = list(items or [])
     fresh_suffix = f"\n\n<i>{_escape(fresh)}</i>" if fresh else ""
 
-    def _build(timeline_, shown, title_limit=None) -> str:
-        text = _detail_text(o, timeline_, shown,
-                            items_total=len(items) or None,
-                            title_limit=title_limit)
-        if items and len(shown) < len(items):
-            text += f"\n• … و {fa_num(len(items) - len(shown))} قلم دیگر"
+    def _build(timeline_, title_limit=None) -> str:
+        text = _detail_text(o, timeline_, items,
+                            items_total=items_total if items_total is not None else len(items),
+                            title_limit=title_limit,
+                            item_page=item_page, item_pages=item_pages,
+                            item_start=item_start)
         if note:
             text += f"\n\n<i>{_escape(note)}</i>"
         return text + fresh_suffix
 
     timeline = list(timeline or [])
-    caption = _build(timeline, items)
+    caption = _build(timeline)
     while len(caption) > CAPTION_MAX_CHARS and timeline:
         timeline = timeline[1:]
-        caption = _build(timeline, items)
-    title_limits = [80, 60, 45, 32, 24, 16]
+        caption = _build(timeline)
     if len(caption) > CAPTION_MAX_CHARS:
-        for limit in title_limits:
-            caption = _build(timeline, items, limit)
+        for limit in [80, 60, 45, 32, 24, 16, 10]:
+            caption = _build(timeline, limit)
             if len(caption) <= CAPTION_MAX_CHARS:
                 break
-    if len(caption) > CAPTION_MAX_CHARS and len(items) > 1:
-        for count in range(len(items) - 1, 0, -1):
-            shown = items[:count]
-            for limit in [None] + title_limits:
-                caption = _build(timeline, shown, limit)
-                if len(caption) <= CAPTION_MAX_CHARS:
-                    return caption
     if len(caption) > CAPTION_MAX_CHARS:
         cut = caption[:CAPTION_MAX_CHARS - 1].rsplit("\n", 1)[0]
         caption = (cut if cut else caption[:CAPTION_MAX_CHARS - 1]) + "…"
     return caption
+
 
 async def _order_image(order: dict):
     """Cached product photo for an order (Path), or None.
@@ -346,15 +375,16 @@ async def _order_image(order: dict):
 ALBUM_MAX_PHOTOS = 10
 
 
-def _detail_photos(order: dict, items: list[dict]) -> tuple[list, int, int]:
+def _detail_photos(order: dict, items: list[dict],
+                   items_total: int | None = None) -> tuple[list, int, int]:
     """(cached photo paths in item order, missing count, overflow).
 
-    Multi-item orders resolve one cached photo per item; single-item
-    (or pre-v1.4.2, no order_items rows) orders keep the aggregate
-    row's variant photo. Missing = items whose photo the background
-    refresh has not cached yet; overflow = cached photos beyond the
-    album cap. Sync file stats only — no downloads on a tap."""
-    if items and len(items) > 1:
+    v1.5.2: `items` is the current page slice (≤5 photos, inside
+    the album cap); missing counts this page only. Multi-ness comes
+    from items_total so a 1-item last page still resolves that
+    item's photo. Single-item orders keep the aggregate row's
+    variant photo. Sync file stats only — no downloads on a tap."""
+    if (items_total if items_total is not None else len(items or [])) > 1:
         paths = resolve_item_image_paths(settings.data_dir(), items)
         have = [p for p in paths if p is not None]
         missing = len(paths) - len(have)
@@ -442,7 +472,9 @@ async def _delete_detail_album(context, query) -> None:
 
 async def _send_detail_photos(message, order: dict, timeline: list[dict],
                               fresh: str, items: list[dict], kb,
-                              context=None) -> bool:
+                              context=None, items_total: int | None = None,
+                              item_page: int = 0, item_pages: int = 1,
+                              item_start: int = 0) -> bool:
     """Send the order detail with EVERY item photo (v1.4.3).
 
     ≥2 cached photos → album (caption = full detail card on the
@@ -452,12 +484,14 @@ async def _send_detail_photos(message, order: dict, timeline: list[dict],
     0 → returns False; the caller sends the text detail.
     An album send failure falls back to sequential photos so the
     user still sees every item."""
-    photos, missing, overflow = _detail_photos(order, items)
+    photos, missing, overflow = _detail_photos(order, items, items_total)
     if not photos:
         _remember_detail_album(context, order.get("order_id"), None, [], None)
         return False
     note = _photo_note(missing, overflow)
-    caption = _detail_caption(order, timeline, fresh, items, note=note)
+    caption = _detail_caption(order, timeline, fresh, items, note=note,
+                              items_total=items_total, item_page=item_page,
+                              item_pages=item_pages, item_start=item_start)
     chat_id = getattr(getattr(message, "chat", None), "id", None)
     if len(photos) == 1:
         _remember_detail_album(context, order.get("order_id"), chat_id, [], None)
@@ -486,11 +520,19 @@ async def _send_detail_photos(message, order: dict, timeline: list[dict],
             context, order.get("order_id"), chat_id,
             sent_ids, sent_ids[0] if sent_ids else None)
         return True
-    total = len(items) if items else len(photos)
+    total = items_total if items_total is not None else (len(items) if items else len(photos))
+    if item_pages > 1:
+        buttons_text = (
+            f"📦 سفارش <code>{escape(str(order['order_id']))}</code> — "
+            f"قلم‌های {fa_num(item_start + 1)} تا {fa_num(item_start + len(items))} "
+            f"از {fa_num(total)} قلم (صفحه {fa_num(item_page + 1)} از "
+            f"{fa_num(item_pages)})، عکس‌های این صفحه در آلبوم بالا 👆")
+    else:
+        buttons_text = (
+            f"📦 سفارش <code>{escape(str(order['order_id']))}</code> — "
+            f"{fa_num(total)} قلم، عکس همه قلم‌ها در آلبوم بالا 👆")
     buttons_msg = await message.reply_text(
-        f"📦 سفارش <code>{escape(str(order['order_id']))}</code> — "
-        f"{fa_num(total)} قلم، عکس همه قلم‌ها در آلبوم بالا 👆",
-        reply_markup=kb, parse_mode="HTML")
+        buttons_text, reply_markup=kb, parse_mode="HTML")
     if isinstance(album_msgs, (list, tuple)):
         album_ids = [_message_id(m) for m in album_msgs]
     else:
@@ -520,17 +562,26 @@ async def _detail_items(order: dict) -> list[dict]:
 
 
 async def _reply_order_detail(message, order: dict, timeline: list[dict],
-                              fresh: str, filter_key: str = "all", page: int = 0, context=None) -> None:
-    """Send order detail as a NEW message (/order command): every
-    item photo (album when multi-item) + caption, else text."""
+                              fresh: str, filter_key: str = "all", page: int = 0,
+                              context=None, item_page: int = 0) -> None:
+    """Send order detail as a NEW message (/order command): this
+    item page's photos (album when ≥2 cached) + caption, else text."""
     items = await _detail_items(order)
-    kb = _detail_keyboard(filter_key, page, order.get("order_id"), items)
-    if await _send_detail_photos(message, order, timeline, fresh, items, kb, context):
+    page_items, item_page, item_pages, item_start = _item_pagination(items, item_page)
+    kb = _detail_keyboard(filter_key, page, order.get("order_id"), page_items,
+                          item_page=item_page, item_pages=item_pages,
+                          item_start=item_start)
+    if await _send_detail_photos(message, order, timeline, fresh, page_items, kb,
+                                 context, items_total=len(items),
+                                 item_page=item_page, item_pages=item_pages,
+                                 item_start=item_start):
         return
     from html import escape as _escape
-    _, missing, overflow = _detail_photos(order, items)
+    _, missing, overflow = _detail_photos(order, page_items, len(items))
     note = _photo_note(missing, overflow)
-    text = _detail_text(order, timeline, items)
+    text = _detail_text(order, timeline, page_items, items_total=len(items),
+                        item_page=item_page, item_pages=item_pages,
+                        item_start=item_start)
     if note:
         text += f"\n\n<i>{_escape(note)}</i>"
     await message.reply_text(
@@ -539,48 +590,59 @@ async def _reply_order_detail(message, order: dict, timeline: list[dict],
 
 
 async def _edit_order_detail(query, order: dict, timeline: list[dict],
-                             fresh: str, filter_key: str = "all", page: int = 0, context=None) -> None:
+                             fresh: str, filter_key: str = "all", page: int = 0,
+                             context=None, item_page: int = 0) -> None:
     """Show order detail on the CURRENT message (callback / refresh
-    reopen). An album cannot be edited into an existing message, so
-    a multi-photo detail always deletes the current message and
-    sends album + keyboard message (v1.4.3). Single-photo detail
-    keeps the v1.2.2 transitions: photo→photo caption edit in
-    place, text→photo delete + photo, photo→text delete + text,
-    text→text edit in place."""
+    reopen / item-page nav). An album cannot be edited into an
+    existing message, so a multi-photo page always deletes the
+    tracked album + current message and sends the new page's album
+    + keyboard message (v1.4.3/v1.5.2). Single-photo page keeps
+    the v1.2.2 transitions. Returns the clamped item page."""
     items = await _detail_items(order)
-    kb = _detail_keyboard(filter_key, page, order.get("order_id"), items)
-    photos, missing, overflow = _detail_photos(order, items)
+    page_items, item_page, item_pages, item_start = _item_pagination(items, item_page)
+    kb = _detail_keyboard(filter_key, page, order.get("order_id"), page_items,
+                          item_page=item_page, item_pages=item_pages,
+                          item_start=item_start)
+    photos, missing, overflow = _detail_photos(order, page_items, len(items))
     msg = query.message
     if len(photos) >= 2:
         await _delete_detail_album(context, query)
         await delete_message_quietly(msg)
-        await _send_detail_photos(msg, order, timeline, fresh, items, kb, context)
-        return
+        await _send_detail_photos(msg, order, timeline, fresh, page_items, kb,
+                                  context, items_total=len(items),
+                                  item_page=item_page, item_pages=item_pages,
+                                  item_start=item_start)
+        return item_page
     await _delete_detail_album(context, query)
     _remember_detail_album(context, order.get("order_id"), None, [], None)
     if len(photos) == 1:
         note = _photo_note(missing, overflow)
-        caption = _detail_caption(order, timeline, fresh, items, note=note)
+        caption = _detail_caption(order, timeline, fresh, page_items, note=note,
+                                  items_total=len(items), item_page=item_page,
+                                  item_pages=item_pages, item_start=item_start)
         if is_photo_message(msg):
             await query.edit_message_caption(
                 caption=caption, reply_markup=kb, parse_mode="HTML")
-            return
+            return item_page
         await delete_message_quietly(msg)
         await msg.reply_photo(photo=photos[0].read_bytes(),
                               caption=caption,
                               reply_markup=kb, parse_mode="HTML")
-        return
+        return item_page
     from html import escape as _escape
     note = _photo_note(missing, overflow)
-    text = _detail_text(order, timeline, items)
+    text = _detail_text(order, timeline, page_items, items_total=len(items),
+                        item_page=item_page, item_pages=item_pages,
+                        item_start=item_start)
     if note:
         text += f"\n\n<i>{_escape(note)}</i>"
     text += f"\n\n<i>{_escape(fresh)}</i>" if fresh else ""
     if is_photo_message(msg):
         await delete_message_quietly(msg)
         await msg.reply_text(text, reply_markup=kb, parse_mode="HTML")
-        return
+        return item_page
     await query.edit_message_text(text, reply_markup=kb, parse_mode="HTML")
+    return item_page
 
 
 async def _edit_order_not_found(query, filter_key: str = "all", page: int = 0) -> None:
@@ -708,32 +770,49 @@ async def _show_orders_list(query, page: int, filter_key: str = "all",
 
 def _detail_keyboard(filter_key: str = "all", page: int = 0,
                      order_id: str | None = None,
-                     items: list[dict] | None = None) -> InlineKeyboardMarkup:
+                     items: list[dict] | None = None,
+                     item_page: int = 0, item_pages: int = 1,
+                     item_start: int = 0) -> InlineKeyboardMarkup:
     """Detail footer: Back returns to the exact filtered page the user
-    came from (v1.2.0), not hard-wired to page 0 of «همه». v1.3.0:
-    «🛍 اطلاعات در باسلام» sits in its own row below
-    [Back, Refresh] and above [Home]. v1.4.2: a multi-item order
-    gets one Basalam button per item (callback carries the item
-    index) — each item is a different product."""
+    came from (v1.2.0). «🛍 اطلاعات در باسلام» below [Back, Refresh],
+    above [Home] (v1.3.0); a multi-item order gets one Basalam
+    button per item ON THE CURRENT PAGE with its global index
+    (v1.4.2/v1.5.2). Item-page nav (RTL arrows, v1.1.2 convention:
+    قبلی ▶ / ◀ بعدی) shows only when the order has >1 item page,
+    each direction hidden at its end."""
     rows = footer_rows(f"orders:f:{_valid_filter(filter_key)}:{max(0, page)}")
-    if order_id and items and len(items) > 1:
+    insert_at = 1
+    if order_id and item_pages > 1:
+        nav = []
+        if item_page > 0:
+            nav.append(InlineKeyboardButton(
+                "قلم‌های قبلی ▶",
+                callback_data=f"orders:items:{order_id}:{item_page - 1}"))
+        if item_page < item_pages - 1:
+            nav.append(InlineKeyboardButton(
+                "◀ قلم‌های بعدی",
+                callback_data=f"orders:items:{order_id}:{item_page + 1}"))
+        if nav:
+            rows.insert(insert_at, nav)
+            insert_at += 1
+    if order_id and items and (len(items) > 1 or item_pages > 1):
         for idx, it in enumerate(items):
             label = str(it.get("product_title") or "کالا").strip()
             if len(label) > 38:
                 label = label[:37].rstrip() + "…"
-            rows.insert(1 + idx, [InlineKeyboardButton(
+            rows.insert(insert_at + idx, [InlineKeyboardButton(
                 f"🛍 باسلام: {label}",
-                callback_data=f"orders:basalam:{order_id}:{idx}")])
+                callback_data=f"orders:basalam:{order_id}:{item_start + idx}")])
     elif order_id:
-        rows.insert(1, [InlineKeyboardButton(
+        rows.insert(insert_at, [InlineKeyboardButton(
             "🛍 اطلاعات در باسلام", callback_data=f"orders:basalam:{order_id}")])
     return InlineKeyboardMarkup(rows)
 
 
-def _basalam_keyboard(order_id: str) -> InlineKeyboardMarkup:
+def _basalam_keyboard(order_id: str, item_page: int = 0) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup([
         [InlineKeyboardButton("▶ بازگشت به سفارش",
-                              callback_data=f"orders:detail:{order_id}")],
+                              callback_data=f"orders:detail:{order_id}:{max(0, item_page)}")],
         [InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")],
     ])
 
@@ -763,13 +842,14 @@ def _basalam_caption(info: dict, pid: int) -> str:
     return caption[:900].rstrip()
 
 
-async def _send_basalam_info(query, order: dict, context=None) -> None:
+async def _send_basalam_info(query, order: dict, context=None,
+                             item_page: int = 0) -> None:
     """«🛍 اطلاعات در باسلام» (v1.3.0): photo + title + Basalam price
     for the order's product, as a NEW message. Fresh cache answers
     instantly; stale/missing fetches live after the callback answer.
     Unmapped products are reported plainly — never guessed."""
     order_id = str(order["order_id"])
-    kb = _basalam_keyboard(order_id)
+    kb = _basalam_keyboard(order_id, item_page)
     pid = await resolve_basalam_pid(
         settings.database_path, order.get("product_variant_id"),
         order.get("product_title"))
@@ -912,6 +992,7 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         if not stored or not _is_digikala(stored):
             await _edit_order_not_found(query)
             return
+        item_page = 0
         if len(parts) > 3:  # v1.4.2: per-item Basalam lookup
             try:
                 idx = int(parts[3])
@@ -922,22 +1003,43 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                 stored = {**stored,
                           "product_variant_id": items[idx].get("product_variant_id"),
                           "product_title": items[idx].get("product_title")}
-        await _send_basalam_info(query, stored, context)
+                item_page = idx // ITEM_PAGE_SIZE  # back to same item page
+        await _send_basalam_info(query, stored, context, item_page=item_page)
         return
-    if data.startswith("orders:detail:"):
-        order_id = data.rsplit(":", 1)[1]
+    if data.startswith("orders:detail:") or data.startswith("orders:items:"):
+        parts = data.split(":")
+        order_id = parts[2] if len(parts) > 2 else ""
+        try:
+            item_page = int(parts[3]) if len(parts) > 3 else 0
+        except ValueError:
+            item_page = 0
         stored = await get_order(settings.database_path, order_id)
         if not stored or not _is_digikala(stored):
             await _edit_order_not_found(query)
             return
-        filter_key, page = _view_filter_page(context)
-        # arg carries "order_id|filter:page" so refresh-reopen can
-        # rebuild the same filter-preserving Back button.
-        remember_view(context, "order_detail", 0, f"{order_id}|{filter_key}:{page}")
+        # Back context: from the list view, or from the remembered
+        # detail view when paging items / returning from Basalam.
+        view = last_view(context) or {}
+        if view.get("kind") == "order_detail" and "|" in str(view.get("arg") or ""):
+            _oid, _, _back = str(view["arg"]).partition("|")
+            if _oid == order_id:
+                filter_key, _, _bp = (_back or "all:0").partition(":")
+                filter_key = _valid_filter(filter_key)
+                try:
+                    page = int(_bp)
+                except ValueError:
+                    page = 0
+            else:
+                filter_key, page = _view_filter_page(context)
+        else:
+            filter_key, page = _view_filter_page(context)
         timeline = await list_status_history(settings.database_path, order_id)
         fresh = await freshness_line(settings.database_path, "orders")
-        # v1.2.2: photo + caption when a cached product image exists
-        # (text list → delete + photo; photo → caption edit in place),
-        # else the text detail exactly as before.
-        await _edit_order_detail(query, stored, timeline, fresh, filter_key, page, context)
+        shown_page = await _edit_order_detail(
+            query, stored, timeline, fresh, filter_key, page, context,
+            item_page=item_page)
+        # arg carries "order_id|filter:page"; view page = item page,
+        # so refresh-reopen keeps the current item page (v1.5.2).
+        remember_view(context, "order_detail", shown_page or 0,
+                      f"{order_id}|{filter_key}:{page}")
         return

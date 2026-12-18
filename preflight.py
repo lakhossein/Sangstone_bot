@@ -794,6 +794,36 @@ async def main() -> int:
                 assert len(_cap14l) < 900, len(_cap14l)
                 assert "https://www.digikala.com/product/dkp-23519843/" in _cap14l
                 assert _cap14l.count("digikala.com/product/dkp-") == 1, _cap14l
+                # (i) Item pagination (v1.5.2): 23 items → 5 pages of
+                # 5/5/5/5/3, caption range + links per page, nav ends.
+                _big14 = [{"product_title": f"قلم {i + 1}", "quantity": 1,
+                           "amount": 1000, "dkp": str(23600000 + i)}
+                          for i in range(23)]
+                _sizes14 = []
+                for _pg14 in range(5):
+                    _slice14, _cp14, _pages14, _start14 = \
+                        _ord14._item_pagination(_big14, _pg14)
+                    assert _pages14 == 5 and _cp14 == _pg14
+                    _sizes14.append(len(_slice14))
+                    _cap14p = _ord14._detail_caption(
+                        _o14, [], "آخرین به‌روزرسانی", _slice14,
+                        items_total=23, item_page=_cp14,
+                        item_pages=_pages14, item_start=_start14)
+                    assert len(_cap14p) < 900 and "قلم دیگر" not in _cap14p
+                    for _it14 in _slice14:
+                        assert f"dkp-{_it14['dkp']}/" in _cap14p, _cap14p
+                assert _sizes14 == [5, 5, 5, 5, 3], _sizes14
+                _slice14, _cp14, _pages14, _start14 = \
+                    _ord14._item_pagination(_big14, 99)
+                assert _cp14 == 4 and _start14 == 20, (_cp14, _start14)
+                _kb14p = _ord14._detail_keyboard(
+                    "all", 0, "999000777", _slice14, item_page=4,
+                    item_pages=5, item_start=20)
+                _cbs14 = [b.callback_data for r in _kb14p.inline_keyboard for b in r]
+                assert "orders:items:999000777:3" in _cbs14, _cbs14
+                assert "orders:items:999000777:5" not in _cbs14, _cbs14
+                assert [c for c in _cbs14 if c.startswith("orders:basalam:")] == \
+                    [f"orders:basalam:999000777:{i}" for i in range(20, 23)], _cbs14
                 _f14b.unlink()
                 _m14e = _FakeMsg14(photo=None)
                 assert await _ord14._send_detail_photos(
@@ -802,13 +832,14 @@ async def main() -> int:
                 assert "در حال آماده‌سازی" in _m14e.photos[0], _m14e.photos[0]
             finally:
                 _s14.data_dir = _orig_dd
-        check("order images v1.2.2 + all item photos v1.4.3 + back/links v1.5.1", True,
+        check("order images v1.2.2 + all item photos v1.4.3 + back/links v1.5.1 + item pagination v1.5.2", True,
               "dkstatics URL upsized 115→800px; image_url survives upsert; cache resolver "
               "hit/miss; caption ≤1024 with long timeline; text→photo, photo→photo, "
               "miss→text transitions; multi-item album of every item photo + keyboard "
               "follow-up; missing-photo note; per-item Digikala links "
               "(unknown DKP omitted, caption <900); one-tap Back from album "
-              "(album deleted → list) and single photo (photo deleted → list)")
+              "(album deleted → list) and single photo (photo deleted → list); "
+              "23 items paginate 5/page with range+links, nav ends, clamp")
     except Exception as exc:
         check("order images v1.2.2", False, str(exc)[:200])
 

@@ -569,7 +569,7 @@ async def main() -> None:
         assert _deleted_ids == _album_state["message_ids"], \
             (_deleted_ids, _album_state)
         assert _buttons_msg.edits and "سفارش‌ها" in _buttons_msg.edits[0] \
-            and "در انتظار ارسال" in _buttons_msg.edits[0], _buttons_msg.edits
+            and "برای ارسال" in _buttons_msg.edits[0], _buttons_msg.edits
         assert "order_detail_album" not in _shared_ctx.user_data
         # List → Home in one tap.
         _hq = FakeQuery("more:home", _buttons_msg)
@@ -655,10 +655,21 @@ async def main() -> None:
             {"product_title": f"قلم شماره {i} با عنوان نسبتاً بلند برای تست",
              "quantity": 1, "amount": 1000, "dkp": str(23530000 + i)}
             for i in range(20)]
-        _cap_many = orders_h._detail_caption(_multi, [], "تازه", _many_items)
-        assert len(_cap_many) < 900, len(_cap_many)
-        assert "قلم دیگر" in _cap_many, _cap_many
-        assert _cap_many.count("digikala.com/product/dkp-") >= 3, _cap_many
+        # v1.5.2: many items paginate 5/page — each page caption
+        # carries ALL its items+links, nothing dropped.
+        _seen_links = set()
+        for _pg in range(4):
+            _slice, _cp, _pages, _start = orders_h._item_pagination(_many_items, _pg)
+            assert _pages == 4 and len(_slice) == 5, (_pages, len(_slice))
+            _cap_pg = orders_h._detail_caption(
+                _multi, [], "تازه", _slice, items_total=20,
+                item_page=_cp, item_pages=_pages, item_start=_start)
+            assert len(_cap_pg) < 900, len(_cap_pg)
+            assert "قلم دیگر" not in _cap_pg, _cap_pg
+            for _it in _slice:
+                assert f"dkp-{_it['dkp']}/" in _cap_pg, _cap_pg
+                _seen_links.add(_it["dkp"])
+        assert len(_seen_links) == 20, _seen_links
         # Single-item detail carries its link too.
         _single_cap = orders_h._detail_caption(
             {**_multi, "dkp": "23519843"}, [], "تازه",
@@ -672,6 +683,110 @@ async def main() -> None:
               "list→home one tap, single-photo Back deletes photo → list, "
               "/order album, missing-photo note, album cap 10, "
               "Bale caption conversion")
+
+        # ---- ITEM PAGINATION (v1.5.2): 23-item order, 5/page.
+        from db import replace_order_items as _roi
+        await upsert_order(db2, {"order_id": "999000777",
+                                 "product_variant_id": "9900000",
+                                 "product_title": "سفارش بزرگ", "quantity": 23,
+                                 "unit_price": 1000, "amount": 23000,
+                                 "status": "awaiting_shipment",
+                                 "source": "digikala", "item_count": 23})
+        _big_items = [{"order_item_id": str(i),
+                       "product_variant_id": str(9900000 + i),
+                       "product_title": f"قلم بزرگ {i + 1}",
+                       "quantity": 1, "unit_price": 1000, "amount": 1000,
+                       "status": "awaiting_shipment"} for i in range(23)]
+        await _roi(db2, "999000777", _big_items)
+        await _upc_link(db2, [
+            {"product_id": str(9900000 + i), "dkp": str(23600000 + i),
+             "title": "x", "price": 1, "stock": 1} for i in range(23)])
+        for _i in range(23):
+            with open(os.path.join(_img_dir, f"{9900000 + _i}.jpg"), "wb") as _fh:
+                _fh.write(_jpg_bytes)
+        _deleted_ids.clear()
+        _m, _q = await _call_cb_shared(orders_h.orders_callback,
+                                       "orders:detail:999000777", _shared_ctx)
+        assert len(_m.media_groups) == 1 and len(_m.media_groups[0]) == 5, _m.media_groups
+        _cap0 = _m.media_groups[0][0].caption
+        assert "قلم‌های ۱ تا ۵" in _cap0 and "صفحه اقلام: ۱ از ۵" in _cap0, _cap0
+        assert len(_cap0) < 900 and "قلم دیگر" not in _cap0, _cap0
+        _cbs0 = [b.callback_data for r in _m.last_kwargs["reply_markup"].inline_keyboard for b in r]
+        assert "orders:items:999000777:1" in _cbs0, _cbs0
+        assert not any(c == "orders:items:999000777:-1" for c in _cbs0), _cbs0
+        assert [c for c in _cbs0 if c.startswith("orders:basalam:")] == \
+            [f"orders:basalam:999000777:{i}" for i in range(5)], _cbs0
+        # Page 2 via nav tap on the buttons message: old album deleted.
+        _state = _shared_ctx.user_data.get("order_detail_album") or {}
+        _btn = FakeMsg(); _btn.message_id = _state["buttons_message_id"]
+        _btn.chat = SimpleNamespace(id=1)
+        _nq = FakeQuery("orders:items:999000777:1", _btn)
+        _nu = SimpleNamespace(callback_query=_nq,
+                              effective_user=SimpleNamespace(id=1),
+                              effective_chat=SimpleNamespace(id=1))
+        await orders_h.orders_callback(_nu, _shared_ctx)
+        assert _deleted_ids == _state["message_ids"], (_deleted_ids, _state)
+        assert len(_btn.media_groups) == 1 and len(_btn.media_groups[0]) == 5
+        _cap1 = _btn.media_groups[0][0].caption
+        assert "قلم‌های ۶ تا ۱۰" in _cap1 and "dkp-23600005/" in _cap1, _cap1
+        _bale1 = to_bale_markdown(_cap1)
+        assert "[🔗 دیجی‌کالا](https://www.digikala.com/product/dkp-23600005/)" in _bale1
+        assert_no_html_leak(_bale1)
+        _cbs1 = [b.callback_data for r in _btn.last_kwargs["reply_markup"].inline_keyboard for b in r]
+        assert "orders:items:999000777:0" in _cbs1 and "orders:items:999000777:2" in _cbs1, _cbs1
+        assert [c for c in _cbs1 if c.startswith("orders:basalam:")] == \
+            [f"orders:basalam:999000777:{i}" for i in range(5, 10)], _cbs1
+        # Refresh-reopen keeps the current item page.
+        _state = _shared_ctx.user_data.get("order_detail_album") or {}
+        _btn2 = FakeMsg(); _btn2.message_id = _state["buttons_message_id"]
+        _btn2.chat = SimpleNamespace(id=1)
+        _rq = FakeQuery("refresh:reopen", _btn2)
+        _ru = SimpleNamespace(callback_query=_rq,
+                              effective_user=SimpleNamespace(id=1),
+                              effective_chat=SimpleNamespace(id=1))
+        await refresh_h.refresh_callback(_ru, _shared_ctx)
+        assert _btn2.media_groups and "قلم‌های ۶ تا ۱۰" in _btn2.media_groups[0][0].caption, \
+            _btn2.media_groups
+        # Last page: 3 items, prev nav only; out-of-range clamps.
+        _m, _q = await _call_cb_shared(orders_h.orders_callback,
+                                       "orders:items:999000777:99", _shared_ctx)
+        assert len(_m.media_groups[0]) == 3, _m.media_groups
+        _cap4 = _m.media_groups[0][0].caption
+        assert "قلم‌های ۲۱ تا ۲۳" in _cap4 and "dkp-23600022/" in _cap4, _cap4
+        _cbs4 = [b.callback_data for r in _m.last_kwargs["reply_markup"].inline_keyboard for b in r]
+        assert "orders:items:999000777:3" in _cbs4, _cbs4
+        assert not any(c == "orders:items:999000777:5" for c in _cbs4), _cbs4
+        # One-tap Back from a middle item page → list, album deleted.
+        _m, _q = await _call_cb_shared(orders_h.orders_callback,
+                                       "orders:items:999000777:2", _shared_ctx)
+        assert "قلم‌های ۱۱ تا ۱۵" in _m.media_groups[0][0].caption
+        _state = _shared_ctx.user_data.get("order_detail_album") or {}
+        _deleted_ids.clear()
+        _btn3 = FakeMsg(); _btn3.message_id = _state["buttons_message_id"]
+        _btn3.chat = SimpleNamespace(id=1)
+        _back = [b.callback_data for r in _m.last_kwargs["reply_markup"].inline_keyboard
+                 for b in r if b.callback_data.startswith("orders:f:")][0]
+        _bq2 = FakeQuery(_back, _btn3)
+        _bu2 = SimpleNamespace(callback_query=_bq2,
+                               effective_user=SimpleNamespace(id=1),
+                               effective_chat=SimpleNamespace(id=1))
+        await orders_h.orders_callback(_bu2, _shared_ctx)
+        assert _deleted_ids == _state["message_ids"], (_deleted_ids, _state)
+        assert _btn3.edits and "سفارش‌ها" in _btn3.edits[0], _btn3.edits
+        # Single-page order: no item nav buttons (unchanged).
+        _kb_single = orders_h._detail_keyboard("all", 0, "393606467", _items2)
+        assert not any(b.callback_data.startswith("orders:items:")
+                       for r in _kb_single.inline_keyboard for b in r)
+        for _i in range(23):
+            os.unlink(os.path.join(_img_dir, f"{9900000 + _i}.jpg"))
+        import aiosqlite as _aio3
+        async with _aio3.connect(db2) as _cdb:
+            await _cdb.execute("DELETE FROM order_items WHERE order_id='999000777'")
+            await _cdb.execute("DELETE FROM orders WHERE order_id='999000777'")
+            await _cdb.commit()
+        print("SMOKE OK (item pagination v1.5.2): 23 items/5 pages, album+caption+"
+              "links per page, nav ends, refresh keeps page, clamp, "
+              "one-tap Back from page 3, single-page unchanged")
 
         # ---- BASALAM INFO (v1.3.0): button, resolver, caption, handler.
         from basalam_live import parse_product_payload as _parse_basalam
@@ -756,7 +871,7 @@ async def main() -> None:
             orders_h.orders_callback, f"orders:basalam:{_oid}", _shared_ctx)
         assert not _m.texts and len(_m.photos) == 1, (_m.texts, _m.photos)
         _bkbs = [b.callback_data for r in _m.last_kwargs["reply_markup"].inline_keyboard for b in r]
-        assert f"orders:detail:{_oid}" in _bkbs and "more:home" in _bkbs, _bkbs
+        assert f"orders:detail:{_oid}:0" in _bkbs and "more:home" in _bkbs, _bkbs
         # Unmapped order: plain not-found, no guess.
         await upsert_order(db2, {"order_id": "999000002", "product_variant_id": "777002",
                                  "product_title": "کالای ناموجود | مشکی", "quantity": 1,

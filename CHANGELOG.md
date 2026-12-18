@@ -7,6 +7,31 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.5.2 — 2026-12-18 (order items pagination)
+
+- **Bug:** user: «بعضی از سفارش‌ها، اقلام زیادی دارن. اون‌ها در
+  یک پیام جا نمی‌شن. این رو مدیریت کن.» Many-item order detail
+  dropped item lines/links from the <900-char caption and photos
+  beyond the 10-photo album cap.
+- **Fix:** order-detail items paginate 5 per page
+  (`ITEM_PAGE_SIZE`, Design C cap). Each page: album of that
+  page's cached photos (single-photo/text fallbacks unchanged),
+  caption with order header + item range («قلم‌های ۶ تا ۱۰ از
+  ۲۳», page indicator) + per-item title/qty/price/Digikala link
+  for that page only — caption trimming now only drops timeline
+  then shortens titles, never item lines. Buttons message:
+  item-page nav (RTL «قلم‌های قبلی ▶» / «◀ قلم‌های بعدی», hidden
+  at ends, callback `orders:items:<id>:<page>`), per-item Basalam
+  buttons with global indices, Back/Refresh/Home unchanged;
+  one-tap Back (album cleanup) preserved from any item page.
+  Refresh-reopen keeps the current item page (remembered view
+  page); out-of-range pages clamp. Basalam-info Back returns to
+  the item's page. Single-page orders unchanged, no nav buttons.
+- Smoke: 23-item order → 5 pages (5/5/5/5/3), every item
+  reachable with photo+link, nav ends, refresh keeps page,
+  clamp, one-tap Back from page 3, Bale Markdown links,
+  single-page unchanged. Preflight check 14 extended.
+
 ## v1.5.1 — 2026-12-18 (link matching survives restarts)
 
 - **Bug:** a VM replacement restarted the bot at ~21:38 Tehran
