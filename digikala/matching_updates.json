@@ -3270,5 +3270,413 @@
   "matched_on": "2026-12-18",
   "account": "muse-main",
   "batch": "matching-batch5"
+ },
+ "DKP-23557655": {
+  "basalam_pid": 20257565,
+  "method": "model_code",
+  "evidence": "model code unique in Basalam title + stone overlap (local DB)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23557671": {
+  "basalam_pid": 25514369,
+  "method": "model_code",
+  "evidence": "model code unique in Basalam title + stone overlap (local DB)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23557680": {
+  "basalam_pid": 19241673,
+  "method": "model_code",
+  "evidence": "model code unique in Basalam title + stone overlap (local DB)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23557685": {
+  "basalam_pid": 19241797,
+  "method": "model_code",
+  "evidence": "model code unique in Basalam title + stone overlap (local DB)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23557690": {
+  "basalam_pid": 19478183,
+  "method": "model_code",
+  "evidence": "model code unique in Basalam title + stone overlap (local DB)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23558145": {
+  "basalam_pid": 20689675,
+  "method": "model_code",
+  "evidence": "model code unique in Basalam title + stone overlap (local DB)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23558378": {
+  "basalam_pid": 19237911,
+  "method": "model_code",
+  "evidence": "model code unique in Basalam title + stone overlap (local DB)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23558405": {
+  "basalam_pid": 19243313,
+  "method": "model_code",
+  "evidence": "model code unique in Basalam title + stone overlap (local DB)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23558481": {
+  "basalam_pid": 19244034,
+  "method": "model_code",
+  "evidence": "model code unique in Basalam title + stone overlap (local DB)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23558517": {
+  "basalam_pid": 19267808,
+  "method": "model_code",
+  "evidence": "model code unique in Basalam title + stone overlap (local DB)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23558554": {
+  "basalam_pid": 19268399,
+  "method": "model_code",
+  "evidence": "model code unique in Basalam title + stone overlap (local DB)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23558762": {
+  "basalam_pid": 22853533,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23558902": {
+  "basalam_pid": 27765063,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23558988": {
+  "basalam_pid": 27945289,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559112": {
+  "basalam_pid": 33739236,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559132": {
+  "basalam_pid": 36086788,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559145": {
+  "basalam_pid": 55765709,
+  "method": "recorded",
+  "evidence": "accounts/muse-main/batch193-report-2026-12-18.md; digikala/claims/muse-main-fix-gs09x-gs71x-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559196": {
+  "basalam_pid": 55141494,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559239": {
+  "basalam_pid": 66730154,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559324": {
+  "basalam_pid": 17320482,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559398": {
+  "basalam_pid": 55743371,
+  "method": "recorded",
+  "evidence": "accounts/muse-main/batch193-report-2026-12-18.md; digikala/claims/muse-main-fix-gs09x-gs71x-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559504": {
+  "basalam_pid": 18094911,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559519": {
+  "basalam_pid": 55746202,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/issues-2026-12-18-0148.sql; accounts/dot-catalog/wave-preflight-2026-12-18-0148.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559582": {
+  "basalam_pid": 19238409,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559622": {
+  "basalam_pid": 19242877,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559641": {
+  "basalam_pid": 19708230,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559667": {
+  "basalam_pid": 19720068,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23559907": {
+  "basalam_pid": 25512559,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23560333": {
+  "basalam_pid": 15074723,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23560445": {
+  "basalam_pid": 21699007,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23560486": {
+  "basalam_pid": 21699428,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23561275": {
+  "basalam_pid": 19236164,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23561408": {
+  "basalam_pid": 22841853,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23561439": {
+  "basalam_pid": 23324537,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-second50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23561883": {
+  "basalam_pid": 23638755,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562058": {
+  "basalam_pid": 16310605,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562115": {
+  "basalam_pid": 19719333,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562142": {
+  "basalam_pid": 17320625,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562199": {
+  "basalam_pid": 49740253,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562243": {
+  "basalam_pid": 49866882,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562262": {
+  "basalam_pid": 49867382,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562279": {
+  "basalam_pid": 50343478,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562310": {
+  "basalam_pid": 50345272,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562371": {
+  "basalam_pid": 55013248,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562417": {
+  "basalam_pid": 11896851,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562471": {
+  "basalam_pid": 25582590,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562589": {
+  "basalam_pid": 23904683,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562616": {
+  "basalam_pid": 25582277,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562646": {
+  "basalam_pid": 22015907,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562653": {
+  "basalam_pid": 16463801,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
+ },
+ "DKP-23562657": {
+  "basalam_pid": 17697660,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch6"
  }
 }
