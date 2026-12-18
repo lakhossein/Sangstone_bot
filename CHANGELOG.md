@@ -7,6 +7,29 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.6.3 — 2026-12-18 (hide not-in-panel products, everything syncs every 15 min)
+
+- **User (2026-12-18 23:23-23:28):** «دکمه ثبت لینک رو چرا
+  برداشتی؟؟؟؟؟» then «مگه اطلاعات رو به‌روز نمی‌خونی؟ خب اگه تو
+  پنل نیست اصلا نباید نمایش داده بشه» and «همین ۱۵ دقیقه یکبار که
+  به‌روز می‌کنی، همه چی رو به‌روز کن» (no separate daily job).
+- **Ghost products hidden entirely:** the 18 verified not-in-panel
+  rows no longer display anywhere (lists, filters, counts —
+  approved 201→183, approved unmatched 39→21 on the snapshot);
+  `digikala_catalog.not_in_panel` flag, rows kept in DB. Every
+  displayed unmatched product has «🔗 ثبت لینک باسلام».
+- **Catalog freshness sync** (`catalog_sync.py`): EVERY 15-minute
+  data_refresh round, from GET /products/seller (paced pages;
+  partial/429 scans hide nothing) — fresh titles/statuses
+  (moderation_status mapped, verified vs snapshot), new products
+  added, rows absent from a complete scan hidden, drafts exempt,
+  manual matches never overwritten. Products home shows «آخرین
+  همگام‌سازی با پنل: <Shamsi datetime>».
+- **Everything every 15 minutes:** the existing data_refresh
+  round now also does seed re-checks + catalog sync + image URLs
+  alongside orders/history, variants, Basalam prefetch, questions,
+  settlements, etc. No 03:00 job.
+
 ## v1.6.2 — 2026-12-18 (ghost products marked, wrong link removed)
 
 - **Verified live in the seller panel** (2026-12-18 22:22-22:31

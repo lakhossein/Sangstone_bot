@@ -692,6 +692,66 @@ class DigikalaClient:
                 await _asyncio.sleep(pace_seconds)
         return list(rows.values())
 
+    async def get_seller_products(self, pace_seconds: float = 0.35,
+                                  max_pages: int = 80) -> tuple[list[dict], bool]:
+        """Every seller product for catalog sync (v1.6.3):
+        [{dkp, title, moderation_status, image_url}] plus a
+        `complete` flag — False when a page failed (429 etc.), in
+        which case absence must NOT be inferred. Verified live
+        2026-12-18: 2,173 rows / 44 pages; moderation_status values
+        approved / waiting_for_confirm / in_review /
+        in_review_after_approved / duplicate / removed."""
+        if self.mock_mode:
+            return ([
+                {"dkp": "22056166", "title": "دستبند نمونه تاییدشده",
+                 "moderation_status": "approved",
+                 "image_url": "https://dkstatics-public.digikala.com/"
+                              "digikala-products/mock22056166.jpg"},
+                {"dkp": "23556837", "title": "کالای نمونه در حال بررسی",
+                 "moderation_status": "waiting_for_confirm",
+                 "image_url": "https://dkstatics-public.digikala.com/"
+                              "digikala-products/mock23556837.jpg"},
+            ], True)
+        self._live()
+        import asyncio as _asyncio
+        rows: dict[str, dict] = {}
+        page = 1
+        complete = False
+        while page <= max_pages:
+            try:
+                body = await self._get("/products/seller", {"page": page})
+            except Exception as exc:
+                logger.warning(
+                    "seller products sync: page %d failed (%s); "
+                    "returning %d rows, incomplete", page, exc, len(rows))
+                break
+            data = body.get("data") or {}
+            items = data.get("items") or []
+            if not items:
+                complete = True
+                break
+            for item in items:
+                dkp = str(item.get("product_id") or "").strip()
+                if not dkp:
+                    continue
+                rows[dkp] = {
+                    "dkp": dkp,
+                    "title": str(item.get("title_fa")
+                                 or item.get("title") or ""),
+                    "moderation_status": str(
+                        (item.get("moderation_status") or {}).get("status")
+                        or item.get("status_data") or ""),
+                    "image_url": str(item.get("image_src") or "").strip(),
+                }
+            total_pages = int((data.get("pager") or {}).get("total_pages") or 0)
+            if total_pages and page >= total_pages:
+                complete = True
+                break
+            page += 1
+            if pace_seconds:
+                await _asyncio.sleep(pace_seconds)
+        return list(rows.values()), complete
+
     async def get_returns(self) -> list[dict]:
         if self.mock_mode:
             return [dict(r) for r in MOCK_RETURNS]

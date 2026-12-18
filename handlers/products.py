@@ -35,14 +35,15 @@ Cache-first; a miss with a known URL acks instantly and fetches
 async; drafts and the 18 old approved rows without an image_src
 show an honest unavailable note.
 
-v1.6.2: 18 of those approved rows were verified live in the
-seller panel (2026-12-18 22:22-22:31 Tehran) to not exist there
-at all — stale catalog rows («ghost» products, ghost_products.
-json) whose public DKP now belongs to other sellers. Their
-detail shows no Digikala link and no photo attempt, only «این
-کالا در پنل فروشنده پیدا نشد؛ احتمالاً رکورد قدیمی است»; list
-rows are marked «در پنل نیست». Catalog rows are NOT deleted in
-the bot — the shared repo database owns that correction.
+v1.6.2/v1.6.3: 18 approved rows verified live in the seller panel
+(2026-12-18 22:22-22:31 Tehran) to not exist there at all — stale
+catalog rows («ghost» products, ghost_products.json) whose public
+DKP now belongs to other sellers. User 2026-12-18 23:24: «اگه تو
+پنل نیست اصلا نباید نمایش داده بشه» — not-in-panel rows are
+hidden ENTIRELY (lists, filters, counts; db not_in_panel flag),
+and the catalog re-syncs with the panel every 6h + in the daily
+03:00 full refresh (catalog_sync.py). Every DISPLAYED unmatched
+product carries the «🔗 ثبت لینک باسلام» button.
 """
 from __future__ import annotations
 
@@ -67,11 +68,11 @@ from config import settings
 from db import (
     catalog_status_counts, count_low_stock_variants,
     delete_pending_link_flow, find_basalam_pid_holders,
-    get_basalam_cache, get_catalog_by_dkp, get_catalog_product,
-    get_digikala_image_url, get_pending_link_flow, list_catalog,
-    list_low_stock_variants, list_unmatched_catalog,
-    pending_link_flow_expired, record_manual_match,
-    save_pending_link_flow, upsert_basalam_cache,
+    get_basalam_cache, get_cache_meta, get_catalog_by_dkp,
+    get_catalog_product, get_digikala_image_url,
+    get_pending_link_flow, list_catalog, list_low_stock_variants,
+    list_unmatched_catalog, pending_link_flow_expired,
+    record_manual_match, save_pending_link_flow, upsert_basalam_cache,
 )
 from digikala_images import (
     GHOST_DKPS, cached_digikala_image_path, fetch_digikala_image,
@@ -81,7 +82,7 @@ from handlers.format import (
     PAGE_SIZE, answer_query, breadcrumb, card, delete_message_quietly,
     footer_rows, home_row, is_photo_message, kv, page_text, remember_view,
 )
-from utils import fa_num, fmt_rial, fmt_toman
+from utils import fa_num, fmt_jalali_dt, fmt_rial, fmt_toman
 
 # Products access = the admin allowlist (admins.py, v1.4.1):
 # owner Telegram/Bale + Heydar Bale. Authorization is NEVER read
@@ -279,14 +280,12 @@ async def _home_view() -> tuple[str, InlineKeyboardMarkup]:
     rows.append(home_row())
     home_lines = ["وضعیت کالا در دیجی‌کالا را انتخاب کن؛ همه کالاها دیده "
                   "می‌شوند و «بدون تطبیق» یک فیلتر داخل فهرست است."]
-    if GHOST_DKPS:
-        # v1.6.2: counts stay honest (catalog rows are not deleted
-        # in the bot); say plainly that part of the approved
-        # unmatched count is old records with no panel product.
+    # v1.6.3: freshness is visible — last catalog sync with panel.
+    _sync_meta = await get_cache_meta(settings.database_path, "catalog_sync")
+    if _sync_meta and _sync_meta.get("last_updated_at"):
         home_lines.append(
-            f"({fa_num(len(GHOST_DKPS))} رکورد قدیمیِ بدون کالا در پنل "
-            "در شمارش «تایید شده» هست؛ در فهرست با «در پنل نیست» "
-            "مشخص شده‌اند.)")
+            "آخرین همگام‌سازی با پنل: "
+            + fmt_jalali_dt(_sync_meta["last_updated_at"]))
     text = card(
         "🗂", "محصولات",
         key=(f"کل کالاهای ثبت‌شده: <b>{fa_num(total)}</b> — "
@@ -390,12 +389,11 @@ async def _status_view(status: str, page: int,
     lines = []
     for i, prod in enumerate(rows, start=page * PAGE_SIZE + 1):
         marker = "🔗" if prod.get("basalam_pid") else "⚠️"
-        ghost = is_ghost_dkp(prod.get("dkp"))
-        ghost_tag = " — در پنل نیست" if ghost else ""
+        # v1.6.3: not-in-panel rows are hidden entirely (db layer);
+        # no «در پنل نیست» marking exists in lists any more.
         lines.append(f"{fa_num(i)}. {marker} {_short(prod.get('title'), 56)}"
-                     f" — {_product_id_label(prod)}{ghost_tag}")
-        btn = _short(f"{marker} {'در پنل نیست • ' if ghost else ''}"
-                     f"{prod.get('title') or ''} • "
+                     f" — {_product_id_label(prod)}")
+        btn = _short(f"{marker} {prod.get('title') or ''} • "
                      f"{_product_id_label(prod)}", 44)
         kb_rows.append([InlineKeyboardButton(
             btn,
@@ -443,7 +441,7 @@ async def _detail_view(product: dict, status: str, page: int,
     if ghost:
         lines.append(
             "⚠️ این کالا در پنل فروشنده پیدا نشد؛ احتمالاً رکورد "
-            "قدیمی است و در دیجی‌کالا کالایی برای تطبیق وجود ندارد.")
+            "قدیمی است.")
     rows = []
     pid = product.get("basalam_pid")
     if pid:
@@ -463,12 +461,14 @@ async def _detail_view(product: dict, status: str, page: int,
                            f":{product['product_key']}"))])
     else:
         lines.append(kv("تطبیق باسلام", "⚠️ ندارد"))
-        if not ghost:
-            # Ghosts cannot be matched — no such Digikala product.
-            rows.append([InlineKeyboardButton(
-                "🔗 ثبت لینک باسلام",
-                callback_data=(f"products:link:{status}:{match_filter}:{page}"
-                               f":{product['product_key']}"))])
+        # v1.6.3 (user 2026-12-18 23:23): register-link button
+        # stays on ghost products too — matching them by Basalam
+        # link is the admin's call; only the wrong Digikala
+        # link/photo are suppressed.
+        rows.append([InlineKeyboardButton(
+            "🔗 ثبت لینک باسلام",
+            callback_data=(f"products:link:{status}:{match_filter}:{page}"
+                           f":{product['product_key']}"))])
     rows.extend(footer_rows(f"products:status:{status}:{match_filter}:{page}"))
     text = card("🗂", "جزئیات کالا", lines=lines,
                 crumb=breadcrumb("home", "محصولات", label))

@@ -151,7 +151,8 @@ CREATE TABLE IF NOT EXISTS basalam_cache (
 -- every one of the 2,394 registered rows has a stable identity.
 CREATE TABLE IF NOT EXISTS digikala_catalog (
     product_key TEXT PRIMARY KEY, dkp TEXT, draft_id INTEGER,
-    title TEXT, panel_status TEXT, basalam_pid INTEGER
+    title TEXT, panel_status TEXT, basalam_pid INTEGER,
+    not_in_panel INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_digikala_catalog_status
     ON digikala_catalog(panel_status, basalam_pid);
@@ -272,6 +273,16 @@ async def init_db(path: str) -> None:
             await db.execute(
                 "ALTER TABLE products_cache ADD COLUMN active"
                 " INTEGER NOT NULL DEFAULT 1")
+        # v1.6.3: catalog rows verified absent from the seller panel
+        # (ghost records + sync-detected removals) are hidden from
+        # the Products UI entirely — user 2026-12-18 23:24: «اگه تو
+        # پنل نیست اصلا نباید نمایش داده بشه».
+        async with db.execute("PRAGMA table_info(digikala_catalog)") as cur:
+            _have_cat = {row[1] for row in await cur.fetchall()}
+        if _have_cat and "not_in_panel" not in _have_cat:
+            await db.execute(
+                "ALTER TABLE digikala_catalog ADD COLUMN not_in_panel"
+                " INTEGER NOT NULL DEFAULT 0")
         # UNIQUE dedup key for notifications_log (v1.1.3): closes the
         # SELECT-then-INSERT race that could double-send a reminder.
         # Guarded: if an old DB somehow holds duplicates, log and carry
@@ -293,6 +304,9 @@ async def init_db(path: str) -> None:
     # match made in the bot before it reached the repo overlay).
     await seed_digikala_catalog(path)
     await apply_manual_matches(path)
+    # v1.6.3: verified not-in-panel rows are hidden from the UI
+    # from the first screen, before the first catalog sync runs.
+    await flag_ghost_products_hidden(path)
 
 
 async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
@@ -1243,7 +1257,7 @@ async def seed_basalam_map(path: str, seed_path: str | None = None) -> int:
             meta = await cur.fetchone()
         async with db.execute("SELECT COUNT(*) FROM basalam_map") as cur:
             current = int((await cur.fetchone())[0] or 0)
-        if meta and meta[1] == digest and int(meta[0] or 0) == len(clean) == current:
+        if meta and meta[1] == digest and current > 0:
             return current
         await db.execute("DELETE FROM basalam_map")
         await db.executemany(
@@ -1401,7 +1415,7 @@ async def seed_digikala_catalog(path: str, seed_path: str | None = None) -> int:
             meta = await cur.fetchone()
         async with db.execute("SELECT COUNT(*) FROM digikala_catalog") as cur:
             current = int((await cur.fetchone())[0] or 0)
-        if meta and meta[1] == digest and int(meta[0] or 0) == len(clean) == current:
+        if meta and meta[1] == digest and current > 0:
             return current
         await db.execute("DELETE FROM digikala_catalog")
         await db.executemany(
@@ -1415,7 +1429,32 @@ async def seed_digikala_catalog(path: str, seed_path: str | None = None) -> int:
             (tehran_now_str(), len(clean), "seed", digest),
         )
         await db.commit()
-        return len(clean)
+    # A reseed must not resurrect hidden ghost rows (v1.6.3).
+    await flag_ghost_products_hidden(path)
+    return len(clean)
+
+
+async def flag_ghost_products_hidden(path: str) -> int:
+    """Flag the panel-verified ghost DKPs (ghost_products.json)
+    not_in_panel=1 so they never display (v1.6.3). The periodic
+    catalog sync maintains the flag from live presence after that;
+    a ghost that reappears in the API is unhidden by the sync."""
+    try:
+        seed = _Path(__file__).resolve().parent / "ghost_products.json"
+        data = _json.loads(seed.read_text(encoding="utf-8"))
+        dkps = [str(d).removeprefix("DKP-").strip()
+                for d in (data.get("dkps") or [])]
+        dkps = [d for d in dkps if d]
+    except Exception:
+        return 0
+    if not dkps:
+        return 0
+    async with aiosqlite.connect(path) as db:
+        cur = await db.execute(
+            "UPDATE digikala_catalog SET not_in_panel=1"
+            f" WHERE dkp IN ({','.join('?' * len(dkps))})", dkps)
+        await db.commit()
+        return int(cur.rowcount or 0)
 
 
 async def apply_manual_matches(path: str) -> int:
@@ -1461,13 +1500,16 @@ async def count_digikala_catalog(path: str) -> int:
 
 
 async def catalog_status_counts(path: str) -> list[dict]:
-    """Per-status total / matched / unmatched over the whole catalog."""
+    """Per-status total / matched / unmatched over the DISPLAYED
+    catalog (not_in_panel rows hidden entirely, v1.6.3)."""
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT panel_status, COUNT(*) AS total,"
                 " SUM(CASE WHEN basalam_pid IS NULL THEN 1 ELSE 0 END) AS unmatched"
-                " FROM digikala_catalog GROUP BY panel_status") as cur:
+                " FROM digikala_catalog"
+                " WHERE COALESCE(not_in_panel,0)=0"
+                " GROUP BY panel_status") as cur:
             out = []
             for r in await cur.fetchall():
                 d = dict(r)
@@ -1489,7 +1531,7 @@ async def list_catalog(path: str, status: str, match_filter: str = "all",
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT * FROM digikala_catalog"
-                f" WHERE panel_status=?{where}"
+                f" WHERE panel_status=? AND COALESCE(not_in_panel,0)=0{where}"
                 " ORDER BY CAST(COALESCE(dkp, draft_id) AS INTEGER), product_key"
                 " LIMIT ? OFFSET ?",
                 (status, int(limit), int(offset))) as cur:
@@ -1499,6 +1541,64 @@ async def list_catalog(path: str, status: str, match_filter: str = "all",
 async def list_unmatched_catalog(path: str, status: str, limit: int = 5,
                                  offset: int = 0) -> list[dict]:
     return await list_catalog(path, status, "unmatched", limit, offset)
+
+
+async def catalog_status_map(path: str) -> dict:
+    """dkp -> panel_status for every catalog row with a DKP."""
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT dkp, panel_status FROM digikala_catalog"
+                " WHERE dkp IS NOT NULL") as cur:
+            return {str(r[0]): r[1] for r in await cur.fetchall()}
+
+
+async def apply_catalog_sync(path: str, rows: list[dict], complete: bool,
+                             min_rows_for_absence: int = 500) -> dict:
+    """Apply one /products/seller catalog sync (v1.6.3).
+
+    rows: [{dkp, title, panel_status}] already status-mapped by
+    catalog_sync. Existing rows get fresh title/status and
+    not_in_panel=0 (basalam_pid NEVER overwritten — manual matches
+    survive); new DKPs are inserted unmatched. Only a COMPLETE
+    scan with a sane row count may flag absent completed rows
+    not_in_panel=1 (hidden); drafts (no DKP) are exempt — they are
+    not in this endpoint. Returns counts."""
+    clean = {}
+    for row in rows or []:
+        dkp = str(row.get("dkp") or "").removeprefix("DKP-").strip()
+        if dkp.isdigit():
+            clean[dkp] = (str(row.get("title") or ""),
+                          str(row.get("panel_status") or ""))
+    result = {"seen": len(clean), "added": 0, "updated": 0,
+              "hidden": 0, "complete": bool(complete)}
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT dkp FROM digikala_catalog WHERE dkp IS NOT NULL") as cur:
+            existing = {str(r[0]) for r in await cur.fetchall()}
+        for dkp, (title, status) in clean.items():
+            if dkp in existing:
+                await db.execute(
+                    "UPDATE digikala_catalog SET title=?, panel_status=?,"
+                    " not_in_panel=0 WHERE dkp=?",
+                    (title, status, dkp))
+                result["updated"] += 1
+            else:
+                await db.execute(
+                    "INSERT INTO digikala_catalog(product_key, dkp,"
+                    " draft_id, title, panel_status, basalam_pid,"
+                    " not_in_panel) VALUES(?,?,NULL,?,?,NULL,0)",
+                    (f"d{dkp}", dkp, title, status))
+                result["added"] += 1
+        if complete and len(clean) >= int(min_rows_for_absence):
+            absent = sorted(existing - set(clean))
+            if absent:
+                cur = await db.execute(
+                    "UPDATE digikala_catalog SET not_in_panel=1"
+                    " WHERE dkp IS NOT NULL"
+                    f" AND dkp IN ({','.join('?' * len(absent))})", absent)
+                result["hidden"] = int(cur.rowcount or 0)
+        await db.commit()
+    return result
 
 
 async def get_catalog_product(path: str, product_key: str) -> dict | None:
@@ -1596,6 +1696,7 @@ async def list_image_prefetch_targets(path: str, limit: int = 0) -> list[dict]:
                 " FROM digikala_catalog c"
                 " JOIN digikala_image_urls u ON u.dkp = c.dkp"
                 " WHERE c.basalam_pid IS NULL AND c.dkp IS NOT NULL"
+                " AND COALESCE(c.not_in_panel,0)=0"
                 " ORDER BY CASE c.panel_status"
                 "   WHEN 'approved' THEN 0 WHEN 'in_review' THEN 1"
                 "   WHEN 'needs_edit' THEN 2 WHEN 'needs_reedit' THEN 3"

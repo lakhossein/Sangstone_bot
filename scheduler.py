@@ -9,6 +9,9 @@ to Digikala.
 
 Jobs:
 - data_refresh (15 min): full refresh incl. new-order / status-change alerts
+- (v1.6.3, user 2026-12-18 23:28: no separate daily job — the
+  15-minute data_refresh updates EVERYTHING, incl. catalog sync
+  with the panel)
 - shipping_reminders (30 min): 24h / 6h deadlines, from stored orders
 - settlements_reminder (daily 08:00): tomorrow/today + amount mismatch, from DB
 - weekly_report (Sat 09:00): 7-day sales from DB sales_history

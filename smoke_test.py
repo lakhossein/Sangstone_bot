@@ -904,10 +904,11 @@ async def main() -> None:
         )
         assert await _count_catalog(db2) == 2394, await _count_catalog(db2)
         _counts = {c["panel_status"]: c for c in await _cat_counts(db2)}
-        assert _counts["approved"]["total"] == 201
-        assert _counts["approved"]["unmatched"] == 39
+        # v1.6.3: 18 ghosts hidden from counts (rows kept in DB).
+        assert _counts["approved"]["total"] == 183
+        assert _counts["approved"]["unmatched"] == 21
         assert _counts["needs_edit"]["total"] == 1642
-        assert sum(c["unmatched"] for c in _counts.values()) == 443
+        assert sum(c["unmatched"] for c in _counts.values()) == 425
         # Link parsing variants.
         assert products_h.parse_basalam_pid("https://basalam.com/p/18048336") == 18048336
         assert products_h.parse_basalam_pid(
@@ -919,28 +920,27 @@ async def main() -> None:
         assert products_h.parse_basalam_pid("123") is None
         # Home: totals + unmatched per status, summary line.
         _home_text, _home_kb = await products_h._home_view()
-        assert "۲,۳۹۴" in _home_text and "۱,۹۵۱" in _home_text and "۴۴۳" in _home_text, _home_text
+        assert "۲,۳۷۶" in _home_text and "۱,۹۵۱" in _home_text and "۴۲۵" in _home_text, _home_text  # v1.6.3: 18 ghosts hidden
         _chip_labels = [b.text for r in _home_kb.inline_keyboard for b in r]
-        assert any("تایید شده" in t and "۲۰۱" in t and "۳۹ بدون تطبیق" in t
+        assert any("تایید شده" in t and "۱۸۳" in t and "۲۱ بدون تطبیق" in t
                    for t in _chip_labels), _chip_labels
         assert any("نیاز به ویرایش" in t and "۱,۶۴۲" in t for t in _chip_labels)
         # Status list: ALL by default + filters with counts.
         _all_text, _all_kb = await products_h._status_view("approved", 0, "all")
-        assert "۲۰۱ کالا" in _all_text, _all_text
+        assert "۱۸۳ کالا" in _all_text, _all_text
         _filter_labels = [b.text for b in _all_kb.inline_keyboard[0]]
         assert any("✓ همه" in t for t in _filter_labels), _filter_labels
-        assert any("بدون تطبیق" in t and "۳۹" in t for t in _filter_labels)
+        assert any("بدون تطبیق" in t and "۲۱" in t for t in _filter_labels)
         assert any("دارای تطبیق" in t and "۱۶۲" in t for t in _filter_labels)
         _un_text, _un_kb = await products_h._status_view("approved", 0, "unmatched")
-        assert "۳۹ کالا" in _un_text and "⚠️" in _un_text, _un_text
+        assert "۲۱ کالا" in _un_text and "⚠️" in _un_text, _un_text
         _ma_text, _ma_kb = await products_h._status_view("approved", 0, "matched")
         assert "۱۶۲ کالا" in _ma_text and "🔗" in _ma_text, _ma_text
         # Detail: unmatched shows register-link; matched shows
         # counterpart + change-link.
         _unmatched = await _list_catalog(db2, "approved", "unmatched", 5, 0)
         _matched = await _list_catalog(db2, "approved", "matched", 5, 0)
-        # v1.6.2: first approved-unmatched rows are ghosts (no link
-        # button by design); use the first real unmatched product.
+        # v1.6.3: ghosts are hidden; first unmatched is real.
         _real_unmatched = next(
             p for p in await _list_catalog(db2, "approved", "unmatched", 39, 0)
             if str(p.get("dkp")) not in {
@@ -1070,7 +1070,7 @@ async def main() -> None:
                                          "products:confirm:999000111")
         assert _ret == products_h.ConversationHandler.END
         assert _msg.edits and "تطبیق ثبت شد" in _msg.edits[0], _msg.edits
-        assert "۳۸ کالای بدون تطبیق" in _msg.edits[0], _msg.edits
+        assert "۲۰ کالای بدون تطبیق" in _msg.edits[0], _msg.edits
         _after = await _get_catalog(db2, _target["product_key"])
         assert _after["basalam_pid"] == 999000111, _after
         assert await _resolve_bpid(db2, "999999", _target["title"]) == 999000111
@@ -1186,7 +1186,7 @@ async def main() -> None:
             and f"DKP-{_restart_target['dkp']}" in _ann["text"] \
             and "https://basalam.com/p/999000222" in _ann["text"] \
             and "ثبت‌کننده" in _ann["text"] and "تلگرام" in _ann["text"] \
-            and "۳۷ کالای بدون تطبیق" in _ann["text"], _ann["text"]
+            and "۱۹ کالای بدون تطبیق" in _ann["text"], _ann["text"]
         # Move after restart announces «جابه‌جا شد» to other admins.
         _move_target = (await _list_catalog(db2, "approved", "unmatched", 1, 0))[0]
         await _owner_cb(
@@ -1307,12 +1307,12 @@ async def main() -> None:
         from config import settings as _settings160
         _data160 = _settings160.data_dir()
         _jpeg160 = b"\xff\xd8\xff" + b"0" * 2000
-        # v1.6.2: photo targets must be real products, not ghosts
-        # (ghosts never fetch/show a photo by design).
+        # v1.6.3: ghosts hidden; 21 real approved-unmatched minus
+        # 3 matched earlier in this smoke = 18 displayed.
         _real160 = [p for p in await _list_catalog(
             db2, "approved", "unmatched", 39, 0)
             if not _dimg160.is_ghost_dkp(p.get("dkp"))]
-        assert len(_real160) == 21, len(_real160)
+        assert len(_real160) == 18, len(_real160)
         _photo_target = _real160[0]
         _photo_path160 = _dimg160.image_path_for(
             _data160, _photo_target["dkp"])
@@ -1403,10 +1403,9 @@ async def main() -> None:
             "عکس برای پیش‌نویس در دسترس نیست" in t for t in _msg.edits), _msg.edits
         assert all("digikala.com/product/dkp-" not in t
                    for t in _msg.edits), _msg.edits
-        # v1.6.2 ghost products: verified not in panel — detail has
-        # NO Digikala link (reused DKP = wrong product), no photo
-        # attempt, no register-link button; list marks «در پنل نیست»;
-        # home summary explains the 18 old records in the count.
+        # v1.6.3 ghosts: hidden entirely from lists/counts (183/21
+        # asserted earlier); old-callback detail still explains,
+        # no Digikala link/photo, register-link button present.
         assert len(_dimg160.GHOST_DKPS) == 18, _dimg160.GHOST_DKPS
         assert _dimg160.is_ghost_dkp("22055559")
         assert _dimg160.is_ghost_dkp("DKP-22056093")
@@ -1419,6 +1418,16 @@ async def main() -> None:
             _ghost, "approved", 0, "unmatched")
         assert "این کالا در پنل فروشنده پیدا نشد" in _g_text, _g_text
         assert "digikala.com/product/dkp-" not in _g_text, _g_text
+        # v1.6.3: unmatched ghost detail carries the register-link
+        # button with the normal link-flow callback.
+        _ghost_unmatched = dict(_ghost, basalam_pid=None)
+        _gu_text, _gu_kb = await products_h._detail_view(
+            _ghost_unmatched, "approved", 0, "unmatched")
+        _gu_btns = [(b.text, b.callback_data)
+                    for r in _gu_kb.inline_keyboard for b in r]
+        assert ("🔗 ثبت لینک باسلام",
+                "products:link:approved:unmatched:0:d22055559") in _gu_btns, \
+            _gu_btns
         _msg, _q, _ret = await _owner_cb(
             products_h.products_callback,
             "products:detail:approved:unmatched:0:d22055559")
@@ -1431,18 +1440,54 @@ async def main() -> None:
                    for t in _msg.edits + _msg.texts), _msg.edits
         assert await _dimg160.fetch_digikala_image(
             db2, _data160, "22055559") is None
-        _ghost_listed = False
+        # v1.6.3: ghosts hidden ENTIRELY — absent from every
+        # approved list page, no «در پنل نیست» marking, no home
+        # ghost note; counts already asserted 183/21 above.
         for _gp in range(12):
             _gp_text, _gp_kb = await products_h._status_view(
                 "approved", _gp, "unmatched")
             _gp_labels = [b.text for r in _gp_kb.inline_keyboard for b in r]
-            if "در پنل نیست" in _gp_text and any(
-                    "در پنل نیست" in t for t in _gp_labels):
-                _ghost_listed = True
-                break
-        assert _ghost_listed, "ghost rows not marked in unmatched list"
+            _gp_cbs = [b.callback_data
+                       for r in _gp_kb.inline_keyboard for b in r]
+            assert "در پنل نیست" not in _gp_text, _gp_text
+            assert not any("در پنل نیست" in t for t in _gp_labels)
+            assert not any("d22055559" in (c or "") for c in _gp_cbs)
         _home162, _ = await products_h._home_view()
-        assert "۱۸ رکورد قدیمیِ بدون کالا در پنل" in _home162, _home162
+        assert "رکورد قدیمی" not in _home162, _home162
+        # Catalog sync (v1.6.3) on a minimal DB: new product added,
+        # title/status updated, absent completed row hidden, draft
+        # exempt, partial scan hides nothing, manual pid preserved.
+        import tempfile as _tf163
+        from db import (SCHEMA as _SCHEMA163,
+                        apply_catalog_sync as _apply_sync163,
+                        catalog_status_counts as _counts163)
+        import aiosqlite as _aiosql163
+        with _tf163.TemporaryDirectory() as _tmp163:
+            _db163 = f"{_tmp163}/sync.db"
+            async with _aiosql163.connect(_db163) as _c163:
+                await _c163.executescript(_SCHEMA163)
+                await _c163.executemany(
+                    "INSERT INTO digikala_catalog(product_key, dkp,"
+                    " draft_id, title, panel_status, basalam_pid)"
+                    " VALUES(?,?,?,?,?,?)",
+                    [("d111", "111", None, "قدیمی", "needs_edit", 999),
+                     ("d222", "222", None, "غایب", "approved", None),
+                     ("r7", None, 7, "پیش‌نویس", "incomplete_draft", None)])
+                await _c163.commit()
+            _res163 = await _apply_sync163(_db163, [
+                {"dkp": "111", "title": "تازه", "panel_status": "approved"},
+                {"dkp": "333", "title": "جدید", "panel_status": "in_review"},
+            ], complete=True, min_rows_for_absence=0)
+            assert _res163["added"] == 1 and _res163["hidden"] == 1, _res163
+            _cc163 = {c["panel_status"]: c
+                      for c in await _counts163(_db163)}
+            assert _cc163["approved"]["total"] == 1, _cc163
+            assert _cc163["approved"]["matched"] == 1, _cc163  # pid kept
+            assert _cc163["incomplete_draft"]["total"] == 1, _cc163
+            _res163b = await _apply_sync163(_db163, [
+                {"dkp": "111", "title": "تازه", "panel_status": "approved"},
+            ], complete=False, min_rows_for_absence=0)
+            assert _res163b["hidden"] == 0, _res163b  # partial: no hiding
         # Prefetch: priority order + per-round download bound.
         _targets160 = await _prefetch_targets(db2)
         assert _targets160 and _targets160[0]["panel_status"] == "approved"
@@ -1465,11 +1510,12 @@ async def main() -> None:
         _synced160 = await _dimg160.sync_image_urls_if_stale(client, db2)
         assert _synced160 >= 2, _synced160
         assert await _dimg160.sync_image_urls_if_stale(client, db2) == -1
-        print("SMOKE OK (digikala photo v1.6.0 + ghost v1.6.2): cached "
-              "photo detail, cache-miss ack+async replace, "
-              "failure/no-URL/draft notes, ghost detail no-link/"
-              "no-photo/list-mark/home-note, prefetch priority+bound, "
-              "URL sync staleness")
+        print("SMOKE OK (digikala photo v1.6.0 + ghost/sync v1.6.3): "
+              "cached photo detail, cache-miss ack+async replace, "
+              "failure/no-URL/draft notes, ghosts hidden from "
+              "lists/counts, catalog sync add/update/hide/draft-"
+              "exempt/partial-safe, "
+              "prefetch priority+bound, URL sync staleness")
 
         # ---- LOW-STOCK ALERT (v1.5.0): crossing below 3 records +
         # one batched admin message; staying low never repeats;

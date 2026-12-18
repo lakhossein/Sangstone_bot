@@ -149,7 +149,11 @@ def _daily_sales_from(history: list[dict], open_orders: list[dict], days: int = 
 
 async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = None,
                       db_path: str | None = None, notify: bool = True) -> dict[str, int]:
-    """One full refresh round. Returns {dataset: row_count}.
+    """One refresh round — EVERYTHING, every 15 minutes (v1.6.3,
+    user 2026-12-18 23:28: «همین ۱۵ دقیقه یکبار که به‌روز می‌کنی،
+    همه چی رو به‌روز کن»): orders/history, variants, catalog sync
+    with the panel, image URLs + prefetch, Basalam cache/map seed
+    check, questions, settlements, … Returns {dataset: row_count}.
     Safe to call concurrently — concurrent calls are skipped."""
     global _refresh_running, _last_refresh_started
     if _refresh_lock.locked():
@@ -162,6 +166,21 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
         db_path = db_path or settings.database_path
         counts: dict[str, int] = {}
         try:
+            if not client.mock_mode:
+                # Seed re-checks (hash-idempotent) before the
+                # catalog sync, every round.
+                try:
+                    from db import (apply_manual_matches,
+                                    flag_ghost_products_hidden,
+                                    seed_basalam_map,
+                                    seed_digikala_catalog)
+                    await seed_basalam_map(db_path)
+                    await seed_digikala_catalog(db_path)
+                    await apply_manual_matches(db_path)
+                    await flag_ghost_products_hidden(db_path)
+                except Exception as exc:
+                    logger.warning(
+                        "refresh_all: seed re-check failed: %s", exc)
             # --- orders + history (with new-order / status-change alerts) ---
             # Per-dataset isolation: if the orders endpoints time out
             # (Digikala API is slow — /orders/history timed out twice at
@@ -374,6 +393,22 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                     logger.info("refresh_all: basalam prefetch: %s", _bas)
                 except Exception as exc:
                     logger.warning("refresh_all: basalam prefetch failed: %s", exc)
+            # --- catalog freshness sync with the panel (v1.6.3) ---
+            # EVERY round: titles/statuses/presence from
+            # /products/seller (paced pages); rows absent from a
+            # COMPLETE scan are hidden from Products; a partial
+            # scan (429) hides nothing and completes next round.
+            if not client.mock_mode:
+                try:
+                    from catalog_sync import sync_catalog_if_stale
+                    _cat = await sync_catalog_if_stale(
+                        client, db_path, force=True)
+                    if not _cat.get("skipped"):
+                        counts["catalog_sync"] = _cat.get("seen", 0)
+                        logger.info("refresh_all: catalog sync: %s", _cat)
+                except Exception as exc:
+                    logger.warning(
+                        "refresh_all: catalog sync failed: %s", exc)
             # --- Digikala product photos (v1.6.0) ---
             # Image-URL sync from /products/seller at most every 6h
             # (43 paced pages), then a bounded prefetch of unmatched
@@ -382,9 +417,8 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
             # Failures never abort the round. Skipped in mock mode.
             if not client.mock_mode:
                 try:
-                    from digikala_images import (
-                        prefetch_unmatched_images, sync_image_urls_if_stale)
-                    _synced = await sync_image_urls_if_stale(client, db_path)
+                    from digikala_images import prefetch_unmatched_images
+                    _synced = counts.get("catalog_sync", 0)
                     _dimg = await prefetch_unmatched_images(
                         db_path, settings.data_dir())
                     counts["digikala_images"] = (

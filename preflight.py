@@ -1448,15 +1448,15 @@ async def main() -> int:
                 await _init19(_db19)
                 assert await _count_cat19(_db19) == 2394
                 _c19 = {c["panel_status"]: c for c in await _counts19(_db19)}
-                assert _c19["approved"]["total"] == 201
-                assert _c19["approved"]["unmatched"] == 39
-                assert sum(c["unmatched"] for c in _c19.values()) == 443
+                assert _c19["approved"]["total"] == 183
+                assert _c19["approved"]["unmatched"] == 21
+                assert sum(c["unmatched"] for c in _c19.values()) == 425
                 _home19, _home_kb19 = await _prod19._home_view()
-                assert "۲,۳۹۴" in _home19 and "۴۴۳" in _home19, _home19
+                assert "۲,۳۷۶" in _home19 and "۴۲۵" in _home19, _home19
                 _all19, _ = await _prod19._status_view("approved", 0, "all")
-                assert "۲۰۱ کالا" in _all19, _all19
+                assert "۱۸۳ کالا" in _all19, _all19
                 _un19, _ = await _prod19._status_view("approved", 0, "unmatched")
-                assert "۳۹ کالا" in _un19 and "⚠️" in _un19, _un19
+                assert "۲۱ کالا" in _un19 and "⚠️" in _un19, _un19
                 _ma19, _ = await _prod19._status_view("approved", 0, "matched")
                 assert "۱۶۲ کالا" in _ma19 and "🔗" in _ma19, _ma19
                 _matched19 = await _list_cat19(_db19, "approved", "matched", 1, 0)
@@ -1867,12 +1867,29 @@ async def main() -> int:
                 assert not _m21.photos and any(
                     "عکس برای پیش‌نویس در دسترس نیست" in t
                     for t in _m21.edits), _m21.edits
-                # v1.6.2 ghost: verified not in panel — no Digikala
-                # link, no photo attempt, ghost note; seed has 18.
+                # v1.6.3 ghost: hidden entirely from lists/counts;
+                # old-callback detail explains, no Digikala link or
+                # photo attempt, register-link button present.
                 assert len(_dimg21.GHOST_DKPS) == 18
                 assert _dimg21.is_ghost_dkp("22055559")
                 _ghost21 = await _get_cat21(_db21, "d22055559")
                 assert _ghost21, "ghost row missing from catalog seed"
+                assert _ghost21.get("not_in_panel") == 1, _ghost21
+                _sv21, _skb21 = await _prod21._status_view(
+                    "approved", 0, "unmatched")
+                assert "در پنل نیست" not in _sv21, _sv21
+                assert not any(
+                    "d22055559" in (b.callback_data or "")
+                    for r in _skb21.inline_keyboard for b in r)
+                _gu21 = dict(_ghost21, basalam_pid=None)
+                _gt21, _gkb21 = await _prod21._detail_view(
+                    _gu21, "approved", 0, "unmatched")
+                assert any(
+                    b.text == "🔗 ثبت لینک باسلام" and
+                    b.callback_data ==
+                    "products:link:approved:unmatched:0:d22055559"
+                    for r in _gkb21.inline_keyboard for b in r), \
+                    "ghost register-link button missing"
                 _m21 = _Msg21()
                 await _prod21.products_callback(_upd21(_Query21(
                     "products:detail:approved:unmatched:0:d22055559",
