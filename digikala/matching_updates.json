@@ -5290,5 +5290,54 @@
   "matched_on": "2026-12-18",
   "account": "muse-main",
   "batch": "matching-batch12"
+ },
+ "DKP-23187174": {
+  "basalam_pid": 27555753,
+  "method": "title_exact",
+  "evidence": "exact normalized title; holder was incomplete draft 8727716, current row deleted identity",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch13",
+  "move_from": "draft-8727716"
+ },
+ "DKP-23188021": {
+  "basalam_pid": 23762955,
+  "method": "title_exact",
+  "evidence": "exact normalized title incl model name آرامش (deleted status)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch13"
+ },
+ "DKP-23188853": {
+  "basalam_pid": 23763006,
+  "method": "title_exact",
+  "evidence": "exact normalized title incl model name مووج (deleted status)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch13"
+ },
+ "DKP-23190693": {
+  "basalam_pid": 17320607,
+  "method": "recorded",
+  "evidence": "digikala/handoff/batch-01.md table pair DKP-23190693 pid=17320607 (deleted status)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch13"
+ },
+ "DKP-23561969": {
+  "basalam_pid": 23700988,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md row DK730 pid 23700988 DKP-23561969; model code matches (deleted status)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch13"
+ },
+ "DKP-23562095": {
+  "basalam_pid": 36086343,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-third50-registrations-2026-12-17.md row DB03167 pid 36086343 DKP-23562095; model code matches (deleted status)",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch13"
  }
 }

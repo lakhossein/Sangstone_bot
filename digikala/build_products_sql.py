@@ -1290,6 +1290,18 @@ def apply_matching_updates(bas):
             old["basalam_pid"] = None
             old["match_method"] = None
             del pid_owner[pid]
+        if move_from and str(move_from).startswith("draft-"):
+            # Holder is a draft-only row (no DKP): clear its mapping.
+            draft_id = int(str(move_from).split("-", 1)[1])
+            holders = [r for r in bas["digikala_products"]
+                       if r.get("draft_id") == draft_id
+                       and r.get("basalam_pid") == pid]
+            if len(holders) != 1 or holders[0].get("panel_status") != "incomplete_draft":
+                raise ValueError(
+                    f"pid move {pid} from {move_from} needs exactly one "
+                    f"incomplete-draft holder row")
+            holders[0]["basalam_pid"] = None
+            holders[0]["match_method"] = None
         prod = by_pid[pid]
         if prod.get("digikala_dkp") not in (None, dkp, move_from):
             raise ValueError(f"Basalam pid {pid} already mapped to "
@@ -1298,6 +1310,8 @@ def apply_matching_updates(bas):
         row["match_method"] = method
         pid_owner[pid] = dkp
         prod["digikala_dkp"] = dkp
+        if move_from and str(move_from).startswith("draft-"):
+            prod["digikala_draft_id"] = None
         prod["digikala_status"] = ("deleted" if row.get("panel_status") == "deleted"
                                    else "duplicate" if row.get("panel_status") == "duplicate"
                                    else "published")
