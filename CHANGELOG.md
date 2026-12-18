@@ -7,6 +7,14 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.3.2 — 2026-12-18 (Basalam mapping seed refresh, final matching)
+
+- **Data refresh:** regenerated `basalam_map.json` from the shared
+  product-import database after matching completed for all 2,394
+  registered products (1,951 mapped). The seed now carries 1678
+  DKP rows (was 1643), so the order-detail «🛍 اطلاعات در باسلام»
+  button resolves more products. No handler or lookup logic changed.
+
 ## v1.3.1 — 2026-12-18 (Basalam mapping seed refresh)
 
 - **Data refresh:** regenerated `basalam_map.json` from the shared
