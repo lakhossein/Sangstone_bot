@@ -31,6 +31,16 @@ keyboard rides on a short follow-up text message. Items whose
 photo is not cached yet are counted in a caption note and fetched
 by the background refresh pass — never inline on a tap.
 
+v1.5.1 (Back in one tap): the list renderer is photo-aware — Back
+from a single-photo detail deletes the photo and sends the list
+(edit_message_text on a photo message is rejected, so the tap
+appeared to do nothing), and Back from an album detail deletes
+the tracked album messages while the buttons message becomes the
+list, so one tap visibly returns instead of leaving the album
+above the list. Same version: every order item line also carries
+its Digikala product link (DKP joined from products_cache by
+variant id; unknown DKP → no link, never guessed).
+
 Manual order registration (/neworder) was REMOVED in v1.1.0: only real
 Digikala orders are shown. Order status is REPORT-ONLY (seller
 instruction 2026-12-07): the bot never changes an order's status.
@@ -173,8 +183,27 @@ def _order_line(o: dict, filter_key: str = "all") -> str:
     return base + f" — {_status_fa(o.get('status'))}"
 
 
+def _digikala_link(dkp) -> str:
+    """HTML link to the item's Digikala product page (v1.5.1), or
+    "" when the DKP is unknown/non-numeric — never fabricated.
+    Bale conversion turns <a href> into [text](url) Markdown."""
+    num = str(dkp or "").removeprefix("DKP-").strip()
+    if not num.isdigit():
+        return ""
+    return (f'<a href="https://www.digikala.com/product/dkp-{num}/">'
+            "🔗 دیجی‌کالا</a>")
+
+
+def _trim_title(title: str, limit: int | None) -> str:
+    title = str(title or "—")
+    if limit and len(title) > limit:
+        return title[:max(1, limit - 1)].rstrip() + "…"
+    return title
+
+
 def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
-                 items_total: int | None = None) -> str:
+                 items_total: int | None = None,
+                 title_limit: int | None = None) -> str:
     # v1.4.2: multi-item order — list every item (title, qty, amount)
     # instead of pretending the order is its first item. Single-item
     # and pre-v1.4.2 rows (no order_items yet) keep the old layout.
@@ -188,20 +217,26 @@ def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
         ]
         for it in items:
             qty = int(it.get("quantity") or 1)
+            link = _digikala_link(it.get("dkp"))
             lines.append(
-                f"• {escape(str(it.get('product_title') or '—'))}"
+                f"• {escape(_trim_title(it.get('product_title'), title_limit))}"
                 + (f" ×{fa_num(qty)}" if qty > 1 else "")
-                + f" — {fmt_rial(it.get('amount') or 0)}")
+                + f" — {fmt_rial(it.get('amount') or 0)}"
+                + (f" — {link}" if link else ""))
         lines.append(kv("تعداد کل", fa_num(o.get("quantity") or 1)))
     else:
         lines = [
-            kv("کالا", o.get("product_title") or "—"),
+            kv("کالا", _trim_title(o.get("product_title"), title_limit)),
             kv("تعداد", fa_num(o.get("quantity") or 1)),
             kv("قیمت واحد", fmt_rial(o.get("unit_price") or 0)),
             kv("مبلغ کل", fmt_rial(o.get("amount") or 0)),
             kv("وضعیت", _status_fa(o.get("status"))),
             kv("نوع ارسال", o.get("shipping_type") or "—"),
         ]
+        single_dkp = (items[0].get("dkp") if items else None) or o.get("dkp")
+        link = _digikala_link(single_dkp)
+        if link:
+            lines.insert(1, f"• لینک دیجی‌کالا: {link}")
     if o.get("created_at"):
         # v1.2.0: registration with weekday («شنبه ۱۴ آذر ۱۴۰۵، ساعت ۰۷:۱۱»).
         lines.append(kv("ثبت", fmt_jalali_dt_weekday(o.get("created_at"))))
@@ -242,41 +277,55 @@ def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
 # Telegram (Bale's limit is undocumented — assume the same). The full
 # detail card fits today (354 chars, 496 with a 2-entry timeline),
 # but a long title + long status history can exceed it.
-CAPTION_MAX_CHARS = 900
+CAPTION_MAX_CHARS = 899
 
 
 def _detail_caption(o: dict, timeline: list[dict], fresh: str,
                     items: list[dict] | None = None, note: str = "") -> str:
-    """Order detail as a photo caption: the full card, trimmed to the
-    caption budget. Timeline lines are dropped oldest-first (they are
-    the least useful part); then item lines are dropped from the end
-    with a «… و N قلم دیگر» note (v1.4.2 multi-item orders); the
-    result is never cut mid-line. The text detail (_detail_text) is
-    never capped — only captions are. `note` (v1.4.3 photo-count
-    line) is part of the budget and survives trimming."""
+    """Order detail as a photo caption under 900 chars. Trimming
+    order (v1.5.1): timeline oldest-first, then item TITLES are
+    shortened so every item's Digikala link survives, and only
+    then are item lines dropped from the end with a «… و N قلم
+    دیگر» note (links kept for as many items as fit). The text
+    detail (_detail_text) is never capped — only captions are.
+    `note` (v1.4.3 photo-count line) survives trimming."""
     from html import escape as _escape
 
-    def _with_note(text: str) -> str:
-        return text + (f"\n\n<i>{_escape(note)}</i>" if note else "")
+    items = list(items or [])
+    fresh_suffix = f"\n\n<i>{_escape(fresh)}</i>" if fresh else ""
 
-    text = _with_note(_detail_text(o, timeline, items))
-    timeline = list(timeline or [])
-    while len(text) + len(fresh) + 2 > CAPTION_MAX_CHARS and timeline:
-        timeline = timeline[1:]
-        text = _with_note(_detail_text(o, timeline, items))
-    shown = list(items or [])
-    while len(text) + len(fresh) + 2 > CAPTION_MAX_CHARS and len(shown) > 1:
-        shown = shown[:-1]
-        text = _detail_text(o, timeline, shown, items_total=len(items or []))
-        if len(shown) < len(items or []):
+    def _build(timeline_, shown, title_limit=None) -> str:
+        text = _detail_text(o, timeline_, shown,
+                            items_total=len(items) or None,
+                            title_limit=title_limit)
+        if items and len(shown) < len(items):
             text += f"\n• … و {fa_num(len(items) - len(shown))} قلم دیگر"
-        text = _with_note(text)
-    caption = text + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else "")
-    if len(caption) > CAPTION_MAX_CHARS:
-        cut = caption[:CAPTION_MAX_CHARS].rsplit("\n", 1)[0]
-        caption = (cut if cut else caption[:CAPTION_MAX_CHARS]) + "…"
-    return caption
+        if note:
+            text += f"\n\n<i>{_escape(note)}</i>"
+        return text + fresh_suffix
 
+    timeline = list(timeline or [])
+    caption = _build(timeline, items)
+    while len(caption) > CAPTION_MAX_CHARS and timeline:
+        timeline = timeline[1:]
+        caption = _build(timeline, items)
+    title_limits = [80, 60, 45, 32, 24, 16]
+    if len(caption) > CAPTION_MAX_CHARS:
+        for limit in title_limits:
+            caption = _build(timeline, items, limit)
+            if len(caption) <= CAPTION_MAX_CHARS:
+                break
+    if len(caption) > CAPTION_MAX_CHARS and len(items) > 1:
+        for count in range(len(items) - 1, 0, -1):
+            shown = items[:count]
+            for limit in [None] + title_limits:
+                caption = _build(timeline, shown, limit)
+                if len(caption) <= CAPTION_MAX_CHARS:
+                    return caption
+    if len(caption) > CAPTION_MAX_CHARS:
+        cut = caption[:CAPTION_MAX_CHARS - 1].rsplit("\n", 1)[0]
+        caption = (cut if cut else caption[:CAPTION_MAX_CHARS - 1]) + "…"
+    return caption
 
 async def _order_image(order: dict):
     """Cached product photo for an order (Path), or None.
@@ -329,8 +378,71 @@ def _photo_note(missing: int, overflow: int) -> str:
     return " ".join(parts)
 
 
+def _message_id(message) -> int | None:
+    mid = getattr(message, "message_id", None)
+    return int(mid) if mid is not None else None
+
+
+def _remember_detail_album(context, order_id, chat_id,
+                           message_ids, buttons_message_id) -> None:
+    """Track the album + buttons message ids (v1.5.1) so Back can
+    delete the album in the same tap that turns the buttons
+    message into the list. Best effort: fake/None ids in tests and
+    a missing context simply track nothing."""
+    if context is None:
+        return
+    ids = [int(i) for i in (message_ids or []) if i is not None]
+    try:
+        if ids and buttons_message_id is not None:
+            context.user_data["order_detail_album"] = {
+                "order_id": str(order_id),
+                "chat_id": int(chat_id) if chat_id is not None else None,
+                "message_ids": ids,
+                "buttons_message_id": int(buttons_message_id),
+            }
+        else:
+            context.user_data.pop("order_detail_album", None)
+    except Exception:
+        pass
+
+
+async def _delete_detail_album(context, query) -> None:
+    """Delete the tracked album messages when the tapped button
+    belongs to that detail's buttons message (v1.5.1)."""
+    if context is None:
+        return
+    try:
+        state = context.user_data.get("order_detail_album") or {}
+    except Exception:
+        return
+    if not state:
+        return
+    current_id = _message_id(getattr(query, "message", None))
+    if state.get("buttons_message_id") != current_id:
+        return  # an older detail's button — not ours to delete
+    try:
+        context.user_data.pop("order_detail_album", None)
+    except Exception:
+        pass
+    chat_id = state.get("chat_id")
+    if chat_id is None:
+        chat = getattr(getattr(query, "message", None), "chat", None)
+        chat_id = getattr(chat, "id", None)
+    bot = getattr(context, "bot", None)
+    if bot is None or chat_id is None:
+        return
+    for mid in state.get("message_ids") or []:
+        if mid == current_id:
+            continue
+        try:
+            await bot.delete_message(chat_id=chat_id, message_id=mid)
+        except Exception:
+            pass  # already gone / too old — Back still proceeds
+
+
 async def _send_detail_photos(message, order: dict, timeline: list[dict],
-                              fresh: str, items: list[dict], kb) -> bool:
+                              fresh: str, items: list[dict], kb,
+                              context=None) -> bool:
     """Send the order detail with EVERY item photo (v1.4.3).
 
     ≥2 cached photos → album (caption = full detail card on the
@@ -342,10 +454,13 @@ async def _send_detail_photos(message, order: dict, timeline: list[dict],
     user still sees every item."""
     photos, missing, overflow = _detail_photos(order, items)
     if not photos:
+        _remember_detail_album(context, order.get("order_id"), None, [], None)
         return False
     note = _photo_note(missing, overflow)
     caption = _detail_caption(order, timeline, fresh, items, note=note)
+    chat_id = getattr(getattr(message, "chat", None), "id", None)
     if len(photos) == 1:
+        _remember_detail_album(context, order.get("order_id"), chat_id, [], None)
         await message.reply_photo(photo=photos[0].read_bytes(),
                                   caption=caption,
                                   reply_markup=kb, parse_mode="HTML")
@@ -354,32 +469,63 @@ async def _send_detail_photos(message, order: dict, timeline: list[dict],
                              caption=caption, parse_mode="HTML")]
     media += [InputMediaPhoto(media=p.read_bytes()) for p in photos[1:]]
     try:
-        await message.reply_media_group(media=media)
+        album_msgs = await message.reply_media_group(media=media)
     except Exception:
         # Album rejected (platform quirk) — sequential photos still
-        # show every item; keyboard on the first.
+        # show every item; keyboard on the first. Track every photo
+        # message so Back deletes them all in one tap (v1.5.1).
+        sent_ids = []
         for idx, path in enumerate(photos):
-            await message.reply_photo(
+            sent = await message.reply_photo(
                 photo=path.read_bytes(),
                 caption=caption if idx == 0 else None,
                 reply_markup=kb if idx == 0 else None,
                 parse_mode="HTML")
+            sent_ids.append(_message_id(sent))
+        _remember_detail_album(
+            context, order.get("order_id"), chat_id,
+            sent_ids, sent_ids[0] if sent_ids else None)
         return True
     total = len(items) if items else len(photos)
-    await message.reply_text(
+    buttons_msg = await message.reply_text(
         f"📦 سفارش <code>{escape(str(order['order_id']))}</code> — "
         f"{fa_num(total)} قلم، عکس همه قلم‌ها در آلبوم بالا 👆",
         reply_markup=kb, parse_mode="HTML")
+    if isinstance(album_msgs, (list, tuple)):
+        album_ids = [_message_id(m) for m in album_msgs]
+    else:
+        album_ids = [_message_id(album_msgs)]
+    _remember_detail_album(
+        context, order.get("order_id"), chat_id,
+        album_ids, _message_id(buttons_msg))
     return True
 
 
+async def _detail_items(order: dict) -> list[dict]:
+    """Items for the detail view, each with its DKP (joined in
+    list_order_items). Single-item / pre-v1.4.2 orders with no
+    item DKP fall back to the aggregate variant's products_cache
+    row so the Digikala link still shows (v1.5.1)."""
+    items = await list_order_items(settings.database_path, order.get("order_id"))
+    if len(items) <= 1 and not (items and items[0].get("dkp")) \
+            and not order.get("dkp") and order.get("product_variant_id"):
+        try:
+            variant = await get_product_cache(
+                settings.database_path, str(order["product_variant_id"]))
+            if variant and variant.get("dkp"):
+                order["dkp"] = variant["dkp"]
+        except Exception:
+            pass
+    return items
+
+
 async def _reply_order_detail(message, order: dict, timeline: list[dict],
-                              fresh: str, filter_key: str = "all", page: int = 0) -> None:
+                              fresh: str, filter_key: str = "all", page: int = 0, context=None) -> None:
     """Send order detail as a NEW message (/order command): every
     item photo (album when multi-item) + caption, else text."""
-    items = await list_order_items(settings.database_path, order.get("order_id"))
+    items = await _detail_items(order)
     kb = _detail_keyboard(filter_key, page, order.get("order_id"), items)
-    if await _send_detail_photos(message, order, timeline, fresh, items, kb):
+    if await _send_detail_photos(message, order, timeline, fresh, items, kb, context):
         return
     from html import escape as _escape
     _, missing, overflow = _detail_photos(order, items)
@@ -393,7 +539,7 @@ async def _reply_order_detail(message, order: dict, timeline: list[dict],
 
 
 async def _edit_order_detail(query, order: dict, timeline: list[dict],
-                             fresh: str, filter_key: str = "all", page: int = 0) -> None:
+                             fresh: str, filter_key: str = "all", page: int = 0, context=None) -> None:
     """Show order detail on the CURRENT message (callback / refresh
     reopen). An album cannot be edited into an existing message, so
     a multi-photo detail always deletes the current message and
@@ -401,14 +547,17 @@ async def _edit_order_detail(query, order: dict, timeline: list[dict],
     keeps the v1.2.2 transitions: photo→photo caption edit in
     place, text→photo delete + photo, photo→text delete + text,
     text→text edit in place."""
-    items = await list_order_items(settings.database_path, order.get("order_id"))
+    items = await _detail_items(order)
     kb = _detail_keyboard(filter_key, page, order.get("order_id"), items)
     photos, missing, overflow = _detail_photos(order, items)
     msg = query.message
     if len(photos) >= 2:
+        await _delete_detail_album(context, query)
         await delete_message_quietly(msg)
-        await _send_detail_photos(msg, order, timeline, fresh, items, kb)
+        await _send_detail_photos(msg, order, timeline, fresh, items, kb, context)
         return
+    await _delete_detail_album(context, query)
+    _remember_detail_album(context, order.get("order_id"), None, [], None)
     if len(photos) == 1:
         note = _photo_note(missing, overflow)
         caption = _detail_caption(order, timeline, fresh, items, note=note)
@@ -535,6 +684,26 @@ async def _orders_page_text(page: int, filter_key: str = "all") -> tuple[str, li
 async def _send_orders_page(message, page: int, filter_key: str = "all") -> None:
     text, rows, has_next, total_pages, counts = await _orders_page_text(page, filter_key)
     await message.reply_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages, filter_key, counts), parse_mode="HTML")
+
+
+async def _show_orders_list(query, page: int, filter_key: str = "all",
+                            context=None) -> None:
+    """Render the list on the tapped message — photo-aware (v1.5.1).
+
+    Back from a single-photo detail: the photo message cannot be
+    edited into text (Telegram rejects it; the tap looked dead and
+    users tapped twice), so delete it and send the list. Back from
+    an album detail: delete the tracked album messages first, then
+    the buttons message becomes the list — one tap, visibly back.
+    Text list/filter taps edit in place as before."""
+    text, rows, has_next, total_pages, counts = await _orders_page_text(page, filter_key)
+    kb = _list_keyboard(rows, page, has_next, total_pages, filter_key, counts)
+    await _delete_detail_album(context, query)
+    if is_photo_message(query.message):
+        await delete_message_quietly(query.message)
+        await query.message.reply_text(text, reply_markup=kb, parse_mode="HTML")
+        return
+    await query.edit_message_text(text, reply_markup=kb, parse_mode="HTML")
 
 
 def _detail_keyboard(filter_key: str = "all", page: int = 0,
@@ -710,7 +879,7 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     fresh = await freshness_line(settings.database_path, "orders")
     # v1.2.2: photo + caption when a cached product image exists,
     # else the text detail exactly as before.
-    await _reply_order_detail(update.message, stored, timeline, fresh)
+    await _reply_order_detail(update.message, stored, timeline, fresh, context=context)
 
 
 async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -725,8 +894,7 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         except ValueError:
             page = 0
         remember_view(context, "orders", page, filter_key)
-        text, rows, has_next, total_pages, counts = await _orders_page_text(page, filter_key)
-        await query.edit_message_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages, filter_key, counts), parse_mode="HTML")
+        await _show_orders_list(query, page, filter_key, context)
         return
     if data.startswith("orders:page:"):
         # Legacy callback (old messages, preflight/smoke): same as «همه».
@@ -735,8 +903,7 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         except ValueError:
             page = 0
         remember_view(context, "orders", page, "all")
-        text, rows, has_next, total_pages, counts = await _orders_page_text(page, "all")
-        await query.edit_message_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages, "all", counts), parse_mode="HTML")
+        await _show_orders_list(query, page, "all", context)
         return
     if data.startswith("orders:basalam:"):
         parts = data.split(":")
@@ -772,5 +939,5 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         # v1.2.2: photo + caption when a cached product image exists
         # (text list → delete + photo; photo → caption edit in place),
         # else the text detail exactly as before.
-        await _edit_order_detail(query, stored, timeline, fresh, filter_key, page)
+        await _edit_order_detail(query, stored, timeline, fresh, filter_key, page, context)
         return

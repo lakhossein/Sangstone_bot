@@ -178,6 +178,13 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     from handlers.format import delete_message_quietly, is_photo_message
 
     async def _say_text(text: str, markup) -> None:
+        # v1.5.1: Home from an album detail's buttons message also
+        # deletes the tracked album, so one tap visibly leaves.
+        try:
+            from handlers.orders import _delete_detail_album
+            await _delete_detail_album(context, query)
+        except Exception:
+            pass
         if is_photo_message(query.message):
             await delete_message_quietly(query.message)
             await query.message.reply_text(text, reply_markup=markup, parse_mode="HTML")

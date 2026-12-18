@@ -17,9 +17,19 @@ matching changes data); the Basalam product
 must belong to javaheri_masih; a pid already matched to another
 product is a conflict card with an explicit move button — never a
 silent steal. Lists are DB-first (seeded catalog), 5 per page.
+
+v1.5.1: the link-flow state is persisted in pending_link_flows
+(not only PTB user_data), so a bot restart mid-flow — a VM
+replacement killed the in-memory conversation on 2026-12-18
+~21:38 and the registration silently never saved — resumes from
+the DB: the link text and the confirm/move/cancel callbacks are
+claimed by DB-backed fallback handlers when no live conversation
+exists. Every successful match is announced to the other admin
+chats («هر یه دونه که ثبت شد، پیام بده در کانال که ثبت شد»).
 """
 from __future__ import annotations
 
+import logging
 import re
 from html import escape
 from pathlib import Path
@@ -30,7 +40,7 @@ from telegram.ext import (
     ConversationHandler, MessageHandler, filters,
 )
 
-from admins import ADMIN_CHATS, is_admin_chat
+from admins import ADMIN_CHATS, is_admin_chat, notify_admins
 from basalam_live import (
     cache_is_fresh, cached_basalam_image_path, download_basalam_photo,
     fetch_product, get_or_fetch_basalam_info,
@@ -38,10 +48,11 @@ from basalam_live import (
 from config import settings
 from db import (
     catalog_status_counts, count_low_stock_variants,
-    find_basalam_pid_holders, get_basalam_cache,
-    get_catalog_by_dkp, get_catalog_product, list_catalog,
-    list_low_stock_variants, list_unmatched_catalog, record_manual_match,
-    upsert_basalam_cache,
+    delete_pending_link_flow, find_basalam_pid_holders,
+    get_basalam_cache, get_catalog_by_dkp, get_catalog_product,
+    get_pending_link_flow, list_catalog, list_low_stock_variants,
+    list_unmatched_catalog, pending_link_flow_expired,
+    record_manual_match, save_pending_link_flow, upsert_basalam_cache,
 )
 from handlers.format import (
     PAGE_SIZE, answer_query, breadcrumb, card, delete_message_quietly,
@@ -72,6 +83,8 @@ STATUS_FA = {
 
 WAIT_LINK, WAIT_CONFIRM = range(2)
 _LINK_TIMEOUT = 300  # seconds to send the link / confirm
+EXPIRED_TEXT = "این درخواست منقضی شده؛ از بخش محصولات دوباره لینک را ثبت کن"
+logger = logging.getLogger(__name__)
 
 _DIGIT_MAP = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 _BASALAM_URL_RE = re.compile(
@@ -109,8 +122,10 @@ def _chat_id(update) -> int | None:
     if chat is not None and getattr(chat, "id", None) is not None:
         return int(chat.id)
     query = getattr(update, "callback_query", None)
-    if query is not None and getattr(query.message, "chat", None) is not None:
-        return int(query.message.chat.id)
+    if query is not None:
+        qchat = getattr(getattr(query, "message", None), "chat", None)
+        if qchat is not None and getattr(qchat, "id", None) is not None:
+            return int(qchat.id)
     user = getattr(update, "effective_user", None)
     return int(user.id) if user is not None and getattr(user, "id", None) else None
 
@@ -120,6 +135,87 @@ def is_products_allowed(update, context) -> bool:
 
 
 _REFUSAL = "بخش محصولات برای شما فعال نیست."
+
+
+# -- restart-safe link-flow state (v1.5.1) --------------------------------
+# pending_link_flows is the source of truth; context.user_data only
+# mirrors back_cb/origin for the current process. After a restart
+# user_data is empty and everything below still works from the DB.
+
+def _flow_product_key(flow: dict | None) -> str:
+    if not flow:
+        return ""
+    if flow.get("dkp"):
+        return f"d{flow['dkp']}"
+    if flow.get("draft_id") is not None:
+        return f"r{flow['draft_id']}"
+    return ""
+
+
+async def _load_flow(update, context) -> tuple[dict | None, bool]:
+    """(flow, expired) from the DB for this platform+chat."""
+    chat_id = _chat_id(update)
+    if chat_id is None:
+        return None, False
+    flow = await get_pending_link_flow(
+        settings.database_path, _platform(context), chat_id)
+    if not flow:
+        return None, False
+    return flow, pending_link_flow_expired(flow)
+
+
+async def _clear_flow(update, context) -> None:
+    chat_id = _chat_id(update)
+    if chat_id is not None:
+        await delete_pending_link_flow(
+            settings.database_path, _platform(context), chat_id)
+    try:
+        context.user_data.pop("products_match", None)
+    except Exception:
+        pass
+
+
+def _flow_back_cb(context, product: dict) -> str:
+    state = {}
+    try:
+        state = context.user_data.get("products_match") or {}
+    except Exception:
+        state = {}
+    if state.get("product_key") == product.get("product_key") \
+            and state.get("back_cb"):
+        return state["back_cb"]
+    status = product.get("panel_status") or "approved"
+    return f"products:detail:{status}:all:0:{product['product_key']}"
+
+
+def _flow_origin(context, product: dict) -> str:
+    try:
+        state = context.user_data.get("products_match") or {}
+    except Exception:
+        state = {}
+    if state.get("product_key") == product.get("product_key"):
+        return state.get("origin") or "products"
+    return "products"
+
+
+def _matcher_label(update, context) -> str:
+    """Who registered the match, for the admin announcement."""
+    user = getattr(update, "effective_user", None)
+    name = ""
+    if user is not None:
+        name = " ".join(
+            str(getattr(user, attr, "") or "").strip()
+            for attr in ("first_name", "last_name")).strip()
+        if not name and getattr(user, "username", None):
+            name = f"@{user.username}"
+    if not name:
+        # Known admin chats (admins.py): Heydar is on Bale; the two
+        # owner chats are Ekhtesasi. A real update always carries
+        # first_name, so this is only a fallback.
+        name = "حیدر" if (_platform(context), _chat_id(update)) == \
+            ("bale", 1549620209) else "مدیر فروشگاه"
+    platform_fa = "بله" if _platform(context) == "bale" else "تلگرام"
+    return f"{name} ({platform_fa})"
 
 
 def _product_id_label(product: dict) -> str:
@@ -479,6 +575,11 @@ def _cancel_kb(back_cb: str) -> InlineKeyboardMarkup:
 
 async def _start_link_flow(update, context, product: dict,
                            back_cb: str, origin: str) -> int:
+    # Persist FIRST (v1.5.1): if the bot restarts before the link
+    # arrives, the DB row is what lets the flow resume.
+    await save_pending_link_flow(
+        settings.database_path, _platform(context), _chat_id(update) or 0,
+        product, "awaiting_link", ttl_seconds=_LINK_TIMEOUT)
     context.user_data["products_match"] = {
         "product_key": product["product_key"],
         "status": product.get("panel_status") or "",
@@ -578,39 +679,63 @@ async def products_link_received(update: Update, context: ContextTypes.DEFAULT_T
     if not is_products_allowed(update, context):
         await update.message.reply_text(_REFUSAL)
         return ConversationHandler.END
-    state = context.user_data.get("products_match") or {}
+    flow, expired = await _load_flow(update, context)
+    if not flow or expired:
+        await _clear_flow(update, context)
+        await update.message.reply_text(EXPIRED_TEXT)
+        return ConversationHandler.END
+    if flow.get("stage") != "awaiting_link":
+        await update.message.reply_text(
+            "لینک دریافت شده است؛ برای ثبت تطبیق، دکمه «✅ ثبت تطبیق» "
+            "را بزن یا لغو کن.")
+        return WAIT_CONFIRM
     product = await get_catalog_product(
-        settings.database_path, state.get("product_key", ""))
+        settings.database_path, _flow_product_key(flow))
     if not product:
+        await _clear_flow(update, context)
         await update.message.reply_text("کالا پیدا نشد؛ از بخش محصولات دوباره شروع کن.")
         return ConversationHandler.END
+    back_cb = _flow_back_cb(context, product)
+
+    async def _stay_waiting() -> int:
+        # Every transition rewrites the DB row (fresh 5-min expiry).
+        await save_pending_link_flow(
+            settings.database_path, _platform(context),
+            _chat_id(update) or 0, product, "awaiting_link",
+            ttl_seconds=_LINK_TIMEOUT)
+        return WAIT_LINK
+
     pid = parse_basalam_pid(update.message.text)
     if not pid:
+        await _stay_waiting()
         await update.message.reply_text(
             "لینک معتبر نیست. لینک کالای باسلام را بفرست، مثل:\n"
             "https://basalam.com/p/18048336\n"
             "یا فقط شناسه عددی کالا را بفرست. برای لغو /cancel را بزن.",
-            reply_markup=_cancel_kb(state.get("back_cb", "products:home")))
+            reply_markup=_cancel_kb(back_cb))
         return WAIT_LINK
     if product.get("basalam_pid") and int(product["basalam_pid"]) == pid:
+        await _stay_waiting()
         await update.message.reply_text(
             "این کالا همین حالا به همین کالای باسلام وصل است؛ تغییری لازم نیست.",
-            reply_markup=_cancel_kb(state.get("back_cb", "products:home")))
+            reply_markup=_cancel_kb(back_cb))
         return WAIT_LINK
     await update.message.reply_text("در حال بررسی لینک باسلام…")
     info = await fetch_product(pid)
     if not info:
+        await _stay_waiting()
         await update.message.reply_text(
             "اطلاعات این کالای باسلام دریافت نشد؛ لینک را بررسی کن و دوباره بفرست، "
             "یا /cancel را بزن.",
-            reply_markup=_cancel_kb(state.get("back_cb", "products:home")))
+            reply_markup=_cancel_kb(back_cb))
         return WAIT_LINK
     if info.get("vendor_id") != EXPECTED_VENDOR:
+        await _stay_waiting()
         shop = info.get("vendor_name") or info.get("vendor_id") or "نامشخص"
         await update.message.reply_text(
             f"⛔ این کالا از فروشگاه «{shop}» است، نه جواهری مسیح. "
             "معادل باسلام باید از فروشگاه خودت باشد؛ لینک درست را بفرست یا /cancel را بزن.",
-            reply_markup=_cancel_kb(state.get("back_cb", "products:home")))
+            reply_markup=_cancel_kb(back_cb))
         return WAIT_LINK
     await upsert_basalam_cache(settings.database_path, info)
     photo_path = cached_basalam_image_path(settings.data_dir(), pid)
@@ -620,7 +745,25 @@ async def products_link_received(update: Update, context: ContextTypes.DEFAULT_T
     holders = [h for h in await find_basalam_pid_holders(settings.database_path, pid)
                if h["product_key"] != product["product_key"]]
     conflict = holders[0] if holders else None
-    state.update({"pid": pid, "conflict_key": conflict["product_key"] if conflict else None})
+    # Persist the confirm stage BEFORE showing the card: a restart
+    # between here and the confirm tap resumes from this row.
+    await save_pending_link_flow(
+        settings.database_path, _platform(context), _chat_id(update) or 0,
+        product, "awaiting_confirm", basalam_pid=pid,
+        ttl_seconds=_LINK_TIMEOUT)
+    state = {}
+    try:
+        state = context.user_data.get("products_match") or {}
+    except Exception:
+        state = {}
+    state.update({
+        "product_key": product["product_key"],
+        "status": product.get("panel_status") or "",
+        "back_cb": back_cb,
+        "origin": _flow_origin(context, product),
+        "pid": pid,
+        "conflict_key": conflict["product_key"] if conflict else None,
+    })
     context.user_data["products_match"] = state
     caption = _confirm_caption(product, info, conflict)
     if conflict:
@@ -647,26 +790,88 @@ async def products_link_received(update: Update, context: ContextTypes.DEFAULT_T
     return WAIT_CONFIRM
 
 
+async def _announce_match(update, context, product: dict, pid: int,
+                          remaining: int, status: str,
+                          moved_from: dict | None = None,
+                          previous_pid: int | None = None) -> dict:
+    """Announce one registered match to every OTHER admin chat
+    (v1.5.1, user: «هر یه دونه که ثبت شد، پیام بده در کانال که
+    ثبت شد»). The matcher already sees the success card, so their
+    own chat is excluded. A notify failure is logged and swallowed
+    — it must never roll back a recorded match."""
+    try:
+        notifier = context.bot_data.get("notifier")
+    except Exception:
+        notifier = None
+    if notifier is None:
+        logger.warning("match announcement skipped: no notifier in bot_data")
+        return {}
+    cached = await get_basalam_cache(settings.database_path, pid)
+    basalam_title = _short((cached or {}).get("title"), 160)
+    label = STATUS_FA.get(status, status)
+    if moved_from:
+        heading = "✅ <b>تطبیق جابه‌جا شد</b>"
+    else:
+        heading = "✅ <b>تطبیق ثبت شد</b>"
+    lines = [
+        heading,
+        "",
+        f"دیجی‌کالا: {escape(_short(product.get('title'), 160))}"
+        f" — {_product_id_label(product)}",
+    ]
+    if basalam_title:
+        lines.append(f"باسلام: {escape(basalam_title)}")
+    lines.append(f"https://basalam.com/p/{pid}")
+    if moved_from:
+        lines.append(
+            f"از کالا: {escape(_short(moved_from.get('title'), 140))}"
+            f" — {_product_id_label(moved_from)}")
+    elif previous_pid and int(previous_pid) != pid:
+        lines.append("لینک تطبیق این کالا به‌روز شد.")
+    lines.append(f"ثبت‌کننده: {escape(_matcher_label(update, context))}")
+    lines.append(
+        f"در وضعیت «{label}» هنوز {fa_num(remaining)} کالای بدون تطبیق مانده است.")
+    text = "\n".join(lines)
+    try:
+        return await notify_admins(
+            notifier, text,
+            exclude=(_platform(context), _chat_id(update) or 0))
+    except Exception:
+        logger.exception("match announcement failed (match kept)")
+        return {}
+
+
 async def _finish_match(update, context, move: bool) -> int:
     query = update.callback_query
     answer_query(query)
     if not is_products_allowed(update, context):
         await query.message.reply_text(_REFUSAL)
         return ConversationHandler.END
-    state = context.user_data.get("products_match") or {}
+    flow, expired = await _load_flow(update, context)
     try:
         pid = int((query.data or "").rsplit(":", 1)[1])
     except ValueError:
         pid = 0
-    if not pid or state.get("pid") != pid:
-        await query.message.reply_text("این درخواست تطبیق منقضی شده؛ دوباره شروع کن.")
+    if not flow or expired or not pid \
+            or flow.get("stage") != "awaiting_confirm" \
+            or int(flow.get("basalam_pid") or 0) != pid:
+        # Orphan/expired confirm (e.g. tapped after a restart that
+        # outlived the 5-minute window): answer helpfully, never
+        # silence. A live awaiting_link flow is left untouched —
+        # this button belongs to an older, dead confirm card.
+        if expired:
+            await _clear_flow(update, context)
+        await query.message.reply_text(EXPIRED_TEXT)
         return ConversationHandler.END
     product = await get_catalog_product(
-        settings.database_path, state.get("product_key", ""))
+        settings.database_path, _flow_product_key(flow))
     if not product:
+        await _clear_flow(update, context)
         await query.message.reply_text("کالا پیدا نشد.")
         return ConversationHandler.END
-    if product.get("basalam_pid") and int(product["basalam_pid"]) == pid:
+    previous_pid = product.get("basalam_pid")
+    if previous_pid and int(previous_pid) == pid:
+        await _clear_flow(update, context)
         await query.message.reply_text("این کالا همین حالا به همین کالای باسلام وصل است.")
         return ConversationHandler.END
     holders = [h for h in await find_basalam_pid_holders(settings.database_path, pid)
@@ -674,23 +879,35 @@ async def _finish_match(update, context, move: bool) -> int:
     moved_from = None
     if holders:
         if not move:
+            await save_pending_link_flow(
+                settings.database_path, _platform(context),
+                _chat_id(update) or 0, product, "awaiting_confirm",
+                basalam_pid=pid, ttl_seconds=_LINK_TIMEOUT)
             await query.message.reply_text(
                 "این کالای باسلام قبلاً تطبیق دارد؛ برای جابه‌جایی، دکمه جابه‌جایی را بزن.")
             return WAIT_CONFIRM
         moved_from = holders[0]
+    origin = _flow_origin(context, product)
+    back_cb = _flow_back_cb(context, product)
     export_path = str(settings.data_dir() / "manual_matches.jsonl")
     await record_manual_match(
         settings.database_path, product, pid, _platform(context),
         _chat_id(update) or 0, moved_from=moved_from,
         export_path=export_path)
-    context.user_data.pop("products_match", None)
-    status = product.get("panel_status") or state.get("status") or ""
+    await _clear_flow(update, context)
+    status = product.get("panel_status") or ""
     counts = {c["panel_status"]: c
               for c in await catalog_status_counts(settings.database_path)}
     remaining = (counts.get(status) or {}).get("unmatched", 0)
     label = STATUS_FA.get(status, status)
+    # Announce to the other admins (v1.5.1); failure never rolls
+    # back the recorded match.
+    await _announce_match(
+        update, context, product, pid, remaining, status,
+        moved_from=moved_from, previous_pid=previous_pid)
+    heading = "تطبیق جابه‌جا شد" if moved_from else "تطبیق ثبت شد"
     text = (
-        "✅ <b>تطبیق ثبت شد</b>\n\n"
+        f"✅ <b>{heading}</b>\n\n"
         f"{escape(_short(product.get('title'), 140))} — {_product_id_label(product)}\n"
         f"https://basalam.com/p/{pid}\n\n"
         f"در وضعیت «{label}» هنوز {fa_num(remaining)} کالای بدون تطبیق مانده است."
@@ -699,9 +916,9 @@ async def _finish_match(update, context, move: bool) -> int:
     if remaining > 0 and status in STATUS_FA:
         rows.append([InlineKeyboardButton(
             "⏭ کالای بعدی", callback_data=f"products:next:{status}")])
-    if state.get("origin") == "order" and state.get("back_cb"):
+    if origin == "order" and back_cb:
         rows.append([InlineKeyboardButton(
-            "▶ بازگشت به سفارش", callback_data=state["back_cb"])])
+            "▶ بازگشت به سفارش", callback_data=back_cb)])
     rows.append([InlineKeyboardButton("🗂 محصولات", callback_data="products:home")])
     rows.append([InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")])
     kb = InlineKeyboardMarkup(rows)
@@ -722,7 +939,7 @@ async def products_move(update: Update, context: ContextTypes.DEFAULT_TYPE) -> i
 
 
 async def products_cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    context.user_data.pop("products_match", None)
+    await _clear_flow(update, context)
     query = getattr(update, "callback_query", None)
     kb = InlineKeyboardMarkup([
         [InlineKeyboardButton("🗂 محصولات", callback_data="products:home")],
@@ -734,6 +951,65 @@ async def products_cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     else:
         await update.message.reply_text("لغو شد.", reply_markup=kb)
     return ConversationHandler.END
+
+
+async def products_orphan_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    """Confirm/move/cancel tapped with NO live ConversationHandler
+    (bot restarted mid-flow, v1.5.1). Registered right after the
+    conversation: when a conversation is active it claims these
+    callbacks first; otherwise this DB-backed path resumes the
+    flow — or answers helpfully when it expired, never silence."""
+    query = update.callback_query
+    data = query.data or ""
+    if data == "products:cancel":
+        if not is_products_allowed(update, context):
+            answer_query(query)
+            await query.message.reply_text(_REFUSAL)
+            return ConversationHandler.END
+        flow, expired = await _load_flow(update, context)
+        if not flow or expired:
+            await _clear_flow(update, context)
+            answer_query(query)
+            await query.message.reply_text(EXPIRED_TEXT)
+            return ConversationHandler.END
+        return await products_cancel(update, context)
+    if data.startswith("products:move:"):
+        return await products_move(update, context)
+    return await products_confirm(update, context)
+
+
+async def products_pending_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Text routing after a restart (v1.5.1): an admin with a live
+    awaiting_link flow in the DB has their next text treated as the
+    Basalam link, exactly as the in-memory conversation would.
+    Everyone else (and awaiting_confirm, where text is not part of
+    the flow) falls through to the normal text menu."""
+    if is_products_allowed(update, context):
+        flow, expired = await _load_flow(update, context)
+        if flow and flow.get("stage") == "awaiting_link":
+            if expired:
+                await _clear_flow(update, context)
+                await update.message.reply_text(EXPIRED_TEXT)
+                return
+            await products_link_received(update, context)
+            return
+    from handlers.text_menu import text_menu_handler
+    await text_menu_handler(update, context)
+
+
+async def products_pending_cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    """/cancel with no live conversation (after a restart): clear
+    the DB flow if one exists, else explain it expired."""
+    if not is_products_allowed(update, context):
+        from handlers.menu import unknown_command
+        await unknown_command(update, context)
+        return ConversationHandler.END
+    flow, expired = await _load_flow(update, context)
+    if not flow or expired:
+        await _clear_flow(update, context)
+        await update.message.reply_text(EXPIRED_TEXT)
+        return ConversationHandler.END
+    return await products_cancel(update, context)
 
 
 def products_conversation() -> ConversationHandler:

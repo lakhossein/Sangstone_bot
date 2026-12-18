@@ -7,6 +7,55 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.5.1 — 2026-12-18 (link matching survives restarts)
+
+- **Bug:** a VM replacement restarted the bot at ~21:38 Tehran
+  while the owner was registering a Basalam link in Products;
+  the in-memory ConversationHandler state died with the process,
+  manual_matches stayed empty and the approved unmatched count
+  stayed 39 — the registration silently never saved.
+- **Fix:** flow state persists in `pending_link_flows`
+  (chat_key/platform/chat_id/dkp/draft_id/basalam_pid/stage/
+  created_at/expires_at; awaiting_link / awaiting_confirm, 5-min
+  expiry refreshed per transition). Handlers read state from the
+  DB, and DB-backed fallback handlers claim the link text and
+  confirm/move/cancel callbacks (plus /cancel) when no live
+  conversation exists, so both stages resume after a restart on
+  Telegram and Bale. Expired/orphan confirm or cancel answers
+  «این درخواست منقضی شده؛ از بخش محصولات دوباره لینک را ثبت کن»
+  instead of silence. Successful confirm deletes the pending row;
+  manual_matches/catalog/basalam_map/jsonl writes unchanged.
+- **Announcement:** every registered match (incl. move/re-match)
+  is announced to all admin chats except the matcher's own:
+  «✅ تطبیق ثبت شد» / «✅ تطبیق جابه‌جا شد» + Digikala title +
+  DKP/draft id + Basalam title/link + who registered it
+  (name/platform) + remaining unmatched in that status, Persian
+  digits. Notify failure is logged and never rolls back the match.
+- Smoke: restart simulation at both stages (fresh context, empty
+  user_data), move + announcement, expired link/confirm, orphan
+  confirm, orphan cancel, notify-failure keeps match. Preflight
+  products check extended (still 21 checks).
+- **Orders Back fix (same version, user report 21:49):** «وقتی
+  سفارش‌ها هستی باید دو بار بازگشت رو بزنی تا برگرده». Root
+  cause: the list callback always `edit_message_text`, which is
+  rejected on a single-photo detail message (tap looked dead),
+  and from an album detail it only turned the buttons message
+  into the list while the album stayed above it. `_show_orders_list`
+  is now photo-aware (delete photo → send list) and album message
+  ids are tracked in user_data so Back/Home delete the album in
+  the same tap. Regression tests: album Back → filtered list in
+  one tap, list → Home one tap, single-photo Back → list.
+- **Order item Digikala links (same version, user report 21:54):**
+  «وقتی اقلام یه سفارش رو می‌خوام ببینم لینک دیجی‌کالاش وجود
+  نداره». Every item line in the detail card/caption now carries
+  `https://www.digikala.com/product/dkp-<DKP>/` (DKP joined from
+  `products_cache` by variant id in `list_order_items`; single-item
+  orders fall back to the aggregate variant; unknown DKP → link
+  omitted, never guessed). Caption budget <900 chars: timeline
+  dropped first, then titles trimmed so links survive, then item
+  lines dropped with a remainder note. Bale renders the HTML
+  anchor as a Markdown link via the existing conversion.
+
 ## v1.5.0 — 2026-12-18 (low-stock alert below 3)
 
 - **Feature:** user asked «وقتی تعداد موجودی‌های دیجی‌کالا کمتر از

@@ -176,6 +176,19 @@ CREATE INDEX IF NOT EXISTS idx_manual_matches_product
     ON manual_matches(product_key);
 CREATE INDEX IF NOT EXISTS idx_manual_matches_pid
     ON manual_matches(basalam_pid);
+-- v1.5.1 (restart-safe link matching): the in-memory
+-- ConversationHandler state died with the process when a VM
+-- replacement restarted the bot mid-flow (2026-12-18 ~21:38), and
+-- the owner's link registration silently never saved. The flow
+-- state now lives here, keyed by platform+chat, so sending the
+-- link or tapping confirm after a restart resumes the same flow.
+-- stage: awaiting_link / awaiting_confirm. Timestamps are UTC
+-- ISO-8601 text; expires_at is 5 minutes after the last transition.
+CREATE TABLE IF NOT EXISTS pending_link_flows (
+    chat_key TEXT PRIMARY KEY, platform TEXT, chat_id INTEGER,
+    dkp TEXT, draft_id INTEGER, basalam_pid INTEGER,
+    stage TEXT, created_at TEXT, expires_at TEXT
+);
 CREATE TABLE IF NOT EXISTS packages_cache (
     package_id TEXT PRIMARY KEY, package_number TEXT, status TEXT, status_title TEXT,
     delivery_type TEXT, warehouse TEXT, created_at TEXT, is_shippable_by_dk INTEGER,
@@ -332,10 +345,17 @@ async def replace_order_items(path: str, order_id: str, items: list[dict]) -> No
 
 
 async def list_order_items(path: str, order_id: str) -> list[dict]:
+    """Order items with each item's Digikala DKP (v1.5.1) joined
+    from products_cache by variant id — the detail view links every
+    item to its Digikala product page. Unknown variant → dkp None,
+    and the caller omits the link (never guessed)."""
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
-                "SELECT * FROM order_items WHERE order_id=? ORDER BY id",
+                "SELECT oi.*, pc.dkp AS dkp FROM order_items oi"
+                " LEFT JOIN products_cache pc"
+                "   ON pc.product_id = oi.product_variant_id"
+                " WHERE oi.order_id=? ORDER BY oi.id",
                 (str(order_id),)) as cur:
             return [dict(r) for r in await cur.fetchall()]
 
@@ -1575,6 +1595,108 @@ async def record_manual_match(path: str, product: dict, basalam_pid: int,
         except Exception:
             pass  # DB row is the source of truth; export is for sync
     return record
+
+
+# -- Pending link-matching flows (v1.5.1) --------------------------------
+# Restart-safe state for the Products Basalam-link conversation.
+# One row per (platform, chat); every transition rewrites the row
+# and pushes expires_at 5 minutes out. Handlers read state from
+# here — never only from PTB user_data — so a bot restart between
+# «ثبت لینک» and «✅ ثبت تطبیق» loses nothing.
+
+def pending_link_chat_key(platform: str, chat_id: int) -> str:
+    return f"{platform}:{int(chat_id)}"
+
+
+def _pending_link_now():
+    from datetime import datetime as _dt, timezone as _tz
+    return _dt.now(_tz.utc)
+
+
+async def save_pending_link_flow(path: str, platform: str, chat_id: int,
+                                 product: dict, stage: str,
+                                 basalam_pid: int | None = None,
+                                 ttl_seconds: int = 300) -> dict:
+    """Upsert the flow row for this chat. created_at is preserved
+    while the same product's flow continues; a new product (or a
+    fresh flow) resets it. Returns the stored row."""
+    from datetime import timedelta as _td
+    now = _pending_link_now()
+    created = now.isoformat(timespec="seconds")
+    expires = (now + _td(seconds=int(ttl_seconds))).isoformat(timespec="seconds")
+    chat_key = pending_link_chat_key(platform, chat_id)
+    dkp = str(product.get("dkp") or "").removeprefix("DKP-").strip() or None
+    draft_id = product.get("draft_id")
+    draft_id = int(draft_id) if draft_id not in (None, "") else None
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT dkp, draft_id, created_at FROM pending_link_flows"
+                " WHERE chat_key=?", (chat_key,)) as cur:
+            prev = await cur.fetchone()
+        if prev and prev["dkp"] == dkp and prev["draft_id"] == draft_id \
+                and prev["created_at"]:
+            created = prev["created_at"]
+        await db.execute(
+            "INSERT INTO pending_link_flows(chat_key, platform, chat_id, dkp,"
+            " draft_id, basalam_pid, stage, created_at, expires_at)"
+            " VALUES(?,?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(chat_key) DO UPDATE SET"
+            " platform=excluded.platform, chat_id=excluded.chat_id,"
+            " dkp=excluded.dkp, draft_id=excluded.draft_id,"
+            " basalam_pid=excluded.basalam_pid, stage=excluded.stage,"
+            " created_at=excluded.created_at, expires_at=excluded.expires_at",
+            (chat_key, platform, int(chat_id), dkp, draft_id,
+             int(basalam_pid) if basalam_pid else None, stage,
+             created, expires))
+        await db.commit()
+        async with db.execute(
+                "SELECT * FROM pending_link_flows WHERE chat_key=?",
+                (chat_key,)) as cur:
+            row = await cur.fetchone()
+            return dict(row) if row else {}
+
+
+async def get_pending_link_flow(path: str, platform: str,
+                                chat_id: int) -> dict | None:
+    """The chat's flow row, expired or not (callers decide how to
+    report expiry); None when no flow is pending."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        try:
+            async with db.execute(
+                    "SELECT * FROM pending_link_flows WHERE chat_key=?",
+                    (pending_link_chat_key(platform, chat_id),)) as cur:
+                row = await cur.fetchone()
+        except Exception:
+            return None  # pre-v1.5.1 DB before init_db migrated it
+        return dict(row) if row else None
+
+
+def pending_link_flow_expired(flow: dict | None) -> bool:
+    if not flow:
+        return True
+    from datetime import datetime as _dt, timezone as _tz
+    raw = str(flow.get("expires_at") or "").strip()
+    try:
+        expires = _dt.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=_tz.utc)
+    return expires <= _pending_link_now()
+
+
+async def delete_pending_link_flow(path: str, platform: str,
+                                   chat_id: int) -> None:
+    async with aiosqlite.connect(path) as db:
+        try:
+            await db.execute(
+                "DELETE FROM pending_link_flows WHERE chat_key=?",
+                (pending_link_chat_key(platform, chat_id),))
+            await db.commit()
+        except Exception:
+            pass  # table may not exist yet on a pre-v1.5.1 DB
 
 
 # -- Login-code forwarding (v1.2.3) --------------------------------------

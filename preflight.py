@@ -612,6 +612,7 @@ async def main() -> int:
     # text detail, never block startup.
     try:
         import tempfile as _tf
+        from types import SimpleNamespace as _SN14
         from db import get_order as _go14, init_db as _init14, upsert_order as _up14
         from order_images import (
             cached_image_path as _cip14, display_image_url as _diu14,
@@ -665,25 +666,38 @@ async def main() -> int:
                 _f14.write_bytes(_jpg)
 
                 class _FakeMsg14:
+                    _next_id = 5000
                     def __init__(self, photo=None):
+                        _FakeMsg14._next_id += 1
+                        self.message_id = _FakeMsg14._next_id
+                        self.chat = _SN14(id=1)
                         self.photo = photo
                         self.photos = []
                         self.media_groups = []
                         self.texts = []
                         self.edits = []
                         self.deleted = False
+                    def _sent14(self):
+                        _FakeMsg14._next_id += 1
+                        return _SN14(message_id=_FakeMsg14._next_id,
+                                     chat=_SN14(id=1))
                     async def reply_photo(self, photo, caption=None, **kw):
                         self.photos.append(caption or "")
+                        return self._sent14()
                     async def reply_media_group(self, media=None, **kw):
                         self.media_groups.append(list(media or []))
+                        return [self._sent14() for _ in (media or [])]
                     async def reply_text(self, text, **kw):
                         self.texts.append(text)
+                        return self._sent14()
                     async def delete(self):
                         self.deleted = True
 
                 class _FakeQuery14:
-                    def __init__(self, msg):
+                    def __init__(self, msg, data=""):
                         self.message = msg
+                        self.data = data
+                        self.from_user = _SN14(id=1)
                         self.caption_edits = []
                         self.edits = []
                     async def answer(self, *a, **k):
@@ -723,14 +737,63 @@ async def main() -> int:
                      "quantity": 2, "amount": 2000},
                 ]
                 _kb14 = _ord14._detail_keyboard("all", 0, "393606467", _items14)
+                _deleted14 = []
+                class _FakeBot14:
+                    async def delete_message(self, chat_id=None, message_id=None):
+                        _deleted14.append(message_id)
+                        return True
+                _ctx14 = _SN14(bot_data={}, args=[], user_data={},
+                               bot=_FakeBot14())
                 _m14d = _FakeMsg14(photo=None)
                 assert await _ord14._send_detail_photos(
-                    _m14d, _o14, [], "آخرین به‌روزرسانی", _items14, _kb14)
+                    _m14d, _o14, [], "آخرین به‌روزرسانی", _items14, _kb14,
+                    _ctx14)
                 assert len(_m14d.media_groups) == 1 and \
                     len(_m14d.media_groups[0]) == 2, \
                     f"album must carry every item photo: {_m14d.media_groups}"
                 assert "393606467" in (_m14d.media_groups[0][0].caption or "")
                 assert _m14d.texts and "آلبوم" in _m14d.texts[-1], _m14d.texts
+                # (g) Back in ONE tap (v1.5.1): album detail deletes
+                # the tracked album and the buttons message becomes
+                # the list; single-photo detail deletes the photo and
+                # sends the list (edit_message_text on a photo is
+                # rejected — the tap used to look dead).
+                _state14 = _ctx14.user_data.get("order_detail_album") or {}
+                assert len(_state14.get("message_ids") or []) == 2, _state14
+                _buttons14 = _FakeMsg14(photo=None)
+                _buttons14.message_id = _state14["buttons_message_id"]
+                _q14d = _FakeQuery14(_buttons14, data="orders:f:all:0")
+                _u14 = _SN14(callback_query=_q14d,
+                             effective_user=_SN14(id=1),
+                             effective_chat=_SN14(id=1))
+                await _ord14.orders_callback(_u14, _ctx14)
+                assert _deleted14 == _state14["message_ids"], \
+                    (_deleted14, _state14)
+                assert _q14d.edits and "سفارش‌ها" in _q14d.edits[0], _q14d.edits
+                _photo14 = _FakeMsg14(photo=[object()])
+                _q14e = _FakeQuery14(_photo14, data="orders:f:all:0")
+                _u14b = _SN14(callback_query=_q14e,
+                              effective_user=_SN14(id=1),
+                              effective_chat=_SN14(id=1))
+                await _ord14.orders_callback(_u14b, _ctx14)
+                assert _photo14.deleted and _photo14.texts \
+                    and "سفارش‌ها" in _photo14.texts[-1], \
+                    (_photo14.deleted, _photo14.texts)
+                assert not _q14e.edits, _q14e.edits
+                # (h) Per-item Digikala links (v1.5.1): known DKP →
+                # product link on the item line; unknown → none;
+                # caption stays under 900 chars.
+                _link_items14 = [
+                    {"product_title": "دستبند چرمی", "quantity": 1,
+                     "amount": 1000, "dkp": "23519843"},
+                    {"product_title": "مهره فلوریت", "quantity": 2,
+                     "amount": 2000, "dkp": None},
+                ]
+                _cap14l = _ord14._detail_caption(
+                    _o14, [], "آخرین به‌روزرسانی", _link_items14)
+                assert len(_cap14l) < 900, len(_cap14l)
+                assert "https://www.digikala.com/product/dkp-23519843/" in _cap14l
+                assert _cap14l.count("digikala.com/product/dkp-") == 1, _cap14l
                 _f14b.unlink()
                 _m14e = _FakeMsg14(photo=None)
                 assert await _ord14._send_detail_photos(
@@ -739,11 +802,13 @@ async def main() -> int:
                 assert "در حال آماده‌سازی" in _m14e.photos[0], _m14e.photos[0]
             finally:
                 _s14.data_dir = _orig_dd
-        check("order images v1.2.2 + all item photos v1.4.3", True,
+        check("order images v1.2.2 + all item photos v1.4.3 + back/links v1.5.1", True,
               "dkstatics URL upsized 115→800px; image_url survives upsert; cache resolver "
               "hit/miss; caption ≤1024 with long timeline; text→photo, photo→photo, "
               "miss→text transitions; multi-item album of every item photo + keyboard "
-              "follow-up; missing-photo note")
+              "follow-up; missing-photo note; per-item Digikala links "
+              "(unknown DKP omitted, caption <900); one-tap Back from album "
+              "(album deleted → list) and single photo (photo deleted → list)")
     except Exception as exc:
         check("order images v1.2.2", False, str(exc)[:200])
 
@@ -1489,15 +1554,96 @@ async def main() -> int:
                 assert await _apply19(_db19) == 1
                 assert (await _get_cat19(
                     _db19, _target19["product_key"]))["basalam_pid"] == 999000111
+                # v1.5.1 restart-safety: flow state in
+                # pending_link_flows; fresh contexts (empty
+                # user_data) resume link + confirm; the match is
+                # announced to the other admin chats only.
+                from db import get_pending_link_flow as _get_pending19
+                _ann19 = []
+                _orig_notify19 = _prod19.notify_admins
+                async def _capture19(notifier, text, reply_markup=None,
+                                     exclude=None):
+                    _ann19.append({"text": text, "exclude": exclude})
+                    return {}
+                def _fresh19():
+                    return _SN19(
+                        bot_data={"platform": "telegram",
+                                  "notifier": object()},
+                        args=[], user_data={})
+                _target19b = (await _list_cat19(
+                    _db19, "approved", "unmatched", 1, 0))[0]
+                _m19 = _Msg19()
+                _q19 = _Query19(
+                    f"products:link:approved:unmatched:0:{_target19b['product_key']}",
+                    _m19)
+                _ret19 = await _prod19.products_link_entry(
+                    _upd19(query=_q19), _ctx19)
+                assert _ret19 == _prod19.WAIT_LINK, _ret19
+                _flow19 = await _get_pending19(_db19, "telegram", 2031059511)
+                assert _flow19 and _flow19["stage"] == "awaiting_link", _flow19
+                _prod19.fetch_product = _good19
+                try:
+                    _m19 = _Msg19()
+                    _m19.text = "https://basalam.com/p/999000222"
+                    await _prod19.products_pending_text(
+                        _upd19(msg=_m19), _fresh19())
+                finally:
+                    _prod19.fetch_product = _orig_fetch19
+                assert any("تأیید تطبیق" in t for t in _m19.texts), _m19.texts
+                _flow19 = await _get_pending19(_db19, "telegram", 2031059511)
+                assert _flow19["stage"] == "awaiting_confirm" \
+                    and _flow19["basalam_pid"] == 999000222, _flow19
+                _prod19.notify_admins = _capture19
+                try:
+                    _m19 = _Msg19()
+                    _q19 = _Query19("products:confirm:999000222", _m19)
+                    _ret19 = await _prod19.products_orphan_callback(
+                        _upd19(query=_q19), _fresh19())
+                finally:
+                    _prod19.notify_admins = _orig_notify19
+                assert _ret19 == _prod19.ConversationHandler.END
+                assert (await _get_cat19(
+                    _db19, _target19b["product_key"]))["basalam_pid"] == 999000222
+                assert await _get_pending19(_db19, "telegram", 2031059511) is None
+                assert len(_ann19) == 1 \
+                    and _ann19[0]["exclude"] == ("telegram", 2031059511) \
+                    and "تطبیق ثبت شد" in _ann19[0]["text"] \
+                    and "https://basalam.com/p/999000222" in _ann19[0]["text"], _ann19
+                # Orphan confirm with no flow: helpful expired reply.
+                _m19 = _Msg19()
+                _q19 = _Query19("products:confirm:999000222", _m19)
+                await _prod19.products_orphan_callback(
+                    _upd19(query=_q19), _fresh19())
+                assert _m19.texts and "منقضی شده" in _m19.texts[-1], _m19.texts
+                # Expired awaiting_link: link text expires cleanly.
+                _target19c = (await _list_cat19(
+                    _db19, "approved", "unmatched", 1, 0))[0]
+                _m19 = _Msg19()
+                _q19 = _Query19(
+                    f"products:link:approved:unmatched:0:{_target19c['product_key']}",
+                    _m19)
+                await _prod19.products_link_entry(_upd19(query=_q19), _ctx19)
+                async with _aio19.connect(_db19) as _c19db:
+                    await _c19db.execute(
+                        "UPDATE pending_link_flows"
+                        " SET expires_at='2000-01-01T00:00:00+00:00'")
+                    await _c19db.commit()
+                _m19 = _Msg19()
+                _m19.text = "999000333"
+                await _prod19.products_pending_text(_upd19(msg=_m19), _fresh19())
+                assert _m19.texts and "منقضی شده" in _m19.texts[-1], _m19.texts
+                assert await _get_pending19(_db19, "telegram", 2031059511) is None
             finally:
                 settings.database_path = _old_db19
-        check("products matching v1.4.1", True,
+        check("products matching v1.5.1", True,
               "catalog 2394 by exact status; all/unmatched/matched filters; "
               "matched detail + change-link; allowlist owner+Heydar, "
               "stranger refused; link parse; vendor "
-              "guard; confirm writes manual+catalog+map; reseed preserves")
+              "guard; confirm writes manual+catalog+map; reseed preserves; "
+              "restart-safe pending flow + orphan/expired replies; "
+              "match announced to other admins only")
     except Exception as exc:
-        check("products matching v1.4.1", False, str(exc)[:200])
+        check("products matching v1.5.1", False, str(exc)[:200])
 
 
     # 20. LOW-STOCK ALERT (v1.5.0): crossing below 3 records +

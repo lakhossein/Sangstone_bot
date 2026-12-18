@@ -109,6 +109,12 @@ def register_handlers(app: Application) -> None:
     # v1.4.0: link-matching conversation claims products:link /
     # products:orderlink entries before the generic products handler.
     app.add_handler(products.products_conversation())
+    # v1.5.1: confirm/move/cancel with no live conversation (bot
+    # restarted mid-flow) resume from pending_link_flows in the DB,
+    # or answer «منقضی شده» — never silence.
+    app.add_handler(CallbackQueryHandler(
+        products.products_orphan_callback,
+        pattern=r"^products:(confirm|move|cancel)(:\d+)?$", block=False))
     app.add_handler(CallbackQueryHandler(products.products_callback, pattern=r"^products:", block=False))
     app.add_handler(CommandHandler("questions", buyer_questions.questions_command, block=False))
     app.add_handler(CommandHandler("settlement", settlement.settlement_command, block=False))
@@ -124,6 +130,11 @@ def register_handlers(app: Application) -> None:
     # «logincode:retry» still falls through to logincode_callback.
     app.add_handler(logincode.logincode_conversation())
     app.add_handler(feature_request.feature_conversation())
+    # v1.5.1: /cancel + plain text after a restart resume/clear a
+    # DB-persisted link flow; registered after the other
+    # conversations so an active one still claims its updates first.
+    app.add_handler(CommandHandler(
+        "cancel", products.products_pending_cancel, block=False))
     app.add_handler(CallbackQueryHandler(menu.more_callback, pattern=r"^more:", block=False))
     app.add_handler(CallbackQueryHandler(refresh.refresh_callback, pattern=r"^refresh:", block=False))
     app.add_handler(CallbackQueryHandler(logincode.logincode_callback, pattern=r"^logincode:", block=False))
@@ -134,7 +145,12 @@ def register_handlers(app: Application) -> None:
     # v1.1.2: the dead noop handler is gone (no button emits noop).
     # Voice: downloaded and queued for Muse transcription (handlers/voice.py).
     app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, voice.voice_handler, block=False))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_menu.text_menu_handler, block=False))
+    # v1.5.1: DB-backed pending-link text routing wraps the text
+    # menu (admins with a live awaiting_link flow send the link;
+    # everyone else gets the normal menu/Q&A behaviour).
+    app.add_handler(MessageHandler(
+        filters.TEXT & ~filters.COMMAND,
+        products.products_pending_text, block=False))
     # v1.1.1 (audit H6): unknown commands used to get NO reply at all.
     app.add_handler(MessageHandler(filters.COMMAND, menu.unknown_command, block=False))
     app.add_error_handler(_error_handler)
