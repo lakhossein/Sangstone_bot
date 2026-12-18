@@ -987,7 +987,7 @@ def dictionary_rows() -> list[tuple]:
         ("digikala_products", "title", "TEXT", "Panel product title (Persian).", None, "Panel list extract.", "Title matching against basalam_products.title uses this title."),
         ("digikala_products", "panel_status", "TEXT", "Panel status as extracted (e.g. approved, needs_edit, in_review, incomplete_draft).", None, "Panel list extract.", "Stored exactly as supplied by the extract."),
         ("digikala_products", "basalam_pid", "INTEGER", "Basalam product id of the counterpart; NULL when not identified.", None, "Recorded basalam_pid in products/catalog_joins, else unique title match.", "NULL is the explicit unidentified residual, never a forced guess."),
-        ("digikala_products", "match_method", "TEXT", "How the Basalam counterpart was established; NULL when not identified.", "recorded, title_exact, title_near, title_core, title_tokens, title_fuzzy", "Derived at build time.", "Title matches are derived, not recorded fact."),
+        ("digikala_products", "match_method", "TEXT", "How the Basalam counterpart was established; NULL when not identified.", "recorded, source_evidence, model_code, title_exact, title_numeric_exact, title_strong, title_near, title_core, title_tokens, title_fuzzy", "Derived at build time.", "Title matches are derived, not recorded fact."),
         ("digikala_products", "fetched_at", "TEXT", "When the panel list was extracted (ISO 8601), where the snapshot records it.", None, "Panel-list snapshot metadata.", None),
         # basalam_shop columns
         ("basalam_shop", "id", "INTEGER", "Basalam vendor id.", None, "Vendor profile id.", "Primary key."),
@@ -1039,8 +1039,8 @@ def dictionary_rows() -> list[tuple]:
          "Derived at build time from products, catalog_joins and title matching.",
          "published = has a DKP; catalog_joined = sellable via a joined catalog variant; draft_parked = processed draft parked/unmatched in the recorded batches; draft_incomplete = title-matched to a panel incomplete draft; deleted/duplicate = title-matched to a deleted/duplicate panel product; not_imported = no Digikala counterpart identified yet."),
         ("basalam_products", "match_method", "TEXT", "How the Digikala correspondence was established; NULL when not identified.",
-         "recorded, title_exact, title_near, title_core, title_tokens, title_fuzzy",
-         "recorded = basalam_pid recorded in products/catalog_joins; title_exact = unique exact title; title_near = unique after whitespace/ZWNJ/letter/digit normalization; title_core = unique after also removing the model/code token and pack-count tail; title_tokens = unique token-set equality after core normalization; title_fuzzy = unique high token overlap (Jaccard >= 0.85, margin >= 0.10, numeric tokens identical).",
+         "recorded, source_evidence, model_code, title_exact, title_numeric_exact, title_strong, title_near, title_core, title_tokens, title_fuzzy",
+         "recorded = basalam_pid recorded in products/catalog_joins; title_exact = unique exact title; title_near = unique after whitespace/ZWNJ/letter/digit normalization; title_core = unique after also removing the model/code token and pack-count tail; title_tokens = unique token-set equality after core normalization; title_fuzzy = unique high token overlap (Jaccard >= 0.85, margin >= 0.10, numeric tokens identical); source_evidence/model_code/title_numeric_exact/title_strong = manually verified matching-batch entries from matching_updates.json.",
          "Title matches are derived, not recorded fact; ambiguous titles are left unmatched."),
         # basalam_photos columns
         ("basalam_photos", "pid", "INTEGER", "Basalam product id.", None, "basalam_products.pid.", "Foreign key to basalam_products."),
@@ -1068,7 +1068,7 @@ def dictionary_rows() -> list[tuple]:
         ("basalam_digikala_mapping", "product_status", "TEXT", "Recorded outcome of the counterpart draft (completed/parked/unmatched/test_only); NULL when not in the recorded batches.", None, "products.status joined on draft_id.", None),
         ("basalam_digikala_mapping", "catalog_dkp", "TEXT", "Catalog DKP joined for this Basalam product, where a sellable catalog join exists.", None, "catalog_joins.catalog_dkp joined on basalam_pid with a variant.", None),
         ("basalam_digikala_mapping", "digikala_status", "TEXT", "Import state in Digikala.", "published, catalog_joined, draft_parked, draft_incomplete, deleted, duplicate, not_imported", "basalam_products.digikala_status.", None),
-        ("basalam_digikala_mapping", "match_method", "TEXT", "How the correspondence was established; NULL when not identified.", "recorded, title_exact, title_near, title_core, title_tokens, title_fuzzy", "basalam_products.match_method.", "Title matches are derived, not recorded fact."),
+        ("basalam_digikala_mapping", "match_method", "TEXT", "How the correspondence was established; NULL when not identified.", "recorded, source_evidence, model_code, title_exact, title_numeric_exact, title_strong, title_near, title_core, title_tokens, title_fuzzy", "basalam_products.match_method.", "Title matches are derived, not recorded fact."),
         ("basalam_digikala_mapping", "panel_status", "TEXT", "Panel status of the Digikala counterpart (approved/needs_edit/in_review/incomplete_draft/...); NULL when no panel snapshot or no counterpart.", None, "digikala_products.panel_status joined on DKP or draft id.", None),
     ]
     if INCLUDE_RAW_JSON:

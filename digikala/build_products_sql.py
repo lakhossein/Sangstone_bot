@@ -7,6 +7,7 @@ Sources are read, never modified:
   * approved titles / rejection notes in the goal hidden_files folder
   * the Nov-13 Basalam export only as a title lookup for matched pids
   * panel_review_updates.json for verified follow-up review outcomes
+  * matching_updates.json for manually verified Basalam<->Digikala matches
   * basalam_snapshot/ — committed Basalam catalog snapshot (shop, list scan,
     per-product details, sales stats; optional digikala_panel_products.json
     panel-list extract for title matching). See pull_basalam_catalog.py.
@@ -1232,6 +1233,54 @@ def preserve_recorded_pairs(bas):
             prod["match_method"] = row["match_method"]
 
 
+def apply_matching_updates(bas):
+    """Overlay manually verified DKP<->Basalam matches.
+
+    matching_updates.json is the durable record for matching batches:
+    each entry carries the Basalam pid, method, evidence source, date and
+    account. Validation is strict so a stale or conflicting entry fails
+    the rebuild instead of silently overwriting another mapping.
+    """
+    updates = OUT.with_name("matching_updates.json")
+    if not updates.exists():
+        return
+    data = json.loads(updates.read_text(encoding="utf-8"))
+    allowed = {"recorded", "source_evidence", "model_code", "title_exact",
+               "title_numeric_exact", "title_strong"}
+    by_dkp = {r["dkp"]: r for r in bas["digikala_products"] if r.get("dkp")}
+    by_pid = {r["pid"]: r for r in bas["products"]}
+    pid_owner = {r["basalam_pid"]: r["dkp"] for r in bas["digikala_products"]
+                 if r.get("basalam_pid") and r.get("dkp")}
+    for dkp, change in sorted(data.items()):
+        row = by_dkp.get(dkp)
+        if row is None:
+            raise ValueError(f"matching update for unknown DKP: {dkp}")
+        pid = change["basalam_pid"]
+        method = change["method"]
+        if method not in allowed:
+            raise ValueError(f"invalid matching method for {dkp}: {method}")
+        if pid not in by_pid:
+            raise ValueError(f"matching update for {dkp} uses unknown Basalam pid {pid}")
+        if row.get("basalam_pid") not in (None, pid):
+            raise ValueError(f"matching update conflicts for {dkp}: "
+                             f"{row['basalam_pid']} != {pid}")
+        owner = pid_owner.get(pid)
+        if owner not in (None, dkp):
+            raise ValueError(f"Basalam pid {pid} already mapped to {owner}, not {dkp}")
+        prod = by_pid[pid]
+        if prod.get("digikala_dkp") not in (None, dkp):
+            raise ValueError(f"Basalam pid {pid} already mapped to "
+                             f"{prod['digikala_dkp']}, not {dkp}")
+        row["basalam_pid"] = pid
+        row["match_method"] = method
+        pid_owner[pid] = dkp
+        prod["digikala_dkp"] = dkp
+        prod["digikala_status"] = ("deleted" if row.get("panel_status") == "deleted"
+                                   else "duplicate" if row.get("panel_status") == "duplicate"
+                                   else "published")
+        prod["match_method"] = method
+
+
 def apply_panel_review_updates(products):
     """Overlay verified follow-up checks without rewriting original submission history."""
     updates = OUT.with_name("panel_review_updates.json")
@@ -1279,6 +1328,7 @@ def main(argv=None):
     bas = basalam.basalam_rows(snapshot, products, catalog, approved)
     apply_muse_thomas_overlays(products, bas["digikala_products"])
     preserve_recorded_pairs(bas)
+    apply_matching_updates(bas)
 
     batch_numbers = [b["batch_no"] for b in batches]
     expected_products = sum(b["drafts_total"] for b in batches)
