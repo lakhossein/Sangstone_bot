@@ -117,7 +117,16 @@ CREATE TABLE IF NOT EXISTS products_cache (
     product_id TEXT PRIMARY KEY, dkp TEXT, title TEXT, price INTEGER NOT NULL DEFAULT 0,
     stock INTEGER NOT NULL DEFAULT 0, buybox_price INTEGER, sales_per_day REAL NOT NULL DEFAULT 0,
     cost INTEGER NOT NULL DEFAULT 0, commission_rate REAL NOT NULL DEFAULT 0.25,
+    active INTEGER NOT NULL DEFAULT 1,
     updated_at TEXT
+);
+-- v1.5.0 (low-stock alert): one row per variant that has crossed
+-- below 3 units. resolved_at NULL = alert open (already messaged,
+-- never repeated while still low); set when stock returns to >=3
+-- (or the variant is deactivated), which re-arms the alert.
+CREATE TABLE IF NOT EXISTS low_stock_alerts (
+    variant_id TEXT PRIMARY KEY, dkp TEXT, title TEXT,
+    stock INTEGER NOT NULL DEFAULT 0, alerted_at TEXT, resolved_at TEXT
 );
 -- v1.3.0 (Basalam info in order detail): Digikala DKP -> Basalam pid
 -- mapping, seeded from basalam_map.json (generated from the shared
@@ -233,6 +242,12 @@ async def init_db(path: str) -> None:
         # from /variants `product_id`; the bridge to basalam_map.
         if "dkp" not in _have_pc:
             await db.execute("ALTER TABLE products_cache ADD COLUMN dkp TEXT")
+        # v1.5.0: /variants `active` flag for the low-stock alert
+        # (inactive variants never alert).
+        if "active" not in _have_pc:
+            await db.execute(
+                "ALTER TABLE products_cache ADD COLUMN active"
+                " INTEGER NOT NULL DEFAULT 1")
         # UNIQUE dedup key for notifications_log (v1.1.3): closes the
         # SELECT-then-INSERT race that could double-send a reminder.
         # Guarded: if an old DB somehow holds duplicates, log and carry
@@ -685,7 +700,8 @@ async def upsert_products_cache(path: str, products: list[dict]) -> int:
         for p in products:
             await db.execute(
                 "INSERT INTO products_cache(product_id, dkp, title, price, stock, buybox_price,"
-                " sales_per_day, cost, commission_rate, image_url, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)"
+                " sales_per_day, cost, commission_rate, image_url, active, updated_at)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)"
                 " ON CONFLICT(product_id) DO UPDATE SET"
                 " dkp=COALESCE(NULLIF(excluded.dkp, ''), products_cache.dkp),"
                 " title=excluded.title, price=excluded.price,"
@@ -693,6 +709,7 @@ async def upsert_products_cache(path: str, products: list[dict]) -> int:
                 " sales_per_day=excluded.sales_per_day, cost=excluded.cost,"
                 " commission_rate=excluded.commission_rate,"
                 " image_url=COALESCE(NULLIF(excluded.image_url, ''), products_cache.image_url),"
+                " active=excluded.active,"
                 " updated_at=excluded.updated_at",
                 (str(p.get("product_id") or p.get("id") or ""),
                  str(p.get("dkp") or ""), p.get("title") or "",
@@ -700,6 +717,7 @@ async def upsert_products_cache(path: str, products: list[dict]) -> int:
                  int(p["buybox_price"]) if p.get("buybox_price") else None,
                  float(p.get("sales_per_day") or 0), int(p.get("cost") or 0),
                  float(p.get("commission_rate") or 0.25), p.get("image_url") or "",
+                 1 if p.get("active", True) not in (False, 0, "0", "false", "False") else 0,
                  tehran_now_str()),
             )
         await _prune_missing(db, "products_cache", "product_id",
@@ -721,6 +739,135 @@ async def get_product_cache(path: str, product_id: str) -> dict | None:
         async with db.execute("SELECT * FROM products_cache WHERE product_id=?", (str(product_id),)) as cur:
             row = await cur.fetchone()
             return dict(row) if row else None
+
+
+# -- low-stock alerts (v1.5.0) ---------------------------------------
+# Threshold: stock < 3 alerts (2/1/0); exactly 3 does not. Crossing-
+# only: an open alert is never re-messaged while the variant stays
+# low; stock back at >=3 (or deactivation) resolves it and re-arms.
+LOW_STOCK_THRESHOLD = 3
+
+
+def _variant_is_active(variant: dict) -> bool:
+    return variant.get("active", True) not in (False, 0, "0", "false", "False")
+
+
+async def _basalam_stock_for_dkp(db, dkp: str | None) -> tuple[int | None, int | None]:
+    """(basalam_pid, cached Basalam stock) for a DKP, (None, None)
+    when unmapped or never fetched."""
+    if not dkp:
+        return None, None
+    async with db.execute(
+            "SELECT bm.basalam_pid, bc.stock FROM basalam_map bm"
+            " LEFT JOIN basalam_cache bc ON bc.basalam_pid = bm.basalam_pid"
+            " WHERE bm.dkp=?", (str(dkp),)) as cur:
+        row = await cur.fetchone()
+    if not row:
+        return None, None
+    return int(row[0]), (int(row[1]) if row[1] is not None else None)
+
+
+async def evaluate_low_stock_alerts(
+        path: str, variants: list[dict],
+        threshold: int = LOW_STOCK_THRESHOLD) -> dict:
+    """Compare one fresh /variants fetch against low_stock_alerts.
+
+    Returns {"new": [...], "resolved": [...], "open_count": int}.
+    Each entry carries variant_id/dkp/title/stock/price plus the
+    Basalam counterpart pid + cached stock when mapped. Variants
+    absent from this fetch are left untouched (a partial fetch must
+    not resolve-and-realert); a variant present but inactive
+    resolves any open alert and never opens one."""
+    new: list[dict] = []
+    resolved: list[dict] = []
+    now = tehran_now_str()
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute("SELECT * FROM low_stock_alerts") as cur:
+            alerts = {r["variant_id"]: dict(r) for r in await cur.fetchall()}
+        for v in variants:
+            variant_id = str(v.get("product_id") or v.get("id") or "")
+            if not variant_id:
+                continue
+            stock = int(v.get("stock") or 0)
+            active = _variant_is_active(v)
+            dkp = str(v.get("dkp") or "") or None
+            title = v.get("title") or ""
+            alert = alerts.get(variant_id)
+            is_open = alert is not None and alert.get("resolved_at") is None
+            if active and stock < threshold:
+                if is_open:
+                    # Still low: refresh the recorded stock, no repeat.
+                    await db.execute(
+                        "UPDATE low_stock_alerts SET stock=?, title=?,"
+                        " dkp=COALESCE(?, dkp) WHERE variant_id=?",
+                        (stock, title, dkp, variant_id))
+                else:
+                    await db.execute(
+                        "INSERT INTO low_stock_alerts(variant_id, dkp, title,"
+                        " stock, alerted_at, resolved_at) VALUES(?,?,?,?,?,NULL)"
+                        " ON CONFLICT(variant_id) DO UPDATE SET"
+                        " dkp=excluded.dkp, title=excluded.title,"
+                        " stock=excluded.stock, alerted_at=excluded.alerted_at,"
+                        " resolved_at=NULL",
+                        (variant_id, dkp, title, stock, now))
+                    pid, basalam_stock = await _basalam_stock_for_dkp(db, dkp)
+                    new.append({
+                        "variant_id": variant_id, "dkp": dkp, "title": title,
+                        "stock": stock, "price": int(v.get("price") or 0),
+                        "basalam_pid": pid, "basalam_stock": basalam_stock,
+                    })
+            elif is_open:
+                # Back at >= threshold, or deactivated: resolve + re-arm.
+                await db.execute(
+                    "UPDATE low_stock_alerts SET stock=?, title=?,"
+                    " dkp=COALESCE(?, dkp), resolved_at=?"
+                    " WHERE variant_id=?",
+                    (stock, title, dkp, now, variant_id))
+                pid, basalam_stock = await _basalam_stock_for_dkp(db, dkp)
+                resolved.append({
+                    "variant_id": variant_id, "dkp": dkp, "title": title,
+                    "stock": stock, "price": int(v.get("price") or 0),
+                    "active": active,
+                    "basalam_pid": pid, "basalam_stock": basalam_stock,
+                })
+        await db.commit()
+        async with db.execute(
+                "SELECT COUNT(*) FROM low_stock_alerts"
+                " WHERE resolved_at IS NULL") as cur:
+            open_count = int((await cur.fetchone())[0])
+    return {"new": new, "resolved": resolved, "open_count": open_count}
+
+
+async def list_low_stock_variants(
+        path: str, threshold: int = LOW_STOCK_THRESHOLD) -> list[dict]:
+    """Active variants currently below the threshold, worst first,
+    joined to the catalog product (for detail navigation) and the
+    Basalam counterpart's cached stock."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT pc.product_id AS variant_id, pc.dkp, pc.title,"
+                " pc.price, pc.stock, cat.product_key,"
+                " cat.panel_status, bm.basalam_pid, bc.stock AS basalam_stock"
+                " FROM products_cache pc"
+                " LEFT JOIN digikala_catalog cat ON cat.dkp = pc.dkp"
+                " LEFT JOIN basalam_map bm ON bm.dkp = pc.dkp"
+                " LEFT JOIN basalam_cache bc"
+                "   ON bc.basalam_pid = bm.basalam_pid"
+                " WHERE COALESCE(pc.active, 1) = 1 AND pc.stock < ?"
+                " ORDER BY pc.stock, pc.title", (int(threshold),)) as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+
+async def count_low_stock_variants(
+        path: str, threshold: int = LOW_STOCK_THRESHOLD) -> int:
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT COUNT(*) FROM products_cache"
+                " WHERE COALESCE(active, 1) = 1 AND stock < ?",
+                (int(threshold),)) as cur:
+            return int((await cur.fetchone())[0])
 
 
 async def upsert_questions_cache(path: str, questions: list[dict]) -> int:

@@ -893,6 +893,125 @@ async def main() -> None:
               "manual+catalog+map+jsonl, conflict move, reseed preserves, "
               "order not-found entry, cached views <500ms")
 
+        # ---- LOW-STOCK ALERT (v1.5.0): crossing below 3 records +
+        # one batched admin message; staying low never repeats;
+        # exactly 3 and inactive-low never alert; back at >=3
+        # resolves + re-arms. Driven through real refresh rounds
+        # with a capturing notifier on a scratch DB.
+        from digikala_client import Product as _Product150
+        from db import upsert_basalam_cache as _upsert_bcache150
+        import aiosqlite as _aio150
+        class _CaptureNotifier:
+            def __init__(self):
+                self.sent = []
+            async def send_telegram(self, chat_id, text, reply_markup=None):
+                self.sent.append(("telegram", chat_id, text)); return True
+            async def send_bale(self, chat_id, text, reply_markup=None):
+                self.sent.append(("bale", chat_id, text)); return True
+        with tempfile.TemporaryDirectory() as _tmp150:
+            _db150 = os.path.join(_tmp150, "low.db")
+            await init_db(_db150)
+            _approved150 = (await _list_catalog(_db150, "approved", "all", 1, 0))[0]
+            _dkp150 = str(_approved150["dkp"])
+            async with _aio150.connect(_db150) as _c150:
+                await _c150.execute(
+                    "INSERT OR REPLACE INTO basalam_map(dkp, basalam_pid, title)"
+                    " VALUES(?,?,?)", (_dkp150, 555000111, "معادل باسلام"))
+                await _c150.commit()
+            await _upsert_bcache150(_db150, {
+                "basalam_pid": 555000111, "title": "معادل باسلام",
+                "price_toman": 100000, "primary_price_toman": 100000,
+                "stock": 17, "is_available": 1, "photo_url": ""})
+            def _variants150(a_stock, d_stock):
+                return [
+                    _Product150("9001", "دستبند کم‌موجودی الف", 1_000_000,
+                                a_stock, dkp=_dkp150, active=True),
+                    _Product150("9002", "کالای دقیقاً سه‌تا", 2_000_000,
+                                3, dkp="11111111", active=True),
+                    _Product150("9003", "تنوع غیرفعال کم", 3_000_000,
+                                0, dkp="22222222", active=False),
+                    _Product150("9004", "گردنبند کم‌موجودی ب", 4_000_000,
+                                d_stock, dkp="33333333", active=True),
+                ]
+            _cap150 = _CaptureNotifier()
+            def _low_sent150():
+                return [x for x in _cap150.sent
+                        if "هشدار موجودی کم" in x[2] or "موجودی برگشت" in x[2]]
+            _orig_gp150 = client.get_products
+            try:
+                # Round 1: 5/3/0-inactive/4 — nothing crosses.
+                _stocks150 = [5, 4]
+                async def _gp150():
+                    return _variants150(_stocks150[0], _stocks150[1])
+                client.get_products = _gp150
+                _c = await refresh_all(client, _cap150, db_path=_db150)
+                assert _c["low_stock_new"] == 0 and _c["low_stock_open"] == 0, _c
+                assert _low_sent150() == [], _cap150.sent
+                # Round 2: A 5->2 and D 4->1 cross together: ONE
+                # batched message to each of the 3 admin chats.
+                _stocks150 = [2, 1]
+                _c = await refresh_all(client, _cap150, db_path=_db150)
+                assert _c["low_stock_new"] == 2 and _c["low_stock_open"] == 2, _c
+                assert len(_low_sent150()) == 3, _cap150.sent
+                assert {(p, cid) for p, cid, _ in _low_sent150()} == {
+                    ("telegram", 2031059511), ("bale", 2128791021),
+                    ("bale", 1549620209)}, _cap150.sent
+                _alert_text = _low_sent150()[0][2]
+                assert "هشدار موجودی کم" in _alert_text
+                assert "دستبند کم‌موجودی الف" in _alert_text
+                assert "گردنبند کم‌موجودی ب" in _alert_text
+                assert f"DKP-{_dkp150}" in _alert_text
+                assert "موجودی باسلام: ۱۷" in _alert_text, _alert_text
+                assert "کالای دقیقاً سه‌تا" not in _alert_text
+                assert "تنوع غیرفعال کم" not in _alert_text
+                # Round 3: still low — no repeat.
+                _c = await refresh_all(client, _cap150, db_path=_db150)
+                assert _c["low_stock_new"] == 0 and len(_low_sent150()) == 3, _c
+                # Round 4: A back to 5 resolves (+message), D stays.
+                _stocks150 = [5, 1]
+                _c = await refresh_all(client, _cap150, db_path=_db150)
+                assert _c["low_stock_resolved"] == 1 and _c["low_stock_open"] == 1, _c
+                assert len(_low_sent150()) == 6, _cap150.sent
+                assert "موجودی برگشت" in _low_sent150()[-1][2]
+                assert "دستبند کم‌موجودی الف" in _low_sent150()[-1][2]
+                # Round 5: A drops again — re-armed alert fires,
+                # D (still low) is not repeated in the batch.
+                _stocks150 = [2, 1]
+                _c = await refresh_all(client, _cap150, db_path=_db150)
+                assert _c["low_stock_new"] == 1 and _c["low_stock_open"] == 2, _c
+                assert len(_low_sent150()) == 9, _cap150.sent
+                assert "دستبند کم‌موجودی الف" in _low_sent150()[-1][2]
+                assert "گردنبند کم‌موجودی ب" not in _low_sent150()[-1][2]
+            finally:
+                client.get_products = _orig_gp150
+            # Products home + low-stock list surface the open alerts.
+            config_module2.settings.database_path = _db150
+            try:
+                _home150, _home_kb150 = await products_h._home_view()
+                _home_cbs150 = [b.callback_data for r in _home_kb150.inline_keyboard for b in r]
+                assert "products:lowstock:0" in _home_cbs150, _home_cbs150
+                _t0 = _time_prod.perf_counter()
+                _low_text150, _low_kb150 = await products_h._low_stock_view(0)
+                assert _time_prod.perf_counter() - _t0 < 0.5
+                assert "موجودی کم" in _low_text150
+                assert "دستبند کم‌موجودی الف" in _low_text150
+                assert "گردنبند کم‌موجودی ب" in _low_text150
+                assert "موجودی باسلام: ۱۷" in _low_text150
+                _low_cbs150 = [b.callback_data for r in _low_kb150.inline_keyboard for b in r]
+                assert any(c.endswith(":" + _approved150["product_key"])
+                           for c in _low_cbs150), _low_cbs150
+            finally:
+                config_module2.settings.database_path = db2
+            async with _aio150.connect(_db150) as _c150:
+                async with _c150.execute(
+                        "SELECT variant_id, stock, resolved_at"
+                        " FROM low_stock_alerts ORDER BY variant_id") as _cur150:
+                    _rows150 = await _cur150.fetchall()
+            assert _rows150 == [("9001", 2, None), ("9004", 1, None)], _rows150
+        print("SMOKE OK (low-stock v1.5.0): 5->2 + 4->1 batched alert "
+              "to 3 admins, still-low no repeat, exactly-3/inactive "
+              "silent, resolve + re-arm, products home/list, <500ms")
+
         # Questions + drafts.
         _qs = await list_questions_cache(db2)
         assert len(_qs) == 2, _qs

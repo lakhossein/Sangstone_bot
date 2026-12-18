@@ -7,6 +7,29 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.5.0 — 2026-12-18 (low-stock alert below 3)
+
+- **Feature:** user asked «وقتی تعداد موجودی‌های دیجی‌کالا کمتر از
+  ۳ تا شد، هشدار ثبت کنه و در ربات پیام ارسال کنه». Each refresh
+  round now evaluates active variants against threshold 3
+  (2/1/0 alerts; exactly 3 does not; inactive never alerts —
+  `active` parsed from /variants into a new products_cache column).
+- **State:** `low_stock_alerts` records one row per variant;
+  crossing below 3 opens it and sends ONE batched
+  «⚠️ هشدار موجودی کم» message to all three admin chats (title,
+  DKP, current stock, Rial price, cached Basalam stock when the
+  counterpart is mapped). Staying low never repeats; stock back
+  at >=3 (or deactivation) resolves the row, re-arms the alert
+  and sends a batched «✅ موجودی برگشت». Variants absent from a
+  partial fetch are untouched. Pre-existing low stock alerts once
+  on the first round after deploy.
+- **Surface:** Products home shows «⚠️ موجودی کم (کمتر از ۳) • N»
+  when N>0, opening a worst-first list that links into each
+  product's detail. /start guide mentions the alert.
+- Smoke: threshold crossing 5→2 alerts once, still-2 no repeat,
+  exactly-3 no alert, inactive low no alert, batching, resolve +
+  re-arm, home/list views. Preflight check 21 added.
+
 ## v1.4.3 — 2026-12-18 (order detail shows all item photos)
 
 - **Bug:** user reported «عکس فقط یک قلم کالا رو نمایش می‌ده. تمام

@@ -82,6 +82,9 @@ class Product:
     # /variants `product_id` (the DKP number, no prefix). Bridges a
     # variant to basalam_map for the Basalam listing lookup.
     dkp: str = ""
+    # v1.5.0 (low-stock alert): /variants `active` flag. Inactive
+    # variants never raise a low-stock alert.
+    active: bool = True
 
 
 # Deterministic sample catalogue (mock only) — Sangestoon-style items.
@@ -384,6 +387,7 @@ class DigikalaClient:
                 # v1.2.2: variant image (fallback source for order photos).
                 image_url=str(item.get("image_src") or ""),
                 dkp=str(item.get("product_id") or ""),
+                active=item.get("active") not in (False, 0, "0", "false", "False"),
             ))
         return products
 

@@ -1500,6 +1500,57 @@ async def main() -> int:
         check("products matching v1.4.1", False, str(exc)[:200])
 
 
+    # 20. LOW-STOCK ALERT (v1.5.0): crossing below 3 records +
+    # batched message; still-low no repeat; exactly-3 and
+    # inactive-low silent; resolve re-arms. Temp DB only.
+    try:
+        import tempfile as _tf20
+        from cache import format_low_stock_alert as _fmt_low20
+        from cache import format_low_stock_resolved as _fmt_res20
+        from db import (
+            count_low_stock_variants as _count_low20,
+            evaluate_low_stock_alerts as _eval20,
+            init_db as _init20,
+            list_low_stock_variants as _list_low20,
+            upsert_products_cache as _upsert_pc20,
+        )
+        from handlers import menu as _menu20
+        assert "موجودی" in _menu20.GUIDE_TEXT and "کمتر از ۳" in _menu20.GUIDE_TEXT
+        with _tf20.TemporaryDirectory() as _td20:
+            _db20 = os.path.join(_td20, "low.db")
+            await _init20(_db20)
+            def _v20(vid, stock, active=True):
+                return {"product_id": vid, "dkp": "99999999",
+                        "title": f"کالای {vid}", "price": 1_000_000,
+                        "stock": stock, "active": active}
+            _r = await _eval20(_db20, [_v20("1", 5), _v20("2", 3),
+                                       _v20("3", 0, active=False)])
+            assert _r["new"] == [] and _r["open_count"] == 0, _r
+            _r = await _eval20(_db20, [_v20("1", 2), _v20("2", 3),
+                                       _v20("3", 0, active=False),
+                                       _v20("4", 1)])
+            assert [i["variant_id"] for i in _r["new"]] == ["1", "4"], _r
+            assert _r["open_count"] == 2, _r
+            _msg20 = _fmt_low20(_r["new"])
+            assert "هشدار موجودی کم" in _msg20 and "DKP-99999999" in _msg20
+            _r = await _eval20(_db20, [_v20("1", 2), _v20("4", 1)])
+            assert _r["new"] == [] and _r["resolved"] == [], _r
+            await _upsert_pc20(_db20, [_v20("1", 2), _v20("4", 1),
+                                       _v20("3", 0, active=False)])
+            assert await _count_low20(_db20) == 2
+            assert [v["variant_id"] for v in await _list_low20(_db20)] == ["4", "1"]
+            _r = await _eval20(_db20, [_v20("1", 5), _v20("4", 1)])
+            assert [i["variant_id"] for i in _r["resolved"]] == ["1"], _r
+            assert "موجودی برگشت" in _fmt_res20(_r["resolved"])
+            _r = await _eval20(_db20, [_v20("1", 2), _v20("4", 1)])
+            assert [i["variant_id"] for i in _r["new"]] == ["1"], _r
+        check("low-stock alert v1.5.0", True,
+              "crossing <3 records + batched alert; still-low no repeat; "
+              "exactly-3/inactive silent; resolve re-arms; guide updated")
+    except Exception as exc:
+        check("low-stock alert v1.5.0", False, str(exc)[:200])
+
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

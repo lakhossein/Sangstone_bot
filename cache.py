@@ -24,6 +24,7 @@ from config import settings
 from db import (
     add_status_history,
     count_orders,
+    evaluate_low_stock_alerts,
     get_cache_meta,
     list_returns_cache,
     replace_order_items,
@@ -43,7 +44,7 @@ from db import (
 )
 from digikala_client import DigikalaClient
 from notifier import DualNotifier
-from utils import fmt_jalali, fmt_rial, tehran_now_jalali
+from utils import fa_num, fmt_jalali, fmt_rial, tehran_now_jalali
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +71,36 @@ async def _notify_admins(notifier: DualNotifier, text: str) -> None:
     # v1.4.1: order alerts go to the hardcoded admin chats
     # (owner Telegram/Bale + Heydar Bale), never the users table.
     await notify_admins(notifier, text)
+
+
+def _low_stock_lines(items: list[dict]) -> list[str]:
+    from html import escape
+    lines = []
+    for item in items:
+        title = " ".join(str(item.get("title") or "—").split())
+        if len(title) > 90:
+            title = title[:89].rstrip() + "…"
+        dkp = f" — DKP-{item['dkp']}" if item.get("dkp") else ""
+        line = (f"• {escape(title)}{dkp}\n"
+                f"  موجودی دیجی‌کالا: <b>{fa_num(item.get('stock') or 0)}</b>"
+                f" • قیمت: {fmt_rial(item.get('price') or 0)}")
+        if item.get("basalam_stock") is not None:
+            line += f" • موجودی باسلام: {fa_num(item['basalam_stock'])}"
+        lines.append(line)
+    return lines
+
+
+def format_low_stock_alert(items: list[dict]) -> str:
+    """One batched message per refresh round for newly-low variants."""
+    return "\n".join(
+        [f"<b>⚠️ هشدار موجودی کم</b> — {fa_num(len(items))} تنوع زیر ۳ تا شد",
+         ""] + _low_stock_lines(items))
+
+
+def format_low_stock_resolved(items: list[dict]) -> str:
+    return "\n".join(
+        [f"<b>✅ موجودی برگشت</b> — {fa_num(len(items))} تنوع از هشدار خارج شد",
+         ""] + _low_stock_lines(items))
 
 _refresh_lock = asyncio.Lock()
 _refresh_running = False
@@ -279,11 +310,27 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                          "sales_per_day": round(per_variant.get(str(p.product_id), 0) / 30, 2)
                          if per_variant.get(str(p.product_id)) else float(p.sales_per_day or 0),
                          "cost": p.cost, "commission_rate": p.commission_rate,
-                         "image_url": p.image_url, "dkp": getattr(p, "dkp", "")}
+                         "image_url": p.image_url, "dkp": getattr(p, "dkp", ""),
+                         "active": getattr(p, "active", True)}
                     prod_rows.append(d)
                 await upsert_products_cache(db_path, prod_rows)
                 counts["products"] = len(prod_rows)
                 await set_cache_meta(db_path, "products", len(prod_rows), "live" if not client.mock_mode else "mock")
+                # v1.5.0 low-stock alert: crossing below 3 records an
+                # alert + one batched admin message; staying low never
+                # repeats; back at >=3 resolves (re-arms) + a short
+                # «موجودی برگشت» message. Inactive variants never alert.
+                _low = await evaluate_low_stock_alerts(db_path, prod_rows)
+                counts["low_stock_open"] = _low["open_count"]
+                counts["low_stock_new"] = len(_low["new"])
+                counts["low_stock_resolved"] = len(_low["resolved"])
+                await set_cache_meta(db_path, "low_stock", _low["open_count"],
+                                     "live" if not client.mock_mode else "mock",
+                                     note="active variants with stock < 3, alert open")
+                if notify and notifier and _low["new"]:
+                    await _notify_admins(notifier, format_low_stock_alert(_low["new"]))
+                if notify and notifier and _low["resolved"]:
+                    await _notify_admins(notifier, format_low_stock_resolved(_low["resolved"]))
 
             except Exception as exc:
                 logger.warning("refresh_all: products fetch failed, keeping cached data: %s", exc)

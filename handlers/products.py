@@ -37,15 +37,17 @@ from basalam_live import (
 )
 from config import settings
 from db import (
-    catalog_status_counts, find_basalam_pid_holders, get_basalam_cache,
+    catalog_status_counts, count_low_stock_variants,
+    find_basalam_pid_holders, get_basalam_cache,
     get_catalog_by_dkp, get_catalog_product, list_catalog,
-    list_unmatched_catalog, record_manual_match, upsert_basalam_cache,
+    list_low_stock_variants, list_unmatched_catalog, record_manual_match,
+    upsert_basalam_cache,
 )
 from handlers.format import (
     PAGE_SIZE, answer_query, breadcrumb, card, delete_message_quietly,
     footer_rows, home_row, is_photo_message, kv, page_text, remember_view,
 )
-from utils import fa_num, fmt_toman
+from utils import fa_num, fmt_rial, fmt_toman
 
 # Products access = the admin allowlist (admins.py, v1.4.1):
 # owner Telegram/Bale + Heydar Bale. Authorization is NEVER read
@@ -140,6 +142,13 @@ async def _home_view() -> tuple[str, InlineKeyboardMarkup]:
     matched = sum(c["matched"] for c in counts.values())
     unmatched = sum(c["unmatched"] for c in counts.values())
     rows = []
+    # v1.5.0: low-stock variants (active, stock < 3) surface here
+    # whenever any exist; the alert itself is messaged on crossing.
+    low_count = await count_low_stock_variants(settings.database_path)
+    if low_count:
+        rows.append([InlineKeyboardButton(
+            f"⚠️ موجودی کم (کمتر از ۳) • {fa_num(low_count)}",
+            callback_data="products:lowstock:0")])
     for status in STATUS_ORDER:
         c = counts.get(status)
         if not c:
@@ -158,6 +167,51 @@ async def _home_view() -> tuple[str, InlineKeyboardMarkup]:
         crumb=breadcrumb("home", "محصولات"),
     )
     return text, InlineKeyboardMarkup(rows)
+
+
+async def _low_stock_view(page: int = 0) -> tuple[str, InlineKeyboardMarkup]:
+    """Active variants with stock < 3 (v1.5.0), worst first."""
+    variants = await list_low_stock_variants(settings.database_path)
+    total_pages = max(1, (len(variants) + PAGE_SIZE - 1) // PAGE_SIZE)
+    page = max(0, min(page, total_pages - 1))
+    rows = variants[page * PAGE_SIZE:(page + 1) * PAGE_SIZE]
+    kb_rows = []
+    if not variants:
+        text = card("⚠️", "موجودی کم",
+                    lines=["هیچ تنوع فعالی موجودی کمتر از ۳ ندارد 🎉"],
+                    crumb=breadcrumb("home", "محصولات", "موجودی کم"))
+        kb_rows.extend(footer_rows("products:home"))
+        return text, InlineKeyboardMarkup(kb_rows)
+    lines = []
+    for i, v in enumerate(rows, start=page * PAGE_SIZE + 1):
+        dkp = f"DKP-{v['dkp']}" if v.get("dkp") else f"تنوع {v['variant_id']}"
+        line = (f"{fa_num(i)}. {_short(v.get('title'), 52)} — {dkp}\n"
+                f"   موجودی دیجی‌کالا: <b>{fa_num(v.get('stock') or 0)}</b>"
+                f" • {fmt_rial(v.get('price') or 0)}")
+        if v.get("basalam_stock") is not None:
+            line += f" • موجودی باسلام: {fa_num(v['basalam_stock'])}"
+        lines.append(line)
+        if v.get("product_key"):
+            status = v.get("panel_status") or "approved"
+            kb_rows.append([InlineKeyboardButton(
+                _short(f"⚠️ {v.get('title') or ''} • {dkp}", 44),
+                callback_data=f"products:detail:{status}:all:0:{v['product_key']}")])
+    nav = []
+    if page > 0:
+        nav.append(InlineKeyboardButton(
+            "قبلی ▶", callback_data=f"products:lowstock:{page - 1}"))
+    if page < total_pages - 1:
+        nav.append(InlineKeyboardButton(
+            "◀ بعدی", callback_data=f"products:lowstock:{page + 1}"))
+    if nav:
+        kb_rows.append(nav)
+    kb_rows.extend(footer_rows("products:home"))
+    text = card(
+        "⚠️", "موجودی کم",
+        key=f"<b>{fa_num(len(variants))} تنوع فعال</b> موجودی کمتر از ۳ دارد",
+        lines=lines + [page_text(page + 1, total_pages)],
+        crumb=breadcrumb("home", "محصولات", "موجودی کم"))
+    return text, InlineKeyboardMarkup(kb_rows)
 
 
 MATCH_FILTERS = {
@@ -319,6 +373,15 @@ async def products_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     if data == "products:home":
         remember_view(context, "products", 0, "home")
         text, kb = await _home_view()
+        await _edit_or_send(query, text, kb)
+        return
+    if data.startswith("products:lowstock:"):
+        try:
+            page = int(data.rsplit(":", 1)[1])
+        except ValueError:
+            page = 0
+        remember_view(context, "products", page, "lowstock")
+        text, kb = await _low_stock_view(page)
         await _edit_or_send(query, text, kb)
         return
     if data.startswith("products:status:"):
