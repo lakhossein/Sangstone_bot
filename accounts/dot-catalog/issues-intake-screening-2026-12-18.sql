@@ -36,4 +36,10 @@ INSERT INTO catalog_intake_screening_issues VALUES
 ('dot-catalog',22342700,'PHOTO_SOURCE_MISSING','2026-12-18T20:48:00+03:30','دستبند سیترین: عکس‌های 214805554 و 214805603 بررسی شدند؛ نمای مستقل دوم برای واحد فروش احراز نشد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
 ('dot-catalog',24464810,'PHOTO_SOURCE_MISSING','2026-12-18T20:48:00+03:30','گردنبند عقیق خزه‌ای: در دو عکس 239536785 و 239536783 زنجیر از کادر بیرون یا زیر بسته‌بندی است؛ نمای کامل زنجیر وجود ندارد.','accounts/dot-catalog/new-intake-2026-12-18.md')
 ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',18767856,'PHOTO_COUNT','2026-12-18T21:48:00+03:30','بستهٔ دوعددی: عکس اصلی 182661164 چهار بست و تصاویر دیگر شش‌تایی یا گروهی‌اند.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',18767856,'PHOTO_COLOR','2026-12-18T21:48:00+03:30','فنر بست در عکس‌های 182661164، 182661167، 182661168 و 182661166 طلایی یا نقره‌ای دیده می‌شود؛ رنگ بستهٔ دوعددی از منبع احراز نشد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',19708452,'PHOTO_SOURCE_MISSING','2026-12-18T21:48:00+03:30','دستبند آمیتیست: از میان عکس‌های 190933686، 190933939 و 190933950 فقط یک نما کامل است و دو نمای دیگر بریده‌اند.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',22014360,'PHOTO_SOURCE_MISSING','2026-12-18T21:48:00+03:30','مهره عقیق سفید عددی: تصاویر 212243134، 212243244 و 212243296 ریسه‌اند؛ نمای قابل‌استفاده از واحد تک‌مهره وجود ندارد.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
 COMMIT;
