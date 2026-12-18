@@ -1180,9 +1180,10 @@ def apply_muse_thomas_overlays(products, digikala_products=None):
                            match_method="recorded", fetched_at=None)
                 digikala_products.append(row)
                 by_dkp[dkp] = row
-            row.update(title=change["title"] or row.get("title"),
-                       panel_status=change["panel_status"],
-                       fetched_at=daily_date)
+            if not row.get("fetched_at") or (daily_date or "") >= row["fetched_at"]:
+                row.update(title=change["title"] or row.get("title"),
+                           panel_status=change["panel_status"],
+                           fetched_at=daily_date)
             if row.get("draft_id") is None:
                 row["draft_id"] = draft_by_dkp.get(dkp)
         # Submitted drafts are no longer incomplete: drop their stale
@@ -1193,6 +1194,42 @@ def apply_muse_thomas_overlays(products, digikala_products=None):
                                 if not (r.get("dkp") is None
                                         and r.get("draft_id") in submitted)]
     return products
+
+
+def preserve_recorded_pairs(bas):
+    """Carry DKP<->Basalam pairs recorded in the previous products.sql into
+    the fresh panel snapshot, so title edits in the panel never regress the
+    mapping. Only fills rows that have no Basalam pid yet and Basalam
+    products not already mapped to another DKP."""
+    prev = {r["dkp"]: r for r in load_existing_table("digikala_products")
+            if r.get("dkp") and r.get("basalam_pid")}
+    for r in load_existing_table("basalam_products"):
+        if r.get("digikala_dkp") and r.get("pid"):
+            prev.setdefault(r["digikala_dkp"],
+                            {"basalam_pid": r["pid"],
+                             "match_method": r.get("match_method") or "recorded"})
+    if not prev:
+        return
+    by_pid = {r["pid"]: r for r in bas["products"]}
+    mapped_pids = {r["basalam_pid"] for r in bas["digikala_products"]
+                   if r.get("basalam_pid")}
+    for row in bas["digikala_products"]:
+        old = prev.get(row.get("dkp") or "")
+        if not old or row.get("basalam_pid"):
+            continue
+        pid = old["basalam_pid"]
+        if pid in mapped_pids or pid not in by_pid:
+            continue
+        row["basalam_pid"] = pid
+        row["match_method"] = old.get("match_method") or "recorded"
+        mapped_pids.add(pid)
+        prod = by_pid[pid]
+        if prod.get("digikala_dkp") in (None, row["dkp"]):
+            prod["digikala_dkp"] = row["dkp"]
+            prod["digikala_status"] = ("deleted" if row.get("panel_status") == "deleted"
+                                       else "duplicate" if row.get("panel_status") == "duplicate"
+                                       else "published")
+            prod["match_method"] = row["match_method"]
 
 
 def apply_panel_review_updates(products):
@@ -1241,6 +1278,7 @@ def main(argv=None):
     snapshot = basalam.load_snapshot(basalam.find_snapshot())
     bas = basalam.basalam_rows(snapshot, products, catalog, approved)
     apply_muse_thomas_overlays(products, bas["digikala_products"])
+    preserve_recorded_pairs(bas)
 
     batch_numbers = [b["batch_no"] for b in batches]
     expected_products = sum(b["drafts_total"] for b in batches)

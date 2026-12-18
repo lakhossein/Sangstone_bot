@@ -352,7 +352,7 @@ def load_snapshot(snap: Path) -> dict:
 
 PANEL_STATUS_FA = {
     "تایید شده": "approved", "تأیید شده": "approved",
-    "نیاز به ویرایش": "needs_edit", "در حال بررسی": "in_review",
+    "نیاز به ویرایش": "needs_edit", "نیاز به ویرایش مجدد": "needs_reedit", "در حال بررسی": "in_review",
     "حذف شده": "deleted", "کالای تکراری": "duplicate",
     "تکمیل نشده": "incomplete_draft", "ناقص": "incomplete_draft",
 }
