@@ -7,6 +7,30 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.4.0 — 2026-12-18 (Products section + manual Basalam-link matching)
+
+- **Feature:** new «🗂 محصولات» section (main reply keyboard, inline
+  home menu, /products), owner-only. It browses all 2,394 registered
+  Digikala products by their exact panel status (تایید شده / در حال
+  بررسی / نیاز به ویرایش / نیاز به ویرایش مجدد / تکمیل‌نشده / کالای
+  تکراری / حذف شده) with per-status unmatched counts, and lists only
+  the products with no Digikala↔Basalam match (443 at ship time),
+  5 per page.
+- **Manual matching:** from a product (or the order-detail
+  not-found message) the owner sends the Basalam link (or bare pid;
+  Persian digits normalized). The bot fetches the listing live,
+  blocks non-javaheri_masih shops, shows a confirm card
+  (photo/title/Toman price/stock/shop), and on confirm writes the
+  match to `manual_matches` + `digikala_catalog` + `basalam_map` at
+  once — the order-detail Basalam button resolves immediately — and
+  appends one JSON line to `data/manual_matches.jsonl` for sync into
+  the repo matching overlay. A pid already matched elsewhere is a
+  conflict card with an explicit move button; nothing is stolen
+  silently. «کالای بعدی» continues sequential matching.
+- **Catalog seed:** `digikala_catalog.json` (2,394 rows) seeded
+  idempotently by file hash; manual matches are re-applied over both
+  seeds on startup, so reseeds never wipe them.
+
 ## v1.3.2 — 2026-12-18 (Basalam mapping seed refresh, final matching)
 
 - **Data refresh:** regenerated `basalam_map.json` from the shared

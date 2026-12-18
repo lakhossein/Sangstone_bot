@@ -38,6 +38,7 @@ MAIN_TEXT = (
 GUIDE_TEXT = (
     "❓ <b>راهنمای ربات</b>\n\n"
     "📦 <b>سفارش‌ها</b> — فهرست و جزئیات سفارش‌ها؛ در جزئیات هر سفارش، دکمه «اطلاعات در باسلام» عکس، عنوان و قیمت همان کالا در باسلام را نشان می‌دهد: /orders\n"
+    "🗂 <b>محصولات</b> — همه کالاهای دیجی‌کالا بر اساس وضعیت؛ بدون‌تطبیق‌ها را فیلتر کن و با فرستادن لینک باسلام همان‌جا تطبیق بده: /products\n"
     "❓ <b>سوال‌های مشتری</b> — سوال‌های بی‌پاسخ + پیش‌نویس پاسخ: /questions\n"
     "💡 <b>پیشنهاد قیمت</b> — فقط پیشنهاد است؛ قیمت هیچ کالایی تغییر نمی‌کند: /suggest\n"
     "📊 <b>تحلیل‌ها</b> — فروش، پیش‌بینی، سود و کالاهای ترند: /analytics\n"
@@ -95,6 +96,7 @@ def main_menu_keyboard() -> ReplyKeyboardMarkup:
         [
             [KeyboardButton("📦 سفارش‌ها"), KeyboardButton("❓ سوال‌های مشتری")],
             [KeyboardButton("🔐 کد ورود دیجی‌کالا")],
+            [KeyboardButton("🗂 محصولات")],
             [KeyboardButton("💡 پیشنهاد قیمت"), KeyboardButton("📊 تحلیل‌ها")],
             [KeyboardButton("🎯 هدف فروش"), KeyboardButton("💰 تسویه‌ها")],
             [KeyboardButton("🛒 سفارش مجدد"), KeyboardButton("🔄 تازه‌کردن")],
@@ -114,6 +116,7 @@ def main_menu_keyboard() -> ReplyKeyboardMarkup:
 HOME_INLINE: list[list[tuple[str, str]]] = [
     [("📦 سفارش‌ها", "more:orders"), ("❓ سوال‌های مشتری", "more:questions")],
     [("🔐 کد ورود دیجی‌کالا", "more:logincode")],
+    [("🗂 محصولات", "more:products")],
     [("💡 پیشنهاد قیمت", "more:suggest"), ("📊 تحلیل‌ها", "more:analytics")],
     [("🎯 هدف فروش", "more:goal"), ("💰 تسویه‌ها", "more:settlement")],
     [("🛒 سفارش مجدد", "more:reorder"), ("🔄 تازه‌کردن", "refresh:now")],
@@ -195,9 +198,10 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await _say_text(f"➕ بیشتر — صفحه {page} از ۳", more_menu_keyboard(page))
         return
     # Section shortcuts — open the section itself, not just a description.
-    from handlers import analytics, buyer_questions, goal, logincode, orders, reorder, settlement, suggest
+    from handlers import analytics, buyer_questions, goal, logincode, orders, products, reorder, settlement, suggest
     sections = {
         "more:orders": orders.orders_command,
+        "more:products": products.products_command,
         "more:questions": buyer_questions.questions_command,
         "more:settlement": settlement.settlement_command,
         "more:reorder": reorder.reorder_command,

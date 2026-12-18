@@ -41,7 +41,9 @@ from basalam_live import (
 from db import (
     freshness_line,
     get_basalam_cache,
+    get_catalog_by_dkp,
     get_order,
+    get_product_cache,
     resolve_basalam_pid,
     list_orders,
     list_status_history,
@@ -437,7 +439,7 @@ def _basalam_caption(info: dict, pid: int) -> str:
     return caption[:900].rstrip()
 
 
-async def _send_basalam_info(query, order: dict) -> None:
+async def _send_basalam_info(query, order: dict, context=None) -> None:
     """«🛍 اطلاعات در باسلام» (v1.3.0): photo + title + Basalam price
     for the order's product, as a NEW message. Fresh cache answers
     instantly; stale/missing fetches live after the callback answer.
@@ -448,8 +450,32 @@ async def _send_basalam_info(query, order: dict) -> None:
         settings.database_path, order.get("product_variant_id"),
         order.get("product_title"))
     if not pid:
+        # v1.4.0: owner can match it right here by sending the
+        # Basalam link, when the order variant's DKP is known and
+        # the catalog row is still unmatched.
+        rows = []
+        try:
+            from handlers.products import is_owner as _is_owner
+            variant = await get_product_cache(
+                settings.database_path, str(order.get("product_variant_id") or ""))
+            dkp = str((variant or {}).get("dkp") or "").strip()
+            catalog = await get_catalog_by_dkp(settings.database_path, dkp) if dkp else None
+            if (context is not None and dkp and catalog
+                    and not catalog.get("basalam_pid")
+                    and _is_owner(
+                        type("U", (), {"callback_query": query,
+                                       "effective_chat": getattr(query.message, "chat", None),
+                                       "effective_user": query.from_user})(),
+                        context)):
+                rows.append([InlineKeyboardButton(
+                    "🔗 ثبت لینک باسلام",
+                    callback_data=f"products:orderlink:{order_id}:{dkp}")])
+        except Exception:
+            rows = []
+        rows.extend(kb.inline_keyboard)
         await query.message.reply_text(
-            "معادل این کالا در باسلام پیدا نشد.", reply_markup=kb)
+            "معادل این کالا در باسلام پیدا نشد.",
+            reply_markup=InlineKeyboardMarkup(rows))
         return
     cached = await get_basalam_cache(settings.database_path, pid)
     photo_path = cached_basalam_image_path(settings.data_dir(), pid)
@@ -562,7 +588,7 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         if not stored or not _is_digikala(stored):
             await _edit_order_not_found(query)
             return
-        await _send_basalam_info(query, stored)
+        await _send_basalam_info(query, stored, context)
         return
     if data.startswith("orders:detail:"):
         order_id = data.rsplit(":", 1)[1]

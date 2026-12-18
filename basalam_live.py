@@ -90,9 +90,19 @@ def parse_product_payload(payload, pid: int) -> dict | None:
     available = data.get("is_available")
     if available is None:
         available = data.get("available", stock > 0)
+    # v1.4.0 (manual matching): vendor identity, so a sent link can
+    # be checked to belong to javaheri_masih before it is matched.
+    # Live payload: vendor.identifier + vendor.title (nested
+    # vendor.vendor.identifier on some shapes).
+    vendor = data.get("vendor") if isinstance(data.get("vendor"), dict) else {}
+    nested = vendor.get("vendor") if isinstance(vendor.get("vendor"), dict) else {}
+    vendor_id = str(vendor.get("identifier") or nested.get("identifier") or "")
+    vendor_name = str(vendor.get("title") or nested.get("title") or "")
     return {
         "basalam_pid": int(pid),
         "title": title,
+        "vendor_id": vendor_id,
+        "vendor_name": vendor_name,
         "price_toman": _rial_to_toman(data.get("price")),
         "primary_price_toman": _rial_to_toman(
             data.get("primary_price") or data.get("original_price") or data.get("price")),
@@ -114,6 +124,8 @@ async def fetch_product(pid: int, timeout: float = FETCH_TIMEOUT) -> dict | None
             return {
                 "basalam_pid": pid,
                 "title": "کالای نمونه باسلام",
+                "vendor_id": "javaheri_masih",
+                "vendor_name": "جواهری مسیح",
                 "price_toman": 450_000,
                 "primary_price_toman": 500_000,
                 "stock": 7,

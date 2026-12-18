@@ -549,6 +549,205 @@ async def main() -> None:
               "Rial->Toman parsing, discount caption, mocked fetch + fresh-cache photo")
 
 
+
+        # ---- PRODUCTS + MANUAL MATCHING (v1.4.0): catalog by exact
+        # Digikala status (ALL products, unmatched is a filter),
+        # owner-only link matching end-to-end.
+        from handlers import products as products_h
+        from db import (
+            apply_manual_matches as _apply_manual,
+            catalog_status_counts as _cat_counts,
+            count_digikala_catalog as _count_catalog,
+            get_catalog_product as _get_catalog,
+            list_catalog as _list_catalog,
+            seed_basalam_map as _seed_bmap,
+            seed_digikala_catalog as _seed_catalog,
+        )
+        assert await _count_catalog(db2) == 2394, await _count_catalog(db2)
+        _counts = {c["panel_status"]: c for c in await _cat_counts(db2)}
+        assert _counts["approved"]["total"] == 201
+        assert _counts["approved"]["unmatched"] == 39
+        assert _counts["needs_edit"]["total"] == 1642
+        assert sum(c["unmatched"] for c in _counts.values()) == 443
+        # Link parsing variants.
+        assert products_h.parse_basalam_pid("https://basalam.com/p/18048336") == 18048336
+        assert products_h.parse_basalam_pid(
+            "https://basalam.com/javaheri_masih/product/12345") == 12345
+        assert products_h.parse_basalam_pid("basalam.com/foo/product/7777") == 7777
+        assert products_h.parse_basalam_pid("۱۸۰۴۸۳۳۶") == 18048336
+        assert products_h.parse_basalam_pid("hello") is None
+        assert products_h.parse_basalam_pid("https://example.com/p/123") is None
+        assert products_h.parse_basalam_pid("123") is None
+        # Home: totals + unmatched per status, summary line.
+        _home_text, _home_kb = await products_h._home_view()
+        assert "۲,۳۹۴" in _home_text and "۱,۹۵۱" in _home_text and "۴۴۳" in _home_text, _home_text
+        _chip_labels = [b.text for r in _home_kb.inline_keyboard for b in r]
+        assert any("تایید شده" in t and "۲۰۱" in t and "۳۹ بدون تطبیق" in t
+                   for t in _chip_labels), _chip_labels
+        assert any("نیاز به ویرایش" in t and "۱,۶۴۲" in t for t in _chip_labels)
+        # Status list: ALL by default + filters with counts.
+        _all_text, _all_kb = await products_h._status_view("approved", 0, "all")
+        assert "۲۰۱ کالا" in _all_text, _all_text
+        _filter_labels = [b.text for b in _all_kb.inline_keyboard[0]]
+        assert any("✓ همه" in t for t in _filter_labels), _filter_labels
+        assert any("بدون تطبیق" in t and "۳۹" in t for t in _filter_labels)
+        assert any("دارای تطبیق" in t and "۱۶۲" in t for t in _filter_labels)
+        _un_text, _un_kb = await products_h._status_view("approved", 0, "unmatched")
+        assert "۳۹ کالا" in _un_text and "⚠️" in _un_text, _un_text
+        _ma_text, _ma_kb = await products_h._status_view("approved", 0, "matched")
+        assert "۱۶۲ کالا" in _ma_text and "🔗" in _ma_text, _ma_text
+        # Detail: unmatched shows register-link; matched shows
+        # counterpart + change-link.
+        _unmatched = await _list_catalog(db2, "approved", "unmatched", 5, 0)
+        _matched = await _list_catalog(db2, "approved", "matched", 5, 0)
+        _d_text, _d_kb = await products_h._detail_view(_unmatched[0], "approved", 0, "unmatched")
+        _d_cbs = [b.callback_data for r in _d_kb.inline_keyboard for b in r]
+        assert any(c.startswith("products:link:approved:unmatched:0:") for c in _d_cbs), _d_cbs
+        _m_text, _m_kb = await products_h._detail_view(_matched[0], "approved", 0, "matched")
+        assert f"https://basalam.com/p/{_matched[0]['basalam_pid']}" in _m_text, _m_text
+        _m_cbs = [b.callback_data for r in _m_kb.inline_keyboard for b in r]
+        assert any(c.startswith("products:basalam:") for c in _m_cbs), _m_cbs
+        assert any(c.startswith("products:link:approved:matched:0:") for c in _m_cbs), _m_cbs
+        # Owner-only: non-owner refused on command + callback.
+        _msg = await call_handler(products_h.products_command)
+        assert _msg.texts and "فقط برای مدیر" in _msg.texts[0], _msg.texts
+        _msg = await call_callback(products_h.products_callback, "products:home")
+        assert _msg.texts and "فقط برای مدیر" in _msg.texts[0], _msg.texts
+        # Owner flow helpers.
+        _owner_ctx = SimpleNamespace(
+            bot_data={"digikala": client, "notifier": notifier,
+                      "platform": "telegram"}, args=[], user_data={})
+
+        async def _owner_cb(fn, data, ctx=None):
+            _m = FakeMsg()
+            _q = FakeQuery(data, _m)
+            _q.from_user = SimpleNamespace(id=2031059511)
+            _u = SimpleNamespace(
+                callback_query=_q,
+                effective_user=SimpleNamespace(id=2031059511),
+                effective_chat=SimpleNamespace(id=2031059511))
+            _ret = await fn(_u, ctx or _owner_ctx)
+            return _m, _q, _ret
+
+        async def _owner_text(fn, text, ctx=None):
+            _m = FakeMsg()
+            _m.text = text
+            _u = SimpleNamespace(
+                message=_m, effective_user=SimpleNamespace(id=2031059511),
+                effective_chat=SimpleNamespace(id=2031059511))
+            _ret = await fn(_u, ctx or _owner_ctx)
+            return _m, _ret
+
+        _msg, _q, _ret = await _owner_cb(products_h.products_callback, "products:home")
+        assert _msg.edits and "محصولات" in _msg.edits[0], _msg.edits
+        _target = _unmatched[0]
+        _state = await _owner_cb(
+            products_h.products_link_entry,
+            f"products:link:approved:unmatched:0:{_target['product_key']}")
+        assert _state[2] == products_h.WAIT_LINK, _state
+        assert "لینک کالای باسلام را بفرست" in _state[0].edits[0], _state[0].edits
+        # Invalid link stays in flow.
+        _msg, _ret = await _owner_text(products_h.products_link_received, "hello")
+        assert _ret == products_h.WAIT_LINK and "لینک معتبر نیست" in _msg.texts[-1]
+        # Vendor guard: other shop blocked.
+        _orig_fetch = products_h.fetch_product
+        async def _other_vendor(pid):
+            return {"basalam_pid": pid, "title": "کالای فروشگاه دیگر",
+                    "vendor_id": "someone_else", "vendor_name": "فروشگاه دیگر",
+                    "price_toman": 1000, "primary_price_toman": 1000,
+                    "stock": 1, "is_available": 1, "photo_url": ""}
+        products_h.fetch_product = _other_vendor
+        try:
+            _msg, _ret = await _owner_text(
+                products_h.products_link_received, "https://basalam.com/p/999000111")
+        finally:
+            products_h.fetch_product = _orig_fetch
+        assert _ret == products_h.WAIT_LINK and "نه جواهری مسیح" in _msg.texts[-1], _msg.texts
+        # Good link (mock fetch: javaheri_masih sample) -> confirm card.
+        _msg, _ret = await _owner_text(
+            products_h.products_link_received, "https://basalam.com/p/999000111")
+        assert _ret == products_h.WAIT_CONFIRM, _msg.texts
+        assert any("تأیید تطبیق" in t for t in _msg.texts), _msg.texts
+        _confirm_cbs = [b.callback_data
+                        for r in _msg.last_kwargs["reply_markup"].inline_keyboard
+                        for b in r]
+        assert "products:confirm:999000111" in _confirm_cbs, _confirm_cbs
+        # Confirm writes manual_matches + catalog + basalam_map + jsonl.
+        _msg, _q, _ret = await _owner_cb(products_h.products_confirm,
+                                         "products:confirm:999000111")
+        assert _ret == products_h.ConversationHandler.END
+        assert _msg.edits and "تطبیق ثبت شد" in _msg.edits[0], _msg.edits
+        assert "۳۸ کالای بدون تطبیق" in _msg.edits[0], _msg.edits
+        _after = await _get_catalog(db2, _target["product_key"])
+        assert _after["basalam_pid"] == 999000111, _after
+        assert await _resolve_bpid(db2, "999999", _target["title"]) == 999000111
+        import json as _json_mm
+        _jsonl = os.path.join(tmp2, "manual_matches.jsonl")
+        _lines = open(_jsonl, encoding="utf-8").read().strip().splitlines()
+        assert len(_lines) == 1 and _json_mm.loads(_lines[0])["basalam_pid"] == 999000111
+        # Conflict + explicit move to a second unmatched product.
+        _target2 = (await _list_catalog(db2, "approved", "unmatched", 1, 0))[0]
+        await _owner_cb(products_h.products_link_entry,
+                        f"products:link:approved:unmatched:0:{_target2['product_key']}")
+        _msg, _ret = await _owner_text(
+            products_h.products_link_received, "999000111")
+        assert _ret == products_h.WAIT_CONFIRM
+        assert any("قبلاً تطبیق دارد" in t for t in _msg.texts), _msg.texts
+        _move_cbs = [b.callback_data
+                     for r in _msg.last_kwargs["reply_markup"].inline_keyboard
+                     for b in r]
+        assert "products:move:999000111" in _move_cbs, _move_cbs
+        _msg, _q, _ret = await _owner_cb(products_h.products_move,
+                                         "products:move:999000111")
+        assert _ret == products_h.ConversationHandler.END
+        assert (await _get_catalog(db2, _target2["product_key"]))["basalam_pid"] == 999000111
+        assert (await _get_catalog(db2, _target["product_key"]))["basalam_pid"] is None
+        # Reseed preserves manual matches.
+        import aiosqlite as _aio_mm
+        async with _aio_mm.connect(db2) as _mmdb:
+            await _mmdb.execute(
+                "DELETE FROM cache_meta WHERE dataset IN ('digikala_catalog','basalam_map')")
+            await _mmdb.commit()
+        await _seed_bmap(db2)
+        await _seed_catalog(db2)
+        assert await _apply_manual(db2) == 2
+        assert (await _get_catalog(db2, _target2["product_key"]))["basalam_pid"] == 999000111
+        assert (await _get_catalog(db2, _target["product_key"]))["basalam_pid"] is None
+        # Order not-found entry point (owner, known DKP, unmatched).
+        _ord_target = (await _list_catalog(db2, "needs_edit", "unmatched", 1, 0))[0]
+        await _upsert_pcache(db2, [{
+            "product_id": "777003", "dkp": _ord_target["dkp"],
+            "title": "x", "price": 1, "stock": 1}])
+        await upsert_order(db2, {"order_id": "999000003", "product_variant_id": "777003",
+                                 "product_title": "کالای ناموجود | مشکی", "quantity": 1,
+                                 "unit_price": 1000, "amount": 1000,
+                                 "status": "awaiting_shipment", "source": "digikala"})
+        _msg, _q, _ret = await _owner_cb(
+            orders_h.orders_callback, "orders:basalam:999000003")
+        assert _msg.texts == ["معادل این کالا در باسلام پیدا نشد."], _msg.texts
+        _nf_cbs = [b.callback_data
+                   for r in _msg.last_kwargs["reply_markup"].inline_keyboard
+                   for b in r]
+        assert f"products:orderlink:999000003:{_ord_target['dkp']}" in _nf_cbs, _nf_cbs
+        async with _aio_mm.connect(db2) as _mmdb:
+            await _mmdb.execute("DELETE FROM orders WHERE order_id='999000003'")
+            await _mmdb.commit()
+        # Speed: cached catalog views well under the 500 ms KPI.
+        import time as _time_prod
+        for _name, _coro in (
+                ("products_home", products_h._home_view()),
+                ("products_status_all", products_h._status_view("needs_edit", 0, "all")),
+                ("products_detail", products_h._detail_view(_matched[0], "approved", 0, "matched"))):
+            _t0 = _time_prod.perf_counter()
+            await _coro
+            _dt = _time_prod.perf_counter() - _t0
+            assert _dt < 0.5, f"{_name} took {_dt:.3f}s"
+        print("SMOKE OK (products v1.4.0): catalog 2394 by exact status, "
+              "all/unmatched/matched filters, matched+unmatched detail, "
+              "owner-only, link parse, vendor guard, confirm writes "
+              "manual+catalog+map+jsonl, conflict move, reseed preserves, "
+              "order not-found entry, cached views <500ms")
+
         # Questions + drafts.
         _qs = await list_questions_cache(db2)
         assert len(_qs) == 2, _qs
@@ -680,7 +879,7 @@ async def main() -> None:
         _home_inline = menu_h.home_inline_keyboard()
         assert isinstance(_home_inline, _IKM)
         _audit_kb(_home_inline, "home_inline")
-        assert sum(len(r) for r in _home_inline.inline_keyboard) == 10
+        assert sum(len(r) for r in _home_inline.inline_keyboard) == 11
         _home_labels = [b.text for r in _home_inline.inline_keyboard for b in r]
         assert "🔐 کد ورود دیجی‌کالا" in _home_labels, "logincode missing from home inline"
         for _pg in (1, 2, 3):
@@ -1399,6 +1598,7 @@ async def main() -> None:
     from handlers.menu import GUIDE_TEXT, WELCOME_TEXT, start as _start
     assert "راهنمای ربات" in GUIDE_TEXT and "کد ورود دیجی‌کالا" in GUIDE_TEXT
     assert "اطلاعات در باسلام" in GUIDE_TEXT
+    assert "محصولات" in GUIDE_TEXT and "/products" in GUIDE_TEXT
     # Voice transcription is BLOCKED (see handlers/voice.py) — the guide
     # must not list it as a working capability.
     assert "رونویسی" not in GUIDE_TEXT

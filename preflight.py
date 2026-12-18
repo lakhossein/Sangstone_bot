@@ -42,6 +42,11 @@ are consumed — getMe only):
 18. Basalam info (v1.3.0): detail button placement, seed map,
     variant->DKP->pid resolver + exact-title fallback, Rial->Toman
     parsing, discount caption, fresh-cache photo handler path.
+19. Products + manual matching (v1.4.0): catalog seed 2,394 rows by
+    exact Digikala status, all/unmatched/matched filters, matched
+    detail counterpart + change-link, owner-only, link parsing,
+    vendor guard, confirm writes manual_matches+catalog+basalam_map,
+    conflict move, reseed preserves manual matches.
 12. Polling pools (v1.1.5, folded into check 6 "applications
     build"): polling and sends use distinct HTTPX pools (2/8) —
     see check 6.
@@ -282,7 +287,7 @@ async def main() -> int:
         _home_inline = _menu.home_inline_keyboard()
         assert isinstance(_home_inline, _IKM), "home inline keyboard is not inline"
         _audit_kb(_home_inline, "home_inline")
-        assert sum(len(r) for r in _home_inline.inline_keyboard) == 10, "home inline must have 10 actions"
+        assert sum(len(r) for r in _home_inline.inline_keyboard) == 11, "home inline must have 11 actions (incl. products v1.4.0)"
         _home_labels = [b.text for r in _home_inline.inline_keyboard for b in r]
         assert "🔐 کد ورود دیجی‌کالا" in _home_labels, "logincode missing from home inline"
         for _pg in (1, 2, 3):
@@ -1242,6 +1247,174 @@ async def main() -> int:
               "fresh-cache photo handler; guide updated")
     except Exception as exc:
         check("basalam info v1.3.0", False, str(exc)[:200])
+
+
+    # 19. PRODUCTS + MANUAL MATCHING (v1.4.0): catalog by exact
+    # Digikala status (ALL products; unmatched is a filter),
+    # owner-only link matching end-to-end on a temp DB (mock fetch).
+    try:
+        import tempfile as _tf19
+        from types import SimpleNamespace as _SN19
+        from db import (
+            apply_manual_matches as _apply19,
+            catalog_status_counts as _counts19,
+            count_digikala_catalog as _count_cat19,
+            get_catalog_product as _get_cat19,
+            init_db as _init19,
+            list_catalog as _list_cat19,
+            seed_basalam_map as _seed_bmap19,
+            seed_digikala_catalog as _seed_cat19,
+        )
+        from handlers import menu as _menu19
+        from handlers import products as _prod19
+        assert "محصولات" in _menu19.GUIDE_TEXT and "/products" in _menu19.GUIDE_TEXT
+        _seed19 = HERE / "digikala_catalog.json"
+        assert _seed19.is_file(), "digikala_catalog.json seed missing"
+        _seed_rows19 = len(json.loads(_seed19.read_text(encoding="utf-8")))
+        assert _seed_rows19 == 2394, _seed_rows19
+        assert _prod19.parse_basalam_pid("https://basalam.com/p/18048336") == 18048336
+        assert _prod19.parse_basalam_pid(
+            "https://basalam.com/javaheri_masih/product/12345") == 12345
+        assert _prod19.parse_basalam_pid("۱۸۰۴۸۳۳۶") == 18048336
+        assert _prod19.parse_basalam_pid("https://example.com/p/123") is None
+        _old_db19 = settings.database_path
+        with _tf19.TemporaryDirectory() as _td19:
+            _db19 = os.path.join(_td19, "products.db")
+            settings.database_path = _db19
+            try:
+                await _init19(_db19)
+                assert await _count_cat19(_db19) == 2394
+                _c19 = {c["panel_status"]: c for c in await _counts19(_db19)}
+                assert _c19["approved"]["total"] == 201
+                assert _c19["approved"]["unmatched"] == 39
+                assert sum(c["unmatched"] for c in _c19.values()) == 443
+                _home19, _home_kb19 = await _prod19._home_view()
+                assert "۲,۳۹۴" in _home19 and "۴۴۳" in _home19, _home19
+                _all19, _ = await _prod19._status_view("approved", 0, "all")
+                assert "۲۰۱ کالا" in _all19, _all19
+                _un19, _ = await _prod19._status_view("approved", 0, "unmatched")
+                assert "۳۹ کالا" in _un19 and "⚠️" in _un19, _un19
+                _ma19, _ = await _prod19._status_view("approved", 0, "matched")
+                assert "۱۶۲ کالا" in _ma19 and "🔗" in _ma19, _ma19
+                _matched19 = await _list_cat19(_db19, "approved", "matched", 1, 0)
+                _md19, _mkb19 = await _prod19._detail_view(
+                    _matched19[0], "approved", 0, "matched")
+                assert f"https://basalam.com/p/{_matched19[0]['basalam_pid']}" in _md19
+                _mcbs19 = [b.callback_data for r in _mkb19.inline_keyboard for b in r]
+                assert any(c.startswith("products:link:approved:matched:0:")
+                           for c in _mcbs19), _mcbs19
+
+                class _Msg19:
+                    def __init__(self):
+                        self.texts = []
+                        self.edits = []
+                        self.photos = []
+                        self.photo = None
+                        self.text = ""
+                        self.last_kwargs = {}
+                    async def reply_text(self, text, **kwargs):
+                        self.last_kwargs = kwargs
+                        self.texts.append(text)
+                    async def reply_photo(self, photo, caption=None, **kwargs):
+                        self.last_kwargs = kwargs
+                        self.photos.append(caption or "")
+                    async def edit_message_text(self, text, **kwargs):
+                        self.last_kwargs = kwargs
+                        self.edits.append(text)
+                    async def delete(self):
+                        return None
+
+                class _Query19:
+                    def __init__(self, data, msg, uid=2031059511):
+                        self.data = data
+                        self.message = msg
+                        self.from_user = _SN19(id=uid)
+                        self.last_kwargs = {}
+                    async def answer(self, *a, **k):
+                        return None
+                    async def edit_message_text(self, text, **kwargs):
+                        self.last_kwargs = kwargs
+                        self.message.edits.append(text)
+                    async def edit_message_caption(self, caption=None, **kwargs):
+                        self.last_kwargs = kwargs
+                        self.message.edits.append(caption or "")
+
+                def _upd19(msg=None, query=None, uid=2031059511):
+                    return _SN19(message=msg, callback_query=query,
+                                 effective_user=_SN19(id=uid),
+                                 effective_chat=_SN19(id=uid))
+
+                _ctx19 = _SN19(bot_data={"platform": "telegram"},
+                               args=[], user_data={})
+                # Non-owner refused.
+                _m19 = _Msg19()
+                await _prod19.products_command(_upd19(msg=_m19, uid=1549620209), _ctx19)
+                assert _m19.texts and "فقط برای مدیر" in _m19.texts[0], _m19.texts
+                # Owner: link flow with vendor guard, then confirm.
+                _target19 = (await _list_cat19(_db19, "approved", "unmatched", 1, 0))[0]
+                _m19 = _Msg19()
+                _q19 = _Query19(
+                    f"products:link:approved:unmatched:0:{_target19['product_key']}", _m19)
+                _ret19 = await _prod19.products_link_entry(_upd19(query=_q19), _ctx19)
+                assert _ret19 == _prod19.WAIT_LINK, _ret19
+                _orig_fetch19 = _prod19.fetch_product
+                async def _other19(pid):
+                    return {"basalam_pid": pid, "title": "کالای دیگر",
+                            "vendor_id": "someone_else", "vendor_name": "دیگر",
+                            "price_toman": 1000, "primary_price_toman": 1000,
+                            "stock": 1, "is_available": 1, "photo_url": ""}
+                _prod19.fetch_product = _other19
+                try:
+                    _m19 = _Msg19()
+                    _m19.text = "https://basalam.com/p/999000111"
+                    _ret19 = await _prod19.products_link_received(
+                        _upd19(msg=_m19), _ctx19)
+                finally:
+                    _prod19.fetch_product = _orig_fetch19
+                assert _ret19 == _prod19.WAIT_LINK
+                assert any("نه جواهری مسیح" in t for t in _m19.texts), _m19.texts
+                # Live preflight is NOT mock mode: stub the fetch so
+                # the fake pid never hits the real Basalam API.
+                async def _good19(pid):
+                    return {"basalam_pid": pid, "title": "کالای نمونه جواهری مسیح",
+                            "vendor_id": "javaheri_masih",
+                            "vendor_name": "جواهری مسیح",
+                            "price_toman": 100000, "primary_price_toman": 100000,
+                            "stock": 5, "is_available": 1, "photo_url": ""}
+                _prod19.fetch_product = _good19
+                try:
+                    _m19 = _Msg19()
+                    _m19.text = "https://basalam.com/p/999000111"
+                    _ret19 = await _prod19.products_link_received(_upd19(msg=_m19), _ctx19)
+                finally:
+                    _prod19.fetch_product = _orig_fetch19
+                assert _ret19 == _prod19.WAIT_CONFIRM, _m19.texts
+                _m19 = _Msg19()
+                _q19 = _Query19("products:confirm:999000111", _m19)
+                _ret19 = await _prod19.products_confirm(_upd19(query=_q19), _ctx19)
+                assert _ret19 == _prod19.ConversationHandler.END
+                assert (await _get_cat19(
+                    _db19, _target19["product_key"]))["basalam_pid"] == 999000111
+                # Reseed preserves the manual match.
+                import aiosqlite as _aio19
+                async with _aio19.connect(_db19) as _c19db:
+                    await _c19db.execute(
+                        "DELETE FROM cache_meta WHERE dataset IN"
+                        " ('digikala_catalog','basalam_map')")
+                    await _c19db.commit()
+                await _seed_bmap19(_db19)
+                await _seed_cat19(_db19)
+                assert await _apply19(_db19) == 1
+                assert (await _get_cat19(
+                    _db19, _target19["product_key"]))["basalam_pid"] == 999000111
+            finally:
+                settings.database_path = _old_db19
+        check("products matching v1.4.0", True,
+              "catalog 2394 by exact status; all/unmatched/matched filters; "
+              "matched detail + change-link; owner-only; link parse; vendor "
+              "guard; confirm writes manual+catalog+map; reseed preserves")
+    except Exception as exc:
+        check("products matching v1.4.0", False, str(exc)[:200])
 
 
     failed = [r for r in RESULTS if not r[1]]

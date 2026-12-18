@@ -61,7 +61,7 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     # ImportError meant «دیدن داده‌های تازه» crashed on EVERY reopen,
     # so the filtered view could never be re-rendered. The live smoke
     # test never exercised _reopen_view, which is why it went unnoticed.
-    from handlers import analytics, goal, orders, reorder, settlement, suggest
+    from handlers import analytics, goal, orders, products, reorder, settlement, suggest
     from handlers import buyer_questions
     view = last_view(context)
     query = update.callback_query
@@ -110,6 +110,19 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         else:
             # v1.1.2 (audit P1-4): error edits used to strip all buttons.
             await orders._edit_order_not_found(query)
+    elif kind == "products":
+        # v1.4.0: re-render products home or the remembered status page.
+        _status, _, _filter = (arg or "").partition(":")
+        if _status in products.STATUS_FA:
+            text, kb = await products._status_view(
+                _status, page, products._valid_match_filter(_filter))
+        else:
+            text, kb = await products._home_view()
+        if is_photo_message(query.message):
+            await delete_message_quietly(query.message)
+            await query.message.reply_text(text, reply_markup=kb, parse_mode="HTML")
+        else:
+            await query.edit_message_text(text, reply_markup=kb, parse_mode="HTML")
     elif kind == "analytics":
         text, chart = await analytics._page_text(page, context)
         if chart:

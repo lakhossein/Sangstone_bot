@@ -120,6 +120,38 @@ CREATE TABLE IF NOT EXISTS basalam_cache (
     is_available INTEGER NOT NULL DEFAULT 0,
     photo_url TEXT, fetched_at TEXT
 );
+-- v1.4.0 (Products section): full Digikala catalog snapshot seeded
+-- from digikala_catalog.json (generated from the shared database),
+-- browsable by exact panel status. product_key is 'd<dkp>' for
+-- completed products and 'r<draft_id>' for incomplete drafts, so
+-- every one of the 2,394 registered rows has a stable identity.
+CREATE TABLE IF NOT EXISTS digikala_catalog (
+    product_key TEXT PRIMARY KEY, dkp TEXT, draft_id INTEGER,
+    title TEXT, panel_status TEXT, basalam_pid INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_digikala_catalog_status
+    ON digikala_catalog(panel_status, basalam_pid);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_digikala_catalog_dkp
+    ON digikala_catalog(dkp) WHERE dkp IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_digikala_catalog_draft
+    ON digikala_catalog(draft_id) WHERE draft_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_digikala_catalog_pid
+    ON digikala_catalog(basalam_pid);
+-- v1.4.0: matches the owner makes in the bot by sending a Basalam
+-- link. History rows (latest wins); re-applied over both seeds on
+-- every startup so a reseed can never wipe a manual match. The
+-- main agent exports these into the repo matching overlay.
+CREATE TABLE IF NOT EXISTS manual_matches (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, product_key TEXT NOT NULL,
+    dkp TEXT, draft_id INTEGER, basalam_pid INTEGER NOT NULL,
+    matched_at TEXT, matched_by_platform TEXT,
+    matched_by_chat_id INTEGER, source TEXT NOT NULL DEFAULT 'bot_link',
+    moved_from_product_key TEXT, moved_from_dkp TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_manual_matches_product
+    ON manual_matches(product_key);
+CREATE INDEX IF NOT EXISTS idx_manual_matches_pid
+    ON manual_matches(basalam_pid);
 CREATE TABLE IF NOT EXISTS packages_cache (
     package_id TEXT PRIMARY KEY, package_number TEXT, status TEXT, status_title TEXT,
     delivery_type TEXT, warehouse TEXT, created_at TEXT, is_shippable_by_dk INTEGER,
@@ -199,6 +231,11 @@ async def init_db(path: str) -> None:
     # v1.3.0: seed/refresh the DKP -> Basalam mapping from the shipped
     # seed file. Idempotent; reseeds only when the file hash changes.
     await seed_basalam_map(path)
+    # v1.4.0: seed the full catalog, then re-apply manual matches
+    # over BOTH seeds (a basalam_map reseed would otherwise wipe a
+    # match made in the bot before it reached the repo overlay).
+    await seed_digikala_catalog(path)
+    await apply_manual_matches(path)
 
 
 async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
@@ -1044,6 +1081,267 @@ async def list_open_order_basalam_targets(path: str,
         row["basalam_pid"] = await resolve_basalam_pid(
             path, row.get("product_variant_id"), row.get("product_title"))
     return rows
+
+
+# -- Digikala catalog + manual matching (v1.4.0) --------------------------
+# The Products section browses every registered product by its exact
+# Digikala panel status and lets the owner match an unmatched product
+# by sending the Basalam link. Catalog rows come from the shipped
+# seed; manual matches live in manual_matches and are re-applied over
+# the seeds on startup, so they take effect immediately (including
+# the order-detail Basalam button via basalam_map) and survive
+# reseeds until the main agent syncs them into the repo overlay.
+
+def catalog_product_key(dkp, draft_id) -> str:
+    dkp = str(dkp or "").removeprefix("DKP-").strip()
+    if dkp:
+        return f"d{dkp}"
+    return f"r{int(draft_id)}"
+
+
+async def seed_digikala_catalog(path: str, seed_path: str | None = None) -> int:
+    """Seed digikala_catalog from digikala_catalog.json beside this
+    module. Same hash/count idempotence as seed_basalam_map; a
+    missing/broken seed leaves the existing catalog untouched."""
+    seed = _Path(seed_path) if seed_path else _Path(__file__).resolve().parent / "digikala_catalog.json"
+    try:
+        raw = seed.read_bytes()
+        digest = _hashlib.sha256(raw).hexdigest()
+        rows = _json.loads(raw.decode("utf-8"))
+        clean = []
+        seen = set()
+        for row in rows:
+            dkp = str(row.get("dkp") or "").removeprefix("DKP-").strip() or None
+            draft = row.get("draft_id")
+            draft = int(draft) if draft not in (None, "") else None
+            if not dkp and draft is None:
+                continue
+            key = catalog_product_key(dkp, draft)
+            if key in seen:
+                continue
+            seen.add(key)
+            pid = row.get("basalam_pid")
+            clean.append((key, dkp, draft, str(row.get("title") or ""),
+                          str(row.get("panel_status") or ""),
+                          int(pid) if pid else None))
+    except Exception:
+        async with aiosqlite.connect(path) as db:
+            try:
+                async with db.execute("SELECT COUNT(*) FROM digikala_catalog") as cur:
+                    return int((await cur.fetchone())[0] or 0)
+            except Exception:
+                return 0
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT row_count, note FROM cache_meta WHERE dataset='digikala_catalog'") as cur:
+            meta = await cur.fetchone()
+        async with db.execute("SELECT COUNT(*) FROM digikala_catalog") as cur:
+            current = int((await cur.fetchone())[0] or 0)
+        if meta and meta[1] == digest and int(meta[0] or 0) == len(clean) == current:
+            return current
+        await db.execute("DELETE FROM digikala_catalog")
+        await db.executemany(
+            "INSERT INTO digikala_catalog(product_key, dkp, draft_id, title,"
+            " panel_status, basalam_pid) VALUES(?,?,?,?,?,?)", clean)
+        await db.execute(
+            "INSERT INTO cache_meta(dataset, last_updated_at, row_count, source, note)"
+            " VALUES('digikala_catalog',?,?,?,?) ON CONFLICT(dataset) DO UPDATE SET"
+            " last_updated_at=excluded.last_updated_at, row_count=excluded.row_count,"
+            " source=excluded.source, note=excluded.note",
+            (tehran_now_str(), len(clean), "seed", digest),
+        )
+        await db.commit()
+        return len(clean)
+
+
+async def apply_manual_matches(path: str) -> int:
+    """Re-apply every manual match (oldest first, latest wins) over
+    digikala_catalog + basalam_map. Idempotent."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute("SELECT * FROM manual_matches ORDER BY id") as cur:
+            rows = [dict(r) for r in await cur.fetchall()]
+        for row in rows:
+            pid = int(row["basalam_pid"])
+            if row.get("moved_from_product_key"):
+                await db.execute(
+                    "UPDATE digikala_catalog SET basalam_pid=NULL"
+                    " WHERE product_key=? AND basalam_pid=?",
+                    (row["moved_from_product_key"], pid))
+            if row.get("moved_from_dkp"):
+                await db.execute(
+                    "DELETE FROM basalam_map WHERE dkp=? AND basalam_pid=?",
+                    (str(row["moved_from_dkp"]).removeprefix("DKP-"), pid))
+            await db.execute(
+                "UPDATE digikala_catalog SET basalam_pid=? WHERE product_key=?",
+                (pid, row["product_key"]))
+            if row.get("dkp"):
+                async with db.execute(
+                        "SELECT title FROM digikala_catalog WHERE product_key=?",
+                        (row["product_key"],)) as cur:
+                    trow = await cur.fetchone()
+                await db.execute(
+                    "INSERT INTO basalam_map(dkp, basalam_pid, title) VALUES(?,?,?)"
+                    " ON CONFLICT(dkp) DO UPDATE SET basalam_pid=excluded.basalam_pid,"
+                    " title=excluded.title",
+                    (str(row["dkp"]).removeprefix("DKP-"), pid,
+                     trow[0] if trow else ""))
+        await db.commit()
+        return len(rows)
+
+
+async def count_digikala_catalog(path: str) -> int:
+    async with aiosqlite.connect(path) as db:
+        async with db.execute("SELECT COUNT(*) FROM digikala_catalog") as cur:
+            return int((await cur.fetchone())[0] or 0)
+
+
+async def catalog_status_counts(path: str) -> list[dict]:
+    """Per-status total / matched / unmatched over the whole catalog."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT panel_status, COUNT(*) AS total,"
+                " SUM(CASE WHEN basalam_pid IS NULL THEN 1 ELSE 0 END) AS unmatched"
+                " FROM digikala_catalog GROUP BY panel_status") as cur:
+            out = []
+            for r in await cur.fetchall():
+                d = dict(r)
+                d["total"] = int(d["total"] or 0)
+                d["unmatched"] = int(d["unmatched"] or 0)
+                d["matched"] = d["total"] - d["unmatched"]
+                out.append(d)
+            return out
+
+
+async def list_catalog(path: str, status: str, match_filter: str = "all",
+                       limit: int = 5, offset: int = 0) -> list[dict]:
+    """Catalog rows in one status; match_filter is all / unmatched /
+    matched (v1.4.0 correction: the list shows EVERY registered
+    product, unmatched is only a filter)."""
+    where = {"unmatched": " AND basalam_pid IS NULL",
+             "matched": " AND basalam_pid IS NOT NULL"}.get(match_filter, "")
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT * FROM digikala_catalog"
+                f" WHERE panel_status=?{where}"
+                " ORDER BY CAST(COALESCE(dkp, draft_id) AS INTEGER), product_key"
+                " LIMIT ? OFFSET ?",
+                (status, int(limit), int(offset))) as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+
+async def list_unmatched_catalog(path: str, status: str, limit: int = 5,
+                                 offset: int = 0) -> list[dict]:
+    return await list_catalog(path, status, "unmatched", limit, offset)
+
+
+async def get_catalog_product(path: str, product_key: str) -> dict | None:
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT * FROM digikala_catalog WHERE product_key=?",
+                (str(product_key),)) as cur:
+            row = await cur.fetchone()
+            return dict(row) if row else None
+
+
+async def get_catalog_by_dkp(path: str, dkp) -> dict | None:
+    dkp = str(dkp or "").removeprefix("DKP-").strip()
+    if not dkp:
+        return None
+    return await get_catalog_product(path, f"d{dkp}")
+
+
+async def find_basalam_pid_holders(path: str, basalam_pid: int) -> list[dict]:
+    """Every Digikala product currently matched to this Basalam pid
+    (catalog rows, plus basalam_map-only holders). Conflict check
+    before a manual match: a pid must never silently serve two
+    products."""
+    pid = int(basalam_pid)
+    holders: dict[str, dict] = {}
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT * FROM digikala_catalog WHERE basalam_pid=?", (pid,)) as cur:
+            for r in await cur.fetchall():
+                d = dict(r)
+                holders[d["product_key"]] = d
+        async with db.execute(
+                "SELECT dkp, title FROM basalam_map WHERE basalam_pid=?", (pid,)) as cur:
+            for r in await cur.fetchall():
+                key = f"d{r['dkp']}"
+                if key not in holders:
+                    holders[key] = {"product_key": key, "dkp": r["dkp"],
+                                    "draft_id": None, "title": r["title"] or "",
+                                    "panel_status": "", "basalam_pid": pid}
+    return list(holders.values())
+
+
+async def record_manual_match(path: str, product: dict, basalam_pid: int,
+                              platform: str, chat_id: int,
+                              moved_from: dict | None = None,
+                              export_path: str | None = None) -> dict:
+    """Persist one owner-made match and apply it everywhere at once:
+    manual_matches history + digikala_catalog + basalam_map (so the
+    order-detail Basalam button resolves immediately), plus one JSON
+    line appended to data/manual_matches.jsonl for repo sync.
+    A move clears the previous holder in the same transaction."""
+    pid = int(basalam_pid)
+    matched_at = tehran_now_str()
+    async with aiosqlite.connect(path) as db:
+        cur = await db.execute(
+            "INSERT INTO manual_matches(product_key, dkp, draft_id, basalam_pid,"
+            " matched_at, matched_by_platform, matched_by_chat_id, source,"
+            " moved_from_product_key, moved_from_dkp)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (product["product_key"], product.get("dkp"), product.get("draft_id"),
+             pid, matched_at, platform, int(chat_id), "bot_link",
+             (moved_from or {}).get("product_key"),
+             (moved_from or {}).get("dkp")))
+        match_id = cur.lastrowid
+        if moved_from:
+            await db.execute(
+                "UPDATE digikala_catalog SET basalam_pid=NULL"
+                " WHERE product_key=? AND basalam_pid=?",
+                (moved_from["product_key"], pid))
+            if moved_from.get("dkp"):
+                await db.execute(
+                    "DELETE FROM basalam_map WHERE dkp=? AND basalam_pid=?",
+                    (str(moved_from["dkp"]).removeprefix("DKP-"), pid))
+        await db.execute(
+            "UPDATE digikala_catalog SET basalam_pid=? WHERE product_key=?",
+            (pid, product["product_key"]))
+        if product.get("dkp"):
+            await db.execute(
+                "INSERT INTO basalam_map(dkp, basalam_pid, title) VALUES(?,?,?)"
+                " ON CONFLICT(dkp) DO UPDATE SET basalam_pid=excluded.basalam_pid,"
+                " title=excluded.title",
+                (str(product["dkp"]).removeprefix("DKP-"), pid,
+                 product.get("title") or ""))
+        await db.commit()
+    record = {
+        "id": match_id, "product_key": product["product_key"],
+        "dkp": f"DKP-{product['dkp']}" if product.get("dkp") else None,
+        "draft_id": product.get("draft_id"), "basalam_pid": pid,
+        "title": product.get("title") or "",
+        "panel_status": product.get("panel_status") or "",
+        "matched_at": matched_at, "matched_by_platform": platform,
+        "matched_by_chat_id": int(chat_id), "source": "bot_link",
+        "moved_from_product_key": (moved_from or {}).get("product_key"),
+        "moved_from_dkp": (f"DKP-{moved_from['dkp']}"
+                           if moved_from and moved_from.get("dkp") else None),
+    }
+    if export_path:
+        try:
+            export = _Path(export_path)
+            export.parent.mkdir(parents=True, exist_ok=True)
+            with export.open("a", encoding="utf-8") as fh:
+                fh.write(_json.dumps(record, ensure_ascii=False) + "\n")
+        except Exception:
+            pass  # DB row is the source of truth; export is for sync
+    return record
 
 
 # -- Login-code forwarding (v1.2.3) --------------------------------------

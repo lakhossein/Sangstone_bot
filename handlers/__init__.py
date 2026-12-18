@@ -8,6 +8,7 @@ from . import (
     logincode,
     menu,
     orders,
+    products,
     qa,
     refresh,
     reorder,
@@ -19,6 +20,6 @@ from . import (
 
 __all__ = [
     "analytics", "buyer_questions", "feature_request", "format", "goal",
-    "logincode", "menu", "orders", "qa", "refresh", "reorder", "settlement",
+    "logincode", "menu", "orders", "products", "qa", "refresh", "reorder", "settlement",
     "suggest", "text_menu", "voice",
 ]

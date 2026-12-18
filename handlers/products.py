@@ -1,0 +1,690 @@
+"""Products section + manual Basalam-link matching (v1.4.0).
+
+Browses every registered Digikala product by its exact panel status
+(تایید شده / در حال بررسی / نیاز به ویرایش / …) — ALL products, with
+«بدون تطبیق» / «دارای تطبیق» as list filters. The owner taps a
+product, sends the
+Basalam link, sees a confirm card (photo/title/Toman price/stock/
+shop), and confirms — the match is written to manual_matches,
+digikala_catalog and basalam_map at once (so the order-detail
+«اطلاعات در باسلام» button resolves immediately) and appended to
+data/manual_matches.jsonl for sync into the repo matching overlay.
+
+Guards: owner-only (matching changes data); the Basalam product
+must belong to javaheri_masih; a pid already matched to another
+product is a conflict card with an explicit move button — never a
+silent steal. Lists are DB-first (seeded catalog), 5 per page.
+"""
+from __future__ import annotations
+
+import re
+from html import escape
+from pathlib import Path
+
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.ext import (
+    CallbackQueryHandler, CommandHandler, ContextTypes,
+    ConversationHandler, MessageHandler, filters,
+)
+
+from basalam_live import (
+    cache_is_fresh, cached_basalam_image_path, download_basalam_photo,
+    fetch_product, get_or_fetch_basalam_info,
+)
+from config import settings
+from db import (
+    catalog_status_counts, find_basalam_pid_holders, get_basalam_cache,
+    get_catalog_by_dkp, get_catalog_product, list_catalog,
+    list_unmatched_catalog, record_manual_match, upsert_basalam_cache,
+)
+from handlers.format import (
+    PAGE_SIZE, answer_query, breadcrumb, card, delete_message_quietly,
+    footer_rows, home_row, is_photo_message, kv, page_text, remember_view,
+)
+from utils import fa_num, fmt_toman
+
+# Owner chats (canonical, same hardcoding as login-code recipients —
+# authorization is NEVER read from the users table).
+OWNER_CHATS = {"telegram": 2031059511, "bale": 2128791021}
+EXPECTED_VENDOR = "javaheri_masih"
+
+# Exact Digikala panel statuses, in the seller's priority order.
+STATUS_ORDER = [
+    "approved", "in_review", "needs_edit", "needs_reedit",
+    "incomplete_draft", "duplicate", "deleted",
+]
+STATUS_FA = {
+    "approved": "تایید شده",
+    "in_review": "در حال بررسی",
+    "needs_edit": "نیاز به ویرایش",
+    "needs_reedit": "نیاز به ویرایش مجدد",
+    "incomplete_draft": "تکمیل‌نشده",
+    "duplicate": "کالای تکراری",
+    "deleted": "حذف شده",
+}
+
+WAIT_LINK, WAIT_CONFIRM = range(2)
+_LINK_TIMEOUT = 300  # seconds to send the link / confirm
+
+_DIGIT_MAP = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+_BASALAM_URL_RE = re.compile(
+    r"basalam\.com/(?:[^\s?#]*?/)?(?:product|p)/(\d+)", re.IGNORECASE)
+
+
+def parse_basalam_pid(text: str | None) -> int | None:
+    """Basalam pid from a sent link or bare number.
+
+    Accepts basalam.com/p/<pid>, basalam.com/javaheri_masih/
+    product/<pid>, any basalam URL with /product/<pid> or /p/<pid>,
+    and bare digits. Persian/Arabic digits are normalized. Anything
+    else (including non-Basalam URLs) is None."""
+    cleaned = str(text or "").translate(_DIGIT_MAP).strip()
+    if not cleaned:
+        return None
+    match = _BASALAM_URL_RE.search(cleaned)
+    if match:
+        return int(match.group(1))
+    bare = cleaned.replace(",", "").replace("٬", "").replace(" ", "")
+    if bare.isdigit() and 4 <= len(bare) <= 12:
+        return int(bare)
+    return None
+
+
+def _platform(context) -> str:
+    try:
+        return context.bot_data.get("platform", "telegram")
+    except Exception:
+        return "telegram"
+
+
+def _chat_id(update) -> int | None:
+    chat = getattr(update, "effective_chat", None)
+    if chat is not None and getattr(chat, "id", None) is not None:
+        return int(chat.id)
+    query = getattr(update, "callback_query", None)
+    if query is not None and getattr(query.message, "chat", None) is not None:
+        return int(query.message.chat.id)
+    user = getattr(update, "effective_user", None)
+    return int(user.id) if user is not None and getattr(user, "id", None) else None
+
+
+def is_owner(update, context) -> bool:
+    return _chat_id(update) == OWNER_CHATS.get(_platform(context))
+
+
+_REFUSAL = "بخش محصولات فقط برای مدیر فروشگاه است."
+
+
+def _product_id_label(product: dict) -> str:
+    if product.get("dkp"):
+        return f"DKP-{product['dkp']}"
+    return f"پیش‌نویس {product.get('draft_id')}"
+
+
+def _short(text: str, limit: int) -> str:
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+
+
+# -- views ---------------------------------------------------------------
+
+async def _home_view() -> tuple[str, InlineKeyboardMarkup]:
+    counts = {c["panel_status"]: c
+              for c in await catalog_status_counts(settings.database_path)}
+    total = sum(c["total"] for c in counts.values())
+    matched = sum(c["matched"] for c in counts.values())
+    unmatched = sum(c["unmatched"] for c in counts.values())
+    rows = []
+    for status in STATUS_ORDER:
+        c = counts.get(status)
+        if not c:
+            continue  # chips only for statuses present in the seed
+        rows.append([InlineKeyboardButton(
+            f"{STATUS_FA[status]} • {fa_num(c['total'])}"
+            f" ({fa_num(c['unmatched'])} بدون تطبیق)",
+            callback_data=f"products:status:{status}:all:0")])
+    rows.append(home_row())
+    text = card(
+        "🗂", "محصولات",
+        key=(f"کل کالاهای ثبت‌شده: <b>{fa_num(total)}</b> — "
+             f"دارای تطبیق {fa_num(matched)}، بدون تطبیق {fa_num(unmatched)}"),
+        lines=["وضعیت کالا در دیجی‌کالا را انتخاب کن؛ همه کالاها دیده "
+               "می‌شوند و «بدون تطبیق» یک فیلتر داخل فهرست است."],
+        crumb=breadcrumb("home", "محصولات"),
+    )
+    return text, InlineKeyboardMarkup(rows)
+
+
+MATCH_FILTERS = {
+    "all": "همه",
+    "unmatched": "بدون تطبیق",
+    "matched": "دارای تطبیق",
+}
+
+
+def _valid_match_filter(value: str | None) -> str:
+    return value if value in MATCH_FILTERS else "all"
+
+
+async def _status_view(status: str, page: int,
+                       match_filter: str = "all") -> tuple[str, InlineKeyboardMarkup]:
+    match_filter = _valid_match_filter(match_filter)
+    counts = {c["panel_status"]: c
+              for c in await catalog_status_counts(settings.database_path)}
+    c = counts.get(status) or {"total": 0, "matched": 0, "unmatched": 0}
+    shown = {"all": c["total"], "unmatched": c["unmatched"],
+             "matched": c["matched"]}[match_filter]
+    total_pages = max(1, (shown + PAGE_SIZE - 1) // PAGE_SIZE)
+    page = max(0, min(page, total_pages - 1))
+    rows = await list_catalog(
+        settings.database_path, status, match_filter,
+        PAGE_SIZE, page * PAGE_SIZE)
+    label = STATUS_FA.get(status, status)
+    # Filter chips: همه / بدون تطبیق / دارای تطبیق, active marked ✓.
+    chip_counts = {"all": c["total"], "unmatched": c["unmatched"],
+                   "matched": c["matched"]}
+    chips = []
+    for key in ("all", "unmatched", "matched"):
+        mark = "✓ " if key == match_filter else ""
+        chips.append(InlineKeyboardButton(
+            f"{mark}{MATCH_FILTERS[key]} • {fa_num(chip_counts[key])}",
+            callback_data=f"products:status:{status}:{key}:0"))
+    kb_rows = [chips]
+    if not rows:
+        empty = {
+            "unmatched": f"همه کالاهای «{label}» تطبیق باسلام دارند 🎉",
+            "matched": f"در وضعیت «{label}» کالای دارای تطبیق نیست.",
+            "all": f"در وضعیت «{label}» کالایی ثبت نشده است.",
+        }[match_filter]
+        text = card("🗂", f"محصولات — {label}", lines=[empty],
+                    crumb=breadcrumb("home", "محصولات", label))
+        kb_rows.extend(footer_rows("products:home"))
+        return text, InlineKeyboardMarkup(kb_rows)
+    lines = []
+    for i, prod in enumerate(rows, start=page * PAGE_SIZE + 1):
+        marker = "🔗" if prod.get("basalam_pid") else "⚠️"
+        lines.append(f"{fa_num(i)}. {marker} {_short(prod.get('title'), 56)}"
+                     f" — {_product_id_label(prod)}")
+        btn = _short(f"{marker} {prod.get('title') or ''} • {_product_id_label(prod)}", 44)
+        kb_rows.append([InlineKeyboardButton(
+            btn,
+            callback_data=(f"products:detail:{status}:{match_filter}:{page}"
+                           f":{prod['product_key']}"))])
+    nav = []
+    if page > 0:
+        nav.append(InlineKeyboardButton(
+            "قبلی ▶", callback_data=f"products:status:{status}:{match_filter}:{page - 1}"))
+    if page < total_pages - 1:
+        nav.append(InlineKeyboardButton(
+            "◀ بعدی", callback_data=f"products:status:{status}:{match_filter}:{page + 1}"))
+    if nav:
+        kb_rows.append(nav)
+    kb_rows.extend(footer_rows("products:home"))
+    text = card(
+        "🗂", f"محصولات — {label}",
+        key=(f"<b>{fa_num(shown)} کالا</b> — از {fa_num(c['total'])} کالای "
+             f"این وضعیت ({fa_num(c['unmatched'])} بدون تطبیق)"),
+        lines=lines + [page_text(page + 1, total_pages)],
+        crumb=breadcrumb("home", "محصولات", label))
+    return text, InlineKeyboardMarkup(kb_rows)
+
+
+async def _detail_view(product: dict, status: str, page: int,
+                       match_filter: str = "all") -> tuple[str, InlineKeyboardMarkup]:
+    label = STATUS_FA.get(product.get("panel_status"), product.get("panel_status") or "—")
+    lines = [
+        kv("عنوان", _short(product.get("title"), 200) or "—"),
+        kv("شناسه", _product_id_label(product)),
+        kv("وضعیت در دیجی‌کالا", label),
+    ]
+    rows = []
+    pid = product.get("basalam_pid")
+    if pid:
+        lines.append(kv("تطبیق باسلام", f"🔗 https://basalam.com/p/{pid}"))
+        cached = await get_basalam_cache(settings.database_path, int(pid))
+        if cached and cached.get("title"):
+            lines.append(kv("عنوان در باسلام", _short(cached["title"], 140)))
+            if cached.get("price_toman"):
+                lines.append(kv("قیمت در باسلام",
+                                fmt_toman(int(cached["price_toman"]))))
+        rows.append([InlineKeyboardButton(
+            "🛍 اطلاعات در باسلام",
+            callback_data=f"products:basalam:{product['product_key']}")])
+        rows.append([InlineKeyboardButton(
+            "🔗 تغییر لینک باسلام",
+            callback_data=(f"products:link:{status}:{match_filter}:{page}"
+                           f":{product['product_key']}"))])
+    else:
+        lines.append(kv("تطبیق باسلام", "⚠️ ندارد"))
+        rows.append([InlineKeyboardButton(
+            "🔗 ثبت لینک باسلام",
+            callback_data=(f"products:link:{status}:{match_filter}:{page}"
+                           f":{product['product_key']}"))])
+    rows.extend(footer_rows(f"products:status:{status}:{match_filter}:{page}"))
+    text = card("🗂", "جزئیات کالا", lines=lines,
+                crumb=breadcrumb("home", "محصولات", label))
+    return text, InlineKeyboardMarkup(rows)
+
+
+def _basalam_info_caption(info: dict, pid: int) -> str:
+    title_text = _short(info.get("title") or "کالای باسلام", 300)
+    lines = [f"<b>🛍 {escape(title_text)}</b>", ""]
+    price = int(info.get("price_toman") or 0)
+    primary = int(info.get("primary_price_toman") or 0)
+    if price:
+        lines.append(f"• قیمت در باسلام: {fmt_toman(price)}")
+    if primary and price and primary > price:
+        lines.append(f"• قیمت بدون تخفیف: {fmt_toman(primary)}")
+    stock = int(info.get("stock") or 0)
+    if info.get("is_available") and stock > 0:
+        lines.append(f"• موجودی در باسلام: {fa_num(stock)}")
+    else:
+        lines.append("• موجودی در باسلام: ناموجود")
+    lines.append("")
+    lines.append(f"https://basalam.com/p/{int(pid)}")
+    return "\n".join(lines)[:900].rstrip()
+
+
+async def _edit_or_send(query, text: str, kb: InlineKeyboardMarkup) -> None:
+    if is_photo_message(query.message):
+        await delete_message_quietly(query.message)
+        await query.message.reply_text(text, reply_markup=kb, parse_mode="HTML")
+    else:
+        await query.edit_message_text(text, reply_markup=kb, parse_mode="HTML")
+
+
+# -- entry points ----------------------------------------------------------
+
+async def products_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not is_owner(update, context):
+        await update.message.reply_text(_REFUSAL)
+        return
+    remember_view(context, "products", 0, "home")
+    text, kb = await _home_view()
+    await update.message.reply_text(text, reply_markup=kb, parse_mode="HTML")
+
+
+async def products_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    answer_query(query)
+    if not is_owner(update, context):
+        await query.message.reply_text(_REFUSAL)
+        return
+    data = query.data or ""
+    if data == "products:home":
+        remember_view(context, "products", 0, "home")
+        text, kb = await _home_view()
+        await _edit_or_send(query, text, kb)
+        return
+    if data.startswith("products:status:"):
+        parts = data.split(":")
+        status = parts[2] if len(parts) > 2 else "approved"
+        match_filter = _valid_match_filter(parts[3] if len(parts) > 3 else None)
+        try:
+            page = int(parts[4]) if len(parts) > 4 else 0
+        except ValueError:
+            page = 0
+        if status not in STATUS_FA:
+            status = "approved"
+        remember_view(context, "products", page, f"{status}:{match_filter}")
+        text, kb = await _status_view(status, page, match_filter)
+        await _edit_or_send(query, text, kb)
+        return
+    if data.startswith("products:detail:"):
+        parts = data.split(":")
+        status = parts[2] if len(parts) > 2 else "approved"
+        match_filter = _valid_match_filter(parts[3] if len(parts) > 3 else None)
+        try:
+            page = int(parts[4]) if len(parts) > 4 else 0
+        except ValueError:
+            page = 0
+        key = parts[5] if len(parts) > 5 else ""
+        product = await get_catalog_product(settings.database_path, key)
+        if not product:
+            await query.message.reply_text("کالا پیدا نشد.")
+            return
+        text, kb = await _detail_view(product, status, page, match_filter)
+        await _edit_or_send(query, text, kb)
+        return
+    if data.startswith("products:basalam:"):
+        key = data.rsplit(":", 1)[1]
+        product = await get_catalog_product(settings.database_path, key)
+        if not product or not product.get("basalam_pid"):
+            await query.message.reply_text("معادل این کالا در باسلام پیدا نشد.")
+            return
+        pid = int(product["basalam_pid"])
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton(
+                "▶ بازگشت به کالا",
+                callback_data=(f"products:detail:{product.get('panel_status') or 'approved'}"
+                               f":all:0:{key}"))],
+            [InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")],
+        ])
+        cached = await get_basalam_cache(settings.database_path, pid)
+        photo_path = cached_basalam_image_path(settings.data_dir(), pid)
+        if cached and cache_is_fresh(cached) and photo_path is not None:
+            info = {**cached, "photo_path": photo_path}
+        else:
+            await query.message.reply_text("در حال دریافت از باسلام…")
+            info = await get_or_fetch_basalam_info(
+                settings.database_path, settings.data_dir(), pid)
+        if not info:
+            await query.message.reply_text(
+                "اطلاعات باسلام دریافت نشد؛ کمی بعد دوباره تلاش کن.",
+                reply_markup=kb)
+            return
+        caption = _basalam_info_caption(info, pid)
+        photo_path = info.get("photo_path") or cached_basalam_image_path(
+            settings.data_dir(), pid)
+        if photo_path is not None:
+            try:
+                await query.message.reply_photo(
+                    photo=Path(photo_path).read_bytes(), caption=caption,
+                    reply_markup=kb, parse_mode="HTML")
+                return
+            except Exception:
+                pass
+        await query.message.reply_text(caption, reply_markup=kb, parse_mode="HTML")
+        return
+    if data.startswith("products:next:"):
+        status = data.rsplit(":", 1)[1]
+        if status not in STATUS_FA:
+            status = "approved"
+        rows = await list_unmatched_catalog(settings.database_path, status, 1, 0)
+        if not rows:
+            text, kb = await _status_view(status, 0, "unmatched")
+            await _edit_or_send(query, text, kb)
+            return
+        text, kb = await _detail_view(rows[0], status, 0, "unmatched")
+        await _edit_or_send(query, text, kb)
+        return
+
+
+# -- link-matching conversation ---------------------------------------------
+
+def _cancel_kb(back_cb: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("❌ لغو", callback_data="products:cancel")],
+        [InlineKeyboardButton("▶ بازگشت", callback_data=back_cb)],
+    ])
+
+
+async def _start_link_flow(update, context, product: dict,
+                           back_cb: str, origin: str) -> int:
+    context.user_data["products_match"] = {
+        "product_key": product["product_key"],
+        "status": product.get("panel_status") or "",
+        "back_cb": back_cb,
+        "origin": origin,
+    }
+    heading = "تغییر تطبیق باسلام" if product.get("basalam_pid") else "ثبت تطبیق باسلام"
+    text = (
+        f"🔗 <b>{heading}</b>\n\n"
+        f"کالای دیجی‌کالا: {escape(_short(product.get('title'), 160))}\n"
+        f"شناسه: {_product_id_label(product)}\n\n"
+        "لینک کالای باسلام را بفرست (یا فقط شناسه عددی آن را). "
+        "۵ دقیقه فرصت داری؛ برای لغو /cancel را بزن."
+    )
+    query = getattr(update, "callback_query", None)
+    if query is not None:
+        await _edit_or_send(query, text, _cancel_kb(back_cb))
+    else:
+        await update.message.reply_text(
+            text, reply_markup=_cancel_kb(back_cb), parse_mode="HTML")
+    return WAIT_LINK
+
+
+async def products_link_entry(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    """Conversation entry: products:link:<status>:<page>:<key> from the
+    Products section, or products:orderlink:<order_id>:<dkp> from the
+    order-detail not-found message."""
+    query = update.callback_query
+    answer_query(query)
+    if not is_owner(update, context):
+        await query.message.reply_text(_REFUSAL)
+        return ConversationHandler.END
+    data = query.data or ""
+    if data.startswith("products:orderlink:"):
+        parts = data.split(":")
+        order_id = parts[2] if len(parts) > 2 else ""
+        dkp = parts[3] if len(parts) > 3 else ""
+        product = await get_catalog_by_dkp(settings.database_path, dkp)
+        if not product:
+            await query.message.reply_text("این کالا در کاتالوگ پیدا نشد.")
+            return ConversationHandler.END
+        return await _start_link_flow(
+            update, context, product, f"orders:detail:{order_id}", "order")
+    parts = data.split(":")
+    status = parts[2] if len(parts) > 2 else "approved"
+    match_filter = _valid_match_filter(parts[3] if len(parts) > 3 else None)
+    try:
+        page = int(parts[4]) if len(parts) > 4 else 0
+    except ValueError:
+        page = 0
+    key = parts[5] if len(parts) > 5 else ""
+    product = await get_catalog_product(settings.database_path, key)
+    if not product:
+        await query.message.reply_text("کالا پیدا نشد.")
+        return ConversationHandler.END
+    return await _start_link_flow(
+        update, context, product,
+        f"products:detail:{status}:{match_filter}:{page}:{key}", "products")
+
+
+def _confirm_caption(product: dict, info: dict, conflict: dict | None) -> str:
+    lines = []
+    if conflict:
+        lines.append("<b>⚠️ این کالای باسلام قبلاً تطبیق دارد</b>")
+        lines.append("")
+        lines.append(f"تطبیق فعلی: {escape(_short(conflict.get('title'), 140))}"
+                     f" — {_product_id_label(conflict)}")
+        lines.append("")
+    else:
+        lines.append("<b>🔗 تأیید تطبیق</b>")
+        lines.append("")
+    lines.append(f"دیجی‌کالا: {escape(_short(product.get('title'), 160))}"
+                 f" — {_product_id_label(product)}")
+    lines.append(f"باسلام: {escape(_short(info.get('title'), 160))}")
+    price = int(info.get("price_toman") or 0)
+    primary = int(info.get("primary_price_toman") or 0)
+    if price:
+        lines.append(f"• قیمت در باسلام: {fmt_toman(price)}")
+    if primary and price and primary > price:
+        lines.append(f"• قیمت بدون تخفیف: {fmt_toman(primary)}")
+    stock = int(info.get("stock") or 0)
+    if info.get("is_available") and stock > 0:
+        lines.append(f"• موجودی در باسلام: {fa_num(stock)}")
+    else:
+        lines.append("• موجودی در باسلام: ناموجود")
+    if info.get("vendor_name"):
+        lines.append(f"• فروشگاه: {escape(str(info['vendor_name']))}")
+    lines.append("")
+    lines.append(f"https://basalam.com/p/{int(info['basalam_pid'])}")
+    if conflict:
+        lines.append("")
+        lines.append("با جابه‌جایی، تطبیق کالای قبلی برداشته و به این کالا داده می‌شود.")
+    return "\n".join(lines)[:900].rstrip()
+
+
+async def products_link_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    state = context.user_data.get("products_match") or {}
+    product = await get_catalog_product(
+        settings.database_path, state.get("product_key", ""))
+    if not product:
+        await update.message.reply_text("کالا پیدا نشد؛ از بخش محصولات دوباره شروع کن.")
+        return ConversationHandler.END
+    pid = parse_basalam_pid(update.message.text)
+    if not pid:
+        await update.message.reply_text(
+            "لینک معتبر نیست. لینک کالای باسلام را بفرست، مثل:\n"
+            "https://basalam.com/p/18048336\n"
+            "یا فقط شناسه عددی کالا را بفرست. برای لغو /cancel را بزن.",
+            reply_markup=_cancel_kb(state.get("back_cb", "products:home")))
+        return WAIT_LINK
+    if product.get("basalam_pid") and int(product["basalam_pid"]) == pid:
+        await update.message.reply_text(
+            "این کالا همین حالا به همین کالای باسلام وصل است؛ تغییری لازم نیست.",
+            reply_markup=_cancel_kb(state.get("back_cb", "products:home")))
+        return WAIT_LINK
+    await update.message.reply_text("در حال بررسی لینک باسلام…")
+    info = await fetch_product(pid)
+    if not info:
+        await update.message.reply_text(
+            "اطلاعات این کالای باسلام دریافت نشد؛ لینک را بررسی کن و دوباره بفرست، "
+            "یا /cancel را بزن.",
+            reply_markup=_cancel_kb(state.get("back_cb", "products:home")))
+        return WAIT_LINK
+    if info.get("vendor_id") != EXPECTED_VENDOR:
+        shop = info.get("vendor_name") or info.get("vendor_id") or "نامشخص"
+        await update.message.reply_text(
+            f"⛔ این کالا از فروشگاه «{shop}» است، نه جواهری مسیح. "
+            "معادل باسلام باید از فروشگاه خودت باشد؛ لینک درست را بفرست یا /cancel را بزن.",
+            reply_markup=_cancel_kb(state.get("back_cb", "products:home")))
+        return WAIT_LINK
+    await upsert_basalam_cache(settings.database_path, info)
+    photo_path = cached_basalam_image_path(settings.data_dir(), pid)
+    if photo_path is None and info.get("photo_url"):
+        photo_path = await download_basalam_photo(
+            settings.data_dir(), pid, info["photo_url"])
+    holders = [h for h in await find_basalam_pid_holders(settings.database_path, pid)
+               if h["product_key"] != product["product_key"]]
+    conflict = holders[0] if holders else None
+    state.update({"pid": pid, "conflict_key": conflict["product_key"] if conflict else None})
+    context.user_data["products_match"] = state
+    caption = _confirm_caption(product, info, conflict)
+    if conflict:
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton("🔀 جابه‌جایی تطبیق به این کالا",
+                                  callback_data=f"products:move:{pid}")],
+            [InlineKeyboardButton("❌ لغو", callback_data="products:cancel")],
+        ])
+    else:
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton("✅ ثبت تطبیق",
+                                  callback_data=f"products:confirm:{pid}")],
+            [InlineKeyboardButton("❌ لغو", callback_data="products:cancel")],
+        ])
+    if photo_path is not None:
+        try:
+            await update.message.reply_photo(
+                photo=Path(photo_path).read_bytes(), caption=caption,
+                reply_markup=kb, parse_mode="HTML")
+            return WAIT_CONFIRM
+        except Exception:
+            pass
+    await update.message.reply_text(caption, reply_markup=kb, parse_mode="HTML")
+    return WAIT_CONFIRM
+
+
+async def _finish_match(update, context, move: bool) -> int:
+    query = update.callback_query
+    answer_query(query)
+    state = context.user_data.get("products_match") or {}
+    try:
+        pid = int((query.data or "").rsplit(":", 1)[1])
+    except ValueError:
+        pid = 0
+    if not pid or state.get("pid") != pid:
+        await query.message.reply_text("این درخواست تطبیق منقضی شده؛ دوباره شروع کن.")
+        return ConversationHandler.END
+    product = await get_catalog_product(
+        settings.database_path, state.get("product_key", ""))
+    if not product:
+        await query.message.reply_text("کالا پیدا نشد.")
+        return ConversationHandler.END
+    if product.get("basalam_pid") and int(product["basalam_pid"]) == pid:
+        await query.message.reply_text("این کالا همین حالا به همین کالای باسلام وصل است.")
+        return ConversationHandler.END
+    holders = [h for h in await find_basalam_pid_holders(settings.database_path, pid)
+               if h["product_key"] != product["product_key"]]
+    moved_from = None
+    if holders:
+        if not move:
+            await query.message.reply_text(
+                "این کالای باسلام قبلاً تطبیق دارد؛ برای جابه‌جایی، دکمه جابه‌جایی را بزن.")
+            return WAIT_CONFIRM
+        moved_from = holders[0]
+    export_path = str(settings.data_dir() / "manual_matches.jsonl")
+    await record_manual_match(
+        settings.database_path, product, pid, _platform(context),
+        _chat_id(update) or 0, moved_from=moved_from,
+        export_path=export_path)
+    context.user_data.pop("products_match", None)
+    status = product.get("panel_status") or state.get("status") or ""
+    counts = {c["panel_status"]: c
+              for c in await catalog_status_counts(settings.database_path)}
+    remaining = (counts.get(status) or {}).get("unmatched", 0)
+    label = STATUS_FA.get(status, status)
+    text = (
+        "✅ <b>تطبیق ثبت شد</b>\n\n"
+        f"{escape(_short(product.get('title'), 140))} — {_product_id_label(product)}\n"
+        f"https://basalam.com/p/{pid}\n\n"
+        f"در وضعیت «{label}» هنوز {fa_num(remaining)} کالای بدون تطبیق مانده است."
+    )
+    rows = []
+    if remaining > 0 and status in STATUS_FA:
+        rows.append([InlineKeyboardButton(
+            "⏭ کالای بعدی", callback_data=f"products:next:{status}")])
+    if state.get("origin") == "order" and state.get("back_cb"):
+        rows.append([InlineKeyboardButton(
+            "▶ بازگشت به سفارش", callback_data=state["back_cb"])])
+    rows.append([InlineKeyboardButton("🗂 محصولات", callback_data="products:home")])
+    rows.append([InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")])
+    kb = InlineKeyboardMarkup(rows)
+    if is_photo_message(query.message):
+        await delete_message_quietly(query.message)
+        await query.message.reply_text(text, reply_markup=kb, parse_mode="HTML")
+    else:
+        await query.edit_message_text(text, reply_markup=kb, parse_mode="HTML")
+    return ConversationHandler.END
+
+
+async def products_confirm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    return await _finish_match(update, context, move=False)
+
+
+async def products_move(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    return await _finish_match(update, context, move=True)
+
+
+async def products_cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data.pop("products_match", None)
+    query = getattr(update, "callback_query", None)
+    kb = InlineKeyboardMarkup([
+        [InlineKeyboardButton("🗂 محصولات", callback_data="products:home")],
+        [InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")],
+    ])
+    if query is not None:
+        answer_query(query)
+        await _edit_or_send(query, "لغو شد.", kb)
+    else:
+        await update.message.reply_text("لغو شد.", reply_markup=kb)
+    return ConversationHandler.END
+
+
+def products_conversation() -> ConversationHandler:
+    return ConversationHandler(
+        entry_points=[
+            CallbackQueryHandler(
+                products_link_entry,
+                pattern=r"^products:(link|orderlink):"),
+        ],
+        states={
+            WAIT_LINK: [
+                MessageHandler(filters.TEXT & ~filters.COMMAND,
+                               products_link_received),
+                CallbackQueryHandler(products_cancel,
+                                     pattern=r"^products:cancel$"),
+            ],
+            WAIT_CONFIRM: [
+                CallbackQueryHandler(products_confirm,
+                                     pattern=r"^products:confirm:\d+$"),
+                CallbackQueryHandler(products_move,
+                                     pattern=r"^products:move:\d+$"),
+                CallbackQueryHandler(products_cancel,
+                                     pattern=r"^products:cancel$"),
+            ],
+        },
+        fallbacks=[CommandHandler("cancel", products_cancel)],
+        conversation_timeout=_LINK_TIMEOUT,
+    )

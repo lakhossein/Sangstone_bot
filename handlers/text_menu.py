@@ -17,6 +17,7 @@ from handlers import (
     logincode,
     menu,
     orders,
+    products,
     refresh,
     reorder,
     settlement,
@@ -25,6 +26,7 @@ from handlers import (
 
 _SIMPLE = {
     "📦 سفارش‌ها": orders.orders_command,
+    "🗂 محصولات": products.products_command,
     "❓ سوال‌های مشتری": buyer_questions.questions_command,
     "💡 پیشنهاد قیمت": suggest.suggest_command,
     "📊 تحلیل‌ها": analytics.analytics_command,

@@ -53,6 +53,7 @@ from handlers import (
     logincode,
     menu,
     orders,
+    products,
     qa,
     refresh,
     reorder,
@@ -104,6 +105,11 @@ def register_handlers(app: Application) -> None:
     app.add_handler(CommandHandler("orders", orders.orders_command, block=False))
     app.add_handler(CommandHandler("order", orders.order_command, block=False))
     app.add_handler(CallbackQueryHandler(orders.orders_callback, pattern=r"^orders:", block=False))
+    app.add_handler(CommandHandler("products", products.products_command, block=False))
+    # v1.4.0: link-matching conversation claims products:link /
+    # products:orderlink entries before the generic products handler.
+    app.add_handler(products.products_conversation())
+    app.add_handler(CallbackQueryHandler(products.products_callback, pattern=r"^products:", block=False))
     app.add_handler(CommandHandler("questions", buyer_questions.questions_command, block=False))
     app.add_handler(CommandHandler("settlement", settlement.settlement_command, block=False))
     app.add_handler(CommandHandler("reorder", reorder.reorder_command, block=False))
