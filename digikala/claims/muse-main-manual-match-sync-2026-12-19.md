@@ -15,3 +15,11 @@ DKP-22053852↔44771645, DKP-22053773↔49735825; registered by Heydar
 in Sangstone bot 00:41–00:44) plus any newer rows found before
 finishing. Same files: digikala/matching_updates.json +
 digikala/products.sql regeneration, README/NEXT status lines.
+
+Update 2026-12-19 01:41 Tehran: scope extended to manual matches
+#11–15 (DKP-22056087↔49734184, DKP-22056166↔49731385,
+DKP-22057251↔23763806, DKP-22057270↔49732561,
+DKP-22057282↔34863163; registered by Heydar in Sangstone bot
+01:35–01:41) plus any newer rows found before finishing. Same files:
+digikala/matching_updates.json + digikala/products.sql regeneration,
+README/NEXT status lines.
