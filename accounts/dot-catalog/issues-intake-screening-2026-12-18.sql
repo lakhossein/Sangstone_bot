@@ -1,0 +1,29 @@
+-- Pre-claim screening observations; no fictitious batch number, draft or DKP.
+PRAGMA foreign_keys=ON;
+BEGIN;
+CREATE TABLE IF NOT EXISTS catalog_intake_screening_issues (
+  actor TEXT NOT NULL CHECK(length(trim(actor))>0),
+  basalam_pid INTEGER NOT NULL CHECK(basalam_pid>0),
+  code TEXT NOT NULL REFERENCES catalog_issue_codes(code)
+    CHECK(code <> 'LEGACY_UNCLASSIFIED'),
+  observed_at TEXT NOT NULL,
+  detail TEXT NOT NULL CHECK(length(trim(detail))>0),
+  evidence_ref TEXT NOT NULL CHECK(length(trim(evidence_ref))>0),
+  PRIMARY KEY(actor,basalam_pid,code,observed_at)
+);
+CREATE INDEX IF NOT EXISTS idx_catalog_intake_screening_issue_code
+ON catalog_intake_screening_issues(code,observed_at);
+INSERT INTO data_dictionary(table_name,column_name,data_type,description,allowed_values,source,notes) VALUES
+('catalog_intake_screening_issues','','TABLE','Catalog blockers verified before an eligible claim is opened.',NULL,'Per-account pre-claim issue logs','No batch or Digikala listing is implied.'),
+('catalog_intake_screening_issues','actor','TEXT','Account recording the observation.',NULL,'Pre-claim issue log',NULL),
+('catalog_intake_screening_issues','basalam_pid','INTEGER','Public Basalam product identifier.',NULL,'Basalam',NULL),
+('catalog_intake_screening_issues','code','TEXT','Shared catalog issue enum.','See catalog_issue_codes','Pre-claim issue log',NULL),
+('catalog_intake_screening_issues','observed_at','TEXT','Observation slot including Tehran UTC offset.',NULL,'Pre-claim issue log',NULL),
+('catalog_intake_screening_issues','detail','TEXT','Concrete blocker verified against the source.',NULL,'Pre-claim issue log',NULL),
+('catalog_intake_screening_issues','evidence_ref','TEXT','Relative path to repository evidence.',NULL,'Pre-claim issue log',NULL)
+ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',17365548,'PHOTO_SOURCE_MISSING','2026-12-18T18:48:00+03:30','نخ صورتی پررنگ یک‌متری: عکس اصلی 170767147 قرقره است؛ 170764218، 170764210 و 170764168 گروهی‌اند و یک متر جدا مشخص نیست.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',17365991,'PHOTO_SOURCE_MISSING','2026-12-18T18:48:00+03:30','نخ زرد یک‌متری: عکس اصلی 170771742 قرقره است؛ 170764218، 170764210 و 170764168 گروهی‌اند و یک متر جدا مشخص نیست.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
+COMMIT;
