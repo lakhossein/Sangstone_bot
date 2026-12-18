@@ -1246,7 +1246,7 @@ def apply_matching_updates(bas):
         return
     data = json.loads(updates.read_text(encoding="utf-8"))
     allowed = {"recorded", "source_evidence", "model_code", "title_exact",
-               "title_numeric_exact", "title_strong"}
+               "title_numeric_exact", "title_strong", "manual_bot_link"}
     by_dkp = {r["dkp"]: r for r in bas["digikala_products"] if r.get("dkp")}
     by_pid = {r["pid"]: r for r in bas["products"]}
     pid_owner = {r["basalam_pid"]: r["dkp"] for r in bas["digikala_products"]
@@ -1262,7 +1262,18 @@ def apply_matching_updates(bas):
     for dkp, change in sorted(data.items()):
         row = by_dkp.get(dkp)
         if row is None:
-            raise ValueError(f"matching update for unknown DKP: {dkp}")
+            # Bot-registered matches for catalog-join products: the DKP is
+            # absent from the panel snapshot table but verified live in the
+            # seller API by the bot sync; entry carries title/status.
+            if change.get("method") == "manual_bot_link" and change.get("title"):
+                row = dict(dkp=dkp, draft_id=None, title=change["title"],
+                           panel_status=change.get("panel_status", "approved"),
+                           basalam_pid=None, match_method=None,
+                           fetched_at=change.get("matched_on"))
+                bas["digikala_products"].append(row)
+                by_dkp[dkp] = row
+            else:
+                raise ValueError(f"matching update for unknown DKP: {dkp}")
         pid = change["basalam_pid"]
         method = change["method"]
         if method not in allowed:

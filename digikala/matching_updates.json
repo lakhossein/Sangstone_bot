@@ -5339,5 +5339,55 @@
   "matched_on": "2026-12-18",
   "account": "muse-main",
   "batch": "matching-batch13"
+ },
+ "DKP-848627": {
+  "basalam_pid": 21052356,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches); catalog-join DKP absent from panel snapshot, verified approved in bot live catalog sync",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند مدل hematit",
+  "panel_status": "approved"
+ },
+ "DKP-9115859": {
+  "basalam_pid": 21512157,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches); catalog-join DKP absent from panel snapshot, verified approved in bot live catalog sync",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند مدل سیترین و چشم ببر طبیعی 123",
+  "panel_status": "approved"
+ },
+ "DKP-14052042": {
+  "basalam_pid": 17316831,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches); catalog-join DKP absent from panel snapshot, verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند زنانه مدل سنگ اوناکیت",
+  "panel_status": "approved"
+ },
+ "DKP-14067741": {
+  "basalam_pid": 23632457,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches); catalog-join DKP absent from panel snapshot, verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند زنانه مدل تورمالین سیاه و کریستال کوارتز",
+  "panel_status": "approved"
+ },
+ "DKP-21508728": {
+  "basalam_pid": 55023941,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=5); catalog-join DKP absent from panel snapshot, verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند سنگی زنانه مدل آونتورین چیپسی",
+  "panel_status": "approved"
  }
 }
