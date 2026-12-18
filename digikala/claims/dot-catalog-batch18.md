@@ -38,3 +38,5 @@
 [گزارش نوبت ۰۵:۰۰](../../accounts/dot-catalog/remediation-2026-12-13-0500.md)
 
 [گزارش نوبت ۰۸:۰۰؛ ادعا هنوز باز است](../../accounts/dot-catalog/remediation-2026-12-13-0800.md)
+
+- [ارسال دستبند دلربا](../../accounts/dot-catalog/remediation-2026-12-18-0648.md): DKP-23278167 در حال بررسی؛ عکس آلبوم محفوظ.
