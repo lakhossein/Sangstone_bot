@@ -49,4 +49,8 @@ INSERT INTO catalog_intake_screening_issues VALUES
 ('dot-catalog',71573491,'PANEL_ACCESS','2026-12-18T23:48:00+03:30','گالری پیش‌نویس احتمالی 4069776 در مشاهده و یک بازخوانی نمایش داده نشد؛ تطبیق این PID با پیش‌نویس هنوز قطعی نیست.','accounts/dot-catalog/new-intake-2026-12-18.md'),
 ('dot-catalog',71574708,'PANEL_ACCESS','2026-12-18T23:48:00+03:30','گالری پیش‌نویس احتمالی 4069776 در مشاهده و یک بازخوانی نمایش داده نشد؛ تطبیق این PID با پیش‌نویس هنوز قطعی نیست.','accounts/dot-catalog/new-intake-2026-12-18.md')
 ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',35316995,'PHOTO_SOURCE_MISSING','2026-12-19T02:48:00+03:30','تنها نمای کامل تک‌تسبیح 296233801 است؛ آلبوم 296233088، 296233089 و 296233090 گروهی است و نمای مستقل دیگری برای همان تسبیح ندارد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',61321526,'PANEL_ACCESS','2026-12-19T02:48:00+03:30','جست‌وجوی هلی پیچ در کالاهای تکمیل‌نشده و یک تلاش دوباره خطای جستجو انجام نشد داد؛ پیش‌نویس یا نبود آن به‌طور قطعی احراز نشد.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
 COMMIT;
