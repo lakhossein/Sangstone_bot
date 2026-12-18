@@ -5399,5 +5399,48 @@
   "batch": "manual-match-sync-2026-12-19",
   "title": "دستبند بافت مدل آکوامارین",
   "panel_status": "approved"
+ },
+ "DKP-22053794": {
+  "basalam_pid": 59106918,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=7); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند بافت مدل آونتورین",
+  "panel_status": "approved"
+ },
+ "DKP-22053835": {
+  "basalam_pid": 33247790,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=8); verified approved in bot live catalog sync; pid previously held by DKP-18089715, moved to approved active product per Heydar registration; accounts/muse-main/duplicate-pids-decisions-2026-12-19.md",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند چرمی مدل حدید",
+  "panel_status": "approved",
+  "move_from": "DKP-18089715"
+ },
+ "DKP-22053852": {
+  "basalam_pid": 44771645,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=9); verified approved in bot live catalog sync; pid previously held by DKP-23278022, moved to approved active product per Heydar registration; accounts/muse-main/duplicate-pids-decisions-2026-12-19.md",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند بافت مدل حدید",
+  "panel_status": "approved",
+  "move_from": "DKP-23278022"
+ },
+ "DKP-22053773": {
+  "basalam_pid": 49735825,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=10); verified approved in bot live catalog sync; pid previously recorded for DKP-23190696 (needs_edit duplicate registration AM13), moved to approved product per Heydar registration; accounts/muse-main/duplicate-pids-decisions-2026-12-19.md",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند بافت مدل آمیتیست",
+  "panel_status": "approved",
+  "move_from": "DKP-23190696"
  }
 }
