@@ -11865,7 +11865,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 جلوه‌ای شیک و متفاوت برای طراحی زیورآلات مدرن و کلاسیک
 
 دوام بالا و سطح صیقلی
-', 'https://basalam.com/p/16463405', 400, NULL, 'عددی', 1.0, 1, 'در دسترس', '2026-12-12T18:46:47+00:00', NULL, NULL, 'not_imported', NULL);
+', 'https://basalam.com/p/16463405', 400, NULL, 'عددی', 1.0, 1, 'در دسترس', '2026-12-12T18:46:47+00:00', NULL, 'DKP-23171632', 'published', 'manual_bot_link');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (16463429, 'مهره چشم ببر مهره سنگ  سایز 6چشم ببر آفریقایی  ', 14287, 15700, 9.0, '2026-12-18T23:59:00', 1, 8, 3, 1, 475, 0, NULL, 4.6, 25, 'صنایع دستی > صنایع دستی سنگی > سنگ های قیمتی', 403, 'مهره چشم ببر سایز 6 میلی‌متر (Tiger Eye Bead 6mm) از جمله مهره‌های سنگی طبیعی و پرطرفدار در جواهرسازی است. این سنگ با درخشش طلایی-قهوه‌ای و خطوط مواج خود، جلوه‌ای خاص و چشم‌گیر به زیورآلات می‌بخشد.
 
 سنگ چشم ببر نماد قدرت، تمرکز و اعتماد به نفس است و در بسیاری از فرهنگ‌ها به عنوان سنگی محافظ در برابر انرژی‌های منفی شناخته می‌شود. اندازه 6 میلی‌متر آن گزینه‌ای عالی برای ساخت دستبندهای ظریف، گردنبندهای سبک و اکسسوری‌های روزمره است.
@@ -262491,7 +262491,7 @@ INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, 
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23171636', NULL, 'دستبند آونتورین سبز سنگ شانس اونتورین Aventurine طلایی', 'duplicate', 23699875, 'title_exact', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23171634', NULL, 'گردنبند زنانه گوی حدید مدل GH34', 'needs_edit', NULL, NULL, '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23171633', NULL, 'دستبند هفت سنگ دفرمه مدل HS58', 'deleted', 21436801, 'recorded', '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23171632', NULL, 'مهره چشم ببر سایز 10 مدل TE32', 'approved', NULL, NULL, '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23171632', NULL, 'مهره چشم ببر سایز 10 مدل TE32', 'approved', 16463405, 'manual_bot_link', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23171631', NULL, 'دستبند هفت سنگ مولتی سنگ38 نوع سنگ', 'deleted', 18048109, 'title_exact', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23171630', NULL, 'دستبند سنگی زمرد تراشدار مدل EM30', 'needs_edit', 26362781, 'recorded', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23171628', NULL, 'مهره پیریت سایز 6 مدل PY28', 'needs_edit', 47115657, 'recorded', '2026-12-18');
