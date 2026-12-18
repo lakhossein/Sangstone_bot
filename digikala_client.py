@@ -78,14 +78,18 @@ class Product:
     # products_cache as the fallback image for orders whose own
     # payload carries no image.
     image_url: str = ""
+    # v1.3.0 (Basalam info): numeric Digikala product id from
+    # /variants `product_id` (the DKP number, no prefix). Bridges a
+    # variant to basalam_map for the Basalam listing lookup.
+    dkp: str = ""
 
 
 # Deterministic sample catalogue (mock only) — Sangestoon-style items.
 MOCK_PRODUCTS = [
-    Product("DKP-23242884", "دستبند سنگ عقیق مدل A1", 450_000, 10, 460_000, 0.8, 250_000),
-    Product("DKP-23242890", "گردنبند یشم مدل B2", 890_000, 5, 890_000, 1.2, 480_000),
-    Product("DKP-23242894", "انگشتر زمرد مدل C3", 1_250_000, 3, 1_300_000, 0.4, 700_000),
-    Product("DKP-23242900", "تسبیح عقیق مدل D4", 620_000, 8, 600_000, 0.6, 340_000),
+    Product("DKP-23242884", "دستبند سنگ عقیق مدل A1", 450_000, 10, 460_000, 0.8, 250_000, dkp="23242884"),
+    Product("DKP-23242890", "گردنبند یشم مدل B2", 890_000, 5, 890_000, 1.2, 480_000, dkp="23242890"),
+    Product("DKP-23242894", "انگشتر زمرد مدل C3", 1_250_000, 3, 1_300_000, 0.4, 700_000, dkp="23242894"),
+    Product("DKP-23242900", "تسبیح عقیق مدل D4", 620_000, 8, 600_000, 0.6, 340_000, dkp="23242900"),
 ]
 
 MOCK_QUESTIONS = [
@@ -370,6 +374,7 @@ class DigikalaClient:
                 cost=0,
                 # v1.2.2: variant image (fallback source for order photos).
                 image_url=str(item.get("image_src") or ""),
+                dkp=str(item.get("product_id") or ""),
             ))
         return products
 

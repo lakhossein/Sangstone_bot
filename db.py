@@ -99,10 +99,26 @@ CREATE TABLE IF NOT EXISTS cache_meta (
     source TEXT, note TEXT
 );
 CREATE TABLE IF NOT EXISTS products_cache (
-    product_id TEXT PRIMARY KEY, title TEXT, price INTEGER NOT NULL DEFAULT 0,
+    product_id TEXT PRIMARY KEY, dkp TEXT, title TEXT, price INTEGER NOT NULL DEFAULT 0,
     stock INTEGER NOT NULL DEFAULT 0, buybox_price INTEGER, sales_per_day REAL NOT NULL DEFAULT 0,
     cost INTEGER NOT NULL DEFAULT 0, commission_rate REAL NOT NULL DEFAULT 0.25,
     updated_at TEXT
+);
+-- v1.3.0 (Basalam info in order detail): Digikala DKP -> Basalam pid
+-- mapping, seeded from basalam_map.json (generated from the shared
+-- product-import database; dkp/pid/title only, no secrets), plus the
+-- live Basalam listing cache (prices in Toman, as Basalam displays).
+CREATE TABLE IF NOT EXISTS basalam_map (
+    dkp TEXT PRIMARY KEY, basalam_pid INTEGER NOT NULL, title TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_basalam_map_title ON basalam_map(title);
+CREATE TABLE IF NOT EXISTS basalam_cache (
+    basalam_pid INTEGER PRIMARY KEY, title TEXT,
+    price_toman INTEGER NOT NULL DEFAULT 0,
+    primary_price_toman INTEGER NOT NULL DEFAULT 0,
+    stock INTEGER NOT NULL DEFAULT 0,
+    is_available INTEGER NOT NULL DEFAULT 0,
+    photo_url TEXT, fetched_at TEXT
 );
 CREATE TABLE IF NOT EXISTS packages_cache (
     package_id TEXT PRIMARY KEY, package_number TEXT, status TEXT, status_title TEXT,
@@ -163,6 +179,10 @@ async def init_db(path: str) -> None:
             _have_pc = {row[1] for row in await cur.fetchall()}
         if "image_url" not in _have_pc:
             await db.execute("ALTER TABLE products_cache ADD COLUMN image_url TEXT")
+        # v1.3.0: numeric Digikala product id (DKP without the prefix)
+        # from /variants `product_id`; the bridge to basalam_map.
+        if "dkp" not in _have_pc:
+            await db.execute("ALTER TABLE products_cache ADD COLUMN dkp TEXT")
         # UNIQUE dedup key for notifications_log (v1.1.3): closes the
         # SELECT-then-INSERT race that could double-send a reminder.
         # Guarded: if an old DB somehow holds duplicates, log and carry
@@ -176,6 +196,9 @@ async def init_db(path: str) -> None:
             _logging.getLogger(__name__).warning(
                 "dedup unique index not created (old duplicates?): %s", exc)
         await db.commit()
+    # v1.3.0: seed/refresh the DKP -> Basalam mapping from the shipped
+    # seed file. Idempotent; reseeds only when the file hash changes.
+    await seed_basalam_map(path)
 
 
 async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
@@ -538,16 +561,19 @@ async def upsert_products_cache(path: str, products: list[dict]) -> int:
     async with aiosqlite.connect(path) as db:
         for p in products:
             await db.execute(
-                "INSERT INTO products_cache(product_id, title, price, stock, buybox_price,"
-                " sales_per_day, cost, commission_rate, image_url, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)"
-                " ON CONFLICT(product_id) DO UPDATE SET title=excluded.title, price=excluded.price,"
+                "INSERT INTO products_cache(product_id, dkp, title, price, stock, buybox_price,"
+                " sales_per_day, cost, commission_rate, image_url, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)"
+                " ON CONFLICT(product_id) DO UPDATE SET"
+                " dkp=COALESCE(NULLIF(excluded.dkp, ''), products_cache.dkp),"
+                " title=excluded.title, price=excluded.price,"
                 " stock=excluded.stock, buybox_price=excluded.buybox_price,"
                 " sales_per_day=excluded.sales_per_day, cost=excluded.cost,"
                 " commission_rate=excluded.commission_rate,"
                 " image_url=COALESCE(NULLIF(excluded.image_url, ''), products_cache.image_url),"
                 " updated_at=excluded.updated_at",
                 (str(p.get("product_id") or p.get("id") or ""),
-                 p.get("title") or "", int(p.get("price") or 0), int(p.get("stock") or 0),
+                 str(p.get("dkp") or ""), p.get("title") or "",
+                 int(p.get("price") or 0), int(p.get("stock") or 0),
                  int(p["buybox_price"]) if p.get("buybox_price") else None,
                  float(p.get("sales_per_day") or 0), int(p.get("cost") or 0),
                  float(p.get("commission_rate") or 0.25), p.get("image_url") or "",
@@ -866,6 +892,160 @@ async def notification_sent_once(path: str, kind: str, key: str) -> bool:
         )
         await db.commit()
         return cur.rowcount == 1
+# -- Basalam mapping/cache (v1.3.0) -----------------------------------
+# Primary resolution chain: order variant -> products_cache.dkp ->
+# basalam_map.basalam_pid. The only fallback is an exact normalized
+# title match, and only when it yields exactly one distinct Basalam
+# pid. No fuzzy matching and no guessing: an unmapped product shows
+# «معادل این کالا در باسلام پیدا نشد.» in the bot.
+import hashlib as _hashlib
+import json as _json
+from pathlib import Path as _Path
+
+
+def normalize_order_title(title: str | None) -> str:
+    """Order titles carry a variant suffix («… | مشکی | گارانتی …»);
+    the Basalam counterpart title is the part before the first « | »."""
+    text = str(title or "").split(" | ", 1)[0]
+    return " ".join(text.split()).strip()
+
+
+async def seed_basalam_map(path: str, seed_path: str | None = None) -> int:
+    """Seed basalam_map from basalam_map.json beside this module.
+
+    Idempotent: the seed file's SHA-256 is kept in cache_meta and the
+    table is rewritten only when the file changes (or the row count
+    disagrees). Returns the number of mapping rows. A missing/broken
+    seed file never blocks startup — it leaves the existing map and
+    returns its size; preflight asserts the seed itself is present."""
+    seed = _Path(seed_path) if seed_path else _Path(__file__).resolve().parent / "basalam_map.json"
+    try:
+        raw = seed.read_bytes()
+        digest = _hashlib.sha256(raw).hexdigest()
+        rows = _json.loads(raw.decode("utf-8"))
+        clean: dict[str, tuple[int, str]] = {}
+        for row in rows:
+            dkp = str(row.get("dkp") or "").removeprefix("DKP-").strip()
+            pid = int(row.get("basalam_pid") or 0)
+            if dkp and pid:
+                clean[dkp] = (pid, str(row.get("title") or ""))
+    except Exception:
+        async with aiosqlite.connect(path) as db:
+            try:
+                async with db.execute("SELECT COUNT(*) FROM basalam_map") as cur:
+                    return int((await cur.fetchone())[0] or 0)
+            except Exception:
+                return 0
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT row_count, note FROM cache_meta WHERE dataset='basalam_map'") as cur:
+            meta = await cur.fetchone()
+        async with db.execute("SELECT COUNT(*) FROM basalam_map") as cur:
+            current = int((await cur.fetchone())[0] or 0)
+        if meta and meta[1] == digest and int(meta[0] or 0) == len(clean) == current:
+            return current
+        await db.execute("DELETE FROM basalam_map")
+        await db.executemany(
+            "INSERT INTO basalam_map(dkp, basalam_pid, title) VALUES(?,?,?)",
+            [(dkp, pid, title) for dkp, (pid, title) in clean.items()],
+        )
+        await db.execute(
+            "INSERT INTO cache_meta(dataset, last_updated_at, row_count, source, note)"
+            " VALUES('basalam_map',?,?,?,?) ON CONFLICT(dataset) DO UPDATE SET"
+            " last_updated_at=excluded.last_updated_at, row_count=excluded.row_count,"
+            " source=excluded.source, note=excluded.note",
+            (tehran_now_str(), len(clean), "seed", digest),
+        )
+        await db.commit()
+        return len(clean)
+
+
+async def count_basalam_map(path: str) -> int:
+    async with aiosqlite.connect(path) as db:
+        async with db.execute("SELECT COUNT(*) FROM basalam_map") as cur:
+            return int((await cur.fetchone())[0] or 0)
+
+
+async def resolve_basalam_pid(path: str, variant_id: str | None = None,
+                              order_title: str | None = None) -> int | None:
+    """variant -> dkp -> basalam_pid; exact-title fallback only when
+    exactly one distinct pid matches. None means genuinely unmapped."""
+    async with aiosqlite.connect(path) as db:
+        if variant_id:
+            async with db.execute(
+                    "SELECT bm.basalam_pid FROM products_cache pc"
+                    " JOIN basalam_map bm ON bm.dkp = pc.dkp"
+                    " WHERE pc.product_id=? AND pc.dkp IS NOT NULL AND pc.dkp <> ''",
+                    (str(variant_id),)) as cur:
+                row = await cur.fetchone()
+                if row and row[0]:
+                    return int(row[0])
+        title = normalize_order_title(order_title)
+        if title:
+            async with db.execute(
+                    "SELECT DISTINCT basalam_pid FROM basalam_map WHERE title=?",
+                    (title,)) as cur:
+                pids = [int(r[0]) for r in await cur.fetchall() if r[0]]
+                if len(pids) == 1:
+                    return pids[0]
+    return None
+
+
+async def get_basalam_cache(path: str, basalam_pid: int) -> dict | None:
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT * FROM basalam_cache WHERE basalam_pid=?",
+                (int(basalam_pid),)) as cur:
+            row = await cur.fetchone()
+            return dict(row) if row else None
+
+
+async def upsert_basalam_cache(path: str, info: dict) -> None:
+    async with aiosqlite.connect(path) as db:
+        await db.execute(
+            "INSERT INTO basalam_cache(basalam_pid, title, price_toman,"
+            " primary_price_toman, stock, is_available, photo_url, fetched_at)"
+            " VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(basalam_pid) DO UPDATE SET"
+            " title=excluded.title, price_toman=excluded.price_toman,"
+            " primary_price_toman=excluded.primary_price_toman,"
+            " stock=excluded.stock, is_available=excluded.is_available,"
+            " photo_url=excluded.photo_url, fetched_at=excluded.fetched_at",
+            (int(info["basalam_pid"]), info.get("title") or "",
+             int(info.get("price_toman") or 0),
+             int(info.get("primary_price_toman") or 0),
+             int(info.get("stock") or 0),
+             1 if info.get("is_available") else 0,
+             info.get("photo_url") or "", tehran_now_str()),
+        )
+        await db.commit()
+
+
+async def list_open_order_basalam_targets(path: str,
+                                          open_statuses: tuple[str, ...]) -> list[dict]:
+    """Distinct variants of open Digikala orders + resolved Basalam
+    pid (None when unmapped). Drives refresh prefetch and the
+    resolution-coverage count."""
+    if not open_statuses:
+        return []
+    placeholders = ",".join("?" for _ in open_statuses)
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT product_variant_id, MIN(product_title) AS product_title,"
+                " MIN(ship_deadline) AS ship_deadline FROM orders"
+                f" WHERE source='digikala' AND status IN ({placeholders})"
+                " AND product_variant_id IS NOT NULL AND product_variant_id <> ''"
+                " GROUP BY product_variant_id"
+                " ORDER BY (ship_deadline IS NULL), ship_deadline, product_variant_id",
+                tuple(open_statuses)) as cur:
+            rows = [dict(r) for r in await cur.fetchall()]
+    for row in rows:
+        row["basalam_pid"] = await resolve_basalam_pid(
+            path, row.get("product_variant_id"), row.get("product_title"))
+    return rows
+
+
 # -- Login-code forwarding (v1.2.3) --------------------------------------
 # A pending request is METADATA ONLY: who tapped the login-code request
 # in the bot (platform + chat + user + name), when, and when it expires.

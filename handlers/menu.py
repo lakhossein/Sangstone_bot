@@ -29,7 +29,7 @@ MAIN_TEXT = (
     "پاسخ‌ها از دیتابیس خوانده می‌شوند؛ یعنی لحظه‌ای و بدون انتظار."
 )
 
-# Capability guide (v1.1.0 only — no removed features: no manual orders,
+# Capability guide (current version only — no removed features: no manual orders,
 # no version change, no price change, no discount creation, no returns,
 # no search-ads, no seller level, no bundles). One shared text: /start
 # sends WELCOME_TEXT (welcome + guide) and «❓ راهنما» sends GUIDE_TEXT,
@@ -37,7 +37,7 @@ MAIN_TEXT = (
 # elsewhere in the bot is Shamsi.
 GUIDE_TEXT = (
     "❓ <b>راهنمای ربات</b>\n\n"
-    "📦 <b>سفارش‌ها</b> — فهرست و جزئیات سفارش‌ها: /orders\n"
+    "📦 <b>سفارش‌ها</b> — فهرست و جزئیات سفارش‌ها؛ در جزئیات هر سفارش، دکمه «اطلاعات در باسلام» عکس، عنوان و قیمت همان کالا در باسلام را نشان می‌دهد: /orders\n"
     "❓ <b>سوال‌های مشتری</b> — سوال‌های بی‌پاسخ + پیش‌نویس پاسخ: /questions\n"
     "💡 <b>پیشنهاد قیمت</b> — فقط پیشنهاد است؛ قیمت هیچ کالایی تغییر نمی‌کند: /suggest\n"
     "📊 <b>تحلیل‌ها</b> — فروش، پیش‌بینی، سود و کالاهای ترند: /analytics\n"

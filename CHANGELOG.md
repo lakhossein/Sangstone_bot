@@ -7,6 +7,31 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.3.0 — 2026-12-18 (Basalam info button in order detail)
+
+- **Feature:** order detail now carries «🛍 اطلاعات در باسلام» in its
+  own row below [Back, Refresh] and above [Home]. It sends a new
+  message with the Basalam listing photo, title, Toman price
+  (pre-discount price when discounted), stock and product link,
+  with Back-to-order + Home buttons.
+- **Mapping:** variant -> Digikala DKP (`/variants` `product_id`,
+  now stored in `products_cache.dkp`) -> Basalam pid via the shipped
+  `basalam_map.json` seed (1015 DKP rows generated from the shared
+  product-import database, seeded idempotently by file hash).
+  Exact normalized-title match is the only fallback and only when it
+  yields one distinct pid; unmapped products plainly show
+  «معادل این کالا در باسلام پیدا نشد.» — never a guess.
+- **Live read:** public Basalam product endpoint (no auth, read-only);
+  Rial prices are shown in Toman as Basalam displays them, while
+  Digikala amounts stay Rial. Listing + photo are cached in
+  `basalam_cache` / `data/basalam_images/` and prefetched in the
+  background refresh for distinct open-order variants, so taps
+  answer instantly; stale/missing entries fetch on demand.
+- **Tests:** smoke section + preflight check «basalam info v1.3.0»
+  (button placement, resolver chain + title fallback + unmapped,
+  payload parsing, caption/discount, mocked handler photo path);
+  500 ms speed gate still passes.
+
 ## v1.2.8 — 2026-12-09 (Owner's own login-code tap registers a request)
 
 - **Bug fixed:** the owner's own tap on «🔐 کد ورود دیجی‌کالا» never

@@ -306,6 +306,13 @@ def fmt_rial(amount) -> str:
     return f"{fa_num(amount)} ریال"
 
 
+def fmt_toman(amount) -> str:
+    """Format a BASALAM amount in Toman (v1.3.0). Basalam displays
+    Toman, so its listing price is shown in Toman with Persian
+    digits. Digikala amounts stay Rial via fmt_rial — never mix."""
+    return f"{fa_num(amount)} تومان"
+
+
 def parse_price(text: str) -> int | None:
     """Parse a user-typed price in Rial (Persian/Arabic digits, commas, spaces).
     «تومان» is still stripped for backward compatibility and taken at face

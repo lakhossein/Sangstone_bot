@@ -39,6 +39,9 @@ are consumed — getMe only):
     asserts the Persian guard rejects Persian input, and asserts the
     resolved chart font is SF Pro Text. A garbled chart blocks the
     start like any other failure.
+18. Basalam info (v1.3.0): detail button placement, seed map,
+    variant->DKP->pid resolver + exact-title fallback, Rial->Toman
+    parsing, discount caption, fresh-cache photo handler path.
 12. Polling pools (v1.1.5, folded into check 6 "applications
     build"): polling and sends use distinct HTTPX pools (2/8) —
     see check 6.
@@ -1075,8 +1078,11 @@ async def main() -> int:
     # label (the documented legacy strip in utils.py parse_price is not
     # a label and is excluded by the pattern).
     try:
-        from utils import fmt_rial, parse_price as _pp
+        from utils import fmt_rial, fmt_toman, parse_price as _pp
         assert fmt_rial(1_000_000) == "۱,۰۰۰,۰۰۰ ریال", f"fmt_rial wrong: {fmt_rial(1_000_000)!r}"
+        # v1.3.0: Basalam prices are Toman (its display unit) via the
+        # ONE isolated fmt_toman helper; Digikala stays Rial.
+        assert fmt_toman(450_000) == "۴۵۰,۰۰۰ تومان", f"fmt_toman wrong: {fmt_toman(450_000)!r}"
         assert "تومان" not in fmt_rial(1_000_000), "Toman label leaked into fmt_rial"
         assert _pp("۴۵۰٬۰۰۰ ریال") == 450000, "parse_price must accept ریال"
         assert _pp("۴۵۰٬۰۰۰ تومان") == 450000, "parse_price legacy تومان alias broke"
@@ -1096,11 +1102,12 @@ async def main() -> int:
                  and f.name not in ("preflight.py", "smoke_test.py")]
         for _f in _scan:
             _hits = [ln.strip() for ln in _f.read_text().splitlines()
-                     if _label_re.search(ln)]
+                     if _label_re.search(ln)
+                     and "fa_num(amount)" not in ln]  # fmt_toman, Basalam only
             assert not _hits, f"Toman label in {_f}: {_hits[0]!r}"
         check("price units Rial", True,
               "fmt_rial emits ریال; parse_price accepts ریال + legacy تومان; "
-              "no تومان label in live code (releases/work excluded) outside the documented legacy strip")
+              "no تومان label in live code (releases/work excluded) outside the legacy strip + Basalam fmt_toman")
     except Exception as exc:
         check("price units Rial", False, str(exc)[:200])
 
@@ -1139,6 +1146,102 @@ async def main() -> int:
               "worker doc has claim + send path; bot text promises automatic send")
     except Exception as exc:
         check("logincode auto v1.2.6", False, str(exc)[:200])
+
+    # 18. BASALAM INFO (v1.3.0): button below [Back, Refresh], seed
+    # map present, resolver chain, Rial->Toman parsing, caption, and
+    # the fresh-cache photo handler path (temp DB, no network).
+    try:
+        import tempfile as _tf18
+        from types import SimpleNamespace as _SN18
+        from basalam_live import parse_product_payload as _parse18
+        from db import (
+            count_basalam_map as _count18, init_db as _init18,
+            resolve_basalam_pid as _resolve18,
+            upsert_basalam_cache as _upsert_b18,
+            upsert_order as _upsert_o18,
+            upsert_products_cache as _upsert_p18,
+        )
+        from handlers import menu as _menu18
+        from handlers import orders as _ord18
+        assert "اطلاعات در باسلام" in _menu18.GUIDE_TEXT, "guide missing Basalam info"
+        _seed18 = HERE / "basalam_map.json"
+        assert _seed18.is_file(), "basalam_map.json seed missing"
+        _dkb18 = _ord18._detail_keyboard("ship", 2, "393606467")
+        _rows18 = [[b.text for b in r] for r in _dkb18.inline_keyboard]
+        assert _rows18[0] == ["▶ بازگشت", "🔄 تازه‌کردن"], _rows18
+        assert _rows18[1] == ["🛍 اطلاعات در باسلام"], _rows18
+        assert _rows18[2] == ["🏠 منوی اصلی"], _rows18
+        assert _dkb18.inline_keyboard[1][0].callback_data == "orders:basalam:393606467"
+        _parsed18 = _parse18({
+            "title": "گردنی حرز طلا روس مدل HR01", "price": 4_500_000,
+            "primary_price": 5_000_000, "inventory": 7, "is_available": True,
+            "photos": [{"large": "https://example.com/x.jpg"}]}, 19269183)
+        assert _parsed18["price_toman"] == 450_000
+        assert _parsed18["primary_price_toman"] == 500_000
+        _cap18 = _ord18._basalam_caption(_parsed18, 19269183)
+        assert "۴۵۰,۰۰۰ تومان" in _cap18 and "قیمت بدون تخفیف" in _cap18
+        assert len(_cap18) <= 900
+        assert_no_html_leak(to_bale_markdown(_cap18))
+        with _tf18.TemporaryDirectory() as _td18:
+            _db18 = os.path.join(_td18, "basalam.db")
+            await _init18(_db18)
+            assert await _count18(_db18) == 1015, await _count18(_db18)
+            await _upsert_p18(_db18, [{
+                "product_id": "5443121", "dkp": "23519843", "title": "x",
+                "price": 1, "stock": 1}])
+            assert await _resolve18(_db18, "5443121", "ناموجود | مشکی") == 19269183
+            assert await _resolve18(
+                _db18, "999999", "گردنی حرز طلا روس مدل HR01 | مشکی") == 19269183
+            assert await _resolve18(_db18, "999999", "کالای ناموجود | مشکی") is None
+            await _upsert_o18(_db18, {
+                "order_id": "393606467", "product_variant_id": "5443121",
+                "product_title": "گردنی حرز طلا روس مدل HR01 | مشکی",
+                "quantity": 1, "unit_price": 1000, "amount": 1000,
+                "status": "awaiting_shipment", "source": "digikala"})
+            await _upsert_b18(_db18, _parsed18)
+            _img18 = Path(_td18) / "basalam_images"
+            _img18.mkdir(parents=True, exist_ok=True)
+            (_img18 / "19269183.jpg").write_bytes(b"\xff\xd8\xff" + b"\x00" * 2000)
+
+            class _Msg18:
+                def __init__(self):
+                    self.texts = []
+                    self.photos = []
+                    self.photo = None
+                async def reply_text(self, text, **kwargs):
+                    self.texts.append(text)
+                async def reply_photo(self, photo, caption=None, **kwargs):
+                    self.photos.append(caption or "")
+
+            class _Query18:
+                def __init__(self, msg):
+                    self.data = "orders:basalam:393606467"
+                    self.message = msg
+                    self.from_user = _SN18(id=1)
+                    self.kwargs = {}
+                async def answer(self, *a, **k):
+                    return None
+
+            _old_db18 = settings.database_path
+            settings.database_path = _db18
+            try:
+                _msg18 = _Msg18()
+                _upd18 = _SN18(callback_query=_Query18(_msg18),
+                               effective_user=_SN18(id=1),
+                               effective_chat=_SN18(id=1))
+                _ctx18 = _SN18(bot_data={}, args=[], user_data={})
+                await _ord18.orders_callback(_upd18, _ctx18)
+            finally:
+                settings.database_path = _old_db18
+            assert not _msg18.texts, f"fresh cache must not show loading: {_msg18.texts}"
+            assert len(_msg18.photos) == 1 and "۴۵۰,۰۰۰ تومان" in _msg18.photos[0], _msg18.photos
+        check("basalam info v1.3.0", True,
+              "button below back/refresh; seed map 1015 rows; variant->dkp->pid + "
+              "title fallback + unmapped; Rial->Toman + discount caption; "
+              "fresh-cache photo handler; guide updated")
+    except Exception as exc:
+        check("basalam info v1.3.0", False, str(exc)[:200])
+
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

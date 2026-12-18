@@ -251,7 +251,7 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                          "sales_per_day": round(per_variant.get(str(p.product_id), 0) / 30, 2)
                          if per_variant.get(str(p.product_id)) else float(p.sales_per_day or 0),
                          "cost": p.cost, "commission_rate": p.commission_rate,
-                         "image_url": p.image_url}
+                         "image_url": p.image_url, "dkp": getattr(p, "dkp", "")}
                     prod_rows.append(d)
                 await upsert_products_cache(db_path, prod_rows)
                 counts["products"] = len(prod_rows)
@@ -277,6 +277,28 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                     logger.info("refresh_all: order images: %s", _img)
                 except Exception as exc:
                     logger.warning("refresh_all: order image download failed: %s", exc)
+            # --- Basalam listing prefetch (v1.3.0) ---
+            # After orders AND variants are stored: resolve each
+            # distinct open-order variant to its Basalam pid and
+            # prefetch listing + photo, so the «اطلاعات در باسلام»
+            # tap answers instantly from cache. Sequential, bounded,
+            # stale/missing only; failures never abort the round.
+            # Skipped in mock mode (offline smoke).
+            if not client.mock_mode:
+                try:
+                    from basalam_live import prefetch_basalam_for_open_orders
+                    from handlers.orders import OPEN_STATUSES as _OPEN_STATUSES
+                    _bas = await prefetch_basalam_for_open_orders(
+                        db_path, settings.data_dir(), _OPEN_STATUSES)
+                    counts["basalam"] = _bas["resolved"]
+                    counts["basalam_open_variants"] = _bas["open_variants"]
+                    await set_cache_meta(
+                        db_path, "basalam", _bas["resolved"], "live",
+                        note=(f"open variants {_bas['open_variants']}, "
+                              f"resolved {_bas['resolved']}, fetched {_bas['fetched']}"))
+                    logger.info("refresh_all: basalam prefetch: %s", _bas)
+                except Exception as exc:
+                    logger.warning("refresh_all: basalam prefetch failed: %s", exc)
             # --- products/seller total (count only, one page) ---
             try:
                 total = _need(_fetched["products_seller_total"])

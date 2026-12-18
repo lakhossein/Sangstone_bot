@@ -206,10 +206,13 @@ async def main() -> None:
                 self.photo = None
                 self.markup_removed = False
                 self.deleted = False
+                self.last_kwargs = {}
             async def reply_text(self, text, **kwargs):
+                self.last_kwargs = kwargs
                 self.texts.append(text)
                 return None
             async def reply_photo(self, photo, caption=None, **kwargs):
+                self.last_kwargs = kwargs
                 self.photos.append(caption or "")
                 return None
             async def edit_message_text(self, text, **kwargs):
@@ -446,6 +449,102 @@ async def main() -> None:
               "caption cap, text→photo, photo→photo caption edit, /order photo, "
               "miss→text fallback, local download pass")
 
+        # ---- BASALAM INFO (v1.3.0): button, resolver, caption, handler.
+        from basalam_live import parse_product_payload as _parse_basalam
+        from db import (
+            count_basalam_map as _count_bmap,
+            resolve_basalam_pid as _resolve_bpid,
+            upsert_basalam_cache as _upsert_bcache,
+            upsert_products_cache as _upsert_pcache,
+        )
+        _dkb = orders_h._detail_keyboard("ship", 2, _oid)
+        _drows = [[b.text for b in r] for r in _dkb.inline_keyboard]
+        _dcb_rows = [[b.callback_data for b in r] for r in _dkb.inline_keyboard]
+        assert _drows[0] == ["▶ بازگشت", "🔄 تازه‌کردن"], _drows
+        assert _drows[1] == ["🛍 اطلاعات در باسلام"], _drows
+        assert _drows[2] == ["🏠 منوی اصلی"], _drows
+        assert _dcb_rows[1] == [f"orders:basalam:{_oid}"], _dcb_rows
+        assert await _count_bmap(db2) == 1015, await _count_bmap(db2)
+        # Primary chain: variant -> products_cache.dkp -> basalam_map.
+        await _upsert_pcache(db2, [{
+            "product_id": _vid, "dkp": "23519843", "title": "x",
+            "price": 1, "stock": 1}])
+        assert await _resolve_bpid(db2, _vid, "ناموجود | مشکی") == 19269183
+        # Exact-title fallback (variant suffix stripped).
+        assert await _resolve_bpid(
+            db2, "999999", "گردنی حرز طلا روس مدل HR01 | مشکی | گارانتی اصالت") == 19269183
+        # Unmapped and ambiguous titles never guess.
+        assert await _resolve_bpid(db2, "999999", "کالای ناموجود | مشکی") is None
+        import aiosqlite as _aio_b
+        async with _aio_b.connect(db2) as _bdb:
+            await _bdb.executemany(
+                "INSERT INTO basalam_map(dkp, basalam_pid, title) VALUES(?,?,?)",
+                [("90000001", 111, "عنوان تکراری تست"), ("90000002", 222, "عنوان تکراری تست")])
+            await _bdb.commit()
+        assert await _resolve_bpid(db2, "999999", "عنوان تکراری تست | مشکی") is None
+        async with _aio_b.connect(db2) as _bdb:
+            await _bdb.execute("DELETE FROM basalam_map WHERE dkp IN ('90000001','90000002')")
+            await _bdb.commit()
+        # Payload parsing: Rial -> Toman, discount, stock, photo.
+        _parsed = _parse_basalam({
+            "title": "گردنی حرز طلا روس مدل HR01", "price": 4_500_000,
+            "primary_price": 5_000_000, "inventory": 7, "is_available": True,
+            "photos": [{"large": "https://example.com/x.jpg"}]}, 19269183)
+        assert _parsed["price_toman"] == 450_000, _parsed
+        assert _parsed["primary_price_toman"] == 500_000, _parsed
+        assert _parsed["stock"] == 7 and _parsed["photo_url"].endswith("x.jpg"), _parsed
+        _bcap = orders_h._basalam_caption(_parsed, 19269183)
+        assert "قیمت در باسلام: ۴۵۰,۰۰۰ تومان" in _bcap, _bcap
+        assert "قیمت بدون تخفیف: ۵۰۰,۰۰۰ تومان" in _bcap, _bcap
+        assert "موجودی در باسلام: ۷" in _bcap and "https://basalam.com/p/19269183" in _bcap, _bcap
+        assert len(_bcap) <= 900
+        assert_no_html_leak(to_bale_markdown(_bcap))
+        # Handler with mocked live fetch: loading note, then photo.
+        _bas_dir = os.path.join(tmp2, "basalam_images")
+        os.makedirs(_bas_dir, exist_ok=True)
+        _bas_photo = os.path.join(_bas_dir, "19269183.jpg")
+        if os.path.exists(_bas_photo):
+            os.unlink(_bas_photo)
+        async with _aio_b.connect(db2) as _bdb:
+            await _bdb.execute("DELETE FROM basalam_cache WHERE basalam_pid=19269183")
+            await _bdb.commit()
+        with open(_bas_photo, "wb") as _fh:
+            _fh.write(_jpg_bytes)
+        from pathlib import Path as _PathB
+        _orig_fetch_info = orders_h.get_or_fetch_basalam_info
+        async def _fake_fetch_info(db_path, data_dir, pid):
+            return {**_parsed, "photo_path": _PathB(_bas_photo)}
+        orders_h.get_or_fetch_basalam_info = _fake_fetch_info
+        try:
+            _m, _q = await _call_cb_shared(
+                orders_h.orders_callback, f"orders:basalam:{_oid}", _shared_ctx)
+        finally:
+            orders_h.get_or_fetch_basalam_info = _orig_fetch_info
+        assert _m.texts == ["در حال دریافت از باسلام…"], _m.texts
+        assert len(_m.photos) == 1 and "۴۵۰,۰۰۰ تومان" in _m.photos[0], _m.photos
+        # Fresh cache: instant photo, no loading note.
+        await _upsert_bcache(db2, _parsed)
+        _m, _q = await _call_cb_shared(
+            orders_h.orders_callback, f"orders:basalam:{_oid}", _shared_ctx)
+        assert not _m.texts and len(_m.photos) == 1, (_m.texts, _m.photos)
+        _bkbs = [b.callback_data for r in _m.last_kwargs["reply_markup"].inline_keyboard for b in r]
+        assert f"orders:detail:{_oid}" in _bkbs and "more:home" in _bkbs, _bkbs
+        # Unmapped order: plain not-found, no guess.
+        await upsert_order(db2, {"order_id": "999000002", "product_variant_id": "777002",
+                                 "product_title": "کالای ناموجود | مشکی", "quantity": 1,
+                                 "unit_price": 1000, "amount": 1000,
+                                 "status": "awaiting_shipment", "source": "digikala"})
+        _m, _q = await _call_cb_shared(
+            orders_h.orders_callback, "orders:basalam:999000002", _shared_ctx)
+        assert _m.texts == ["معادل این کالا در باسلام پیدا نشد."], _m.texts
+        async with _aio_b.connect(db2) as _bdb:
+            await _bdb.execute("DELETE FROM orders WHERE order_id='999000002'")
+            await _bdb.commit()
+        print("SMOKE OK (basalam info v1.3.0): button below back/refresh, "
+              "variant->dkp->pid + title fallback + unmapped/ambiguous, "
+              "Rial->Toman parsing, discount caption, mocked fetch + fresh-cache photo")
+
+
         # Questions + drafts.
         _qs = await list_questions_cache(db2)
         assert len(_qs) == 2, _qs
@@ -641,6 +740,8 @@ async def main() -> None:
             # reply_photo) must also stay under the 500 ms KPI — the
             # photo bytes are read from the local cache, never fetched.
             ("order_detail_photo", lambda: call_callback(orders_h.orders_callback, f"orders:detail:{_oid}"), None),
+            # v1.3.0: Basalam tap on a fresh cache + cached photo.
+            ("order_basalam_cached", lambda: call_callback(orders_h.orders_callback, f"orders:basalam:{_oid}"), None),
             ("questions", lambda: call_handler(buyer_questions.questions_command), None),
             ("suggest", lambda: call_handler(suggest_h.suggest_command), None),
             ("analytics_p1", lambda: call_handler(analytics.analytics_command), None),
@@ -1293,6 +1394,7 @@ async def main() -> None:
     # /start: every /start sends welcome + full v1.1.0 capability guide.
     from handlers.menu import GUIDE_TEXT, WELCOME_TEXT, start as _start
     assert "راهنمای ربات" in GUIDE_TEXT and "کد ورود دیجی‌کالا" in GUIDE_TEXT
+    assert "اطلاعات در باسلام" in GUIDE_TEXT
     # Voice transcription is BLOCKED (see handlers/voice.py) — the guide
     # must not list it as a working capability.
     assert "رونویسی" not in GUIDE_TEXT
@@ -1324,7 +1426,7 @@ async def main() -> None:
             assert _msg2.texts and _msg2.texts[0] == WELCOME_TEXT
         finally:
             settings.database_path = _prev_db
-    print("SMOKE OK (start guide): welcome + guide every /start, v1.1.0 only")
+    print("SMOKE OK (start guide): welcome + guide every /start, current version")
 
     # Voice queue: queueing stores audio + metadata for later processing
     # once a transcription service is connected (transcription itself is

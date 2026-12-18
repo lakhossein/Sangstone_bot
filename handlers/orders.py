@@ -18,6 +18,11 @@ variant id. Detail Back preserves the filter + page the user came
 from. Filtering is DB-first (one aggregate + one page query, no live
 Digikala call on tap).
 
+v1.3.0 (Basalam info): order detail carries «🛍 اطلاعات در باسلام»
+below [Back, Refresh]; it resolves variant -> DKP -> Basalam pid
+(exact-title fallback only) and shows the Basalam photo, title and
+Toman price from cache/prefetch, fetching live only when stale.
+
 Manual order registration (/neworder) was REMOVED in v1.1.0: only real
 Digikala orders are shown. Order status is REPORT-ONLY (seller
 instruction 2026-12-07): the bot never changes an order's status.
@@ -30,9 +35,14 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ContextTypes
 
 from config import settings
+from basalam_live import (
+    cache_is_fresh, cached_basalam_image_path, get_or_fetch_basalam_info,
+)
 from db import (
     freshness_line,
+    get_basalam_cache,
     get_order,
+    resolve_basalam_pid,
     list_orders,
     list_status_history,
     orders_summary,
@@ -47,7 +57,7 @@ from handlers.format import (
 from order_images import resolve_order_image_path
 from utils import (
     fa_num, fmt_jalali_dt_weekday, fmt_jalali_short, fmt_jalali_weekday_date,
-    fmt_time_remaining, fmt_rial,
+    fmt_time_remaining, fmt_rial, fmt_toman,
 )
 
 STATUS_FA = {
@@ -237,7 +247,7 @@ async def _reply_order_detail(message, order: dict, timeline: list[dict],
                               fresh: str, filter_key: str = "all", page: int = 0) -> None:
     """Send order detail as a NEW message (/order command): photo +
     caption when a cached image exists, else the text detail."""
-    kb = _detail_keyboard(filter_key, page)
+    kb = _detail_keyboard(filter_key, page, order.get("order_id"))
     image = await _order_image(order)
     if image is not None:
         await message.reply_photo(photo=image.read_bytes(),
@@ -258,7 +268,7 @@ async def _edit_order_detail(query, order: dict, timeline: list[dict],
     text→photo deletes the list and sends the photo; photo→photo
     edits the caption in place; photo→text (image lost) deletes the
     photo and sends text; text→text edits in place."""
-    kb = _detail_keyboard(filter_key, page)
+    kb = _detail_keyboard(filter_key, page, order.get("order_id"))
     image = await _order_image(order)
     msg = query.message
     if image is not None:
@@ -381,10 +391,91 @@ async def _send_orders_page(message, page: int, filter_key: str = "all") -> None
     await message.reply_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages, filter_key, counts), parse_mode="HTML")
 
 
-def _detail_keyboard(filter_key: str = "all", page: int = 0) -> InlineKeyboardMarkup:
+def _detail_keyboard(filter_key: str = "all", page: int = 0,
+                     order_id: str | None = None) -> InlineKeyboardMarkup:
     """Detail footer: Back returns to the exact filtered page the user
-    came from (v1.2.0), not hard-wired to page 0 of «همه»."""
-    return InlineKeyboardMarkup(footer_rows(f"orders:f:{_valid_filter(filter_key)}:{max(0, page)}"))
+    came from (v1.2.0), not hard-wired to page 0 of «همه». v1.3.0:
+    «🛍 اطلاعات در باسلام» sits in its own row below
+    [Back, Refresh] and above [Home]."""
+    rows = footer_rows(f"orders:f:{_valid_filter(filter_key)}:{max(0, page)}")
+    if order_id:
+        rows.insert(1, [InlineKeyboardButton(
+            "🛍 اطلاعات در باسلام", callback_data=f"orders:basalam:{order_id}")])
+    return InlineKeyboardMarkup(rows)
+
+
+def _basalam_keyboard(order_id: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("▶ بازگشت به سفارش",
+                              callback_data=f"orders:detail:{order_id}")],
+        [InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")],
+    ])
+
+
+def _basalam_caption(info: dict, pid: int) -> str:
+    """Basalam listing caption: bold title, Toman price (Basalam's
+    own display unit), pre-discount price when discounted, stock,
+    and the product link. Capped well under the photo-caption limit."""
+    title_text = str(info.get("title") or "کالای باسلام").strip()
+    if len(title_text) > 500:
+        title_text = title_text[:499].rstrip() + "…"
+    lines = [f"<b>🛍 {escape(title_text)}</b>", ""]
+    price = int(info.get("price_toman") or 0)
+    primary = int(info.get("primary_price_toman") or 0)
+    if price:
+        lines.append(f"• قیمت در باسلام: {fmt_toman(price)}")
+    if primary and price and primary > price:
+        lines.append(f"• قیمت بدون تخفیف: {fmt_toman(primary)}")
+    stock = int(info.get("stock") or 0)
+    if info.get("is_available") and stock > 0:
+        lines.append(f"• موجودی در باسلام: {fa_num(stock)}")
+    else:
+        lines.append("• موجودی در باسلام: ناموجود")
+    lines.append("")
+    lines.append(f"https://basalam.com/p/{int(pid)}")
+    caption = "\n".join(lines)
+    return caption[:900].rstrip()
+
+
+async def _send_basalam_info(query, order: dict) -> None:
+    """«🛍 اطلاعات در باسلام» (v1.3.0): photo + title + Basalam price
+    for the order's product, as a NEW message. Fresh cache answers
+    instantly; stale/missing fetches live after the callback answer.
+    Unmapped products are reported plainly — never guessed."""
+    order_id = str(order["order_id"])
+    kb = _basalam_keyboard(order_id)
+    pid = await resolve_basalam_pid(
+        settings.database_path, order.get("product_variant_id"),
+        order.get("product_title"))
+    if not pid:
+        await query.message.reply_text(
+            "معادل این کالا در باسلام پیدا نشد.", reply_markup=kb)
+        return
+    cached = await get_basalam_cache(settings.database_path, pid)
+    photo_path = cached_basalam_image_path(settings.data_dir(), pid)
+    if cached and cache_is_fresh(cached) and photo_path is not None:
+        info = {**cached, "photo_path": photo_path}
+    else:
+        await query.message.reply_text("در حال دریافت از باسلام…")
+        info = await get_or_fetch_basalam_info(
+            settings.database_path, settings.data_dir(), pid)
+    if not info:
+        await query.message.reply_text(
+            "اطلاعات باسلام دریافت نشد؛ کمی بعد دوباره تلاش کن.",
+            reply_markup=kb)
+        return
+    caption = _basalam_caption(info, pid)
+    photo_path = info.get("photo_path") or cached_basalam_image_path(
+        settings.data_dir(), pid)
+    if photo_path is not None:
+        try:
+            await query.message.reply_photo(
+                photo=photo_path.read_bytes(), caption=caption,
+                reply_markup=kb, parse_mode="HTML")
+            return
+        except Exception:
+            pass  # photo send failed — text below still answers
+    await query.message.reply_text(caption, reply_markup=kb, parse_mode="HTML")
 
 
 def _view_filter_page(context) -> tuple[str, int]:
@@ -464,6 +555,14 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         remember_view(context, "orders", page, "all")
         text, rows, has_next, total_pages, counts = await _orders_page_text(page, "all")
         await query.edit_message_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages, "all", counts), parse_mode="HTML")
+        return
+    if data.startswith("orders:basalam:"):
+        order_id = data.rsplit(":", 1)[1]
+        stored = await get_order(settings.database_path, order_id)
+        if not stored or not _is_digikala(stored):
+            await _edit_order_not_found(query)
+            return
+        await _send_basalam_info(query, stored)
         return
     if data.startswith("orders:detail:"):
         order_id = data.rsplit(":", 1)[1]
