@@ -204439,7 +204439,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 کرکوش، کرکوش استیل، کرکوش ترک، کرکوش زنجیر استیل، سنگ جاسپر گلکسی، جاسپر گلکسی، جاسپر کهکشانی، کامبابا، استار گلکسی، Galaxy Jasper، Kambaba Jasper، سرتسبیح، منگوله تسبیح، شیخک، تسبیح، استیل ترک، سنگ طبیعی، دستبند سنگ، گردنبند سنگ، باسلام
 
 #کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_جاسپر_گلکسی #جاسپر_گلکسی #جاسپر_کهکشانی #کامبابا #Galaxy_Jasper #Kambaba_Jasper #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام
-', 'https://basalam.com/p/63709318', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:28+00:00', NULL, NULL, 'not_imported', NULL);
+', 'https://basalam.com/p/63709318', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:28+00:00', NULL, 'DKP-23569363', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63710424, 'کرکوش سنگ مرجان سرخ سرتسبیح منگوله تسبیح شیخک', 194376, 213600, 9.0, '2026-12-18T23:59:00', 1, 199, 3, 3, 1, 0, NULL, 5.0, 1, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ مرجان سرخ | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -204608,7 +204608,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 
 کرکوش، کرکوش استیل، کرکوش ترک، کرکوش زنجیر استیل، سنگ چشم ببر سرخ، چشم ببر سرخ، چشم ببر قرمز، Red Tiger''s Eye، سنگ چشم ببر، سرتسبیح، منگوله تسبیح، شیخک، تسبیح، استیل ترک، دستبند سنگ، گردنبند سنگ، باسلام
 
-#کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_چشم_ببر_سرخ #چشم_ببر_سرخ #چشم_ببر_قرمز #Red_Tigers_Eye #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام', 'https://basalam.com/p/63711044', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:30+00:00', NULL, NULL, 'not_imported', NULL);
+#کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_چشم_ببر_سرخ #چشم_ببر_سرخ #چشم_ببر_قرمز #Red_Tigers_Eye #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام', 'https://basalam.com/p/63711044', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:30+00:00', NULL, 'DKP-23569366', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63711673, 'کرکوش سنگ چشم ببر سبز سرتسبیح منگوله تسبیح شیخک', 257439, 282900, 9.0, '2026-12-18T23:59:00', 1, 200, 3, 3, 0, 0, NULL, NULL, 0, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ چشم ببر سبز | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -204690,7 +204690,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 کرکوش، کرکوش استیل، کرکوش ترک، کرکوش زنجیر استیل، سنگ چشم ببر سبز، چشم ببر سبز، چشم ببر، Green Tiger’s Eye، Green Tiger Eye، سرتسبیح، منگوله تسبیح، شیخک، تسبیح، استیل ترک، دستبند سنگ، گردنبند سنگ، باسلام
 
 #کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_چشم_ببر_سبز #چشم_ببر_سبز #Green_Tigers_Eye #Green_Tiger_Eye #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام
-', 'https://basalam.com/p/63711673', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:31+00:00', NULL, NULL, 'not_imported', NULL);
+', 'https://basalam.com/p/63711673', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:31+00:00', NULL, 'DKP-23569535', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63712247, 'کرکوش سنگ چشم ببر آبی سرتسبیح منگوله تسبیح شیخک', 257439, 282900, 9.0, '2026-12-18T23:59:00', 1, 199, 3, 3, 1, 0, NULL, 5.0, 1, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ چشم ببر آبی | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -204911,7 +204911,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 
 #کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_شب_تاب #شب_چراغ #شب_نما #Glow_in_the_Dark #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام
 
-', 'https://basalam.com/p/63745117', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:33+00:00', NULL, NULL, 'not_imported', NULL);
+', 'https://basalam.com/p/63745117', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:33+00:00', NULL, 'DKP-23569543', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63745556, 'کرکوش سنگ شبتاب صورتی سرتسبیح منگوله تسبیح شیخک', 194376, 213600, 9.0, '2026-12-18T23:59:00', 1, 200, 3, 3, 0, 0, NULL, NULL, 0, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ شب‌تاب (شب‌چراغ) | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -205047,7 +205047,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 
 #کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_شب_تاب #شب_چراغ #شب_نما #Glow_in_the_Dark #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام
 
-', 'https://basalam.com/p/63745992', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:35+00:00', NULL, NULL, 'not_imported', NULL);
+', 'https://basalam.com/p/63745992', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:35+00:00', NULL, 'DKP-23569553', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63745995, 'کرکوش سنگ شبتاب سبز سرتسبیح منگوله تسبیح شیخک', 194376, 213600, 9.0, '2026-12-18T23:59:00', 1, 197, 3, 3, 3, 0, NULL, NULL, 0, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ شب‌تاب (شب‌چراغ) | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -205203,7 +205203,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 
 #کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_رودونیت_صورتی #رودونیت_صورتی #رودونیت #Rhodonite #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام
 
-', 'https://basalam.com/p/63746901', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:38+00:00', NULL, NULL, 'not_imported', NULL);
+', 'https://basalam.com/p/63746901', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:38+00:00', NULL, 'DKP-23569562', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63747402, 'کرکوش سنگ جاسپر موکاییت سرتسبیح منگوله تسبیح شیخک', 194376, 213600, 9.0, '2026-12-18T23:59:00', 1, 200, 3, 3, 0, 0, NULL, NULL, 0, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ جاسپر موکاییت | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -205272,7 +205272,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 
 #کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_جاسپر_موکاییت #جاسپر_موکاییت #موکاییت #موکائیت #Mookaite_Jasper #Mookaite #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام
 
-', 'https://basalam.com/p/63747402', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:39+00:00', NULL, NULL, 'not_imported', NULL);
+', 'https://basalam.com/p/63747402', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:39+00:00', NULL, 'DKP-23569571', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63747699, 'کرکوش سنگ یشم افغانستان سرتسبیح منگوله تسبیح شیخک', 194376, 213600, 9.0, '2026-12-18T23:59:00', 1, 199, 3, 3, 1, 0, NULL, NULL, 0, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ یشم افغانستان | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -205435,7 +205435,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 
 کرکوش، کرکوش استیل، کرکوش ترک، کرکوش زنجیر استیل، سنگ زمرد برزیلی، زمرد برزیلی، زمرد سنتتیک، زمرد مصنوعی، Emerald Synthetic، Brazilian Emerald، سرتسبیح، منگوله تسبیح، شیخک، تسبیح، استیل ترک، سنگ مصنوعی، دستبند سنگ، گردنبند سنگ، باسلام
 
-#کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_زمرد_برزیلی #زمرد_برزیلی #زمرد_سنتتیک #زمرد_مصنوعی #Emerald_Synthetic #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #سنگ_مصنوعی #باسلام', 'https://basalam.com/p/63748520', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:40+00:00', NULL, NULL, 'not_imported', NULL);
+#کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_زمرد_برزیلی #زمرد_برزیلی #زمرد_سنتتیک #زمرد_مصنوعی #Emerald_Synthetic #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #سنگ_مصنوعی #باسلام', 'https://basalam.com/p/63748520', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:40+00:00', NULL, 'DKP-23569841', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63748938, 'کرکوش سنگ کلسیت طبیعی سرتسبیح منگوله تسبیح شیخک', 194376, 213600, 9.0, '2026-12-18T23:59:00', 1, 200, 3, 3, 0, 0, NULL, NULL, 0, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ کلسیت طبیعی | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -205517,7 +205517,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 کرکوش، کرکوش استیل، کرکوش ترک، کرکوش زنجیر استیل، سنگ کلسیت، کلسیت طبیعی، کلسیت، Calcite، سرتسبیح، منگوله تسبیح، شیخک، تسبیح، استیل ترک، سنگ طبیعی، دستبند سنگ، گردنبند سنگ، باسلام
 
 #کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_کلسیت #کلسیت_طبیعی #کلسیت #Calcite #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام
-', 'https://basalam.com/p/63748938', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:41+00:00', NULL, NULL, 'not_imported', NULL);
+', 'https://basalam.com/p/63748938', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:41+00:00', NULL, 'DKP-23569847', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63749455, 'کرکوش سنگ آنجلیت سرتسبیح منگوله تسبیح شیخک', 194376, 213600, 9.0, '2026-12-18T23:59:00', 1, 200, 3, 3, 0, 0, NULL, NULL, 0, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ آنجلیت | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -205603,7 +205603,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 کرکوش، کرکوش استیل، کرکوش ترک، کرکوش زنجیر استیل، سنگ آنجلیت، آنجلیت، انجلیت، سنگ فرشتگان، آنیدریت آبی، Angelite، Blue Anhydrite، سرتسبیح، منگوله تسبیح، شیخک، تسبیح، استیل ترک، سنگ طبیعی، دستبند سنگ، گردنبند سنگ، باسلام
 
 #کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_آنجلیت #آنجلیت #انجلیت #سنگ_فرشتگان #Angelite #Blue_Anhydrite #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام
-', 'https://basalam.com/p/63749455', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:42+00:00', NULL, NULL, 'not_imported', NULL);
+', 'https://basalam.com/p/63749455', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:42+00:00', NULL, 'DKP-23569853', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63750388, 'کرکوش سنگ پرهنیت سرتسبیح منگوله تسبیح شیخک', 194376, 213600, 9.0, '2026-12-18T23:59:00', 1, 199, 3, 3, 1, 0, NULL, NULL, 0, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ پرهنیت | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -205772,7 +205772,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 
 #کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_جاسپر_سبز #جاسپر_سبز #Green_Jasper #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام
 
-', 'https://basalam.com/p/63751074', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:43+00:00', NULL, NULL, 'not_imported', NULL);
+', 'https://basalam.com/p/63751074', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:43+00:00', NULL, 'DKP-23569856', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63807905, 'کرکوش سنگ آبسیدین سیاه سرتسبیح منگوله تسبیح شیخک', 194376, 213600, 9.0, '2026-12-18T23:59:00', 1, 200, 3, 3, 0, 0, NULL, NULL, 0, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ آبسیدین سیاه | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -205859,7 +205859,7 @@ INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, dis
 
 #کرکوش #کرکوش_استیل #کرکوش_ترک #سنگ_آبسیدین_سیاه #آبسیدین_سیاه #آبسیدین #ابسیدین #Black_Obsidian #سرتسبیح #منگوله_تسبیح #شیخک #تسبیح #استیل_ترک #باسلام
 
-', 'https://basalam.com/p/63807905', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:45+00:00', NULL, NULL, 'not_imported', NULL);
+', 'https://basalam.com/p/63807905', 40, NULL, 'عددی', 1.0, 0, 'در دسترس', '2026-12-12T20:17:45+00:00', NULL, 'DKP-23569862', 'published', 'recorded');
 INSERT INTO basalam_products (pid, title, price_toman, original_price_toman, discount_pct, discount_ends, in_stock, stock, prep_days, weight_g, sales_count, free_shipping, free_shipping_over_toman, rating, review_count, category_path, category_id, description, url, packaged_weight_g, packaging_dimensions_json, unit_type, unit_quantity, per_piece_wording, basalam_status, fetched_at, digikala_draft_id, digikala_dkp, digikala_status, match_method) VALUES (63808581, 'کرکوش سنگ کونزایت بنفش سرتسبیح منگوله تسبیح شیخک', 194376, 213600, 9.0, '2026-12-18T23:59:00', 1, 199, 3, 3, 1, 0, NULL, NULL, 0, 'فرهنگی، آموزشی و سرگرمی > محصولات مذهبی > تسبیح و صلوات شمار', 573, 'کرکوش زنجیر استیل ترک با سنگ کونزایت بنفش | سرتسبیح منگوله تسبیح شیخک
 
 توضیحات محصول
@@ -260654,18 +260654,18 @@ INSERT INTO basalam_options (pid, position, option_id, name, price_toman, stock,
 INSERT INTO basalam_options (pid, position, option_id, name, price_toman, stock, raw_json) VALUES (56632164, 1, 65586564, 'سفید', 1279460, 10, '{"discount": {"created_at": "2026-12-11T13:34:35", "discount_percent": 9.0, "rollback_at": "2026-12-18T23:59:00"}, "id": 65586564, "order": null, "price": 12794600, "primary_price": 14060000, "properties": [{"property": {"id": 4765, "title": "رنگ چرم", "type": "text"}, "value": {"id": 254, "order": null, "title": "سفید", "value": "سفید"}}], "rating": 0, "review_count": 0, "stock": 10}');
 INSERT INTO basalam_options (pid, position, option_id, name, price_toman, stock, raw_json) VALUES (56632164, 2, 65586565, 'مشکی', 1232595, 10, '{"discount": {"created_at": "2026-12-11T13:34:35", "discount_percent": 9.0, "rollback_at": "2026-12-18T23:59:00"}, "id": 65586565, "order": null, "price": 12325950, "primary_price": 13545000, "properties": [{"property": {"id": 4765, "title": "رنگ چرم", "type": "text"}, "value": {"id": 263, "order": null, "title": "مشکی", "value": "مشکی"}}], "rating": 0, "review_count": 0, "stock": 10}');
 INSERT INTO basalam_options (pid, position, option_id, name, price_toman, stock, raw_json) VALUES (56632164, 3, 65586566, 'قهوه ای', 1272999, 10, '{"discount": {"created_at": "2026-12-11T13:34:35", "discount_percent": 9.0, "rollback_at": "2026-12-18T23:59:00"}, "id": 65586566, "order": null, "price": 12729990, "primary_price": 13989000, "properties": [{"property": {"id": 4765, "title": "رنگ چرم", "type": "text"}, "value": {"id": 301, "order": null, "title": "قهوه ای", "value": "قهوه ای"}}], "rating": 0, "review_count": 0, "stock": 10}');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569862', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ آبسیدین سیاه مدل KR19265', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569856', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ جاسپر سبز مدل KR19264', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569853', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ آنجلیت مدل KR19263', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569847', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ کلسیت مدل KR19262', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569841', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ زمرد برزیلی سنتتیک مدل KR19261', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569571', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ جاسپر موکاییت مدل KR19260', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569562', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ رودونیت صورتی مدل KR19259', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569553', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با مهره شب‌تاب سبز سنتتیک مدل KR19258', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569543', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با مهره شب‌تاب آبی سنتتیک مدل KR19257', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569535', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ چشم ببر سبز مدل KR19256', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569366', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ چشم ببر سرخ مدل KR19255', 'needs_edit', NULL, NULL, '2026-12-18');
-INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569363', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ جاسپر گلکسی مدل KR19254', 'needs_edit', NULL, NULL, '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569862', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ آبسیدین سیاه مدل KR19265', 'needs_edit', 63807905, 'recorded', '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569856', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ جاسپر سبز مدل KR19264', 'needs_edit', 63751074, 'recorded', '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569853', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ آنجلیت مدل KR19263', 'needs_edit', 63749455, 'recorded', '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569847', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ کلسیت مدل KR19262', 'needs_edit', 63748938, 'recorded', '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569841', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ زمرد برزیلی سنتتیک مدل KR19261', 'needs_edit', 63748520, 'recorded', '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569571', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ جاسپر موکاییت مدل KR19260', 'needs_edit', 63747402, 'recorded', '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569562', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ رودونیت صورتی مدل KR19259', 'needs_edit', 63746901, 'recorded', '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569553', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با مهره شب‌تاب سبز سنتتیک مدل KR19258', 'needs_edit', 63745992, 'recorded', '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569543', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با مهره شب‌تاب آبی سنتتیک مدل KR19257', 'needs_edit', 63745117, 'recorded', '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569535', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ چشم ببر سبز مدل KR19256', 'needs_edit', 63711673, 'recorded', '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569366', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ چشم ببر سرخ مدل KR19255', 'needs_edit', 63711044, 'recorded', '2026-12-18');
+INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569363', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ جاسپر گلکسی مدل KR19254', 'needs_edit', 63709318, 'recorded', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569361', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ الیون مدل KR19253', 'needs_edit', 63702510, 'recorded', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569357', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ عقیق سیاه مدل KR19252', 'needs_edit', 63701232, 'recorded', '2026-12-18');
 INSERT INTO digikala_products (dkp, draft_id, title, panel_status, basalam_pid, match_method, fetched_at) VALUES ('DKP-23569353', NULL, 'کرکوش سر تسبیح زنجیر استیل ترک با سنگ عقیق سبز مدل KR19251', 'needs_edit', 63700468, 'recorded', '2026-12-18');

@@ -4830,5 +4830,101 @@
   "matched_on": "2026-12-18",
   "account": "muse-main",
   "batch": "matching-batch7"
+ },
+ "DKP-23569363": {
+  "basalam_pid": 63709318,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
+ },
+ "DKP-23569366": {
+  "basalam_pid": 63711044,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
+ },
+ "DKP-23569535": {
+  "basalam_pid": 63711673,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
+ },
+ "DKP-23569543": {
+  "basalam_pid": 63745117,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
+ },
+ "DKP-23569553": {
+  "basalam_pid": 63745992,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
+ },
+ "DKP-23569562": {
+  "basalam_pid": 63746901,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
+ },
+ "DKP-23569571": {
+  "basalam_pid": 63747402,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
+ },
+ "DKP-23569841": {
+  "basalam_pid": 63748520,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
+ },
+ "DKP-23569847": {
+  "basalam_pid": 63748938,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
+ },
+ "DKP-23569853": {
+  "basalam_pid": 63749455,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
+ },
+ "DKP-23569856": {
+  "basalam_pid": 63751074,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
+ },
+ "DKP-23569862": {
+  "basalam_pid": 63807905,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-seventh50-registrations-2026-12-18.md",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch8"
  }
 }
