@@ -1318,28 +1318,36 @@ def apply_matching_updates(bas):
         prod["match_method"] = method
 
 
-def apply_panel_review_updates(products):
+def apply_panel_review_updates(products, digikala_products=None):
     """Overlay verified follow-up checks without rewriting original submission history."""
     updates = OUT.with_name("panel_review_updates.json")
     if not updates.exists():
         return
     by_dkp = {p["dkp"]: p for p in products if p["dkp"]}
+    panel_by_dkp = {r["dkp"]: r for r in (digikala_products or []) if r.get("dkp")}
     for dkp, change in json.loads(updates.read_text(encoding="utf-8")).items():
-        row = by_dkp.get(dkp)
-        if row is None or row["status"] != "completed":
-            raise ValueError(f"panel review update needs a completed product: {dkp}")
         checked_at = dt.date.fromisoformat(change["review_checked_at"]).isoformat()
         status = change["review_status"]
         if status not in {"in_review", "needs_edit", "approved"}:
             raise ValueError(f"invalid panel review status for {dkp}: {status}")
-        if (row["review_checked_at"] or "") > checked_at:
-            continue
-        row.update(review_status=status, review_checked_at=checked_at)
-        if "rejection_reason" in change:
-            row["rejection_reason"] = change["rejection_reason"]
-        note = change.get("note")
-        if note:
-            row["notes"] = " | ".join(v for v in (row.get("notes"), note) if v)
+        row = by_dkp.get(dkp)
+        panel_row = panel_by_dkp.get(dkp)
+        if row is None and panel_row is None:
+            raise ValueError(f"panel review update needs a known product: {dkp}")
+        if row is not None:
+            if row["status"] != "completed":
+                raise ValueError(f"panel review update needs a completed product: {dkp}")
+            if (row["review_checked_at"] or "") <= checked_at:
+                row.update(review_status=status, review_checked_at=checked_at)
+                if "rejection_reason" in change:
+                    row["rejection_reason"] = change["rejection_reason"]
+                note = change.get("note")
+                if note and note not in (row.get("notes") or ""):
+                    row["notes"] = " | ".join(v for v in (row.get("notes"), note) if v)
+        if panel_row is not None and (panel_row.get("fetched_at") or "") <= checked_at:
+            panel_row.update(panel_status=status, fetched_at=checked_at)
+            if change.get("title"):
+                panel_row["title"] = change["title"]
 
 
 def main(argv=None):
@@ -1353,7 +1361,6 @@ def main(argv=None):
             return 2
     today = dt.date.today().isoformat()
     products = build_products(basalam_export_titles())
-    apply_panel_review_updates(products)
     batches = build_batches(products)
     catalog = build_catalog_joins()
     approved = build_approved_titles()
@@ -1363,6 +1370,7 @@ def main(argv=None):
     # be silently dropped by a regeneration.
     snapshot = basalam.load_snapshot(basalam.find_snapshot())
     bas = basalam.basalam_rows(snapshot, products, catalog, approved)
+    apply_panel_review_updates(products, bas["digikala_products"])
     apply_muse_thomas_overlays(products, bas["digikala_products"])
     preserve_recorded_pairs(bas)
     apply_matching_updates(bas)

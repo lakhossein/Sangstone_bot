@@ -1,14 +1,314 @@
 {
   "DKP-23504930": {
-    "review_status": "in_review",
-    "review_checked_at": "2026-12-12",
+    "note": "۲۰۲۶-۱۲-۱۲: فقط عکس اصلی آویز اصلاح شد. عکس واقعی با حلقه در بالا چرخانده و روی زمینهٔ سفید در کادر مربع ۷۳۶×۷۳۶ وسط‌چین شد. عکس آلبوم و مشخصات تغییر نکرد. وضعیت بعد از ارسال دوباره در فهرست: در حال بررسی.",
     "rejection_reason": "چیدمان عکس اصلی نادرست بود. نمونهٔ کارشناس: DKP-23394237.",
-    "note": "۲۰۲۶-۱۲-۱۲: فقط عکس اصلی آویز اصلاح شد. عکس واقعی با حلقه در بالا چرخانده و روی زمینهٔ سفید در کادر مربع ۷۳۶×۷۳۶ وسط‌چین شد. عکس آلبوم و مشخصات تغییر نکرد. وضعیت بعد از ارسال دوباره در فهرست: در حال بررسی."
+    "review_checked_at": "2026-12-12",
+    "review_status": "in_review"
   },
   "DKP-23504959": {
-    "review_status": "needs_edit",
-    "review_checked_at": "2026-12-12",
+    "note": "۲۰۲۶-۱۲-۱۲: عکس اصلی برش خورد و پس از ارسال به «در حال بررسی» رفت؛ در بازبینی بعدی ردیف دوباره «نیاز به ویرایش» بود. عنوان و آلبوم تغییر نکرد.",
     "rejection_reason": "پس از ارسال مجدد عکس اصلی، عنوان فارسی ناقص یا دارای خطا گزارش شد. مرحلهٔ عکس نیز علامت داشت ولی دلیل جدید عکس از مرحلهٔ عنوان دیده نشد.",
-    "note": "۲۰۲۶-۱۲-۱۲: عکس اصلی برش خورد و پس از ارسال به «در حال بررسی» رفت؛ در بازبینی بعدی ردیف دوباره «نیاز به ویرایش» بود. عنوان و آلبوم تغییر نکرد."
+    "review_checked_at": "2026-12-12",
+    "review_status": "needs_edit"
+  },
+  "DKP-23561915": {
+    "note": "تنوع فعال 93799270 ساخته و بازخوانی شد؛ موجودی و حداکثر سبد ۱۰/۱۰.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "approved"
+  },
+  "DKP-23563262": {
+    "note": "تنوع فعال 93799269 ساخته و بازخوانی شد؛ موجودی و حداکثر سبد ۱۰/۱۰.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "approved",
+    "title": "گوشواره میخی زنانه مدل جاسپر دالمیشن کد GS16844"
+  },
+  "DKP-23566868": {
+    "note": "fresh-returned next10-47: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23567098": {
+    "note": "fresh-returned next10-47: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review",
+    "title": "گوشواره جفتی زنانه لاوا آتشفشانی مدل GS17616"
+  },
+  "DKP-23567158": {
+    "note": "fresh-returned next10-47: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review",
+    "title": "گوشواره جفتی زنانه مون استون مدل GS17617"
+  },
+  "DKP-23567235": {
+    "note": "fresh-returned next10-47: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review",
+    "title": "گوشواره جفتی زنانه یشم مدل GS17618"
+  },
+  "DKP-23567377": {
+    "note": "fresh-returned next10-47: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review",
+    "title": "گوشواره جفتی زنانه گلدن آبسیدین مهره‌ای مدل GS18489"
+  },
+  "DKP-23567397": {
+    "note": "fresh-returned next10-47: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review",
+    "title": "گوشواره جفتی زنانه جاسپر سرخپوستی مهره‌ای مدل GS18490"
+  },
+  "DKP-23567416": {
+    "note": "fresh-returned next10-47: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review",
+    "title": "گوشواره جفتی زنانه اوناکیت مهره‌ای مدل GS18491"
+  },
+  "DKP-23567437": {
+    "note": "fresh-returned next10-47: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review",
+    "title": "گوشواره جفتی زنانه پرهنیت مهره‌ای مدل GS18492"
+  },
+  "DKP-23567636": {
+    "note": "fresh-returned next10-47: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review",
+    "title": "گوشواره جفتی زنانه رودونیت مهره‌ای مدل GS18493"
+  },
+  "DKP-23567659": {
+    "note": "fresh-returned next10-48: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review",
+    "title": "گوشواره جفتی زنانه رودوکروزیت مهره‌ای مدل GS18494"
+  },
+  "DKP-23568645": {
+    "note": "fresh-returned next10-48: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568667": {
+    "note": "fresh-returned next10-48: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568682": {
+    "note": "fresh-returned next10-48: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568691": {
+    "note": "fresh-returned next10-48: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568742": {
+    "note": "fresh-returned next10-48: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568750": {
+    "note": "fresh-returned next10-48: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568756": {
+    "note": "fresh-returned next10-49: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568762": {
+    "note": "fresh-returned next10-49: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568768": {
+    "note": "fresh-returned next10-49: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568779": {
+    "note": "fresh-returned next10-49: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568849": {
+    "note": "fresh-returned next10-49: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568868": {
+    "note": "fresh-returned next10-49: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568878": {
+    "note": "fresh-returned next10-49: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568884": {
+    "note": "fresh-returned next10-49: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568890": {
+    "note": "fresh-returned next10-49: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568897": {
+    "note": "fresh-returned next10-49: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568904": {
+    "note": "fresh-returned next10-50: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568914": {
+    "note": "fresh-returned next10-50: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568920": {
+    "note": "fresh-returned next10-50: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568927": {
+    "note": "fresh-returned next10-50: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568941": {
+    "note": "fresh-returned next10-50: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23568950": {
+    "note": "fresh-returned next10-50: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569024": {
+    "note": "fresh-returned next10-50: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569036": {
+    "note": "fresh-returned next10-50: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569051": {
+    "note": "fresh-returned next10-50: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569070": {
+    "note": "fresh-returned next10-50: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569092": {
+    "note": "fresh-returned next10-51: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569127": {
+    "note": "fresh-returned next10-51: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569188": {
+    "note": "fresh-returned next10-51: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569197": {
+    "note": "fresh-returned next10-51: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569207": {
+    "note": "fresh-returned next10-51: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569216": {
+    "note": "fresh-returned next10-51: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569225": {
+    "note": "fresh-returned next10-51: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569235": {
+    "note": "fresh-returned next10-51: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569243": {
+    "note": "fresh-returned next10-51: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569254": {
+    "note": "fresh-returned next10-51: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569289": {
+    "note": "fresh-returned next10-52: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569294": {
+    "note": "fresh-returned next10-52: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569299": {
+    "note": "fresh-returned next10-52: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569303": {
+    "note": "fresh-returned next10-52: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569306": {
+    "note": "fresh-returned next10-52: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569311": {
+    "note": "fresh-returned next10-52: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569317": {
+    "note": "fresh-returned next10-52: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569321": {
+    "note": "fresh-returned next10-52: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569339": {
+    "note": "fresh-returned next10-52: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
+  },
+  "DKP-23569343": {
+    "note": "fresh-returned next10-52: اصلاح و ارسال مجدد؛ در حال بررسی، نه تأیید نهایی.",
+    "review_checked_at": "2026-12-18",
+    "review_status": "in_review"
   }
 }
