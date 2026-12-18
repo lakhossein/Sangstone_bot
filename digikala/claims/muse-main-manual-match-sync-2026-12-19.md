@@ -1,0 +1,10 @@
+# Claim — muse-main manual match sync 2026-12-19
+
+Account: muse-main. Scope: sync bot-registered manual matches #1–4
+(DKP-848627↔21052356, DKP-9115859↔21512157, DKP-14052042↔17316831,
+DKP-14067741↔23632457; registered by Heydar in Sangstone bot
+2026-12-18 23:52 – 2026-12-19 00:02 Tehran) into
+digikala/matching_updates.json + regenerate digikala/products.sql.
+These are catalog-join DKPs absent from the panel snapshot table;
+builder support for manual_bot_link entries carrying title/status is in scope.
+No other product sets touched.
