@@ -23,3 +23,12 @@ DKP-22057282↔34863163; registered by Heydar in Sangstone bot
 01:35–01:41) plus any newer rows found before finishing. Same files:
 digikala/matching_updates.json + digikala/products.sql regeneration,
 README/NEXT status lines.
+
+Update 2026-12-19 02:25 Tehran: scope extended to manual matches
+#24-29 (DKP-23175156↔17552856, DKP-23181172↔17320455 superseded
+in bot by DKP-23167379↔17320455 already mapped, DKP-23182893↔21512298,
+DKP-23533920↔17348923, DKP-23556837↔17317460 move from
+DKP-23176072; registered by Heydar in Sangstone bot 01:54-02:00)
+plus any newer rows found before finishing. Same files:
+digikala/matching_updates.json + digikala/products.sql regeneration,
+README/NEXT status lines.
