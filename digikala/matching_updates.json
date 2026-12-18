@@ -5553,5 +5553,47 @@
   "batch": "manual-match-sync-2026-12-19",
   "title": "دستبند عقیق سلیمانی مردانه مدل AS39",
   "panel_status": "approved"
+ },
+ "DKP-23175156": {
+  "basalam_pid": 17552856,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches #24-29); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند سنگ دلربا مدل 23175156",
+  "panel_status": "approved"
+ },
+ "DKP-23182893": {
+  "basalam_pid": 21512298,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches #24-29); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند مدل گارنت مدل GR-01",
+  "panel_status": "approved"
+ },
+ "DKP-23533920": {
+  "basalam_pid": 17348923,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches #24-29); verified approved in bot live catalog sync; explicit move in bot from DKP-23474772 (needs_edit duplicate of same strawberry jasper bead), Heydar decision; accounts/muse-main/duplicate-pids-decisions-2026-12-19.md",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "مهره دستبند مدل جاسپر توت فرنگی",
+  "panel_status": "approved",
+  "move_from": "DKP-23474772"
+ },
+ "DKP-23556837": {
+  "basalam_pid": 17317460,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches #24-29); verified approved in bot live catalog sync; explicit move in bot from DKP-23176072 (needs_edit duplicate of same aquamarine bracelet), Heydar decision; accounts/muse-main/duplicate-pids-decisions-2026-12-19.md",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند کشی آکوامارین سنگ دفرمه مدل MD093",
+  "panel_status": "approved",
+  "move_from": "DKP-23176072"
  }
 }

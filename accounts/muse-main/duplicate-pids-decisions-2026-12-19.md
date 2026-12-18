@@ -32,3 +32,15 @@ was recorded for DKP-23180910 (needs_edit). Heydar registered it
 2026-12-19 01:44 Tehran for DKP-23167380 (دستبند چرم طبیعی مدل HE80,
 approved, active variants) as manual_matches id=17.
 Decision: canonical keeper DKP-23167380; mapping moves.
+
+Basalam pid 17348923 (مهره جاسپر توت فرنگی سایز8) was recorded for
+DKP-23474772 (needs_edit). Heydar registered it 2026-12-19 01:58
+Tehran for DKP-23533920 (approved, active bead variant 93759911)
+as manual_matches id=28. Decision: canonical keeper DKP-23533920;
+mapping moves.
+
+Basalam pid 17317460 (دستبند آکوامارین دفرمه کشی) was recorded for
+DKP-23176072 (needs_edit). Heydar registered it 2026-12-19 02:00
+Tehran for DKP-23556837 (approved, active variant 93755288) as
+manual_matches id=29. Decision: canonical keeper DKP-23556837;
+mapping moves.
