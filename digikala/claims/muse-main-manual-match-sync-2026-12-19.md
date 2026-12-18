@@ -8,3 +8,10 @@ digikala/matching_updates.json + regenerate digikala/products.sql.
 These are catalog-join DKPs absent from the panel snapshot table;
 builder support for manual_bot_link entries carrying title/status is in scope.
 No other product sets touched.
+
+Update 2026-12-19 00:45 Tehran: scope extended to manual matches
+#7–10 (DKP-22053794↔59106918, DKP-22053835↔33247790,
+DKP-22053852↔44771645, DKP-22053773↔49735825; registered by Heydar
+in Sangstone bot 00:41–00:44) plus any newer rows found before
+finishing. Same files: digikala/matching_updates.json +
+digikala/products.sql regeneration, README/NEXT status lines.
