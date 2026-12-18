@@ -5122,5 +5122,93 @@
   "account": "muse-main",
   "batch": "matching-batch10",
   "move_from": "DKP-23533978"
+ },
+ "DKP-23185253": {
+  "basalam_pid": 23235309,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch135-bracelets-submission-2026-12-17.md panel code 23235309; six-stone title matches Basalam title; candidate 17317780 rejected",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch11"
+ },
+ "DKP-23186236": {
+  "basalam_pid": 16447061,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch94.md table pair; citrine bead size 8 title match; prior holder incomplete draft 8739808",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch11"
+ },
+ "DKP-23189524": {
+  "basalam_pid": 21321739,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch94.md table pair; turquoise set title match",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch11"
+ },
+ "DKP-23190174": {
+  "basalam_pid": 14595360,
+  "method": "recorded",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch97-progress.md: color, 101 beads and knot photo match; 33798322 is 33-bead model",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch11"
+ },
+ "DKP-23273191": {
+  "basalam_pid": 28846449,
+  "method": "title_numeric_exact",
+  "evidence": "unique Basalam emerald at 17.55 carat, Brazilian emerald cut grade 1 title match",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch11"
+ },
+ "DKP-23277754": {
+  "basalam_pid": 25584364,
+  "method": "recorded",
+  "evidence": "panel model code equals pid; accounts/muse-thomas/duplicate-pids-decisions-2026-12-17.md canonical keeper; prior holder incomplete draft 8752943",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch11"
+ },
+ "DKP-23533970": {
+  "basalam_pid": 18850700,
+  "method": "recorded",
+  "evidence": "products table exact; duplicate-pids-decisions section 2 extra draft 8737796 cancelled",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch11"
+ },
+ "DKP-23534022": {
+  "basalam_pid": 17680442,
+  "method": "recorded",
+  "evidence": "products table exact; duplicate-pids-decisions section 2 extra draft 8738491 cancelled",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch11"
+ },
+ "DKP-23534042": {
+  "basalam_pid": 18379861,
+  "method": "recorded",
+  "evidence": "products table exact; duplicate-pids-decisions section 2 extra draft 8731268 cancelled",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch11"
+ },
+ "DKP-23534083": {
+  "basalam_pid": 17481287,
+  "method": "recorded",
+  "evidence": "products table exact; duplicate-pids-decisions section 2 extra draft 8739046 cancelled",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch11"
+ },
+ "DKP-23556616": {
+  "basalam_pid": 15075804,
+  "method": "model_code",
+  "evidence": "code av63 in Basalam title with purple dragon agate exact stone/type; other av63 listings are different stones",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch11"
  }
 }
