@@ -6,5 +6,8 @@
  "details_checkpointed": 6518,
  "detail_failures": [],
  "stats_failures": [],
- "requests_made": 2784
+ "requests_made": 2784,
+ "price_detail_refresh_at": "2026-12-18T13:34:00+03:30",
+ "price_detail_refresh_count": 131,
+ "price_detail_refresh_scope": "Basalam counterparts of Digikala variants in the 2026-12-18 price audit; full catalog snapshot_at unchanged"
 }
