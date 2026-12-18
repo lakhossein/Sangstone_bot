@@ -552,7 +552,7 @@ async def main() -> None:
 
         # ---- PRODUCTS + MANUAL MATCHING (v1.4.0): catalog by exact
         # Digikala status (ALL products, unmatched is a filter),
-        # owner-only link matching end-to-end.
+        # allowlist (owner + Heydar, v1.4.1) link matching end-to-end.
         from handlers import products as products_h
         from db import (
             apply_manual_matches as _apply_manual,
@@ -608,11 +608,55 @@ async def main() -> None:
         _m_cbs = [b.callback_data for r in _m_kb.inline_keyboard for b in r]
         assert any(c.startswith("products:basalam:") for c in _m_cbs), _m_cbs
         assert any(c.startswith("products:link:approved:matched:0:") for c in _m_cbs), _m_cbs
-        # Owner-only: non-owner refused on command + callback.
+        # Allowlist (v1.4.1): owner Telegram/Bale + Heydar Bale;
+        # a stranger is refused on command + callback.
+        assert products_h.PRODUCTS_ALLOWED_CHATS == {
+            ("telegram", 2031059511), ("bale", 2128791021),
+            ("bale", 1549620209)}, products_h.PRODUCTS_ALLOWED_CHATS
         _msg = await call_handler(products_h.products_command)
-        assert _msg.texts and "فقط برای مدیر" in _msg.texts[0], _msg.texts
+        assert _msg.texts and "برای شما فعال نیست" in _msg.texts[0], _msg.texts
         _msg = await call_callback(products_h.products_callback, "products:home")
-        assert _msg.texts and "فقط برای مدیر" in _msg.texts[0], _msg.texts
+        assert _msg.texts and "برای شما فعال نیست" in _msg.texts[0], _msg.texts
+        # Heydar (Bale) is allowed: command, callback and link entry.
+        _heydar_ctx = SimpleNamespace(
+            bot_data={"digikala": client, "notifier": notifier,
+                      "platform": "bale"}, args=[], user_data={})
+        _hm = FakeMsg()
+        await products_h.products_command(
+            SimpleNamespace(message=_hm,
+                            effective_user=SimpleNamespace(id=1549620209),
+                            effective_chat=SimpleNamespace(id=1549620209)),
+            _heydar_ctx)
+        assert _hm.texts and "محصولات" in _hm.texts[0], _hm.texts
+        _hm = FakeMsg()
+        _hq = FakeQuery("products:home", _hm)
+        _hq.from_user = SimpleNamespace(id=1549620209)
+        await products_h.products_callback(
+            SimpleNamespace(callback_query=_hq,
+                            effective_user=SimpleNamespace(id=1549620209),
+                            effective_chat=SimpleNamespace(id=1549620209)),
+            _heydar_ctx)
+        assert _hm.edits and "محصولات" in _hm.edits[0], _hm.edits
+        _hm = FakeMsg()
+        _hq = FakeQuery(
+            f"products:link:approved:unmatched:0:{_unmatched[0]['product_key']}",
+            _hm)
+        _hq.from_user = SimpleNamespace(id=1549620209)
+        _hret = await products_h.products_link_entry(
+            SimpleNamespace(callback_query=_hq,
+                            effective_user=SimpleNamespace(id=1549620209),
+                            effective_chat=SimpleNamespace(id=1549620209)),
+            _heydar_ctx)
+        assert _hret == products_h.WAIT_LINK, _hret
+        # Heydar's id on Telegram is NOT allowlisted (Bale only).
+        _hm = FakeMsg()
+        await products_h.products_command(
+            SimpleNamespace(message=_hm,
+                            effective_user=SimpleNamespace(id=1549620209),
+                            effective_chat=SimpleNamespace(id=1549620209)),
+            SimpleNamespace(bot_data={"platform": "telegram"},
+                            args=[], user_data={}))
+        assert _hm.texts and "برای شما فعال نیست" in _hm.texts[0], _hm.texts
         # Owner flow helpers.
         _owner_ctx = SimpleNamespace(
             bot_data={"digikala": client, "notifier": notifier,
@@ -685,6 +729,14 @@ async def main() -> None:
         _jsonl = os.path.join(tmp2, "manual_matches.jsonl")
         _lines = open(_jsonl, encoding="utf-8").read().strip().splitlines()
         assert len(_lines) == 1 and _json_mm.loads(_lines[0])["basalam_pid"] == 999000111
+        # Attribution: who matched is recorded (Heydar's matches too).
+        import aiosqlite as _aio_attr
+        async with _aio_attr.connect(db2) as _adb:
+            async with _adb.execute(
+                    "SELECT matched_by_platform, matched_by_chat_id"
+                    " FROM manual_matches ORDER BY id DESC LIMIT 1") as _cur:
+                _attr = await _cur.fetchone()
+        assert _attr == ("telegram", 2031059511), _attr
         # Conflict + explicit move to a second unmatched product.
         _target2 = (await _list_catalog(db2, "approved", "unmatched", 1, 0))[0]
         await _owner_cb(products_h.products_link_entry,
@@ -742,9 +794,10 @@ async def main() -> None:
             await _coro
             _dt = _time_prod.perf_counter() - _t0
             assert _dt < 0.5, f"{_name} took {_dt:.3f}s"
-        print("SMOKE OK (products v1.4.0): catalog 2394 by exact status, "
+        print("SMOKE OK (products v1.4.1): catalog 2394 by exact status, "
               "all/unmatched/matched filters, matched+unmatched detail, "
-              "owner-only, link parse, vendor guard, confirm writes "
+              "allowlist owner+Heydar/stranger-refused, link parse, "
+              "vendor guard, confirm writes "
               "manual+catalog+map+jsonl, conflict move, reseed preserves, "
               "order not-found entry, cached views <500ms")
 
@@ -1216,7 +1269,7 @@ async def main() -> None:
 
     # Login-code FORWARDING (v1.2.3, fallback extended v1.2.5): a bot
     # user taps the request in the bot → pending request (metadata
-    # only) + owner notified; the owner confirms the destination,
+    # only) + other admins notified; an admin confirms the destination,
     # types the code, and the bot delivers it ONCE to the recorded
     # requester. FAKE codes only. The fallback goes ONLY to the two
     # owner chats PLUS Heydar on Bale (1549620209) — never the whole
@@ -1287,10 +1340,10 @@ async def main() -> None:
                 assert st == _CH6.END, st
                 return ctx6, m6c
 
-            # (a) Non-owner tap registers the pending request and
-            # notifies the owner. (Owner taps are covered in (h)/(i)
-            # below — v1.2.8: an owner tap registers the owner, unless
-            # a live non-owner request exists.)
+            # (a) Stranger tap registers the pending request and
+            # notifies all three admin chats. (Admin taps are covered
+            # in (h)/(i)/(g) below — v1.2.8: an admin tap registers
+            # the admin, unless a live request from someone else exists.)
             _fn6a = _FakeNotifier6()
             _m6a = FakeMsg()
             _m6a.chat = SimpleNamespace(id=111)
@@ -1304,7 +1357,7 @@ async def main() -> None:
             assert _pend6a and _pend6a["requester_chat_id"] == 111 \
                 and _pend6a["requester_platform"] == "bale", _pend6a
             assert len(_fn6a.tg) == 1 and _fn6a.tg[0][0] == _OWNER_TG, _fn6a.tg
-            assert len(_fn6a.bale) == 1 and _fn6a.bale[0][0] == _OWNER_BALE, _fn6a.bale
+            assert {c for c, _ in _fn6a.bale} == {_OWNER_BALE, _HEYDAR_BALE}, _fn6a.bale
             assert any("درخواستت ثبت شد" in t for t in _m6a.texts), _m6a.texts
             # (b) Happy path: code delivered ONCE to the requester.
             _fn6b = _FakeNotifier6()
@@ -1348,7 +1401,7 @@ async def main() -> None:
             await _drive6(_fn6d2, "112233")
             assert [c for c, _ in _fn6d2.tg] == [_OWNER_TG], _fn6d2.tg
             assert {c for c, _ in _fn6d2.bale} == {_OWNER_BALE, _HEYDAR_BALE}, _fn6d2.bale
-            # (e) Expired request cannot be claimed; non-owner refused.
+            # (e) Expired request cannot be claimed; stranger refused.
             _rid6e = await _add_req6(_db6, "telegram", 222, 222, "منقضی", ttl_seconds=600)
             import sqlite3 as _sq6
             _con6 = _sq6.connect(_db6)
@@ -1367,8 +1420,8 @@ async def main() -> None:
             assert _st6e == _CH6.END and any("فقط برای مدیر" in t for t in _m6e.edits), _m6e.edits
             # (h) Owner tap (v1.2.8): with no live request, the owner
             # tap registers the OWNER as the requester, the reply says
-            # the code is on its way, and no owner notification is
-            # sent (the owner is the requester). (Only the expired
+            # the code is on its way, and the OTHER admin chats are
+            # notified (v1.4.1 — never his own chat). (Only the expired
             # row from (e) is pending here, so no live request blocks
             # the registration.)
             _fn6h = _FakeNotifier6()
@@ -1383,8 +1436,10 @@ async def main() -> None:
             assert _pend6h and _pend6h["requester_chat_id"] == _OWNER_TG \
                 and _pend6h["requester_platform"] == "telegram", _pend6h
             assert any("درخواستت ثبت شد" in t for t in _m6h.texts), _m6h.texts
-            assert not _fn6h.tg and not _fn6h.bale, "owner tap notified the owner about themself"
-            # (i) Owner tap with a LIVE non-owner request: registers
+            assert not _fn6h.tg, "owner tap notified his own Telegram chat"
+            assert {c for c, _ in _fn6h.bale} == {_OWNER_BALE, _HEYDAR_BALE}, \
+                f"owner tap must notify the other admin chats: {_fn6h.bale}"
+            # (i) Owner tap with a LIVE request from someone else: registers
             # nothing — the other request survives untouched (same id
             # and requester), and the reply promises no auto-send.
             _rid6i = await _add_req6(_db6, "telegram", 333, 333, "دیگری", ttl_seconds=600)
@@ -1400,10 +1455,17 @@ async def main() -> None:
             assert _pend6i and _pend6i["id"] == _rid6i \
                 and _pend6i["requester_chat_id"] == 333, _pend6i
             assert not any("درخواستت ثبت شد" in t for t in _m6i.texts), _m6i.texts
-            # (g) Heydar on Bale (v1.2.5): his /logincode tap registers
-            # him as the requester and notifies the owners — but his
-            # card has NO «📤 ارسال کد» button (owner-only row). He is
-            # a fallback recipient only, never an owner.
+            # (g) Heydar on Bale (v1.4.1 co-manager): his /logincode
+            # tap registers him as the requester, notifies the other
+            # admin chats, and his card HAS the «📤 ارسال کد» button.
+            # (Expire (i)'s live request first — an admin tap must
+            # never wipe someone else's live pending request.)
+            import sqlite3 as _sq6g
+            _con6g = _sq6g.connect(_db6)
+            _con6g.execute("UPDATE login_code_requests SET expires_at=? WHERE id=?",
+                           (int(__import__("time").time()) - 1, _rid6i))
+            _con6g.commit()
+            _con6g.close()
             _fn6g = _FakeNotifier6()
             _m6g = FakeMsg()
             _m6g.markups = []
@@ -1425,8 +1487,38 @@ async def main() -> None:
             assert len(_fn6g.bale) == 1 and _fn6g.bale[0][0] == _OWNER_BALE, _fn6g.bale
             _cbs6g = [b.callback_data for _mk in _m6g.markups if _mk is not None
                       for _row in _mk.inline_keyboard for b in _row]
-            assert "logincode:send" not in _cbs6g, f"Heydar card has send button: {_cbs6g}"
+            assert "logincode:send" in _cbs6g, f"Heydar card lacks send button: {_cbs6g}"
             assert "logincode:retry" in _cbs6g, "Heydar card lost the retry button"
+            # (g2) Heydar drives the whole manual send flow himself
+            # (admin-self pending → fallback to all three admin chats).
+            _fn6g2 = _FakeNotifier6()
+            _ctx6g2 = SimpleNamespace(bot_data={"notifier": _fn6g2}, user_data={},
+                                      application=SimpleNamespace(bot_data={"platform": "bale"}))
+            def _heydar_q6(data6, msg6):
+                msg6.chat = SimpleNamespace(id=_HEYDAR_BALE)
+                q6 = FakeQuery(data6, msg6)
+                q6.from_user = SimpleNamespace(id=_HEYDAR_BALE)
+                return SimpleNamespace(callback_query=q6,
+                                       effective_user=SimpleNamespace(id=_HEYDAR_BALE),
+                                       effective_chat=SimpleNamespace(id=_HEYDAR_BALE))
+            _m6g2 = FakeMsg()
+            assert await _lc6.send_code_start(
+                _heydar_q6("logincode:send", _m6g2), _ctx6g2) == _lc6.CONFIRM
+            _m6g3 = FakeMsg()
+            assert await _lc6.send_code_confirm(
+                _heydar_q6("logincode:confirm", _m6g3), _ctx6g2) == _lc6.ASK_CODE
+            _m6g4 = FakeMsg()
+            _m6g4.text = "998877"  # FAKE code
+            _m6g4.chat = SimpleNamespace(id=_HEYDAR_BALE)
+            _st6g = await _lc6.code_received(
+                SimpleNamespace(message=_m6g4,
+                                effective_user=SimpleNamespace(id=_HEYDAR_BALE),
+                                effective_chat=SimpleNamespace(id=_HEYDAR_BALE)),
+                _ctx6g2)
+            assert _st6g == _CH6.END, _st6g
+            assert [c for c, _ in _fn6g2.tg] == [_OWNER_TG], _fn6g2.tg
+            assert {c for c, _ in _fn6g2.bale} == {_OWNER_BALE, _HEYDAR_BALE}, _fn6g2.bale
+            assert _m6g4.deleted, "Heydar typed code message not deleted"
             # (f) The fake codes appear NOWHERE persistent (DB rows +
             # files in the temp dir).
             import sqlite3 as _sq6b
@@ -1435,15 +1527,15 @@ async def main() -> None:
                 for _row6 in _con6b.execute(f"SELECT * FROM {_t6}"):
                     for _v6 in _row6:
                         assert "123456" not in str(_v6) and "654321" not in str(_v6) \
-                            and "112233" not in str(_v6), \
+                            and "112233" not in str(_v6) and "998877" not in str(_v6), \
                             f"fake code leaked into {_t6}: {_v6!r}"
             _con6b.close()
             for _p6 in _Path5(tmp6).rglob("*"):
                 if _p6.is_file() and _p6.suffix in (".db", ".json", ".log", ".txt", ".md"):
                     _txt6 = _p6.read_text(errors="ignore")
                     assert "123456" not in _txt6 and "654321" not in _txt6 \
-                        and "112233" not in _txt6, f"fake code in {_p6}"
-            print("SMOKE OK (logincode forward v1.2.3): specific + fallback (owner chats + Heydar Bale) + single-use + no-leak")
+                        and "112233" not in _txt6 and "998877" not in _txt6, f"fake code in {_p6}"
+            print("SMOKE OK (logincode forward v1.4.1): specific + fallback (3 admin chats) + Heydar co-manager send flow + single-use + no-leak")
         finally:
             settings.database_path = _prev_db6
 
@@ -1480,7 +1572,7 @@ async def main() -> None:
                 "hook script must poll the local DB only"
             assert "claim_login_code_request" in _pl7.Path(
                 "hooks/LOGINCODE_AUTO_WORKER.md").read_text(), "worker doc lacks the claim"
-            # (a) Non-owner tap: reply promises the automatic send.
+            # (a) Stranger tap: reply promises the automatic send.
             _fn7 = _FakeNotifier6()
             _m7a = FakeMsg()
             _m7a.chat = SimpleNamespace(id=222)

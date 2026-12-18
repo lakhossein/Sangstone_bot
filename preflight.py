@@ -42,9 +42,11 @@ are consumed — getMe only):
 18. Basalam info (v1.3.0): detail button placement, seed map,
     variant->DKP->pid resolver + exact-title fallback, Rial->Toman
     parsing, discount caption, fresh-cache photo handler path.
-19. Products + manual matching (v1.4.0): catalog seed 2,394 rows by
-    exact Digikala status, all/unmatched/matched filters, matched
-    detail counterpart + change-link, owner-only, link parsing,
+19. Products + manual matching (v1.4.0/v1.4.1): catalog seed
+    2,394 rows by exact Digikala status, all/unmatched/matched
+    filters, matched detail counterpart + change-link, allowlist
+    (owner Telegram/Bale + Heydar Bale; stranger refused), link
+    parsing,
     vendor guard, confirm writes manual_matches+catalog+basalam_map,
     conflict move, reseed preserves manual matches.
 12. Polling pools (v1.1.5, folded into check 6 "applications
@@ -708,8 +710,8 @@ async def main() -> int:
         check("order images v1.2.2", False, str(exc)[:200])
 
     # 15. LOGIN-CODE FORWARDING (v1.2.3): a bot user taps the
-    # login-code request → pending request (metadata only) + owner
-    # notified; the owner confirms the destination, types the code,
+    # login-code request → pending request (metadata only) + other
+    # admins notified; an admin confirms the destination, types the code,
     # and the bot delivers it ONCE to the recorded requester. The
     # code itself is never stored, logged or echoed: this check drives
     # the whole flow with a FAKE code and a fake notifier, then sweeps
@@ -788,13 +790,15 @@ async def main() -> int:
                 return None
 
         FAKE_CODE = "123456"  # FAKE — test constant only, never a real code
-        assert _lc14.OWNER_CHATS == {"telegram": 2031059511, "bale": 2128791021}, \
-            "owner set is not exactly the two owner chats"
-        # v1.2.5: the fallback set is the owner chats PLUS Heydar on
-        # Bale only — hardcoded, never read from the users table.
-        assert _lc14.FALLBACK_RECIPIENTS == (
+        # v1.4.1: one hardcoded admin allowlist (admins.py) — owner
+        # Telegram/Bale + Heydar Bale (co-manager); the fallback set
+        # is the same three chats, never read from the users table.
+        from admins import ADMIN_CHATS as _ADMIN14
+        assert _ADMIN14 == (
             ("telegram", 2031059511), ("bale", 2128791021), ("bale", 1549620209)), \
-            "fallback recipient set is not exactly owner chats + Heydar Bale"
+            "admin allowlist is not exactly owner chats + Heydar Bale"
+        assert _lc14.FALLBACK_RECIPIENTS == _ADMIN14, \
+            "fallback recipient set is not the admin allowlist"
         assert _lc14._normalize_code("۱۲۳۴۵۶") == FAKE_CODE, "Persian digits not normalised"
         assert _lc14._valid_code(FAKE_CODE) and not _lc14._valid_code("12a") \
             and not _lc14._valid_code("123") and not _lc14._valid_code("123456789"), \
@@ -935,7 +939,7 @@ async def main() -> int:
                     f"confirm text hides the Telegram limitation: {_text_i!r}"
                 assert "تلگرام حیدر" not in _text_i, \
                     "confirm text claims a Telegram copy to Heydar"
-                # (e) Expired request cannot be claimed; owner-self resolves to fallback.
+                # (e) Expired request cannot be claimed; admin-self resolves to fallback.
                 _rid5 = await _add_req(_db14, "telegram", 222, 222, "منقضی", ttl_seconds=600)
                 async with _aiosqlite14.connect(_db14) as _c:
                     await _c.execute("UPDATE login_code_requests SET expires_at=? WHERE id=?",
@@ -944,9 +948,9 @@ async def main() -> int:
                 assert await _claim_req(_db14, _rid5) is False, "expired request was claimable"
                 _rid6 = await _add_req(_db14, "bale", 2128791021, 2128791021, "خودم", ttl_seconds=600)
                 _mode6, _req6, _reason6 = await _lc14._resolve_destination(_db14)
-                assert _mode6 == "fallback" and _reason6 == "owner-self", \
-                    f"owner-self did not resolve to fallback: {_mode6}/{_reason6}"
-                # (f) Non-owner is refused at the send entry.
+                assert _mode6 == "fallback" and _reason6 == "admin-self", \
+                    f"admin-self did not resolve to fallback: {_mode6}/{_reason6}"
+                # (f) A stranger is refused at the send entry.
                 _msg6 = _FakeMsg14()
                 _msg6.chat = SimpleNamespace(id=999)
                 _q6 = _FakeQuery14("logincode:send", _msg6)
@@ -957,19 +961,25 @@ async def main() -> int:
                                         application=SimpleNamespace(bot_data={"platform": "telegram"}))
                 _st6 = await _lc14.send_code_start(_upd6, _ctx6)
                 assert _st6 == _CH14.END and any("فقط برای مدیر" in t for t in _msg6.edits), \
-                    "non-owner was not refused at send entry"
+                    "stranger was not refused at send entry"
                 # (g) ConversationHandler wiring: entry + states + cancel fallback.
                 _conv = _lc14.logincode_conversation()
                 assert isinstance(_conv, _CH14), "logincode_conversation is not a ConversationHandler"
                 _entry_pats = [str(getattr(e, "pattern", "")) for e in _conv.entry_points]
                 assert any("logincode:send" in p for p in _entry_pats), "send entry missing"
                 assert set(_conv.states) == {0, 1}, f"conversation states wrong: {set(_conv.states)}"
-                # (j) Heydar is a fallback recipient ONLY (v1.2.5): he
-                # is NOT an owner — is_owner is False for his Bale
-                # chat, and the send entry refuses him like any
-                # non-owner, even though the fallback sends him a copy.
-                assert _lc14.is_owner("bale", 1549620209, 1549620209) is False, \
-                    "Heydar must not be owner-gated"
+                # (j) Heydar is co-manager (v1.4.1): is_admin is True
+                # for his Bale chat (False on Telegram — he has no
+                # Telegram chat), and he drives the whole manual
+                # send flow himself (admin-self pending → fallback
+                # to all three admin chats).
+                assert _lc14.is_admin("bale", 1549620209, 1549620209) is True, \
+                    "Heydar must be an admin on Bale"
+                assert _lc14.is_admin("telegram", 1549620209, 1549620209) is False, \
+                    "Heydar must not be an admin on Telegram"
+                assert _lc14.is_admin("telegram", 999999, 999999) is False, \
+                    "stranger must not be an admin"
+                _fn_j = _FakeN14()
                 _msg_j = _FakeMsg14()
                 _msg_j.chat = SimpleNamespace(id=1549620209)
                 _q_j = _FakeQuery14("logincode:send", _msg_j)
@@ -977,11 +987,29 @@ async def main() -> int:
                 _upd_j = SimpleNamespace(callback_query=_q_j,
                                          effective_user=SimpleNamespace(id=1549620209),
                                          effective_chat=SimpleNamespace(id=1549620209))
-                _ctx_j = SimpleNamespace(bot_data={"notifier": _FakeN14()}, user_data={},
+                _ctx_j = SimpleNamespace(bot_data={"notifier": _fn_j}, user_data={},
                                          application=SimpleNamespace(bot_data={"platform": "bale"}))
                 _st_j = await _lc14.send_code_start(_upd_j, _ctx_j)
-                assert _st_j == _CH14.END and any("فقط برای مدیر" in t for t in _msg_j.edits), \
-                    "Heydar was not refused at send entry"
+                assert _st_j == _lc14.CONFIRM, \
+                    f"Heydar was refused at send entry: {_st_j}"
+                _q_j2 = _FakeQuery14("logincode:confirm", _msg_j)
+                _q_j2.from_user = SimpleNamespace(id=1549620209)
+                _upd_j2 = SimpleNamespace(callback_query=_q_j2,
+                                          effective_user=SimpleNamespace(id=1549620209),
+                                          effective_chat=SimpleNamespace(id=1549620209))
+                _st_j2 = await _lc14.send_code_confirm(_upd_j2, _ctx_j)
+                assert _st_j2 == _lc14.ASK_CODE, f"Heydar confirm failed: {_st_j2}"
+                _m_j3 = _FakeMsg14("445566")  # FAKE code
+                _m_j3.chat = SimpleNamespace(id=1549620209)
+                _upd_j3 = SimpleNamespace(message=_m_j3,
+                                          effective_user=SimpleNamespace(id=1549620209),
+                                          effective_chat=SimpleNamespace(id=1549620209))
+                _st_j3 = await _lc14.code_received(_upd_j3, _ctx_j)
+                assert _st_j3 == _CH14.END, f"Heydar code entry failed: {_st_j3}"
+                assert [c for c, _ in _fn_j.tg] == [2031059511], _fn_j.tg
+                assert {c for c, _ in _fn_j.bale} == {2128791021, 1549620209}, _fn_j.bale
+                assert _m_j3.deleted, "Heydar typed code message not deleted"
+                _sweep(_db14, _td14, "445566")
                 # (k) Arrival alert recipients (v1.2.7): the
                 # code-arrival alert goes to ALL recipients — the same
                 # hardcoded FALLBACK_RECIPIENTS as the fallback, never
@@ -1058,22 +1086,22 @@ async def main() -> int:
                     # hardcoded set as the fallback — one place to
                     # change, never the users table.
                     _lcw_src = HERE.joinpath("login_code_watcher.py").read_text()
-                    assert "FALLBACK_RECIPIENTS" in _lcw_src, \
-                        "watcher does not reuse FALLBACK_RECIPIENTS"
+                    assert "ADMIN_CHATS" in _lcw_src, \
+                        "watcher does not reuse the admin allowlist"
                     assert "list_users" not in _lcw_src, \
                         "watcher still reads the users table"
                 finally:
                     _lcw14.STATE_FILE = _old_state14
             finally:
                 settings.database_path = _old_db_path
-        check("logincode forward v1.2.3", True,
-              "specific requester + atomic claim + single use; fallback = 2 owner chats + Heydar Bale only; "
+        check("logincode forward v1.4.1", True,
+              "specific requester + atomic claim + single use; fallback = 3 admin chats; "
               "fallback ignores users table; confirm text names Heydar + Telegram limit; "
-              "Heydar not owner-gated; expired/non-owner rejected; owner-self → fallback; "
-              "arrival alert (v1.2.7) = same 3 recipients, users-table-independent; "
+              "Heydar co-manager drives send flow; expired/stranger rejected; admin-self → fallback; "
+              "arrival alert = same 3 admin chats, users-table-independent; "
               "fake code nowhere persistent")
     except Exception as exc:
-        check("logincode forward v1.2.3", False, str(exc)[:200])
+        check("logincode forward v1.4.1", False, str(exc)[:200])
 
 
     # 16. PRICE UNITS (price-unit patch): Digikala amounts are Rial.
@@ -1249,9 +1277,10 @@ async def main() -> int:
         check("basalam info v1.3.0", False, str(exc)[:200])
 
 
-    # 19. PRODUCTS + MANUAL MATCHING (v1.4.0): catalog by exact
-    # Digikala status (ALL products; unmatched is a filter),
-    # owner-only link matching end-to-end on a temp DB (mock fetch).
+    # 19. PRODUCTS + MANUAL MATCHING (v1.4.0, access v1.4.1):
+    # catalog by exact Digikala status (ALL products; unmatched is
+    # a filter), allowlist (owner + Heydar) link matching
+    # end-to-end on a temp DB (mock fetch).
     try:
         import tempfile as _tf19
         from types import SimpleNamespace as _SN19
@@ -1346,10 +1375,25 @@ async def main() -> int:
 
                 _ctx19 = _SN19(bot_data={"platform": "telegram"},
                                args=[], user_data={})
-                # Non-owner refused.
+                # Allowlist (v1.4.1): owner Telegram/Bale + Heydar
+                # Bale. A stranger is refused; Heydar is allowed
+                # on Bale (not Telegram).
+                from admins import ADMIN_CHATS as _ADMIN19
+                assert _prod19.PRODUCTS_ALLOWED_CHATS == set(_ADMIN19), \
+                    _prod19.PRODUCTS_ALLOWED_CHATS
                 _m19 = _Msg19()
-                await _prod19.products_command(_upd19(msg=_m19, uid=1549620209), _ctx19)
-                assert _m19.texts and "فقط برای مدیر" in _m19.texts[0], _m19.texts
+                await _prod19.products_command(_upd19(msg=_m19, uid=999999), _ctx19)
+                assert _m19.texts and "برای شما فعال نیست" in _m19.texts[0], _m19.texts
+                _bale_ctx19 = _SN19(bot_data={"platform": "bale"},
+                                    args=[], user_data={})
+                _m19 = _Msg19()
+                await _prod19.products_command(
+                    _upd19(msg=_m19, uid=1549620209), _bale_ctx19)
+                assert _m19.texts and "محصولات" in _m19.texts[0], _m19.texts
+                _m19 = _Msg19()
+                await _prod19.products_command(
+                    _upd19(msg=_m19, uid=1549620209), _ctx19)
+                assert _m19.texts and "برای شما فعال نیست" in _m19.texts[0], _m19.texts
                 # Owner: link flow with vendor guard, then confirm.
                 _target19 = (await _list_cat19(_db19, "approved", "unmatched", 1, 0))[0]
                 _m19 = _Msg19()
@@ -1409,12 +1453,13 @@ async def main() -> int:
                     _db19, _target19["product_key"]))["basalam_pid"] == 999000111
             finally:
                 settings.database_path = _old_db19
-        check("products matching v1.4.0", True,
+        check("products matching v1.4.1", True,
               "catalog 2394 by exact status; all/unmatched/matched filters; "
-              "matched detail + change-link; owner-only; link parse; vendor "
+              "matched detail + change-link; allowlist owner+Heydar, "
+              "stranger refused; link parse; vendor "
               "guard; confirm writes manual+catalog+map; reseed preserves")
     except Exception as exc:
-        check("products matching v1.4.0", False, str(exc)[:200])
+        check("products matching v1.4.1", False, str(exc)[:200])
 
 
     failed = [r for r in RESULTS if not r[1]]

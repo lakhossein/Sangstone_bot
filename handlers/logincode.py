@@ -15,9 +15,9 @@ output path — verified on the 2026-11-16 email). If there is no new
 code email, the bot says so. Deduplication by Gmail message id, same
 as the watcher (login_code_watcher.py). v1.2.7 (user decision
 2026-12-09 00:05, «هشدار رو به همه ارسال کن»): the arrival alert is
-ALSO broadcast to all recipients (owner chats + Heydar on Bale —
-login_code_watcher.send_arrival_alert, same hardcoded
-FALLBACK_RECIPIENTS as the code-forwarding fallback, never the users
+ALSO broadcast to all admin chats (owner Telegram/Bale + Heydar
+on Bale — login_code_watcher.send_arrival_alert, same hardcoded
+admin allowlist as the code-forwarding fallback, never the users
 table); the in-chat reply alone used to reach only the triggering
 chat, and the watcher's own check_and_alert path was dead code that
 nothing ever called.
@@ -28,16 +28,18 @@ metadata (id, date, subject, sender), no requester identity. The
 requester is therefore the bot user who tapped the login-code request
 IN THE BOT (the update carries their chat id):
 - A tap registers a pending request (metadata only,
-  db.login_code_requests — NO code column). A tap by a non-owner also
-  notifies the owner chats with who requested and when. An owner tap
-  registers the OWNER as the requester (v1.2.8) — but only when no
-  LIVE pending request from a non-owner exists: an owner checking
-  Gmail must never wipe someone else's pending request, so with one
-  live the owner tap registers nothing and the owner just sees the
-  manual-send UI.
-- The owner taps «📤 ارسال کد» on the result card, confirms the
+  db.login_code_requests — NO code column). A tap notifies the
+  OTHER admin chats with who requested and when (v1.4.1; a
+  stranger's tap notifies all three). An admin tap registers the
+  ADMIN as the requester (v1.2.8) — but only when no LIVE pending
+  request from someone else exists: an admin checking Gmail must
+  never wipe someone else's pending request, so with one live the
+  admin tap registers nothing and the admin just sees the
+  manual-send UI. Admins (v1.4.1, «هر دو مدیر هستیم»): the owner
+  on Telegram/Bale and Heydar on Bale — admins.ADMIN_CHATS.
+- An admin taps «📤 ارسال کد» on the result card, confirms the
   destination, types the code, and the bot delivers it ONCE to the
-  recorded requester's chat. If the requester is the owner themself,
+  recorded requester's chat. If the requester is an admin themself,
   the bot says so plainly instead of sending a redundant copy.
 - FALLBACK (user instruction 2026-12-08 23:38, extended 2026-12-08
   23:54 to reach Heydar too): if no specific pending requester can
@@ -51,7 +53,7 @@ IN THE BOT (the update carries their chat id):
   (he never sent /start to @sangstonebot on Telegram, and Telegram
   forbids messaging a user who never started the bot), so no
   Telegram copy to him exists or is claimed. The fallback is used
-  only when no specific requester exists, only after the owner
+  only when no specific requester exists, only after an admin
   explicitly confirms it on the confirm screen, and the reply text
   names the actual recipients.
 - The code lives ONLY in a handler-local variable while it is being
@@ -60,14 +62,14 @@ IN THE BOT (the update carries their chat id):
   even its length), never snapshotted. Single-use via the atomic DB
   claim; pending requests expire after 10 minutes; the code-entry
   wait expires after 5 minutes. Delivery failures that prove
-  non-delivery release the claim (the owner must retype — the bot
+  non-delivery release the claim (the admin must retype — the bot
   never re-sends a stored copy); unknown outcomes are never retried
   with the same code.
 
 Automatic send (v1.2.6, user request 2026-12-08 23:56; v1.2.8
-extends it to owner taps): the owner no longer has to type the code.
-When anyone taps the request — a non-owner, or the owner themself
-(v1.2.8, only when no live non-owner request exists) — the bot
+extends it to admin taps): an admin no longer has to type the code.
+When anyone taps the request — a stranger, or an admin themself
+(v1.2.8, only when no live request from someone else exists) — the bot
 registers the pending request, and a hook
 (hooks/sangstone-logincode-watch.sh, poll 30 s, local DB only, never
 Gmail) wakes the main agent, who reads the code from the Gmail WEB
@@ -80,7 +82,7 @@ login or pass Google's phone approval — so the main agent now does
 this part on every request.) The code lives only in the main agent's
 memory and in the single --text argument of the send call; it is
 never written to disk/DB/logs/snapshots. On any failure the v1.2.3
-manual flow above remains the fallback (the owner types the code).
+manual flow above remains the fallback (an admin types the code).
 The trigger is the in-bot tap only — still NO automatic Gmail
 polling: the hook polls the LOCAL DB, never Gmail. The button is one
 tap away now (main keyboard row 2, v1.2.6).
@@ -110,6 +112,7 @@ from telegram.ext import (
     filters,
 )
 
+from admins import ADMIN_CHATS, is_admin_chat, notify_admins
 from config import settings
 from db import (
     add_login_code_request,
@@ -125,26 +128,16 @@ from login_code_watcher import _load_seen, _save_seen, _search_code_emails, send
 
 _EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 
-# Owner chats — verified from the users table 2026-12-08 (both belong
-# to Ekhtesasi). Used for is_owner / _owner_gate ONLY — the fallback
-# recipient set is NOT this (see FALLBACK_RECIPIENTS below).
-OWNER_CHATS = {"telegram": 2031059511, "bale": 2128791021}
-
-# Fallback recipients (v1.2.5, user decision 2026-12-08 23:54): the
-# two owner chats PLUS Heydar on Bale (1549620209, username
-# mjavadmasoumi, verified from the users table). Hardcoded ordered
-# (platform, chat_id) pairs on purpose — the users table is an open
-# registry (every /start adds a row, is_admin is 0 for all rows), so
-# a table query would leak login codes to any future stranger who
-# starts the bot. Heydar has NO Telegram chat: he never sent /start
+# Admins (v1.4.1): Ekhtesasi ruled 2026-12-18 «هر دو مدیر هستیم» —
+# Heydar is co-manager with access to ALL features, including this
+# send-code flow. The single hardcoded allowlist lives in admins.py
+# (owner Telegram/Bale + Heydar Bale; never the users table — an
+# open registry). The fallback recipient set is the same three
+# admin chats. Heydar has NO Telegram chat: he never sent /start
 # to @sangstonebot on Telegram. If he ever does, his new Telegram
-# chat id appears in the users table but is NOT auto-added here —
-# adding it is a deliberate one-line patch, not a query change.
-FALLBACK_RECIPIENTS = (
-    ("telegram", 2031059511),  # owner (Ekhtesasi)
-    ("bale", 2128791021),      # owner (Ekhtesasi)
-    ("bale", 1549620209),      # Heydar — Bale only; no Telegram chat exists
-)
+# chat id is NOT auto-added — adding it is a deliberate patch to
+# admins.ADMIN_CHATS, not a query change.
+FALLBACK_RECIPIENTS = ADMIN_CHATS
 HEYDAR_BALE = 1549620209
 PLATFORM_FA = {"telegram": "تلگرام", "bale": "بله"}
 
@@ -178,17 +171,17 @@ def _safe_sender(raw: str) -> str:
     return escape(m.group(0)) if m else escape(raw or "—")
 
 
-def is_owner(platform: str | None, chat_id: int | None, user_id: int | None = None) -> bool:
-    """Owner = Ekhtesasi, on either platform. Chat ids are distinct
-    across platforms, so the chat id alone identifies the owner; the
-    TELEGRAM_ADMIN_IDS env (settings.admin_ids) is honoured too."""
-    if chat_id in (OWNER_CHATS["telegram"], OWNER_CHATS["bale"]):
+def is_admin(platform: str | None, chat_id: int | None, user_id: int | None = None) -> bool:
+    """Admin = owner (Telegram/Bale) or Heydar (Bale), per the
+    hardcoded admins.ADMIN_CHATS allowlist; the TELEGRAM_ADMIN_IDS
+    env (settings.admin_ids) is honoured too."""
+    if is_admin_chat(platform, chat_id):
         return True
     return bool(user_id) and user_id in (settings.admin_ids or [])
 
 
 def _platform_of(context, chat_id: int | None) -> str:
-    """Platform of this update: bot_data in real runs; owner chat ids
+    """Platform of this update: bot_data in real runs; admin chat ids
     as a fallback (they are distinct per platform)."""
     app = getattr(context, "application", None)
     if app is not None:
@@ -198,10 +191,9 @@ def _platform_of(context, chat_id: int | None) -> str:
     p = (getattr(context, "bot_data", None) or {}).get("platform")
     if p:
         return p
-    if chat_id == OWNER_CHATS["telegram"]:
-        return "telegram"
-    if chat_id == OWNER_CHATS["bale"]:
-        return "bale"
+    for platform, admin_chat_id in ADMIN_CHATS:
+        if chat_id == admin_chat_id:
+            return platform
     return "telegram"
 
 
@@ -245,17 +237,17 @@ def _remaining_text(expires_at: int) -> str:
 
 
 async def _resolve_destination(db_path: str):
-    """Resolve where an owner-entered code must go.
+    """Resolve where an admin-entered code must go.
 
     Returns (mode, req, reason): mode 'specific' (a live pending
     request from another user) or 'fallback' (no identifiable
-    requester — reason 'none' / 'expired' / 'owner-self')."""
+    requester — reason 'none' / 'expired' / 'admin-self')."""
     req = await get_pending_login_code_request(db_path)
     now = int(time.time())
     if req and req["expires_at"] > now:
-        if is_owner(req["requester_platform"], req["requester_chat_id"],
+        if is_admin(req["requester_platform"], req["requester_chat_id"],
                     req["requester_user_id"]):
-            return ("fallback", req, "owner-self")
+            return ("fallback", req, "admin-self")
         return ("specific", req, None)
     if req:
         return ("fallback", req, "expired")
@@ -277,7 +269,7 @@ def _confirm_text(mode: str, req: dict | None, reason: str | None) -> str:
         why = (f"درخواست ثبت‌شده منقضی شده است "
                f"({escape(req.get('requester_name') or '—')}، {_shamsi_epoch(req['created_epoch'])}"
                f" — کد به آن درخواست فرستاده نمی‌شود).")
-    elif reason == "owner-self":
+    elif reason == "admin-self":
         why = ("درخواست‌کننده خودت هستی؛ کد همین‌جاست و نیازی به ارسال نیست.")
     else:
         why = "درخواست مشخصی برای کد ثبت نشده است."
@@ -309,47 +301,48 @@ async def logincode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     chat = update.effective_chat
     chat_id = chat.id if chat is not None else None
     platform = _platform_of(context, chat_id)
-    owner = bool(user) and is_owner(platform, chat_id, user.id)
+    admin = bool(user) and is_admin(platform, chat_id, user.id)
     # v1.2.3: a tap registers a pending request (the tapper IS the
-    # requester — the update carries their chat id). A tap by a
-    # NON-owner also notifies the owner. v1.2.8: an owner tap registers
-    # the OWNER as the requester — but only when no LIVE pending
-    # request from a non-owner exists (an owner checking Gmail must
-    # never wipe someone else's pending request; add_login_code_request
-    # supersedes all pending rows, so the live-other check comes
-    # first). Registration must never break the Gmail check, so
-    # failures are swallowed.
-    owner_registered = False
+    # requester — the update carries their chat id). v1.2.8: an
+    # admin tap registers the ADMIN as the requester — but only
+    # when no LIVE pending request from someone else exists (an
+    # admin checking Gmail must never wipe another person's
+    # pending request; add_login_code_request supersedes all
+    # pending rows, so the live-other check comes first).
+    # v1.4.1: Heydar is co-manager/admin too. On registration the
+    # OTHER admin chats are notified (never the requester's own
+    # chat; a stranger's tap notifies all three admin chats).
+    # Registration must never break the Gmail check, so failures
+    # are swallowed.
+    admin_registered = False
     if user is not None and chat_id is not None:
         try:
-            if not owner:
+            register = True
+            if admin:
+                pending = await get_pending_login_code_request(settings.database_path)
+                live_other = (
+                    pending is not None
+                    and pending["expires_at"] > int(time.time())
+                    and (pending["requester_platform"],
+                         pending["requester_chat_id"]) != (platform, chat_id))
+                register = not live_other
+            if register:
                 await add_login_code_request(
                     settings.database_path, platform, chat_id, user.id,
                     _display_name(user))
+                admin_registered = admin
                 notifier = (getattr(context, "bot_data", None) or {}).get("notifier")
                 if notifier is not None:
-                    await notifier.notify_all(
-                        OWNER_CHATS["telegram"], OWNER_CHATS["bale"],
+                    await notify_admins(
+                        notifier,
                         "🔐 درخواست کد ورود دیجی‌کالا\n"
                         f"{escape(_display_name(user) or '—')} "
                         f"({PLATFORM_FA.get(platform, platform)}) در "
                         f"{fmt_jalali_dt(datetime.now(ZoneInfo('Asia/Tehran')).isoformat())} "
                         "درخواست کد کرد.\n"
                         "کد به‌صورت خودکار خوانده و برایش فرستاده می‌شود؛ "
-                        "اگر ارسال خودکار انجام نشد، برای ارسال دستی /logincode را بزن و «📤 ارسال کد» را انتخاب کن.")
-            else:
-                pending = await get_pending_login_code_request(settings.database_path)
-                live_other = (
-                    pending is not None
-                    and pending["expires_at"] > int(time.time())
-                    and not is_owner(pending["requester_platform"],
-                                     pending["requester_chat_id"],
-                                     pending["requester_user_id"]))
-                if not live_other:
-                    await add_login_code_request(
-                        settings.database_path, platform, chat_id, user.id,
-                        _display_name(user))
-                    owner_registered = True
+                        "اگر ارسال خودکار انجام نشد، برای ارسال دستی /logincode را بزن و «📤 ارسال کد» را انتخاب کن.",
+                        exclude=(platform, chat_id) if admin else None)
         except Exception:
             pass
     sent = await update.message.reply_text("🔐 در حال بررسی جیمیل…")
@@ -363,20 +356,20 @@ async def logincode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     new = [e for e in emails if e["id"] and e["id"] not in seen]
     # v1.1.2 (audit P1-8): retry button — a «no new code» result used
     # to cost a full re-navigation (Home → بیشتر → p.3 → logincode).
-    # v1.2.3: the owner also gets a «📤 ارسال کد» button on this card.
+    # v1.2.3: admins also get a «📤 ارسال کد» button on this card.
     rows = []
-    if owner:
+    if admin:
         rows.append([InlineKeyboardButton("📤 ارسال کد", callback_data="logincode:send")])
     rows.append([InlineKeyboardButton("🔄 بررسی دوباره", callback_data="logincode:retry")])
     rows.append(home_row())
     kb = InlineKeyboardMarkup(rows)
     if not new:
         text = (f"{title('🔐', 'کد ورود دیجی‌کالا')}\nکد جدیدی نرسیده است.")
-        if not owner:
+        if not admin:
             text += ("\n\nدرخواستت ثبت شد؛ کد به‌صورت خودکار خوانده و برایت "
-                     "فرستاده می‌شود. اگر ارسال خودکار انجام نشد، مدیر خبر می‌شود و کد را برایت می‌فرستد.")
-        elif owner_registered:
-            # v1.2.8: the owner's own request is registered — the code
+                     "فرستاده می‌شود. اگر ارسال خودکار انجام نشد، مدیرها خبر می‌شوند و کد را برایت می‌فرستند.")
+        elif admin_registered:
+            # v1.2.8: the admin's own request is registered — the code
             # is on its way to this chat.
             text += ("\n\nدرخواستت ثبت شد؛ کد به‌صورت خودکار خوانده و همین‌جا "
                      "برایت فرستاده می‌شود.")
@@ -390,15 +383,15 @@ async def logincode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         f"فرستنده: {_safe_sender(e['from'])}\n"
         f"زمان: {fmt_jalali_dt(e['date'])}\n\n"
         "کد در ایمیل است؛ لطفاً جیمیل را باز کن و کد را از آنجا بردار.")
-    if not owner:
+    if not admin:
         text += ("\n\nدرخواستت ثبت شد؛ کد به‌صورت خودکار خوانده و برایت "
-                 "فرستاده می‌شود. اگر ارسال خودکار انجام نشد، مدیر خبر می‌شود و کد را برایت می‌فرستد.")
-    elif owner_registered:
+                 "فرستاده می‌شود. اگر ارسال خودکار انجام نشد، مدیرها خبر می‌شوند و کد را برایت می‌فرستند.")
+    elif admin_registered:
         text += ("\n\nدرخواستت ثبت شد؛ کد به‌صورت خودکار خوانده و همین‌جا "
                  "برایت فرستاده می‌شود.")
     await _deliver(update, sent, text, kb)
-    # v1.2.7: broadcast the arrival alert to ALL recipients (owner
-    # chats + Heydar on Bale) — the in-chat card above reaches only
+    # v1.2.7: broadcast the arrival alert to ALL admin chats
+    # (owner Telegram/Bale + Heydar on Bale) — the in-chat card above reaches only
     # the triggering chat. Best-effort: it must never break the reply
     # above, so failures are swallowed. The email is already marked
     # seen, so this calls send_arrival_alert directly (NOT
@@ -421,24 +414,25 @@ async def logincode_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
     await logincode_command(shim, context)
 
 
-def _owner_gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
-    """Only the owner may enter the send-code flow (either platform).
-    The ConversationHandler entry and every step re-check this — a
-    crafted callback from a non-owner must be refused, not handled."""
+def _admin_gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
+    """Only an admin (owner or Heydar, admins.ADMIN_CHATS) may enter
+    the send-code flow. The ConversationHandler entry and every
+    step re-check this — a crafted callback from a stranger must
+    be refused, not handled."""
     query = getattr(update, "callback_query", None)
     user = query.from_user if query is not None else update.effective_user
     chat = query.message.chat if query is not None and query.message is not None else update.effective_chat
     platform = _platform_of(context, chat.id if chat is not None else None)
-    return bool(user) and is_owner(platform, chat.id if chat is not None else None, user.id)
+    return bool(user) and is_admin(platform, chat.id if chat is not None else None, user.id)
 
 
 async def send_code_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """«📤 ارسال کد» — confirm screen: shows the resolved destination
-    (specific requester, or the all-owner-chats fallback with its
+    (specific requester, or the all-admin-chats fallback with its
     reason) BEFORE any code exists. No code is typed yet."""
     query = update.callback_query
     answer_query(query)
-    if not _owner_gate(update, context):
+    if not _admin_gate(update, context):
         await query.edit_message_text(
             "این بخش فقط برای مدیر فروشگاه است.",
             reply_markup=InlineKeyboardMarkup([home_row()]))
@@ -461,10 +455,10 @@ async def send_code_confirm(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     """Confirm tap — re-checks the specific request (it may have
     expired between the confirm screen and this tap). An expired
     request is REJECTED here, never silently switched to the fallback:
-    the owner must start again and confirm the fallback explicitly."""
+    the admin must start again and confirm the fallback explicitly."""
     query = update.callback_query
     answer_query(query)
-    if not _owner_gate(update, context):
+    if not _admin_gate(update, context):
         await query.edit_message_text(
             "این بخش فقط برای مدیر فروشگاه است.",
             reply_markup=InlineKeyboardMarkup([home_row()]))
@@ -492,7 +486,7 @@ async def send_code_confirm(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 
 
 async def code_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    """The owner typed the code. The code lives ONLY in the local
+    """The admin typed the code. The code lives ONLY in the local
     variable `code` below: validated → claimed → sent → cleared in
     `finally`. It is never logged, stored, echoed or masked."""
     ud = _user_data(context)
@@ -504,7 +498,7 @@ async def code_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -> i
         return ConversationHandler.END
     platform = _platform_of(context, update.effective_chat.id if update.effective_chat else None)
     user = update.effective_user
-    if not _owner_gate(update, context):
+    if not _admin_gate(update, context):
         await update.message.reply_text(
             "این بخش فقط برای مدیر فروشگاه است.",
             reply_markup=InlineKeyboardMarkup([home_row()]))
@@ -567,14 +561,13 @@ async def code_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -> i
             dest_label = (f"{dest.get('requester_name') or '—'} "
                           f"({PLATFORM_FA.get(dest['requester_platform'], dest['requester_platform'])})")
         else:
-            # v1.2.5 fallback: owner chats via notify_all + Heydar on
-            # Bale via a separate send (notify_all takes one Bale id
-            # only). Delivered = ANY of the three landed; the owner is
-            # told if Heydar's copy failed while the code was delivered.
-            res = await notifier.notify_all(
-                OWNER_CHATS["telegram"], OWNER_CHATS["bale"], delivery_text)
-            heydar_ok = await notifier.send_bale(HEYDAR_BALE, delivery_text)
-            ok = bool(res.get("telegram") or res.get("bale") or heydar_ok)
+            # Fallback (v1.2.5, admins v1.4.1): all three admin
+            # chats. Delivered = ANY of the three landed; the sender
+            # is told if Heydar's copy failed while the code was
+            # delivered.
+            res = await notify_admins(notifier, delivery_text)
+            heydar_ok = bool(res.get(("bale", HEYDAR_BALE)))
+            ok = any(res.values())
             if not heydar_ok:
                 partial_note = "⚠️ به بله حیدر نرسید؛ کد به دو چت مدیر رسید."
             dest_label = "تلگرام مدیر، بله مدیر، بله حیدر — بدون درخواست مشخص"
@@ -603,7 +596,7 @@ async def code_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -> i
     finally:
         code = ""
     if delivered:
-        # Best-effort delete of the owner's typed code message; failure
+        # Best-effort delete of the admin's typed code message; failure
         # is ignored silently and never claimed as success.
         try:
             await update.message.delete()

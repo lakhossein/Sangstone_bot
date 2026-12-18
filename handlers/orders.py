@@ -450,19 +450,20 @@ async def _send_basalam_info(query, order: dict, context=None) -> None:
         settings.database_path, order.get("product_variant_id"),
         order.get("product_title"))
     if not pid:
-        # v1.4.0: owner can match it right here by sending the
+        # v1.4.0/v1.4.1: an allowed user (owner/Heydar) can match
+        # it right here by sending the
         # Basalam link, when the order variant's DKP is known and
         # the catalog row is still unmatched.
         rows = []
         try:
-            from handlers.products import is_owner as _is_owner
+            from handlers.products import is_products_allowed as _products_allowed
             variant = await get_product_cache(
                 settings.database_path, str(order.get("product_variant_id") or ""))
             dkp = str((variant or {}).get("dkp") or "").strip()
             catalog = await get_catalog_by_dkp(settings.database_path, dkp) if dkp else None
             if (context is not None and dkp and catalog
                     and not catalog.get("basalam_pid")
-                    and _is_owner(
+                    and _products_allowed(
                         type("U", (), {"callback_query": query,
                                        "effective_chat": getattr(query.message, "chat", None),
                                        "effective_user": query.from_user})(),

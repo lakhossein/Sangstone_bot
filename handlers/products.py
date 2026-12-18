@@ -1,16 +1,19 @@
-"""Products section + manual Basalam-link matching (v1.4.0).
+"""Products section + manual Basalam-link matching (v1.4.0;
+access widened to Heydar in v1.4.1).
 
 Browses every registered Digikala product by its exact panel status
 (تایید شده / در حال بررسی / نیاز به ویرایش / …) — ALL products, with
-«بدون تطبیق» / «دارای تطبیق» as list filters. The owner taps a
-product, sends the
+«بدون تطبیق» / «دارای تطبیق» as list filters. An allowed user
+(owner or Heydar) taps a product, sends the
 Basalam link, sees a confirm card (photo/title/Toman price/stock/
 shop), and confirms — the match is written to manual_matches,
 digikala_catalog and basalam_map at once (so the order-detail
 «اطلاعات در باسلام» button resolves immediately) and appended to
 data/manual_matches.jsonl for sync into the repo matching overlay.
 
-Guards: owner-only (matching changes data); the Basalam product
+Guards: the hardcoded admin allowlist (admins.py — owner
+Telegram/Bale plus Heydar on Bale, co-manager since v1.4.1;
+matching changes data); the Basalam product
 must belong to javaheri_masih; a pid already matched to another
 product is a conflict card with an explicit move button — never a
 silent steal. Lists are DB-first (seeded catalog), 5 per page.
@@ -27,6 +30,7 @@ from telegram.ext import (
     ConversationHandler, MessageHandler, filters,
 )
 
+from admins import ADMIN_CHATS, is_admin_chat
 from basalam_live import (
     cache_is_fresh, cached_basalam_image_path, download_basalam_photo,
     fetch_product, get_or_fetch_basalam_info,
@@ -43,9 +47,10 @@ from handlers.format import (
 )
 from utils import fa_num, fmt_toman
 
-# Owner chats (canonical, same hardcoding as login-code recipients —
-# authorization is NEVER read from the users table).
-OWNER_CHATS = {"telegram": 2031059511, "bale": 2128791021}
+# Products access = the admin allowlist (admins.py, v1.4.1):
+# owner Telegram/Bale + Heydar Bale. Authorization is NEVER read
+# from the users table.
+PRODUCTS_ALLOWED_CHATS = set(ADMIN_CHATS)
 EXPECTED_VENDOR = "javaheri_masih"
 
 # Exact Digikala panel statuses, in the seller's priority order.
@@ -108,11 +113,11 @@ def _chat_id(update) -> int | None:
     return int(user.id) if user is not None and getattr(user, "id", None) else None
 
 
-def is_owner(update, context) -> bool:
-    return _chat_id(update) == OWNER_CHATS.get(_platform(context))
+def is_products_allowed(update, context) -> bool:
+    return is_admin_chat(_platform(context), _chat_id(update))
 
 
-_REFUSAL = "بخش محصولات فقط برای مدیر فروشگاه است."
+_REFUSAL = "بخش محصولات برای شما فعال نیست."
 
 
 def _product_id_label(product: dict) -> str:
@@ -296,7 +301,7 @@ async def _edit_or_send(query, text: str, kb: InlineKeyboardMarkup) -> None:
 # -- entry points ----------------------------------------------------------
 
 async def products_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if not is_owner(update, context):
+    if not is_products_allowed(update, context):
         await update.message.reply_text(_REFUSAL)
         return
     remember_view(context, "products", 0, "home")
@@ -307,7 +312,7 @@ async def products_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 async def products_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     answer_query(query)
-    if not is_owner(update, context):
+    if not is_products_allowed(update, context):
         await query.message.reply_text(_REFUSAL)
         return
     data = query.data or ""
@@ -440,7 +445,7 @@ async def products_link_entry(update: Update, context: ContextTypes.DEFAULT_TYPE
     order-detail not-found message."""
     query = update.callback_query
     answer_query(query)
-    if not is_owner(update, context):
+    if not is_products_allowed(update, context):
         await query.message.reply_text(_REFUSAL)
         return ConversationHandler.END
     data = query.data or ""
@@ -507,6 +512,9 @@ def _confirm_caption(product: dict, info: dict, conflict: dict | None) -> str:
 
 
 async def products_link_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    if not is_products_allowed(update, context):
+        await update.message.reply_text(_REFUSAL)
+        return ConversationHandler.END
     state = context.user_data.get("products_match") or {}
     product = await get_catalog_product(
         settings.database_path, state.get("product_key", ""))
@@ -579,6 +587,9 @@ async def products_link_received(update: Update, context: ContextTypes.DEFAULT_T
 async def _finish_match(update, context, move: bool) -> int:
     query = update.callback_query
     answer_query(query)
+    if not is_products_allowed(update, context):
+        await query.message.reply_text(_REFUSAL)
+        return ConversationHandler.END
     state = context.user_data.get("products_match") or {}
     try:
         pid = int((query.data or "").rsplit(":", 1)[1])

@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 
+from admins import notify_admins
 from cache import refresh_all
 from config import settings
 from db import (
@@ -59,15 +60,9 @@ logger = logging.getLogger(__name__)
 
 
 async def _notify_admins(notifier: DualNotifier, text: str, reply_markup=None) -> None:
-    users = await list_users(settings.database_path)
-    if not users:
-        logger.info("No users registered; scheduled message not sent: %s", text[:60])
-        return
-    for user in users:
-        if user.get("platform") == "bale":
-            await notifier.notify_all(None, user["user_id"], text, reply_markup)
-        else:
-            await notifier.notify_all(user["user_id"], None, text, reply_markup)
+    # v1.4.1: scheduled alerts go to the hardcoded admin chats
+    # (owner Telegram/Bale + Heydar Bale), never the users table.
+    await notify_admins(notifier, text, reply_markup)
 
 
 def _alert_keyboard(*buttons) -> "InlineKeyboardMarkup":

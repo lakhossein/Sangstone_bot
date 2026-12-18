@@ -7,6 +7,30 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.4.1 — 2026-12-18 (Heydar co-manager: full access to all features)
+
+- **Access:** Ekhtesasi ruled «هر دو مدیر هستیم» — Heydar is
+  co-manager. A single hardcoded admin allowlist (`admins.py`:
+  owner Telegram 2031059511, owner Bale 2128791021, Heydar Bale
+  1549620209; never read from the users table) now gates every
+  restricted flow: the «🗂 محصولات» section (browse/filters/
+  detail/Basalam-link matching incl. change-link and the order
+  not-found entry point) and the login-code send flow (request,
+  manual send, confirm destination, fallback confirm). Anyone
+  else still gets the polite refusal. Heydar's access is on Bale
+  only — he has no Telegram chat with the bot, and a future
+  Telegram id is not auto-added.
+- **Login-code routing:** a tap notifies the other admin chats
+  (never the requester's own chat; a stranger's tap notifies all
+  three). Recipient/fallback set unchanged (the three admin
+  chats); single-use, expiry and no-code-storage rules unchanged.
+  Matches in Products record who made them
+  (`manual_matches.matched_by_platform/chat_id`).
+- **Alerts:** order alerts, scheduled alerts and the code-arrival
+  alert go to the three admin chats (previously order/scheduled
+  alerts went to every registered user). Release announcements
+  now go to all three admin chats, Heydar included.
+
 ## v1.4.0 — 2026-12-18 (Products section + manual Basalam-link matching)
 
 - **Feature:** new «🗂 محصولات» section (main reply keyboard, inline

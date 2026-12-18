@@ -1,0 +1,51 @@
+"""Admin allowlist — the single source of truth (v1.4.1).
+
+Ekhtesasi ruled 2026-12-18: «هر دو مدیر هستیم. باید به تمام
+قابلیت‌ها جفت‌مون دسترسی داشته باشیم» — Heydar is co-manager with
+access to ALL bot features. The admins are exactly three hardcoded
+(platform, chat_id) pairs: the owner on Telegram + Bale, and Heydar
+on Bale. Heydar has NO Telegram chat with the bot (he never sent
+/start to @sangstonebot on Telegram, and Telegram forbids messaging
+a user who never started the bot); if he ever does, his Telegram id
+is NOT auto-added here — adding it is a deliberate one-line patch.
+
+Authorization is NEVER read from the users table: that table is an
+open registry (every /start adds a row), so a table query would
+grant admin access to any future stranger who starts the bot.
+"""
+from __future__ import annotations
+
+import asyncio
+
+ADMIN_CHATS = (
+    ("telegram", 2031059511),  # owner (Ekhtesasi)
+    ("bale", 2128791021),      # owner (Ekhtesasi)
+    ("bale", 1549620209),      # Heydar (co-manager) — Bale only
+)
+ADMIN_CHAT_SET = frozenset(ADMIN_CHATS)
+
+
+def is_admin_chat(platform: str | None, chat_id: int | None) -> bool:
+    return (platform, chat_id) in ADMIN_CHAT_SET
+
+
+async def notify_admins(notifier, text: str, reply_markup=None,
+                        exclude: tuple[str, int] | None = None) -> dict:
+    """Send `text` to every admin chat (optionally excluding one,
+    e.g. the requester's own chat). Returns {(platform, chat_id):
+    bool} per recipient actually attempted."""
+    jobs = []
+    for platform, chat_id in ADMIN_CHATS:
+        if exclude is not None and (platform, chat_id) == exclude:
+            continue
+        if platform == "telegram":
+            jobs.append(((platform, chat_id),
+                         notifier.send_telegram(chat_id, text, reply_markup)))
+        else:
+            jobs.append(((platform, chat_id),
+                         notifier.send_bale(chat_id, text, reply_markup)))
+    if not jobs:
+        return {}
+    outcomes = await asyncio.gather(*(j[1] for j in jobs),
+                                     return_exceptions=True)
+    return {key: ok is True for (key, _), ok in zip(jobs, outcomes)}

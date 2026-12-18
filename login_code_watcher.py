@@ -59,6 +59,8 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 
+from admins import ADMIN_CHATS, notify_admins
+
 logger = logging.getLogger(__name__)
 
 BASE = Path(__file__).resolve().parent
@@ -125,7 +127,7 @@ def _safe_sender(raw: str) -> str:
 
 async def send_arrival_alert(notifier, email: dict) -> dict:
     """Broadcast a code-arrival alert (sender + time only, never code
-    digits) to ALL recipients in FALLBACK_RECIPIENTS.
+    digits) to ALL admin chats (admins.ADMIN_CHATS).
 
     v1.2.7 (user decision 2026-12-09 00:05, «هشدار رو به همه ارسال
     کن»): the alert goes to everyone — the two owner chats (Telegram
@@ -140,9 +142,8 @@ async def send_arrival_alert(notifier, email: dict) -> dict:
     (it sent the Bale copy to Heydar only because his numeric id
     sorts first, and the owner Bale chat got nothing). If Heydar
     later starts the Telegram bot, his new chat id is NOT auto-added
-    here — that needs a deliberate patch to FALLBACK_RECIPIENTS.
+    here — that needs a deliberate patch to admins.ADMIN_CHATS.
     Returns {(platform, chat_id): bool} per recipient."""
-    from handlers.logincode import FALLBACK_RECIPIENTS
     from utils import fmt_jalali_dt
     text = (
         "🔐 <b>کد ورود دیجی‌کالا رسید</b>\n"
@@ -151,14 +152,7 @@ async def send_arrival_alert(notifier, email: dict) -> dict:
         "کد در ایمیل است؛ لطفاً جیمیل را باز کن و کد را از آنجا بردار.\n"
         "(ربات به متن کد دسترسی ندارد — جیمیل کد را نشان نمی‌دهد.)"
     )
-    jobs = []
-    for platform, chat_id in FALLBACK_RECIPIENTS:
-        if platform == "telegram":
-            jobs.append(((platform, chat_id), notifier.send_telegram(chat_id, text)))
-        else:
-            jobs.append(((platform, chat_id), notifier.send_bale(chat_id, text)))
-    outcomes = await asyncio.gather(*(j[1] for j in jobs), return_exceptions=True)
-    return {key: ok is True for (key, _), ok in zip(jobs, outcomes)}
+    return await notify_admins(notifier, text)
 
 
 async def check_and_alert(notifier, dry_run: bool = False, since_days: int = 2) -> list[dict]:

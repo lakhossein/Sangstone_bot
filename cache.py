@@ -19,13 +19,13 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 
 from charts import render_and_cache_charts
+from admins import notify_admins
 from config import settings
 from db import (
     add_status_history,
     count_orders,
     get_cache_meta,
     list_returns_cache,
-    list_users,
     set_cache_meta,
     tehran_now_str,
     upsert_order,
@@ -66,15 +66,9 @@ def _status_fa(status: str | None) -> str:
 
 
 async def _notify_admins(notifier: DualNotifier, text: str) -> None:
-    users = await list_users(settings.database_path)
-    if not users:
-        logger.info("No users registered; scheduled message not sent: %s", text[:60])
-        return
-    for user in users:
-        if user.get("platform") == "bale":
-            await notifier.notify_all(None, user["user_id"], text)
-        else:
-            await notifier.notify_all(user["user_id"], None, text)
+    # v1.4.1: order alerts go to the hardcoded admin chats
+    # (owner Telegram/Bale + Heydar Bale), never the users table.
+    await notify_admins(notifier, text)
 
 _refresh_lock = asyncio.Lock()
 _refresh_running = False
