@@ -57,8 +57,23 @@ CREATE TABLE IF NOT EXISTS orders (
     ship_deadline TEXT, created_at TEXT, status TEXT,
     shipping_type TEXT, source TEXT NOT NULL DEFAULT 'digikala',
     customer_name TEXT, notes TEXT,
+    item_count INTEGER NOT NULL DEFAULT 1,
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+-- v1.4.2 (order items): Digikala /orders and /orders/history return
+-- ITEMS, not orders — one order_id can carry many items (live
+-- 2026-12-18: 10 open items across 4 orders; the panel counts items,
+-- the bot deduped by order_id and showed 4). orders keeps one
+-- aggregate row per order (amount/quantity summed, item_count set);
+-- the individual items live here for the detail screen.
+CREATE TABLE IF NOT EXISTS order_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL,
+    order_item_id TEXT, product_variant_id TEXT, product_title TEXT,
+    quantity INTEGER NOT NULL DEFAULT 1,
+    unit_price INTEGER NOT NULL DEFAULT 0, amount INTEGER NOT NULL DEFAULT 0,
+    status TEXT, image_url TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
 CREATE TABLE IF NOT EXISTS order_status_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL,
     old_status TEXT, new_status TEXT NOT NULL, source TEXT NOT NULL DEFAULT 'digikala',
@@ -186,6 +201,9 @@ ORDERS_EXTRA_COLUMNS = [
     # payload (`product_image_url` on /orders, `image_src` on
     # /orders/history). Empty when the API did not provide one.
     ("image_url", "TEXT"),
+    # v1.4.2 (order items): how many Digikala items this order row
+    # aggregates; filter chips count items like the panel does.
+    ("item_count", "INTEGER NOT NULL DEFAULT 1"),
 ]
 
 
@@ -249,8 +267,8 @@ async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
         await db.execute(
             "INSERT INTO orders(order_id, order_item_id, product_variant_id, product_title,"
             " quantity, unit_price, amount, ship_deadline, created_at, status, shipping_type,"
-            " source, customer_name, notes, image_url, updated_at)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))"
+            " source, customer_name, notes, image_url, item_count, updated_at)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))"
             " ON CONFLICT(order_id) DO UPDATE SET"
             " order_item_id=COALESCE(excluded.order_item_id, orders.order_item_id),"
             " product_variant_id=COALESCE(excluded.product_variant_id, orders.product_variant_id),"
@@ -260,6 +278,7 @@ async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
             " created_at=COALESCE(excluded.created_at, orders.created_at),"
             " status=excluded.status, shipping_type=COALESCE(excluded.shipping_type, orders.shipping_type),"
             " image_url=COALESCE(NULLIF(excluded.image_url, ''), orders.image_url),"
+            " item_count=excluded.item_count,"
             " source=excluded.source, updated_at=datetime('now')",
             (oid, order.get("order_item_id"), order.get("product_variant_id"),
              order.get("product_title"), int(order.get("quantity") or 1),
@@ -269,10 +288,41 @@ async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
              order.get("order_created_at") or order.get("created_at"),
              order.get("status"), order.get("shipping_type"),
              order.get("source", "digikala"), order.get("customer_name"), order.get("notes"),
-             order.get("image_url") or ""),
+             order.get("image_url") or "",
+             max(1, int(order.get("item_count") or 1))),
         )
         await db.commit()
         return (row is None, prev)
+
+
+async def replace_order_items(path: str, order_id: str, items: list[dict]) -> None:
+    """v1.4.2: store the individual Digikala items of one order
+    (replace-all per refresh round — items can be canceled/removed
+    between rounds, and history items carry no stable item id)."""
+    async with aiosqlite.connect(path) as db:
+        await db.execute("DELETE FROM order_items WHERE order_id=?", (str(order_id),))
+        await db.executemany(
+            "INSERT INTO order_items(order_id, order_item_id, product_variant_id,"
+            " product_title, quantity, unit_price, amount, status, image_url)"
+            " VALUES(?,?,?,?,?,?,?,?,?)",
+            [(str(order_id), it.get("order_item_id") or "",
+              it.get("product_variant_id") or "", it.get("product_title") or "",
+              int(it.get("quantity") or 1),
+              int(it.get("unit_price") or it.get("selling_price") or 0),
+              int(it.get("amount") or it.get("total_price") or 0),
+              it.get("status") or it.get("order_status") or "",
+              it.get("image_url") or "") for it in items],
+        )
+        await db.commit()
+
+
+async def list_order_items(path: str, order_id: str) -> list[dict]:
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT * FROM order_items WHERE order_id=? ORDER BY id",
+                (str(order_id),)) as cur:
+            return [dict(r) for r in await cur.fetchall()]
 
 
 async def get_order(path: str, order_id: str) -> dict | None:
@@ -324,30 +374,54 @@ async def orders_summary(path: str, source: str = "digikala") -> dict:
     """v1.1.3: one SQL aggregate for the orders page header (total +
     open count) — the old code counted from a 1000-row Python list.
     v1.2.0: the same single aggregate also returns the per-filter
-    group counts (all/ship/proc/cancel/return), so the filter chips
-    never need one query per chip (500 ms KPI)."""
+    group counts, so the filter chips never need one query per chip
+    (500 ms KPI).
+    v1.4.2: Digikala counts ITEMS (10 open items in 4 orders, live
+    2026-12-18), so `groups`/`open`/`total_items` count items via
+    orders.item_count, while `total`/`group_orders`/`open_orders`
+    count orders (pagination and the «از N سفارش» line)."""
+    _ship = "status IN ('awaiting_shipment','awaited_drop_off','delayed_drop_off')"
+    _proc = "status IN ('pending','processing','processed','edited')"
+    _cancel = "status IN ('canceled','rejected')"
+    _return = "status = 'returned'"
+    _open = "status NOT IN ('canceled','returned')"
     async with aiosqlite.connect(path) as db:
         async with db.execute(
-            "SELECT COUNT(*),"
-            " COALESCE(SUM(CASE WHEN status NOT IN ('canceled','returned') THEN 1 ELSE 0 END), 0),"
-            " COALESCE(SUM(CASE WHEN status IN ('awaiting_shipment','awaited_drop_off','delayed_drop_off') THEN 1 ELSE 0 END), 0),"
-            " COALESCE(SUM(CASE WHEN status IN ('pending','processing','processed','edited') THEN 1 ELSE 0 END), 0),"
-            " COALESCE(SUM(CASE WHEN status IN ('canceled','rejected') THEN 1 ELSE 0 END), 0),"
-            " COALESCE(SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END), 0)"
+            "SELECT COUNT(*), COALESCE(SUM(item_count), 0),"
+            f" COALESCE(SUM(CASE WHEN {_open} THEN item_count ELSE 0 END), 0),"
+            f" COALESCE(SUM(CASE WHEN {_open} THEN 1 ELSE 0 END), 0),"
+            f" COALESCE(SUM(CASE WHEN {_ship} THEN item_count ELSE 0 END), 0),"
+            f" COALESCE(SUM(CASE WHEN {_ship} THEN 1 ELSE 0 END), 0),"
+            f" COALESCE(SUM(CASE WHEN {_proc} THEN item_count ELSE 0 END), 0),"
+            f" COALESCE(SUM(CASE WHEN {_proc} THEN 1 ELSE 0 END), 0),"
+            f" COALESCE(SUM(CASE WHEN {_cancel} THEN item_count ELSE 0 END), 0),"
+            f" COALESCE(SUM(CASE WHEN {_cancel} THEN 1 ELSE 0 END), 0),"
+            f" COALESCE(SUM(CASE WHEN {_return} THEN item_count ELSE 0 END), 0),"
+            f" COALESCE(SUM(CASE WHEN {_return} THEN 1 ELSE 0 END), 0)"
             " FROM orders WHERE source=?",
             (source,),
         ) as cur:
             row = await cur.fetchone()
             total = int(row[0] or 0)
+            total_items = int(row[1] or 0)
             return {
                 "total": total,
-                "open": int(row[1] or 0),
+                "total_items": total_items,
+                "open": int(row[2] or 0),
+                "open_orders": int(row[3] or 0),
                 "groups": {
+                    "all": total_items,
+                    "ship": int(row[4] or 0),
+                    "proc": int(row[6] or 0),
+                    "cancel": int(row[8] or 0),
+                    "return": int(row[10] or 0),
+                },
+                "group_orders": {
                     "all": total,
-                    "ship": int(row[2] or 0),
-                    "proc": int(row[3] or 0),
-                    "cancel": int(row[4] or 0),
-                    "return": int(row[5] or 0),
+                    "ship": int(row[5] or 0),
+                    "proc": int(row[7] or 0),
+                    "cancel": int(row[9] or 0),
+                    "return": int(row[11] or 0),
                 },
             }
 

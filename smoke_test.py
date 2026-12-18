@@ -103,7 +103,9 @@ async def main() -> None:
     assert len(await client.get_products()) == 4
     assert len(await client.get_buyer_questions()) == 2
     mock_orders = await client.get_orders()
-    assert len(mock_orders) == 2
+    # v1.4.2: mock open set is 3 ITEMS across 2 orders (393606467 x2).
+    assert len(mock_orders) == 3
+    assert len({o["order_id"] for o in mock_orders}) == 2
     assert mock_orders[0]["order_item_id"] and mock_orders[0]["quantity"] == 1
     assert mock_orders[0]["status"] == "awaiting_shipment"
     assert len(await client.get_order_history()) == 2
@@ -321,7 +323,7 @@ async def main() -> None:
         assert msg.edits and "برای ارسال" in msg.edits[0], msg.edits
         assert "مهلت" in msg.edits[0], msg.edits  # ship list line shows the deadline
         msg = await call_callback(orders_h.orders_callback, "orders:f:cancel:0")
-        assert msg.edits and "۱ سفارش لغوشده" in msg.edits[0], msg.edits
+        assert msg.edits and "۱ قلم در ۱ سفارش لغوشده" in msg.edits[0], msg.edits
         assert "لغوشده" in msg.edits[0], msg.edits
         msg = await call_callback(orders_h.orders_callback, "orders:f:return:0")
         assert msg.edits and "مرجوع‌شده‌ای نیست" in msg.edits[0], msg.edits  # empty state
@@ -353,6 +355,28 @@ async def main() -> None:
         assert "مهلت ارسال" in _m.edits[0] and "زمان باقی‌مانده" in _m.edits[0], _m.edits
         _dcbs = [b.callback_data for r in _q.last_kwargs["reply_markup"].inline_keyboard for b in r]
         assert "orders:f:ship:0" in _dcbs, _dcbs
+        # ---- ORDER ITEMS (v1.4.2): Digikala counts items, not orders.
+        # Mock: 3 open items in 2 orders; 393606467 aggregates 2 items.
+        from db import list_order_items as _loi, orders_summary as _osum2
+        _sum2 = await _osum2(db2, "digikala")
+        assert _sum2["groups"]["ship"] == 3, _sum2
+        assert _sum2["group_orders"]["ship"] == 2, _sum2
+        assert _sum2["open"] == 4 and _sum2["open_orders"] == 3, _sum2  # +1 processed item/order
+        _multi = await get_order(db2, "393606467")
+        assert _multi["item_count"] == 2, _multi
+        assert _multi["amount"] == 5_012_400 + 249_800, _multi
+        assert _multi["quantity"] == 3, _multi
+        _items2 = await _loi(db2, "393606467")
+        assert len(_items2) == 2, _items2
+        _dt2 = orders_h._detail_text(_multi, [], _items2)
+        assert "اقلام سفارش (۲ قلم)" in _dt2 and "مهره فلوریت" in _dt2, _dt2
+        _dkb2 = orders_h._detail_keyboard("ship", 0, "393606467", _items2)
+        _bcbs = [b.callback_data for r in _dkb2.inline_keyboard for b in r
+                 if b.callback_data.startswith("orders:basalam:")]
+        assert _bcbs == ["orders:basalam:393606467:0",
+                         "orders:basalam:393606467:1"], _bcbs
+        print("SMOKE OK (order items v1.4.2): item counts, aggregate amount, "
+              "detail item list, per-item Basalam buttons")
         print("SMOKE OK (orders filter v1.2.0): chips, ship view, empty cancel, "
               "bogus→all, detail weekday+deadline+remaining, Back preserves filter, "
               "refresh-reopen keeps filter")

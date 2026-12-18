@@ -496,9 +496,15 @@ async def main() -> int:
         from utils import fmt_time_remaining as _ftr
         _sum = await _osum(settings.database_path, "digikala")
         _g = _sum["groups"]
-        assert _g["all"] == _sum["total"] and _g["all"] >= 0
+        # v1.4.2: groups count ITEMS (panel semantics), group_orders
+        # count orders; both must sum consistently.
+        assert _g["all"] == _sum["total_items"] and _g["all"] >= _sum["total"]
         assert _g["ship"] + _g["proc"] + _g["cancel"] + _g["return"] == _g["all"], \
-            f"filter groups do not sum to total: {_g}"
+            f"filter item groups do not sum to total items: {_g}"
+        _go = _sum["group_orders"]
+        assert _go["all"] == _sum["total"]
+        assert _go["ship"] + _go["proc"] + _go["cancel"] + _go["return"] == _go["all"], \
+            f"filter order groups do not sum to total orders: {_go}"
         # Ship view: only must-ship statuses, deadline-ascending.
         _t_s, _r_s, _n_s, _p_s, _c_s = await _ord12._orders_page_text(0, "ship")
         assert all(r["status"] in ("awaiting_shipment", "awaited_drop_off", "delayed_drop_off") for r in _r_s), \
@@ -546,7 +552,7 @@ async def main() -> int:
         assert _dkb.inline_keyboard[0][0].callback_data == "orders:f:ship:2", \
             f"detail Back does not preserve filter: {_dkb.inline_keyboard[0][0].callback_data}"
         check("orders filter v1.2.0", True,
-              f"groups sum to total={_g['all']} (ship={_g['ship']}, proc={_g['proc']}, "
+              f"item groups sum to total_items={_g['all']} (ship={_g['ship']}, proc={_g['proc']}, "
               f"cancel={_g['cancel']}, return={_g['return']}); ship sorted by deadline; "
               "detail weekday+remaining; closed orders omit deadline; Back preserves filter")
     except Exception as exc:

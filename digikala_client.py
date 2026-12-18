@@ -105,6 +105,15 @@ MOCK_ORDERS = [
      "warehouse_status_at": "2026-12-05T07:15:00.000000+03:30", "cancelable": True,
      "supplier_code": "ZB36", "shipping_type": "digikala", "status": "awaiting_shipment", "source": "digikala",
      "image_url": "https://dkstatics-public.digikala.com/digikala-products/c9a63ceb797ac5dbe2f51404ebbc2f79e7b61312_1781870293.jpg?x-oss-process=image/resize,m_lfit,h_115,w_115/quality,q_60"},
+    # v1.4.2: second ITEM of the same order — Digikala returns items,
+    # not orders (live: 10 open items in 4 orders). Mock open set is
+    # 3 items across 2 orders so grouping/item counts are exercised.
+    {"order_id": "393606467", "order_item_id": "1207037247", "product_variant_id": "5443122",
+     "product_title": "مهره فلوریت مدل SN1467", "quantity": 2, "selling_price": 124_900,
+     "amount": 249_800, "total_price": 249_800, "order_created_at": "2026-12-05T07:11:24.000000+03:30",
+     "commitment_date": "2026-12-09T00:00:00.000000+03:30", "ship_deadline": "2026-12-09T00:00:00.000000+03:30",
+     "warehouse_status_at": "2026-12-05T07:15:00.000000+03:30", "cancelable": True,
+     "supplier_code": "ZB36", "shipping_type": "digikala", "status": "awaiting_shipment", "source": "digikala"},
     {"order_id": "389581685", "order_item_id": "1196911220", "product_variant_id": "5443102",
      "product_title": "دستبند سنگ عقیق مدل A1", "quantity": 1, "selling_price": 5_527_000,
      "amount": 5_527_000, "total_price": 5_527_000, "order_created_at": "2026-11-24T11:31:33.000000+03:30",

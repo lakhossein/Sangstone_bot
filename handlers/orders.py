@@ -45,6 +45,7 @@ from db import (
     get_order,
     get_product_cache,
     resolve_basalam_pid,
+    list_order_items,
     list_orders,
     list_status_history,
     orders_summary,
@@ -89,25 +90,25 @@ FILTERS: dict[str, dict] = {
         # Primary: the new orders that must be shipped.
         "label": "🚚 برای ارسال",
         "statuses": ("awaiting_shipment", "awaited_drop_off", "delayed_drop_off"),
-        "crumb": "برای ارسال", "key_noun": "سفارش برای ارسال",
+        "crumb": "برای ارسال", "key_noun": "برای ارسال",
         "empty": "سفارشی برای ارسال نیست.",
     },
     "proc": {
         "label": "پردازش",
         "statuses": ("pending", "processing", "processed", "edited"),
-        "crumb": "پردازش", "key_noun": "سفارش در پردازش",
+        "crumb": "پردازش", "key_noun": "در پردازش",
         "empty": "سفارشی در حال پردازش نیست.",
     },
     "cancel": {
         "label": "لغوشده",
         "statuses": ("canceled", "rejected"),
-        "crumb": "لغوشده", "key_noun": "سفارش لغوشده",
+        "crumb": "لغوشده", "key_noun": "لغوشده",
         "empty": "سفارش لغوشده‌ای نیست.",
     },
     "return": {
         "label": "مرجوع‌شده",
         "statuses": ("returned",),
-        "crumb": "مرجوع‌شده", "key_noun": "سفارش مرجوع‌شده",
+        "crumb": "مرجوع‌شده", "key_noun": "مرجوع‌شده",
         "empty": "سفارش مرجوع‌شده‌ای نیست.",
     },
 }
@@ -150,6 +151,9 @@ def _order_line(o: dict, filter_key: str = "all") -> str:
     registration date in the other filtered views."""
     base = (f"• سفارش <code>{escape(str(o['order_id']))}</code> — "
             f"{fmt_rial(o.get('amount') or 0)}")
+    # v1.4.2: multi-item orders say so — the panel counts items.
+    if int(o.get("item_count") or 1) > 1:
+        base += f" — {fa_num(o['item_count'])} قلم"
     if filter_key == "ship":
         if o.get("ship_deadline"):
             return base + f" — مهلت {fmt_jalali_short(o['ship_deadline'])}"
@@ -161,21 +165,41 @@ def _order_line(o: dict, filter_key: str = "all") -> str:
     return base + f" — {_status_fa(o.get('status'))}"
 
 
-def _detail_text(o: dict, timeline: list[dict]) -> str:
-    lines = [
-        kv("کالا", o.get("product_title") or "—"),
-        kv("تعداد", fa_num(o.get("quantity") or 1)),
-        kv("قیمت واحد", fmt_rial(o.get("unit_price") or 0)),
-        kv("مبلغ کل", fmt_rial(o.get("amount") or 0)),
-        kv("وضعیت", _status_fa(o.get("status"))),
-        kv("نوع ارسال", o.get("shipping_type") or "—"),
-    ]
+def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
+                 items_total: int | None = None) -> str:
+    # v1.4.2: multi-item order — list every item (title, qty, amount)
+    # instead of pretending the order is its first item. Single-item
+    # and pre-v1.4.2 rows (no order_items yet) keep the old layout.
+    multi = bool(items) and len(items) > 1
+    if multi:
+        lines = [
+            kv("وضعیت", _status_fa(o.get("status"))),
+            kv("نوع ارسال", o.get("shipping_type") or "—"),
+            "",
+            f"<b>🧺 اقلام سفارش ({fa_num(items_total or len(items))} قلم):</b>",
+        ]
+        for it in items:
+            qty = int(it.get("quantity") or 1)
+            lines.append(
+                f"• {escape(str(it.get('product_title') or '—'))}"
+                + (f" ×{fa_num(qty)}" if qty > 1 else "")
+                + f" — {fmt_rial(it.get('amount') or 0)}")
+        lines.append(kv("تعداد کل", fa_num(o.get("quantity") or 1)))
+    else:
+        lines = [
+            kv("کالا", o.get("product_title") or "—"),
+            kv("تعداد", fa_num(o.get("quantity") or 1)),
+            kv("قیمت واحد", fmt_rial(o.get("unit_price") or 0)),
+            kv("مبلغ کل", fmt_rial(o.get("amount") or 0)),
+            kv("وضعیت", _status_fa(o.get("status"))),
+            kv("نوع ارسال", o.get("shipping_type") or "—"),
+        ]
     if o.get("created_at"):
         # v1.2.0: registration with weekday («شنبه ۱۴ آذر ۱۴۰۵، ساعت ۰۷:۱۱»).
         lines.append(kv("ثبت", fmt_jalali_dt_weekday(o.get("created_at"))))
-    if o.get("product_variant_id"):
+    if not multi and o.get("product_variant_id"):
         lines.append(kv("شناسه تنوع", str(o["product_variant_id"])))
-    if o.get("order_item_id"):
+    if not multi and o.get("order_item_id"):
         lines.append(kv("شناسه قلم", str(o["order_item_id"])))
     if o.get("status") in OPEN_STATUSES:
         # v1.2.0: deadline is Digikala's real commitment_date, copied
@@ -213,17 +237,26 @@ def _detail_text(o: dict, timeline: list[dict]) -> str:
 CAPTION_MAX_CHARS = 900
 
 
-def _detail_caption(o: dict, timeline: list[dict], fresh: str) -> str:
+def _detail_caption(o: dict, timeline: list[dict], fresh: str,
+                    items: list[dict] | None = None) -> str:
     """Order detail as a photo caption: the full card, trimmed to the
     caption budget. Timeline lines are dropped oldest-first (they are
-    the least useful part); the result is never cut mid-line. The
-    text detail (_detail_text) is never capped — only captions are."""
+    the least useful part); then item lines are dropped from the end
+    with a «… و N قلم دیگر» note (v1.4.2 multi-item orders); the
+    result is never cut mid-line. The text detail (_detail_text) is
+    never capped — only captions are."""
     from html import escape as _escape
-    text = _detail_text(o, timeline)
+    text = _detail_text(o, timeline, items)
     timeline = list(timeline or [])
     while len(text) + len(fresh) + 2 > CAPTION_MAX_CHARS and timeline:
         timeline = timeline[1:]
-        text = _detail_text(o, timeline)
+        text = _detail_text(o, timeline, items)
+    shown = list(items or [])
+    while len(text) + len(fresh) + 2 > CAPTION_MAX_CHARS and len(shown) > 1:
+        shown = shown[:-1]
+        text = _detail_text(o, timeline, shown, items_total=len(items or []))
+        if len(shown) < len(items or []):
+            text += f"\n• … و {fa_num(len(items) - len(shown))} قلم دیگر"
     caption = text + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else "")
     if len(caption) > CAPTION_MAX_CHARS:
         cut = caption[:CAPTION_MAX_CHARS].rsplit("\n", 1)[0]
@@ -249,16 +282,17 @@ async def _reply_order_detail(message, order: dict, timeline: list[dict],
                               fresh: str, filter_key: str = "all", page: int = 0) -> None:
     """Send order detail as a NEW message (/order command): photo +
     caption when a cached image exists, else the text detail."""
-    kb = _detail_keyboard(filter_key, page, order.get("order_id"))
+    items = await list_order_items(settings.database_path, order.get("order_id"))
+    kb = _detail_keyboard(filter_key, page, order.get("order_id"), items)
     image = await _order_image(order)
     if image is not None:
         await message.reply_photo(photo=image.read_bytes(),
-                                  caption=_detail_caption(order, timeline, fresh),
+                                  caption=_detail_caption(order, timeline, fresh, items),
                                   reply_markup=kb, parse_mode="HTML")
         return
     from html import escape as _escape
     await message.reply_text(
-        _detail_text(order, timeline) + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else ""),
+        _detail_text(order, timeline, items) + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else ""),
         reply_markup=kb, parse_mode="HTML")
 
 
@@ -270,22 +304,23 @@ async def _edit_order_detail(query, order: dict, timeline: list[dict],
     text→photo deletes the list and sends the photo; photo→photo
     edits the caption in place; photo→text (image lost) deletes the
     photo and sends text; text→text edits in place."""
-    kb = _detail_keyboard(filter_key, page, order.get("order_id"))
+    items = await list_order_items(settings.database_path, order.get("order_id"))
+    kb = _detail_keyboard(filter_key, page, order.get("order_id"), items)
     image = await _order_image(order)
     msg = query.message
     if image is not None:
         if is_photo_message(msg):
             await query.edit_message_caption(
-                caption=_detail_caption(order, timeline, fresh),
+                caption=_detail_caption(order, timeline, fresh, items),
                 reply_markup=kb, parse_mode="HTML")
             return
         await delete_message_quietly(msg)
         await msg.reply_photo(photo=image.read_bytes(),
-                              caption=_detail_caption(order, timeline, fresh),
+                              caption=_detail_caption(order, timeline, fresh, items),
                               reply_markup=kb, parse_mode="HTML")
         return
     from html import escape as _escape
-    text = _detail_text(order, timeline) + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else "")
+    text = _detail_text(order, timeline, items) + (f"\n\n<i>{_escape(fresh)}</i>" if fresh else "")
     if is_photo_message(msg):
         await delete_message_quietly(msg)
         await msg.reply_text(text, reply_markup=kb, parse_mode="HTML")
@@ -359,8 +394,8 @@ async def _orders_page_text(page: int, filter_key: str = "all") -> tuple[str, li
     # group counts, and the page query filters by status in SQL.
     filter_key = _valid_filter(filter_key)
     summary = await orders_summary(settings.database_path, "digikala")
-    counts = summary["groups"]
-    total = counts[filter_key]
+    counts = summary["groups"]  # v1.4.2: ITEM counts, like the panel
+    total = summary["group_orders"][filter_key]  # pagination counts orders
     total_pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
     page = max(0, min(page, total_pages - 1))
     rows = await list_orders(settings.database_path, limit=PAGE_SIZE,
@@ -372,10 +407,13 @@ async def _orders_page_text(page: int, filter_key: str = "all") -> tuple[str, li
     if not rows:
         return empty_state("📦", "سفارش‌ها", FILTERS[filter_key]["empty"], fresh), rows, has_next, total_pages, counts
     if filter_key == "all":
-        key = f"سفارش‌های باز: <b>{fa_num(summary['open'])}</b> — از {fa_num(summary['total'])} سفارش"
+        key = (f"سفارش‌های باز: <b>{fa_num(summary['open'])} قلم در "
+               f"{fa_num(summary['open_orders'])} سفارش</b>"
+               f" — از {fa_num(summary['total'])} سفارش")
         crumb = breadcrumb("home", "سفارش‌ها")
     else:
-        key = (f"<b>{fa_num(total)} {FILTERS[filter_key]['key_noun']}</b>"
+        key = (f"<b>{fa_num(counts[filter_key])} قلم در {fa_num(total)} سفارش "
+               f"{FILTERS[filter_key]['key_noun']}</b>"
                f" — از {fa_num(summary['total'])} سفارش")
         crumb = breadcrumb("home", "سفارش‌ها", FILTERS[filter_key]["crumb"])
     text = card(
@@ -394,13 +432,24 @@ async def _send_orders_page(message, page: int, filter_key: str = "all") -> None
 
 
 def _detail_keyboard(filter_key: str = "all", page: int = 0,
-                     order_id: str | None = None) -> InlineKeyboardMarkup:
+                     order_id: str | None = None,
+                     items: list[dict] | None = None) -> InlineKeyboardMarkup:
     """Detail footer: Back returns to the exact filtered page the user
     came from (v1.2.0), not hard-wired to page 0 of «همه». v1.3.0:
     «🛍 اطلاعات در باسلام» sits in its own row below
-    [Back, Refresh] and above [Home]."""
+    [Back, Refresh] and above [Home]. v1.4.2: a multi-item order
+    gets one Basalam button per item (callback carries the item
+    index) — each item is a different product."""
     rows = footer_rows(f"orders:f:{_valid_filter(filter_key)}:{max(0, page)}")
-    if order_id:
+    if order_id and items and len(items) > 1:
+        for idx, it in enumerate(items):
+            label = str(it.get("product_title") or "کالا").strip()
+            if len(label) > 38:
+                label = label[:37].rstrip() + "…"
+            rows.insert(1 + idx, [InlineKeyboardButton(
+                f"🛍 باسلام: {label}",
+                callback_data=f"orders:basalam:{order_id}:{idx}")])
+    elif order_id:
         rows.insert(1, [InlineKeyboardButton(
             "🛍 اطلاعات در باسلام", callback_data=f"orders:basalam:{order_id}")])
     return InlineKeyboardMarkup(rows)
@@ -584,11 +633,22 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         await query.edit_message_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages, "all", counts), parse_mode="HTML")
         return
     if data.startswith("orders:basalam:"):
-        order_id = data.rsplit(":", 1)[1]
+        parts = data.split(":")
+        order_id = parts[2] if len(parts) > 2 else ""
         stored = await get_order(settings.database_path, order_id)
         if not stored or not _is_digikala(stored):
             await _edit_order_not_found(query)
             return
+        if len(parts) > 3:  # v1.4.2: per-item Basalam lookup
+            try:
+                idx = int(parts[3])
+            except ValueError:
+                idx = -1
+            items = await list_order_items(settings.database_path, order_id)
+            if 0 <= idx < len(items):
+                stored = {**stored,
+                          "product_variant_id": items[idx].get("product_variant_id"),
+                          "product_title": items[idx].get("product_title")}
         await _send_basalam_info(query, stored, context)
         return
     if data.startswith("orders:detail:"):

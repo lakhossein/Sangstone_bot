@@ -7,6 +7,25 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.4.2 — 2026-12-18 (orders count fix: Digikala counts items)
+
+- **Bug:** user reported «تعداد سفارش‌ها در دیجی‌کالا حدود ۱۰ تاست اما
+  در ربات ۴ تا نشون می‌ده». Root cause verified live: `/orders` and
+  `/orders/history` return ITEMS, not orders — 10 open items across
+  4 orders (order 396147327 alone has 7 items), 33 history items
+  across 18 orders. The refresh deduped by `order_id`, keeping one
+  item per order: chip showed «برای ارسال • ۴», multi-item order
+  detail showed a single item and a single-item amount.
+- **Fix:** refresh groups items per order. `orders` keeps one
+  aggregate row (amount/quantity summed, new `item_count` column);
+  new `order_items` table stores every item. Filter chips and key
+  lines count items like the panel («۱۰ قلم در ۴ سفارش برای ارسال»);
+  pagination still counts orders. List rows mark multi-item orders
+  («۷ قلم»); detail lists all items with per-item Basalam buttons;
+  new-order alert includes the extra-item count and total amount.
+- Mock open set is now 3 items across 2 orders so grouping is
+  exercised in smoke/preflight.
+
 ## v1.4.1 — 2026-12-18 (Heydar co-manager: full access to all features)
 
 - **Access:** Ekhtesasi ruled «هر دو مدیر هستیم» — Heydar is

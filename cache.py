@@ -26,6 +26,7 @@ from db import (
     count_orders,
     get_cache_meta,
     list_returns_cache,
+    replace_order_items,
     set_cache_meta,
     tehran_now_str,
     upsert_order,
@@ -149,20 +150,53 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 orders_ok = False
                 open_orders, history = [], []
             if orders_ok:
-                seen: dict[str, dict] = {}
+                # v1.4.2: /orders and /orders/history return ITEMS —
+                # one order_id can carry many (live 2026-12-18: 10
+                # open items in 4 orders; the old dedupe by order_id
+                # kept one item and the bot showed 4 where the panel
+                # showed 10). Group items per order: the orders row
+                # aggregates amount/quantity/item_count, order_items
+                # keeps every item for the detail screen. An order
+                # with any open item is awaiting shipment and
+                # aggregates its open items; otherwise it aggregates
+                # its history items under their (majority) status.
+                from collections import Counter as _Counter
+                _open_by: dict[str, list] = {}
                 for o in open_orders:
-                    seen[o["order_id"]] = o
+                    _open_by.setdefault(o["order_id"], []).append(o)
+                _hist_by: dict[str, list] = {}
                 for h in history:
-                    if h["order_id"] not in seen:
-                        seen[h["order_id"]] = {**h, "status": h.get("order_status") or h.get("status")}
+                    _hist_by.setdefault(h["order_id"], []).append(
+                        {**h, "status": h.get("order_status") or h.get("status")})
+                seen: dict[str, dict] = {}
+                for order_id in list(_open_by) + [k for k in _hist_by if k not in _open_by]:
+                    items = _open_by.get(order_id) or _hist_by[order_id]
+                    first = items[0]
+                    status = first.get("status")
+                    if order_id not in _open_by:
+                        status = _Counter(i.get("status") for i in items).most_common(1)[0][0]
+                    seen[order_id] = {
+                        **first,
+                        "status": status,
+                        "item_count": len(items),
+                        "quantity": sum(int(i.get("quantity") or 1) for i in items),
+                        "amount": sum(int(i.get("amount") or i.get("total_price") or 0)
+                                      for i in items),
+                        "total_price": sum(int(i.get("amount") or i.get("total_price") or 0)
+                                           for i in items),
+                        "_items": items,
+                    }
                 for order_id, order in seen.items():
                     is_new, prev_status = await upsert_order(db_path, order)
+                    await replace_order_items(db_path, order_id, order["_items"])
                     new_status = order.get("status")
                     if is_new:
                         await add_status_history(db_path, order_id, None, new_status or "", "digikala")
                         if notify and notifier and not seeding:
+                            _extra = (f" و {order['item_count'] - 1} قلم دیگر"
+                                      if order.get("item_count", 1) > 1 else "")
                             await _notify_admins(notifier, (
-                                f"🛒 سفارش جدید\nشناسه: {order_id}\nکالا: {order.get('product_title') or '—'}\n"
+                                f"🛒 سفارش جدید\nشناسه: {order_id}\nکالا: {order.get('product_title') or '—'}{_extra}\n"
                                 f"تعداد: {order.get('quantity') or 1} • مبلغ: {fmt_rial(order.get('amount') or order.get('total_price') or 0)}\n"
                                 f"مهلت ارسال: {fmt_jalali(order.get('ship_deadline') or order.get('commitment_date'))}\n"
                                 f"وضعیت: {_status_fa(new_status)}"))
