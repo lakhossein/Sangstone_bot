@@ -1,0 +1,237 @@
+"""Digikala product main images for the Products detail (v1.6.0).
+
+User instruction 2026-12-18 22:04: «برای تطبیق نشده‌ها عکسش کالای
+ثبت شده در دیجی‌کالا هم بذار تا بشه تطبیق داد» — unmatched products
+must show their Digikala photo so admins can match visually.
+
+Image source (verified live 2026-12-18 from this VM):
+- Public routes do NOT work here: api.digikala.com/v1/product/<dkp>/
+  -> 404, /v2 -> 403, www.digikala.com/product/dkp-<id>/ is a JS
+  shell with no og:image.
+- Seller Open API GET /products/seller carries `image_src`
+  (dkstatics-public thumb) for 2,126 rows — every catalog status is
+  covered except 18 old approved catalog-join rows (21 of the 39
+  approved-unmatched have an image; needs_edit/in_review/duplicate/
+  deleted are 100%). Those 18 honestly show «عکس کالا در دسترس
+  نیست»; no URL is ever guessed.
+- The thumb URL upsizes to 800x800/q85 exactly like order images
+  (verified: DKP-22056166 -> 200 image/jpeg, 47,941 bytes).
+
+Design mirrors order_images/basalam_live: URL sync + downloads run
+in the background refresh (bounded, paced); the detail tap serves
+cached bytes instantly, and on a cache miss with a known URL the
+handler acks instantly and fetches async — never blocking >500 ms.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from order_images import display_image_url
+
+logger = logging.getLogger(__name__)
+
+IMAGES_DIRNAME = "digikala_images"
+MAX_FILE_BYTES = 1_000_000
+MIN_FILE_BYTES = 1_000
+# Unmatched queue is 443 today; the cap leaves room for matched
+# detail views too, pruning oldest files beyond it (LRU by mtime).
+MAX_FILES = 800
+MAX_TOTAL_BYTES = 80_000_000
+DOWNLOAD_TIMEOUT = 10.0
+PREFETCH_PER_ROUND = 10
+URL_SYNC_MIN_INTERVAL = timedelta(hours=6)
+JPEG_MAGIC = b"\xff\xd8\xff"
+
+
+def images_dir(data_dir: str | Path) -> Path:
+    return Path(data_dir) / IMAGES_DIRNAME
+
+
+def image_path_for(data_dir: str | Path, dkp: str | int) -> Path:
+    return images_dir(data_dir) / f"{dkp}.jpg"
+
+
+def _is_valid_jpeg(data: bytes) -> bool:
+    return len(data) >= MIN_FILE_BYTES and data[:3] == JPEG_MAGIC
+
+
+def cached_digikala_image_path(data_dir: str | Path,
+                               dkp: str | int | None) -> Path | None:
+    """Cached photo file for a DKP, or None. Sync + cheap (one stat
+    + one small read) for the tap path; invalid files are removed
+    so the next fetch re-downloads."""
+    if not dkp:
+        return None
+    path = image_path_for(data_dir, str(dkp).removeprefix("DKP-"))
+    try:
+        if not path.is_file():
+            return None
+        if path.stat().st_size < MIN_FILE_BYTES:
+            path.unlink(missing_ok=True)
+            return None
+        with path.open("rb") as fh:
+            if fh.read(3) != JPEG_MAGIC:
+                path.unlink(missing_ok=True)
+                return None
+        return path
+    except Exception:
+        return None
+
+
+async def download_digikala_image(data_dir: str | Path, dkp: str | int,
+                                  image_url: str,
+                                  timeout: float = DOWNLOAD_TIMEOUT) -> Path | None:
+    """Download one display-size (800px) product photo into the
+    cache. Returns the file path, or None on any failure."""
+    import httpx
+
+    dkp = str(dkp).removeprefix("DKP-").strip()
+    if not dkp or not image_url:
+        return None
+    cached = cached_digikala_image_path(data_dir, dkp)
+    if cached is not None:
+        return cached
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.get(display_image_url(image_url))
+            resp.raise_for_status()
+            data = resp.content
+        if len(data) > MAX_FILE_BYTES or not _is_valid_jpeg(data):
+            raise ValueError(f"invalid image ({len(data)} bytes)")
+        dest = image_path_for(data_dir, dkp)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(".jpg.tmp")
+        tmp.write_bytes(data)
+        tmp.replace(dest)
+        return dest
+    except Exception as exc:
+        logger.warning("digikala images: download failed for DKP-%s: %s",
+                       dkp, exc)
+        return None
+
+
+async def fetch_digikala_image(db_path: str, data_dir: str | Path,
+                               dkp: str | int | None) -> Path | None:
+    """Cache-first photo for a DKP: cached file, else download from
+    the stored image_src URL, else None (unknown DKP / no URL /
+    download failure — the caller shows the unavailable note)."""
+    if not dkp:
+        return None
+    cached = cached_digikala_image_path(data_dir, dkp)
+    if cached is not None:
+        return cached
+    from db import get_digikala_image_url
+
+    try:
+        url = await get_digikala_image_url(db_path, dkp)
+    except Exception:
+        url = None
+    if not url:
+        return None
+    return await download_digikala_image(data_dir, dkp, url)
+
+
+def _parse_meta_time(value: str | None) -> datetime | None:
+    # cache_meta timestamps are Tehran wall time "YYYY-MM-DD HH:MM"
+    # (db.tehran_now_str) — parse them as such, never as UTC, or the
+    # 6-hour sync guard would misfire by the Tehran offset.
+    tehran = timezone(timedelta(hours=3, minutes=30))
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(str(value), fmt).replace(tzinfo=tehran)
+        except Exception:
+            continue
+    try:
+        parsed = datetime.fromisoformat(str(value))
+        return parsed if parsed.tzinfo else parsed.replace(tzinfo=tehran)
+    except Exception:
+        return None
+
+
+async def sync_image_urls_if_stale(client, db_path: str) -> int:
+    """Full /products/seller image-URL scan, at most every 6 hours
+    (43 paced pages live — never every 15-minute round). Returns
+    URLs stored, or -1 when skipped as fresh. A partial scan still
+    upserts what it collected."""
+    from db import (count_digikala_image_urls, get_cache_meta,
+                    set_cache_meta, upsert_digikala_image_urls)
+
+    meta = await get_cache_meta(db_path, "digikala_image_urls")
+    known = await count_digikala_image_urls(db_path)
+    if meta and known:
+        last = _parse_meta_time(meta.get("last_updated_at"))
+        if last is not None:
+            if last.tzinfo is None:
+                last = last.replace(tzinfo=timezone.utc)
+            if datetime.now(timezone.utc) - last < URL_SYNC_MIN_INTERVAL:
+                return -1
+    rows = await client.get_seller_product_images()
+    stored = await upsert_digikala_image_urls(db_path, rows)
+    total = await count_digikala_image_urls(db_path)
+    await set_cache_meta(db_path, "digikala_image_urls", total,
+                         "live" if not client.mock_mode else "mock",
+                         note=f"seller list scan stored {stored}")
+    logger.info("digikala images: URL sync stored %d (total %d)",
+                stored, total)
+    return stored
+
+
+async def prefetch_unmatched_images(db_path: str, data_dir: str | Path,
+                                    limit: int = PREFETCH_PER_ROUND) -> dict:
+    """Background prefetch: unmatched approved first, then
+    in-review, then needs-edit — at most `limit` downloads per
+    refresh round, sequential with a small pace, stopping early on
+    repeated failure (CDN block / 429). Prunes beyond the file cap.
+    Returns {downloaded, kept, failed, candidates}."""
+    from db import list_image_prefetch_targets
+
+    result = {"downloaded": 0, "kept": 0, "failed": 0, "candidates": 0}
+    try:
+        targets = await list_image_prefetch_targets(db_path)
+    except Exception as exc:
+        logger.warning("digikala images: prefetch targets failed: %s", exc)
+        return result
+    missing = []
+    for row in targets:
+        if cached_digikala_image_path(data_dir, row["dkp"]) is not None:
+            result["kept"] += 1
+        else:
+            missing.append(row)
+    result["candidates"] = len(missing)
+    consecutive_failures = 0
+    for row in missing[:max(0, int(limit))]:
+        path = await download_digikala_image(
+            data_dir, row["dkp"], row["image_url"])
+        if path is not None:
+            result["downloaded"] += 1
+            consecutive_failures = 0
+        else:
+            result["failed"] += 1
+            consecutive_failures += 1
+            if consecutive_failures >= 3:
+                logger.warning(
+                    "digikala images: 3 consecutive download failures, "
+                    "stopping prefetch this round")
+                break
+        await asyncio.sleep(0.3)
+    _prune(data_dir)
+    return result
+
+
+def _prune(data_dir: str | Path) -> None:
+    try:
+        d = images_dir(data_dir)
+        if not d.is_dir():
+            return
+        files = sorted((p for p in d.glob("*.jpg") if p.is_file()),
+                       key=lambda p: p.stat().st_mtime)
+        total = sum(p.stat().st_size for p in files)
+        while (len(files) > MAX_FILES or total > MAX_TOTAL_BYTES) and files:
+            victim = files.pop(0)
+            total -= victim.stat().st_size
+            victim.unlink(missing_ok=True)
+    except Exception as exc:
+        logger.warning("digikala images: prune failed: %s", exc)

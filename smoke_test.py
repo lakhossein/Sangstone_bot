@@ -1287,6 +1287,114 @@ async def main() -> None:
               "replies), match announcement to other admins only, "
               "notify failure keeps match, cached views <500ms")
 
+        # ---- DIGIKALA PHOTO IN DETAIL (v1.6.0): cached photo
+        # instant, cache-miss ack + async fetch, failure/draft/no-URL
+        # notes, prefetch bound, URL-sync staleness guard.
+        import digikala_images as _dimg160
+        from db import (get_digikala_image_url as _get_img_url,
+                       list_image_prefetch_targets as _prefetch_targets,
+                       upsert_digikala_image_urls as _upsert_img_urls)
+        from config import settings as _settings160
+        _data160 = _settings160.data_dir()
+        _jpeg160 = b"\xff\xd8\xff" + b"0" * 2000
+        _photo_target = (await _list_catalog(
+            db2, "approved", "unmatched", 5, 0))[0]
+        _photo_path160 = _dimg160.image_path_for(
+            _data160, _photo_target["dkp"])
+        _photo_path160.parent.mkdir(parents=True, exist_ok=True)
+        _photo_path160.write_bytes(_jpeg160)
+        _msg, _q, _ret = await _owner_cb(
+            products_h.products_callback,
+            f"products:detail:approved:unmatched:0:{_photo_target['product_key']}")
+        assert len(_msg.photos) == 1 and "جزئیات کالا" in _msg.photos[0] \
+            and f"DKP-{_photo_target['dkp']}" in _msg.photos[0], _msg.photos
+        assert len(_msg.photos[0]) <= 900
+        # Cache miss + known URL: instant ack, async photo replaces it.
+        _miss_target = (await _list_catalog(
+            db2, "approved", "unmatched", 5, 0))[1]
+        await _upsert_img_urls(db2, [{
+            "dkp": _miss_target["dkp"],
+            "image_url": "https://dkstatics-public.digikala.com/"
+                         "digikala-products/smoke.jpg?x-oss-process="
+                         "image/resize,m_lfit,h_115,w_115/quality,q_60"}])
+        assert await _get_img_url(db2, _miss_target["dkp"])
+        _orig_fetch160 = products_h.fetch_digikala_image
+        async def _fake_fetch160(db_path, data_dir, dkp):
+            _p = _dimg160.image_path_for(data_dir, dkp)
+            _p.parent.mkdir(parents=True, exist_ok=True)
+            _p.write_bytes(_jpeg160)
+            return _p
+        products_h.fetch_digikala_image = _fake_fetch160
+        try:
+            _msg, _q, _ret = await _owner_cb(
+                products_h.products_callback,
+                f"products:detail:approved:unmatched:0:{_miss_target['product_key']}")
+            assert _msg.texts and "در حال دریافت عکس کالا" in _msg.texts[-1], _msg.texts
+            await asyncio.sleep(0.2)
+        finally:
+            products_h.fetch_digikala_image = _orig_fetch160
+        assert len(_msg.photos) == 1 and "جزئیات کالا" in _msg.photos[0], _msg.photos
+        # Fetch failure: text detail + unavailable note, buttons kept.
+        _fail_target = (await _list_catalog(
+            db2, "approved", "unmatched", 5, 0))[2]
+        await _upsert_img_urls(db2, [{
+            "dkp": _fail_target["dkp"],
+            "image_url": "https://dkstatics-public.digikala.com/x.jpg"}])
+        async def _fail_fetch160(db_path, data_dir, dkp):
+            return None
+        products_h.fetch_digikala_image = _fail_fetch160
+        try:
+            _msg, _q, _ret = await _owner_cb(
+                products_h.products_callback,
+                f"products:detail:approved:unmatched:0:{_fail_target['product_key']}")
+            await asyncio.sleep(0.2)
+        finally:
+            products_h.fetch_digikala_image = _orig_fetch160
+        assert not _msg.photos and any(
+            "عکس کالا در دسترس نیست" in t for t in _msg.edits + _msg.texts), \
+            (_msg.edits, _msg.texts)
+        # No known URL: immediate text detail + note (no ack).
+        _nourl_target = (await _list_catalog(
+            db2, "approved", "unmatched", 5, 0))[3]
+        _msg, _q, _ret = await _owner_cb(
+            products_h.products_callback,
+            f"products:detail:approved:unmatched:0:{_nourl_target['product_key']}")
+        assert not _msg.photos and any(
+            "عکس کالا در دسترس نیست" in t for t in _msg.edits), _msg.edits
+        # Draft: text detail + draft photo note.
+        _draft160 = (await _list_catalog(
+            db2, "incomplete_draft", "all", 1, 0))[0]
+        _msg, _q, _ret = await _owner_cb(
+            products_h.products_callback,
+            f"products:detail:incomplete_draft:all:0:{_draft160['product_key']}")
+        assert not _msg.photos and any(
+            "عکس برای پیش‌نویس در دسترس نیست" in t for t in _msg.edits), _msg.edits
+        # Prefetch: priority order + per-round download bound.
+        _targets160 = await _prefetch_targets(db2)
+        assert _targets160 and _targets160[0]["panel_status"] == "approved"
+        _dl_calls160 = []
+        _orig_dl160 = _dimg160.download_digikala_image
+        async def _count_dl160(data_dir, dkp, url, timeout=10.0):
+            _dl_calls160.append(str(dkp))
+            _p = _dimg160.image_path_for(data_dir, dkp)
+            _p.parent.mkdir(parents=True, exist_ok=True)
+            _p.write_bytes(_jpeg160)
+            return _p
+        _dimg160.download_digikala_image = _count_dl160
+        try:
+            _pre160 = await _dimg160.prefetch_unmatched_images(
+                db2, _data160, limit=2)
+        finally:
+            _dimg160.download_digikala_image = _orig_dl160
+        assert _pre160["downloaded"] <= 2 and len(_dl_calls160) <= 2, _pre160
+        # URL sync: mock scan stores rows; fresh meta skips rescan.
+        _synced160 = await _dimg160.sync_image_urls_if_stale(client, db2)
+        assert _synced160 >= 2, _synced160
+        assert await _dimg160.sync_image_urls_if_stale(client, db2) == -1
+        print("SMOKE OK (digikala photo v1.6.0): cached photo detail, "
+              "cache-miss ack+async replace, failure/no-URL/draft "
+              "notes, prefetch priority+bound, URL sync staleness")
+
         # ---- LOW-STOCK ALERT (v1.5.0): crossing below 3 records +
         # one batched admin message; staying low never repeats;
         # exactly 3 and inactive-low never alert; back at >=3

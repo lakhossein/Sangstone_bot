@@ -26,9 +26,18 @@ the DB: the link text and the confirm/move/cancel callbacks are
 claimed by DB-backed fallback handlers when no live conversation
 exists. Every successful match is announced to the other admin
 chats («هر یه دونه که ثبت شد، پیام بده در کانال که ثبت شد»).
+
+v1.6.0: the detail screen shows the Digikala product photo
+(digikala_images.py — seller-list image_src, cached file) so
+unmatched products can be matched visually («برای تطبیق نشده‌ها
+عکسش کالای ثبت شده در دیجی‌کالا هم بذار تا بشه تطبیق داد»).
+Cache-first; a miss with a known URL acks instantly and fetches
+async; drafts and the 18 old approved rows without an image_src
+show an honest unavailable note.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 from html import escape
@@ -50,10 +59,12 @@ from db import (
     catalog_status_counts, count_low_stock_variants,
     delete_pending_link_flow, find_basalam_pid_holders,
     get_basalam_cache, get_catalog_by_dkp, get_catalog_product,
-    get_pending_link_flow, list_catalog, list_low_stock_variants,
-    list_unmatched_catalog, pending_link_flow_expired,
-    record_manual_match, save_pending_link_flow, upsert_basalam_cache,
+    get_digikala_image_url, get_pending_link_flow, list_catalog,
+    list_low_stock_variants, list_unmatched_catalog,
+    pending_link_flow_expired, record_manual_match,
+    save_pending_link_flow, upsert_basalam_cache,
 )
+from digikala_images import cached_digikala_image_path, fetch_digikala_image
 from handlers.format import (
     PAGE_SIZE, answer_query, breadcrumb, card, delete_message_quietly,
     footer_rows, home_row, is_photo_message, kv, page_text, remember_view,
@@ -448,6 +459,80 @@ async def _edit_or_send(query, text: str, kb: InlineKeyboardMarkup) -> None:
         await query.edit_message_text(text, reply_markup=kb, parse_mode="HTML")
 
 
+# -- v1.6.0: Digikala photo on the detail screen ---------------------
+# Cache-first instant photo; a miss with a known image_src acks
+# instantly («در حال دریافت عکس کالا…») and fetches async, then
+# replaces the ack with the photo detail — the tap never blocks on
+# a download. Drafts (no DKP, no public page) and products without
+# an image_src get the text detail plus an honest note.
+
+async def _send_photo_detail(message, photo_path, text: str,
+                             kb: InlineKeyboardMarkup) -> bool:
+    try:
+        await message.reply_photo(
+            photo=Path(photo_path).read_bytes(), caption=text[:900].rstrip(),
+            reply_markup=kb, parse_mode="HTML")
+        return True
+    except Exception:
+        logger.warning("products detail: photo send failed", exc_info=True)
+        return False
+
+
+async def _finish_detail_photo(ack, product: dict, text: str,
+                               kb: InlineKeyboardMarkup) -> None:
+    """Async tail of a cache-miss detail: download, then replace
+    the ack with the photo detail (or the text detail + note)."""
+    try:
+        photo_path = await fetch_digikala_image(
+            settings.database_path, settings.data_dir(), product.get("dkp"))
+    except Exception:
+        photo_path = None
+    if photo_path is not None and await _send_photo_detail(
+            ack, photo_path, text, kb):
+        await delete_message_quietly(ack)
+        return
+    try:
+        await ack.edit_text(
+            text + "\n\n📷 عکس کالا در دسترس نیست.",
+            reply_markup=kb, parse_mode="HTML")
+    except Exception:
+        await ack.reply_text(
+            text + "\n\n📷 عکس کالا در دسترس نیست.",
+            reply_markup=kb, parse_mode="HTML")
+
+
+async def _send_detail(query, product: dict, status: str, page: int,
+                       match_filter: str = "all") -> None:
+    text, kb = await _detail_view(product, status, page, match_filter)
+    dkp = product.get("dkp")
+    if not dkp:
+        await _edit_or_send(
+            query, text + "\n\n📷 عکس برای پیش‌نویس در دسترس نیست.", kb)
+        return
+    photo_path = cached_digikala_image_path(settings.data_dir(), dkp)
+    if photo_path is not None:
+        await delete_message_quietly(query.message)
+        if await _send_photo_detail(query.message, photo_path, text, kb):
+            return
+        await query.message.reply_text(
+            text + "\n\n📷 عکس کالا در دسترس نیست.",
+            reply_markup=kb, parse_mode="HTML")
+        return
+    try:
+        image_url = await get_digikala_image_url(
+            settings.database_path, dkp)
+    except Exception:
+        image_url = None
+    if not image_url:
+        await _edit_or_send(
+            query, text + "\n\n📷 عکس کالا در دسترس نیست.", kb)
+        return
+    ack = await query.message.reply_text("در حال دریافت عکس کالا…")
+    await delete_message_quietly(query.message)
+    asyncio.get_running_loop().create_task(
+        _finish_detail_photo(ack, product, text, kb))
+
+
 # -- entry points ----------------------------------------------------------
 
 async def products_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -507,8 +592,7 @@ async def products_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         if not product:
             await query.message.reply_text("کالا پیدا نشد.")
             return
-        text, kb = await _detail_view(product, status, page, match_filter)
-        await _edit_or_send(query, text, kb)
+        await _send_detail(query, product, status, page, match_filter)
         return
     if data.startswith("products:basalam:"):
         key = data.rsplit(":", 1)[1]
@@ -559,8 +643,7 @@ async def products_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
             text, kb = await _status_view(status, 0, "unmatched")
             await _edit_or_send(query, text, kb)
             return
-        text, kb = await _detail_view(rows[0], status, 0, "unmatched")
-        await _edit_or_send(query, text, kb)
+        await _send_detail(query, rows[0], status, 0, "unmatched")
         return
 
 

@@ -374,6 +374,32 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                     logger.info("refresh_all: basalam prefetch: %s", _bas)
                 except Exception as exc:
                     logger.warning("refresh_all: basalam prefetch failed: %s", exc)
+            # --- Digikala product photos (v1.6.0) ---
+            # Image-URL sync from /products/seller at most every 6h
+            # (43 paced pages), then a bounded prefetch of unmatched
+            # product photos (approved first, <=10 downloads/round)
+            # so the Products detail opens with the photo cached.
+            # Failures never abort the round. Skipped in mock mode.
+            if not client.mock_mode:
+                try:
+                    from digikala_images import (
+                        prefetch_unmatched_images, sync_image_urls_if_stale)
+                    _synced = await sync_image_urls_if_stale(client, db_path)
+                    _dimg = await prefetch_unmatched_images(
+                        db_path, settings.data_dir())
+                    counts["digikala_images"] = (
+                        _dimg["downloaded"] + _dimg["kept"])
+                    await set_cache_meta(
+                        db_path, "digikala_images", counts["digikala_images"],
+                        "live",
+                        note=(f"url sync {_synced}, downloaded "
+                              f"{_dimg['downloaded']}, kept {_dimg['kept']}, "
+                              f"candidates {_dimg['candidates']}"))
+                    logger.info("refresh_all: digikala images: synced=%s %s",
+                                _synced, _dimg)
+                except Exception as exc:
+                    logger.warning(
+                        "refresh_all: digikala image prefetch failed: %s", exc)
             # --- products/seller total (count only, one page) ---
             try:
                 total = _need(_fetched["products_seller_total"])

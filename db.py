@@ -189,6 +189,17 @@ CREATE TABLE IF NOT EXISTS pending_link_flows (
     dkp TEXT, draft_id INTEGER, basalam_pid INTEGER,
     stage TEXT, created_at TEXT, expires_at TEXT
 );
+-- v1.6.0 (Digikala photo in product detail): main-image URL per DKP
+-- from the seller Open API GET /products/seller (`image_src`,
+-- dkstatics-public). Separate from digikala_catalog so a catalog
+-- reseed (DELETE + reinsert) never wipes known image URLs. The
+-- public product page/API are unreachable from this VM (verified
+-- 2026-12-18: api.digikala.com 404/403, page is a JS shell), and
+-- /products/seller covers every catalog status except 18 old
+-- approved catalog-join rows — those honestly show no photo.
+CREATE TABLE IF NOT EXISTS digikala_image_urls (
+    dkp TEXT PRIMARY KEY, image_url TEXT, fetched_at TEXT
+);
 CREATE TABLE IF NOT EXISTS packages_cache (
     package_id TEXT PRIMARY KEY, package_number TEXT, status TEXT, status_title TEXT,
     delivery_type TEXT, warehouse TEXT, created_at TEXT, is_shippable_by_dk INTEGER,
@@ -1505,6 +1516,72 @@ async def get_catalog_by_dkp(path: str, dkp) -> dict | None:
     if not dkp:
         return None
     return await get_catalog_product(path, f"d{dkp}")
+
+
+# -- v1.6.0: Digikala main-image URLs (product detail photo) --------
+
+async def upsert_digikala_image_urls(path: str, rows: list[dict]) -> int:
+    """Store DKP -> image_src from /products/seller. Returns rows
+    written. Empty URLs are skipped (never overwrite a known URL
+    with nothing)."""
+    clean = []
+    for row in rows or []:
+        dkp = str(row.get("dkp") or "").removeprefix("DKP-").strip()
+        url = str(row.get("image_url") or "").strip()
+        if dkp and url:
+            clean.append((dkp, url, tehran_now_str()))
+    if not clean:
+        return 0
+    async with aiosqlite.connect(path) as db:
+        await db.executemany(
+            "INSERT INTO digikala_image_urls(dkp, image_url, fetched_at)"
+            " VALUES(?,?,?) ON CONFLICT(dkp) DO UPDATE SET"
+            " image_url=excluded.image_url, fetched_at=excluded.fetched_at",
+            clean)
+        await db.commit()
+    return len(clean)
+
+
+async def get_digikala_image_url(path: str, dkp) -> str | None:
+    dkp = str(dkp or "").removeprefix("DKP-").strip()
+    if not dkp:
+        return None
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT image_url FROM digikala_image_urls WHERE dkp=?",
+                (dkp,)) as cur:
+            row = await cur.fetchone()
+            return row[0] if row and row[0] else None
+
+
+async def count_digikala_image_urls(path: str) -> int:
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT COUNT(*) FROM digikala_image_urls") as cur:
+            return int((await cur.fetchone())[0] or 0)
+
+
+async def list_image_prefetch_targets(path: str, limit: int = 0) -> list[dict]:
+    """Unmatched products with a known image URL, matching priority:
+    approved first, then in-review, then needs-edit / needs-re-edit,
+    oldest DKP first inside each status. Returns ALL candidates by
+    default (<=443) — the caller filters out already-cached files
+    first and only then bounds downloads per round, so cached heads
+    never starve the queue."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT c.dkp, c.panel_status, u.image_url"
+                " FROM digikala_catalog c"
+                " JOIN digikala_image_urls u ON u.dkp = c.dkp"
+                " WHERE c.basalam_pid IS NULL AND c.dkp IS NOT NULL"
+                " ORDER BY CASE c.panel_status"
+                "   WHEN 'approved' THEN 0 WHEN 'in_review' THEN 1"
+                "   WHEN 'needs_edit' THEN 2 WHEN 'needs_reedit' THEN 3"
+                "   ELSE 4 END,"
+                " CAST(c.dkp AS INTEGER)") as cur:
+            rows = [dict(r) for r in await cur.fetchall()]
+    return rows[:max(0, int(limit))] if limit else rows
 
 
 async def find_basalam_pid_holders(path: str, basalam_pid: int) -> list[dict]:

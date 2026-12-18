@@ -635,6 +635,63 @@ class DigikalaClient:
         total_pages = pager.get("total_pages") or 1
         return int(len(items) * total_pages)
 
+    async def get_seller_product_images(self, pace_seconds: float = 0.35,
+                                        max_pages: int = 80) -> list[dict]:
+        """DKP -> main-image URL for every seller product (v1.6.0).
+
+        Source: GET /products/seller `image_src` (dkstatics-public
+        thumb). Verified live 2026-12-18: 2,126 rows, every row has
+        image_src; coverage vs the catalog seed — needs_edit
+        1642/1642, in_review 120/120, duplicate 24/24, deleted
+        83/83, approved 183/201 (the 18 missing are old approved
+        catalog-join rows). The public routes do NOT work from this
+        VM (api.digikala.com/v1/product/<dkp>/ -> 404, /v2 -> 403,
+        www page is a JS shell with no og:image), so this seller
+        list is the only verified image source. Pages are fetched
+        sequentially with pacing (43 pages at 50/page live); a 429
+        or any page failure stops the scan and returns what was
+        collected — partial data is still useful and the next sync
+        (hours later) completes it."""
+        if self.mock_mode:
+            return [
+                {"dkp": "22056166",
+                 "image_url": "https://dkstatics-public.digikala.com/"
+                              "digikala-products/mock22056166.jpg"
+                              "?x-oss-process=image/resize,m_lfit,h_115,w_115/quality,q_60"},
+                {"dkp": "23556837",
+                 "image_url": "https://dkstatics-public.digikala.com/"
+                              "digikala-products/mock23556837.jpg"
+                              "?x-oss-process=image/resize,m_lfit,h_115,w_115/quality,q_60"},
+            ]
+        self._live()
+        import asyncio as _asyncio
+        rows: dict[str, dict] = {}
+        page = 1
+        while page <= max_pages:
+            try:
+                body = await self._get("/products/seller", {"page": page})
+            except Exception as exc:
+                logger.warning(
+                    "seller product images: page %d failed (%s); "
+                    "returning %d rows collected", page, exc, len(rows))
+                break
+            data = body.get("data") or {}
+            items = data.get("items") or []
+            if not items:
+                break
+            for item in items:
+                dkp = str(item.get("product_id") or "").strip()
+                url = str(item.get("image_src") or "").strip()
+                if dkp and url:
+                    rows[dkp] = {"dkp": dkp, "image_url": url}
+            total_pages = int((data.get("pager") or {}).get("total_pages") or 0)
+            if total_pages and page >= total_pages:
+                break
+            page += 1
+            if pace_seconds:
+                await _asyncio.sleep(pace_seconds)
+        return list(rows.values())
+
     async def get_returns(self) -> list[dict]:
         if self.mock_mode:
             return [dict(r) for r in MOCK_RETURNS]

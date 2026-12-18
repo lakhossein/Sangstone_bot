@@ -7,6 +7,35 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.6.0 — 2026-12-18 (Digikala photo in product detail)
+
+- **Feature:** user: «برای تطبیق نشده‌ها عکسش کالای ثبت شده در
+  دیجی‌کالا هم بذار تا بشه تطبیق داد.» The Products detail screen
+  now shows the Digikala product photo (all products; unmatched is
+  the priority use case) so admins can match visually.
+- **Image source (verified live 2026-12-18):** public routes fail
+  from this VM (api.digikala.com/v1/product/<dkp>/ 404, /v2 403,
+  www page is a JS shell, no og:image). Seller Open API
+  GET /products/seller `image_src` (dkstatics-public) covers 2,126
+  rows — needs_edit 1642/1642, in_review 120/120, duplicate/deleted
+  100%, approved 183/201 (21 of 39 approved-unmatched; the 18
+  missing are old approved catalog-join rows and honestly show
+  «عکس کالا در دسترس نیست»). Thumb upsizes to 800x800/q85 like
+  order images (DKP-22056166 verified: 200 JPEG, 47,941 bytes).
+- **Design:** `digikala_images.py` + `digikala_image_urls` table
+  (survives catalog reseed). URL sync (43 paced pages) at most
+  every 6h inside data_refresh; bounded prefetch of unmatched
+  photos (approved → in-review → needs-edit, ≤10 downloads/round,
+  stop after 3 consecutive failures, 800-file/80MB LRU cap) into
+  data/digikala_images/<dkp>.jpg. Detail tap: cached photo instant
+  with the detail text as caption (≤900 chars) + existing buttons;
+  cache miss with a known URL acks «در حال دریافت عکس کالا…» and
+  fetches async, replacing the ack; failure/no-URL/draft show the
+  text detail + honest note. Handler never blocks on a download.
+- Smoke + preflight check 21: cached photo, ack+async replace,
+  failure/no-URL/draft notes, prefetch priority+bound, URL-sync
+  staleness guard, guide updated.
+
 ## v1.5.2 — 2026-12-18 (order items pagination)
 
 - **Bug:** user: «بعضی از سفارش‌ها، اقلام زیادی دارن. اون‌ها در

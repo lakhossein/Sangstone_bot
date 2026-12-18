@@ -1728,6 +1728,153 @@ async def main() -> int:
         check("low-stock alert v1.5.0", False, str(exc)[:200])
 
 
+    # 21. DIGIKALA PHOTO IN DETAIL (v1.6.0): seller-list image_src
+    # cached file on the detail screen; cache-miss ack + async
+    # fetch; failure/draft/no-URL notes; prefetch bound; URL-sync
+    # staleness guard. Temp DB only, mock download.
+    try:
+        import tempfile as _tf21
+        from types import SimpleNamespace as _SN21
+        import digikala_images as _dimg21
+        from db import (
+            get_digikala_image_url as _get_url21,
+            init_db as _init21,
+            list_catalog as _list_cat21,
+            list_image_prefetch_targets as _targets21,
+            upsert_digikala_image_urls as _upsert_url21,
+        )
+        from handlers import menu as _menu21
+        from handlers import products as _prod21
+        assert "عکسش در دیجی‌کالا" in _menu21.GUIDE_TEXT
+        _old_db21 = settings.database_path
+        with _tf21.TemporaryDirectory() as _td21:
+            _db21 = os.path.join(_td21, "photo.db")
+            settings.database_path = _db21
+            try:
+                await _init21(_db21)
+                _jpeg21 = b"\xff\xd8\xff" + b"0" * 2000
+                _data21 = settings.data_dir()
+
+                class _Msg21:
+                    def __init__(self):
+                        self.texts = []
+                        self.edits = []
+                        self.photos = []
+                        self.photo = None
+                        self.deleted = False
+                    async def reply_text(self, text, **kwargs):
+                        self.texts.append(text)
+                        return self
+                    async def reply_photo(self, photo, caption=None, **kwargs):
+                        self.photos.append(caption or "")
+                        return self
+                    async def edit_text(self, text, **kwargs):
+                        self.edits.append(text)
+                        return self
+                    async def delete(self):
+                        self.deleted = True
+
+                class _Query21:
+                    def __init__(self, data, msg):
+                        self.data = data
+                        self.message = msg
+                        self.from_user = _SN21(id=2031059511)
+                    async def answer(self, *a, **k):
+                        pass
+                    async def edit_message_text(self, text, **kwargs):
+                        self.message.edits.append(text)
+
+                def _upd21(query):
+                    return _SN21(
+                        callback_query=query,
+                        effective_user=_SN21(id=2031059511),
+                        effective_chat=_SN21(id=2031059511))
+
+                _ctx21 = _SN21(bot_data={"platform": "telegram"},
+                               args=[], user_data={})
+                _rows21 = await _list_cat21(_db21, "approved", "unmatched", 5, 0)
+                # Cached photo: instant photo detail, caption capped.
+                _p21 = _dimg21.image_path_for(_data21, _rows21[0]["dkp"])
+                _p21.parent.mkdir(parents=True, exist_ok=True)
+                _p21.write_bytes(_jpeg21)
+                _m21 = _Msg21()
+                await _prod21.products_callback(_upd21(_Query21(
+                    f"products:detail:approved:unmatched:0:{_rows21[0]['product_key']}",
+                    _m21)), _ctx21)
+                assert len(_m21.photos) == 1 \
+                    and "جزئیات کالا" in _m21.photos[0] \
+                    and len(_m21.photos[0]) <= 900, _m21.photos
+                # Cache miss + known URL: ack, then async photo.
+                await _upsert_url21(_db21, [{
+                    "dkp": _rows21[1]["dkp"],
+                    "image_url": "https://dkstatics-public.digikala.com/x.jpg"}])
+                assert await _get_url21(_db21, _rows21[1]["dkp"])
+                _orig_fetch21 = _prod21.fetch_digikala_image
+                async def _fake_fetch21(db_path, data_dir, dkp):
+                    _f = _dimg21.image_path_for(data_dir, dkp)
+                    _f.parent.mkdir(parents=True, exist_ok=True)
+                    _f.write_bytes(_jpeg21)
+                    return _f
+                _prod21.fetch_digikala_image = _fake_fetch21
+                try:
+                    _m21 = _Msg21()
+                    await _prod21.products_callback(_upd21(_Query21(
+                        f"products:detail:approved:unmatched:0:{_rows21[1]['product_key']}",
+                        _m21)), _ctx21)
+                    assert _m21.texts and "در حال دریافت عکس کالا" in _m21.texts[-1]
+                    await asyncio.sleep(0.2)
+                finally:
+                    _prod21.fetch_digikala_image = _orig_fetch21
+                assert len(_m21.photos) == 1, _m21.photos
+                # No URL + draft: honest notes, text detail.
+                _m21 = _Msg21()
+                await _prod21.products_callback(_upd21(_Query21(
+                    f"products:detail:approved:unmatched:0:{_rows21[2]['product_key']}",
+                    _m21)), _ctx21)
+                assert not _m21.photos and any(
+                    "عکس کالا در دسترس نیست" in t for t in _m21.edits), _m21.edits
+                _draft21 = (await _list_cat21(
+                    _db21, "incomplete_draft", "all", 1, 0))[0]
+                _m21 = _Msg21()
+                await _prod21.products_callback(_upd21(_Query21(
+                    f"products:detail:incomplete_draft:all:0:{_draft21['product_key']}",
+                    _m21)), _ctx21)
+                assert not _m21.photos and any(
+                    "عکس برای پیش‌نویس در دسترس نیست" in t
+                    for t in _m21.edits), _m21.edits
+                # Prefetch priority + bound; URL-sync staleness.
+                _t21 = await _targets21(_db21)
+                assert _t21 and _t21[0]["panel_status"] == "approved"
+                _calls21 = []
+                _orig_dl21 = _dimg21.download_digikala_image
+                async def _count_dl21(data_dir, dkp, url, timeout=10.0):
+                    _calls21.append(str(dkp))
+                    _f = _dimg21.image_path_for(data_dir, dkp)
+                    _f.parent.mkdir(parents=True, exist_ok=True)
+                    _f.write_bytes(_jpeg21)
+                    return _f
+                _dimg21.download_digikala_image = _count_dl21
+                try:
+                    _pre21 = await _dimg21.prefetch_unmatched_images(
+                        _db21, _data21, limit=1)
+                finally:
+                    _dimg21.download_digikala_image = _orig_dl21
+                assert _pre21["downloaded"] <= 1 and len(_calls21) <= 1, _pre21
+                from digikala_client import DigikalaClient as _Client21
+                _mock21 = _Client21(mock_mode=True)
+                assert await _dimg21.sync_image_urls_if_stale(
+                    _mock21, _db21) >= 2
+                assert await _dimg21.sync_image_urls_if_stale(
+                    _mock21, _db21) == -1
+            finally:
+                settings.database_path = _old_db21
+        check("digikala photo detail v1.6.0", True,
+              "cached photo detail; cache-miss ack+async replace; "
+              "failure/no-URL/draft notes; prefetch priority+bound; "
+              "URL sync staleness guard; guide updated")
+    except Exception as exc:
+        check("digikala photo detail v1.6.0", False, str(exc)[:200])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:
