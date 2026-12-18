@@ -5022,5 +5022,105 @@
   "matched_on": "2026-12-18",
   "account": "muse-main",
   "batch": "matching-batch9"
+ },
+ "DKP-23181583": {
+  "basalam_pid": 55142813,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-pricing-2026-12-15.md (verified code/image/unit); panel model code equals pid",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10"
+ },
+ "DKP-23273242": {
+  "basalam_pid": 18427423,
+  "method": "model_code",
+  "evidence": "title code zb37 + 14.20 carat exact in Basalam title; unique zb37 at 14.20",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10"
+ },
+ "DKP-23181438": {
+  "basalam_pid": 55142460,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/batch136-bracelets-submission-2026-12-17.md (panel code 55142460); accounts/muse-thomas/duplicate-pids-decisions-2026-12-17.md; aventurine+rose quartz title match",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10"
+ },
+ "DKP-23181582": {
+  "basalam_pid": 22139141,
+  "method": "recorded",
+  "evidence": "digikala/claims/dot-catalog-batch96.md table pair; citrine tree-of-life title match; prior holder incomplete draft 8728461",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10"
+ },
+ "DKP-23181921": {
+  "basalam_pid": 17551603,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/duplicate-pids-decisions-2026-12-17.md (exact pid, duplicate closed); panel model code equals pid",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10"
+ },
+ "DKP-23181926": {
+  "basalam_pid": 32413340,
+  "method": "model_code",
+  "evidence": "panel model code equals Basalam pid; amethyst bracelet title match",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10"
+ },
+ "DKP-23181931": {
+  "basalam_pid": 19720147,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/blocked-returned-recheck-2026-12-17.md (exact counterpart); panel model code equals pid",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10"
+ },
+ "DKP-23181933": {
+  "basalam_pid": 21052218,
+  "method": "model_code",
+  "evidence": "panel model code equals Basalam pid; aquamarine bracelet title match",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10"
+ },
+ "DKP-23169959": {
+  "basalam_pid": 21985791,
+  "method": "recorded",
+  "evidence": "move: holder deleted; accounts/muse-thomas/decision-p1-four-2026-12-17.md confirms pid as source; digikala/claims/dot-catalog-batch94.md table pair",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10",
+  "move_from": "DKP-23170213"
+ },
+ "DKP-23170299": {
+  "basalam_pid": 27558260,
+  "method": "recorded",
+  "evidence": "move: holder deleted; digikala/claims/dot-catalog-batch94.md table pair; Shahrivar birth-month tasbih title match",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10",
+  "move_from": "DKP-23169960"
+ },
+ "DKP-23182340": {
+  "basalam_pid": 12831524,
+  "method": "recorded",
+  "evidence": "move: holder duplicate; digikala/claims/muse-main-batch27.md table pair; white synthetic pearl size 8 title match",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10",
+  "move_from": "DKP-23179981"
+ },
+ "DKP-23183605": {
+  "basalam_pid": 16415623,
+  "method": "recorded",
+  "evidence": "move: accounts/muse-thomas/duplicate-pids-decisions-2026-12-17.md canonical keeper is DKP-23183605, holder is strand-title duplicate identity MD021",
+  "matched_on": "2026-12-18",
+  "account": "muse-main",
+  "batch": "matching-batch10",
+  "move_from": "DKP-23533978"
  }
 }

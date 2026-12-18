@@ -1251,6 +1251,14 @@ def apply_matching_updates(bas):
     by_pid = {r["pid"]: r for r in bas["products"]}
     pid_owner = {r["basalam_pid"]: r["dkp"] for r in bas["digikala_products"]
                  if r.get("basalam_pid") and r.get("dkp")}
+    # Explicit pid moves (matching batches 10+): an entry may carry
+    # "move_from": <old DKP> when the pid's current holder is a
+    # deleted/duplicate/draft identity, or a recorded canonical
+    # decision names this DKP as the keeper. The old holder's mapping
+    # is cleared and the move is documented in the entry's evidence;
+    # any other pid conflict still fails the rebuild.
+    moves = {change["move_from"]: (dkp, change["basalam_pid"])
+             for dkp, change in data.items() if change.get("move_from")}
     for dkp, change in sorted(data.items()):
         row = by_dkp.get(dkp)
         if row is None:
@@ -1261,14 +1269,29 @@ def apply_matching_updates(bas):
             raise ValueError(f"invalid matching method for {dkp}: {method}")
         if pid not in by_pid:
             raise ValueError(f"matching update for {dkp} uses unknown Basalam pid {pid}")
+        if dkp in moves and moves[dkp][1] == pid and moves[dkp][0] != dkp:
+            continue  # superseded by an explicit move to the keeper DKP
         if row.get("basalam_pid") not in (None, pid):
             raise ValueError(f"matching update conflicts for {dkp}: "
                              f"{row['basalam_pid']} != {pid}")
         owner = pid_owner.get(pid)
+        move_from = change.get("move_from")
         if owner not in (None, dkp):
-            raise ValueError(f"Basalam pid {pid} already mapped to {owner}, not {dkp}")
+            if move_from != owner:
+                raise ValueError(f"Basalam pid {pid} already mapped to {owner}, not {dkp}")
+            old = by_dkp[owner]
+            if old.get("panel_status") not in ("deleted", "duplicate",
+                                               "incomplete_draft") \
+                    and "duplicate-pids-decisions" not in change.get("evidence", ""):
+                raise ValueError(
+                    f"pid move {pid} from {owner} ({old.get('panel_status')}) "
+                    f"to {dkp} needs a deleted/duplicate/draft holder or a "
+                    f"recorded canonical decision")
+            old["basalam_pid"] = None
+            old["match_method"] = None
+            del pid_owner[pid]
         prod = by_pid[pid]
-        if prod.get("digikala_dkp") not in (None, dkp):
+        if prod.get("digikala_dkp") not in (None, dkp, move_from):
             raise ValueError(f"Basalam pid {pid} already mapped to "
                              f"{prod['digikala_dkp']}, not {dkp}")
         row["basalam_pid"] = pid
