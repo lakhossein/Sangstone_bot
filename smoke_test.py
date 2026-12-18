@@ -464,7 +464,11 @@ async def main() -> None:
         assert _drows[1] == ["🛍 اطلاعات در باسلام"], _drows
         assert _drows[2] == ["🏠 منوی اصلی"], _drows
         assert _dcb_rows[1] == [f"orders:basalam:{_oid}"], _dcb_rows
-        assert await _count_bmap(db2) == 1015, await _count_bmap(db2)
+        import json as _json_bmap
+        from pathlib import Path as _PathBmap
+        _seed_rows = len(_json_bmap.loads(
+            (_PathBmap(__file__).resolve().parent / "basalam_map.json").read_text(encoding="utf-8")))
+        assert await _count_bmap(db2) == _seed_rows, await _count_bmap(db2)
         # Primary chain: variant -> products_cache.dkp -> basalam_map.
         await _upsert_pcache(db2, [{
             "product_id": _vid, "dkp": "23519843", "title": "x",

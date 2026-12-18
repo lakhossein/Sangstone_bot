@@ -1166,6 +1166,7 @@ async def main() -> int:
         assert "اطلاعات در باسلام" in _menu18.GUIDE_TEXT, "guide missing Basalam info"
         _seed18 = HERE / "basalam_map.json"
         assert _seed18.is_file(), "basalam_map.json seed missing"
+        _seed_rows18 = len(json.loads(_seed18.read_text(encoding="utf-8")))
         _dkb18 = _ord18._detail_keyboard("ship", 2, "393606467")
         _rows18 = [[b.text for b in r] for r in _dkb18.inline_keyboard]
         assert _rows18[0] == ["▶ بازگشت", "🔄 تازه‌کردن"], _rows18
@@ -1185,7 +1186,7 @@ async def main() -> int:
         with _tf18.TemporaryDirectory() as _td18:
             _db18 = os.path.join(_td18, "basalam.db")
             await _init18(_db18)
-            assert await _count18(_db18) == 1015, await _count18(_db18)
+            assert await _count18(_db18) == _seed_rows18, await _count18(_db18)
             await _upsert_p18(_db18, [{
                 "product_id": "5443121", "dkp": "23519843", "title": "x",
                 "price": 1, "stock": 1}])
@@ -1236,7 +1237,7 @@ async def main() -> int:
             assert not _msg18.texts, f"fresh cache must not show loading: {_msg18.texts}"
             assert len(_msg18.photos) == 1 and "۴۵۰,۰۰۰ تومان" in _msg18.photos[0], _msg18.photos
         check("basalam info v1.3.0", True,
-              "button below back/refresh; seed map 1015 rows; variant->dkp->pid + "
+              "button below back/refresh; seed map rows match file; variant->dkp->pid + "
               "title fallback + unmapped; Rial->Toman + discount caption; "
               "fresh-cache photo handler; guide updated")
     except Exception as exc:
