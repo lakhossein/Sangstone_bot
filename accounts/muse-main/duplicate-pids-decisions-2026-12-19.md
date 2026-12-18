@@ -26,3 +26,9 @@ registered it 2026-12-19 00:43 Tehran for DKP-22053852 (دستبند
 بافت مدل حدید, approved, active variant 80529403) as
 manual_matches id=9. Decision: canonical keeper DKP-22053852;
 mapping moves.
+
+Basalam pid 39154394 (دستبند حدید چرم مردانه مدل آیرون طبیعی هماتیت)
+was recorded for DKP-23180910 (needs_edit). Heydar registered it
+2026-12-19 01:44 Tehran for DKP-23167380 (دستبند چرم طبیعی مدل HE80,
+approved, active variants) as manual_matches id=17.
+Decision: canonical keeper DKP-23167380; mapping moves.

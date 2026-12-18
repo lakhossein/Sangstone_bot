@@ -5442,5 +5442,86 @@
   "title": "دستبند بافت مدل آمیتیست",
   "panel_status": "approved",
   "move_from": "DKP-23190696"
+ },
+ "DKP-22056087": {
+  "basalam_pid": 49734184,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=11); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند چرمی مدل درّ نجف",
+  "panel_status": "approved"
+ },
+ "DKP-22056166": {
+  "basalam_pid": 49731385,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=12); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند چرمی، مهره‌ای مدل عقیق",
+  "panel_status": "approved"
+ },
+ "DKP-22057251": {
+  "basalam_pid": 23763806,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=13); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند چرمی، بافت، مهره‌ای مدل فیروزه آفریقا مهره گرد بافت چرمی",
+  "panel_status": "approved"
+ },
+ "DKP-22057270": {
+  "basalam_pid": 49732561,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=14); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند مهره‌ای، چرمی مدل سنگ گارنت بافت چرمی گارنت مهره گرد",
+  "panel_status": "approved"
+ },
+ "DKP-22057282": {
+  "basalam_pid": 34863163,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=15); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند چرمی مدل یاقوت",
+  "panel_status": "approved"
+ },
+ "DKP-22621367": {
+  "basalam_pid": 17244236,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=16); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "تسبیح سنگی مدل شله مقصود",
+  "panel_status": "approved"
+ },
+ "DKP-23167380": {
+  "basalam_pid": 39154394,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=17); verified approved in bot live catalog sync; pid previously held by DKP-23180910, moved to approved product per Heydar registration; accounts/muse-main/duplicate-pids-decisions-2026-12-19.md",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "دستبند چرم طبیعی مدل HE80",
+  "panel_status": "approved",
+  "move_from": "DKP-23180910"
+ },
+ "DKP-23170241": {
+  "basalam_pid": 18651050,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot by Heydar via Basalam link (manual_matches id=18); verified approved in bot live catalog sync",
+  "matched_on": "2026-12-19",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-19",
+  "title": "آویز زنانه هفت سنگ منشور مدل HS41",
+  "panel_status": "approved"
  }
 }
