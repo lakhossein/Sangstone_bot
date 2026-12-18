@@ -1,0 +1,6 @@
+PRAGMA foreign_keys=ON;
+BEGIN;
+INSERT INTO catalog_issues (issue_id,dkp,code,kind,actor,observed_on,field_name,detail,evidence_ref,source_event_id) VALUES ('muse-main-gs09x-20261218-1:PHOTO_CROP','DKP-23559145','PHOTO_CROP','rejection','muse-main','2026-12-18','main_photo','کارشناس: بخشی از کالا بریده یا خارج از کادر است؛ عکس اصلی قبلی محصول را خیلی کوچک و بدون میخ/قلاب نشان می‌داد. کیفیت پایین عکس هم ذکر شد.','accounts/muse-main/batch193-report-2026-12-18.md','muse-main-gs09x-20261218-1') ON CONFLICT DO NOTHING;
+INSERT INTO catalog_issues (issue_id,dkp,code,kind,actor,observed_on,field_name,detail,evidence_ref,source_event_id) VALUES ('muse-main-gs71x-20261218-1:PHOTO_BACKGROUND','DKP-23559398','PHOTO_BACKGROUND','rejection','muse-main','2026-12-18','main_photo','کارشناس: لکه/کثیفی پس‌زمینه عکس اصلی؛ کیفیت پایین عکس هم ذکر شد.','accounts/muse-main/batch193-report-2026-12-18.md','muse-main-gs71x-20261218-1') ON CONFLICT DO NOTHING;
+INSERT INTO catalog_issues (issue_id,dkp,code,kind,actor,observed_on,field_name,detail,evidence_ref,source_event_id) VALUES ('muse-main-gs71x-20261218-2:PHOTO_LAYOUT','DKP-23559398','PHOTO_LAYOUT','rejection','muse-main','2026-12-18','main_photo','کارشناس: چیدمان نادرست محصول در عکس اصلی، با لینک نمونه dkp-22628805.','accounts/muse-main/batch193-report-2026-12-18.md','muse-main-gs71x-20261218-2') ON CONFLICT DO NOTHING;
+COMMIT;
