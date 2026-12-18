@@ -939,7 +939,17 @@ async def main() -> None:
         # counterpart + change-link.
         _unmatched = await _list_catalog(db2, "approved", "unmatched", 5, 0)
         _matched = await _list_catalog(db2, "approved", "matched", 5, 0)
-        _d_text, _d_kb = await products_h._detail_view(_unmatched[0], "approved", 0, "unmatched")
+        # v1.6.2: first approved-unmatched rows are ghosts (no link
+        # button by design); use the first real unmatched product.
+        _real_unmatched = next(
+            p for p in await _list_catalog(db2, "approved", "unmatched", 39, 0)
+            if str(p.get("dkp")) not in {
+                "22055559", "22055566", "22055568", "22055573",
+                "22055583", "22055608", "22055652", "22055682",
+                "22055718", "22055743", "22055768", "22055796",
+                "22055818", "22055853", "22056035", "22056049",
+                "22056069", "22056093"})
+        _d_text, _d_kb = await products_h._detail_view(_real_unmatched, "approved", 0, "unmatched")
         _d_cbs = [b.callback_data for r in _d_kb.inline_keyboard for b in r]
         assert any(c.startswith("products:link:approved:unmatched:0:") for c in _d_cbs), _d_cbs
         _m_text, _m_kb = await products_h._detail_view(_matched[0], "approved", 0, "matched")
@@ -1297,8 +1307,13 @@ async def main() -> None:
         from config import settings as _settings160
         _data160 = _settings160.data_dir()
         _jpeg160 = b"\xff\xd8\xff" + b"0" * 2000
-        _photo_target = (await _list_catalog(
-            db2, "approved", "unmatched", 5, 0))[0]
+        # v1.6.2: photo targets must be real products, not ghosts
+        # (ghosts never fetch/show a photo by design).
+        _real160 = [p for p in await _list_catalog(
+            db2, "approved", "unmatched", 39, 0)
+            if not _dimg160.is_ghost_dkp(p.get("dkp"))]
+        assert len(_real160) == 21, len(_real160)
+        _photo_target = _real160[0]
         _photo_path160 = _dimg160.image_path_for(
             _data160, _photo_target["dkp"])
         _photo_path160.parent.mkdir(parents=True, exist_ok=True)
@@ -1310,8 +1325,7 @@ async def main() -> None:
             and f"DKP-{_photo_target['dkp']}" in _msg.photos[0], _msg.photos
         assert len(_msg.photos[0]) <= 900
         # Cache miss + known URL: instant ack, async photo replaces it.
-        _miss_target = (await _list_catalog(
-            db2, "approved", "unmatched", 5, 0))[1]
+        _miss_target = _real160[1]
         await _upsert_img_urls(db2, [{
             "dkp": _miss_target["dkp"],
             "image_url": "https://dkstatics-public.digikala.com/"
@@ -1335,8 +1349,7 @@ async def main() -> None:
             products_h.fetch_digikala_image = _orig_fetch160
         assert len(_msg.photos) == 1 and "جزئیات کالا" in _msg.photos[0], _msg.photos
         # Fetch failure: text detail + unavailable note, buttons kept.
-        _fail_target = (await _list_catalog(
-            db2, "approved", "unmatched", 5, 0))[2]
+        _fail_target = _real160[2]
         await _upsert_img_urls(db2, [{
             "dkp": _fail_target["dkp"],
             "image_url": "https://dkstatics-public.digikala.com/x.jpg"}])
@@ -1355,8 +1368,7 @@ async def main() -> None:
             (_msg.edits, _msg.texts)
         # No known URL (v1.6.1): ack + async title-verified public
         # fallback; failure still lands on text detail + note.
-        _nourl_target = (await _list_catalog(
-            db2, "approved", "unmatched", 5, 0))[3]
+        _nourl_target = _real160[3]
         products_h.fetch_digikala_image = _fail_fetch160
         try:
             _msg, _q, _ret = await _owner_cb(
@@ -1391,6 +1403,46 @@ async def main() -> None:
             "عکس برای پیش‌نویس در دسترس نیست" in t for t in _msg.edits), _msg.edits
         assert all("digikala.com/product/dkp-" not in t
                    for t in _msg.edits), _msg.edits
+        # v1.6.2 ghost products: verified not in panel — detail has
+        # NO Digikala link (reused DKP = wrong product), no photo
+        # attempt, no register-link button; list marks «در پنل نیست»;
+        # home summary explains the 18 old records in the count.
+        assert len(_dimg160.GHOST_DKPS) == 18, _dimg160.GHOST_DKPS
+        assert _dimg160.is_ghost_dkp("22055559")
+        assert _dimg160.is_ghost_dkp("DKP-22056093")
+        assert not _dimg160.is_ghost_dkp(_nourl_target["dkp"])
+        _ghost = await _get_catalog(db2, "d22055559")
+        # (Earlier smoke steps manually matched this row; live it is
+        # unmatched. Ghost marking must hold either way.)
+        assert _ghost and _ghost["panel_status"] == "approved", _ghost
+        _g_text, _g_kb = await products_h._detail_view(
+            _ghost, "approved", 0, "unmatched")
+        assert "این کالا در پنل فروشنده پیدا نشد" in _g_text, _g_text
+        assert "digikala.com/product/dkp-" not in _g_text, _g_text
+        _msg, _q, _ret = await _owner_cb(
+            products_h.products_callback,
+            "products:detail:approved:unmatched:0:d22055559")
+        assert not _msg.photos and any(
+            "این کالا در پنل فروشنده پیدا نشد" in t
+            for t in _msg.edits + _msg.texts), (_msg.edits, _msg.texts)
+        assert all("در حال دریافت عکس کالا" not in t
+                   for t in _msg.edits + _msg.texts), _msg.texts
+        assert all("عکس کالا در دسترس نیست" not in t
+                   for t in _msg.edits + _msg.texts), _msg.edits
+        assert await _dimg160.fetch_digikala_image(
+            db2, _data160, "22055559") is None
+        _ghost_listed = False
+        for _gp in range(12):
+            _gp_text, _gp_kb = await products_h._status_view(
+                "approved", _gp, "unmatched")
+            _gp_labels = [b.text for r in _gp_kb.inline_keyboard for b in r]
+            if "در پنل نیست" in _gp_text and any(
+                    "در پنل نیست" in t for t in _gp_labels):
+                _ghost_listed = True
+                break
+        assert _ghost_listed, "ghost rows not marked in unmatched list"
+        _home162, _ = await products_h._home_view()
+        assert "۱۸ رکورد قدیمیِ بدون کالا در پنل" in _home162, _home162
         # Prefetch: priority order + per-round download bound.
         _targets160 = await _prefetch_targets(db2)
         assert _targets160 and _targets160[0]["panel_status"] == "approved"
@@ -1413,9 +1465,11 @@ async def main() -> None:
         _synced160 = await _dimg160.sync_image_urls_if_stale(client, db2)
         assert _synced160 >= 2, _synced160
         assert await _dimg160.sync_image_urls_if_stale(client, db2) == -1
-        print("SMOKE OK (digikala photo v1.6.0): cached photo detail, "
-              "cache-miss ack+async replace, failure/no-URL/draft "
-              "notes, prefetch priority+bound, URL sync staleness")
+        print("SMOKE OK (digikala photo v1.6.0 + ghost v1.6.2): cached "
+              "photo detail, cache-miss ack+async replace, "
+              "failure/no-URL/draft notes, ghost detail no-link/"
+              "no-photo/list-mark/home-note, prefetch priority+bound, "
+              "URL sync staleness")
 
         # ---- LOW-STOCK ALERT (v1.5.0): crossing below 3 records +
         # one batched admin message; staying low never repeats;

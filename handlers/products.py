@@ -34,6 +34,15 @@ unmatched products can be matched visually («برای تطبیق نشده‌ه�
 Cache-first; a miss with a known URL acks instantly and fetches
 async; drafts and the 18 old approved rows without an image_src
 show an honest unavailable note.
+
+v1.6.2: 18 of those approved rows were verified live in the
+seller panel (2026-12-18 22:22-22:31 Tehran) to not exist there
+at all — stale catalog rows («ghost» products, ghost_products.
+json) whose public DKP now belongs to other sellers. Their
+detail shows no Digikala link and no photo attempt, only «این
+کالا در پنل فروشنده پیدا نشد؛ احتمالاً رکورد قدیمی است»; list
+rows are marked «در پنل نیست». Catalog rows are NOT deleted in
+the bot — the shared repo database owns that correction.
 """
 from __future__ import annotations
 
@@ -64,7 +73,10 @@ from db import (
     pending_link_flow_expired, record_manual_match,
     save_pending_link_flow, upsert_basalam_cache,
 )
-from digikala_images import cached_digikala_image_path, fetch_digikala_image
+from digikala_images import (
+    GHOST_DKPS, cached_digikala_image_path, fetch_digikala_image,
+    is_ghost_dkp,
+)
 from handlers.format import (
     PAGE_SIZE, answer_query, breadcrumb, card, delete_message_quietly,
     footer_rows, home_row, is_photo_message, kv, page_text, remember_view,
@@ -265,12 +277,21 @@ async def _home_view() -> tuple[str, InlineKeyboardMarkup]:
             f" ({fa_num(c['unmatched'])} بدون تطبیق)",
             callback_data=f"products:status:{status}:all:0")])
     rows.append(home_row())
+    home_lines = ["وضعیت کالا در دیجی‌کالا را انتخاب کن؛ همه کالاها دیده "
+                  "می‌شوند و «بدون تطبیق» یک فیلتر داخل فهرست است."]
+    if GHOST_DKPS:
+        # v1.6.2: counts stay honest (catalog rows are not deleted
+        # in the bot); say plainly that part of the approved
+        # unmatched count is old records with no panel product.
+        home_lines.append(
+            f"({fa_num(len(GHOST_DKPS))} رکورد قدیمیِ بدون کالا در پنل "
+            "در شمارش «تایید شده» هست؛ در فهرست با «در پنل نیست» "
+            "مشخص شده‌اند.)")
     text = card(
         "🗂", "محصولات",
         key=(f"کل کالاهای ثبت‌شده: <b>{fa_num(total)}</b> — "
              f"دارای تطبیق {fa_num(matched)}، بدون تطبیق {fa_num(unmatched)}"),
-        lines=["وضعیت کالا در دیجی‌کالا را انتخاب کن؛ همه کالاها دیده "
-               "می‌شوند و «بدون تطبیق» یک فیلتر داخل فهرست است."],
+        lines=home_lines,
         crumb=breadcrumb("home", "محصولات"),
     )
     return text, InlineKeyboardMarkup(rows)
@@ -369,9 +390,13 @@ async def _status_view(status: str, page: int,
     lines = []
     for i, prod in enumerate(rows, start=page * PAGE_SIZE + 1):
         marker = "🔗" if prod.get("basalam_pid") else "⚠️"
+        ghost = is_ghost_dkp(prod.get("dkp"))
+        ghost_tag = " — در پنل نیست" if ghost else ""
         lines.append(f"{fa_num(i)}. {marker} {_short(prod.get('title'), 56)}"
-                     f" — {_product_id_label(prod)}")
-        btn = _short(f"{marker} {prod.get('title') or ''} • {_product_id_label(prod)}", 44)
+                     f" — {_product_id_label(prod)}{ghost_tag}")
+        btn = _short(f"{marker} {'در پنل نیست • ' if ghost else ''}"
+                     f"{prod.get('title') or ''} • "
+                     f"{_product_id_label(prod)}", 44)
         kb_rows.append([InlineKeyboardButton(
             btn,
             callback_data=(f"products:detail:{status}:{match_filter}:{page}"
@@ -405,13 +430,20 @@ async def _detail_view(product: dict, status: str, page: int,
     ]
     # v1.6.1 (user 2026-12-18 22:16): Digikala product link in the
     # detail, matched and unmatched alike. Drafts have no DKP and
-    # get no link — never fabricated.
+    # get no link — never fabricated. v1.6.2: ghost products get
+    # NO link either — their public DKP now belongs to another
+    # seller, so the link would point to the wrong product.
     _dkp = str(product.get("dkp") or "").removeprefix("DKP-").strip()
-    if _dkp.isdigit():
+    ghost = is_ghost_dkp(_dkp)
+    if _dkp.isdigit() and not ghost:
         lines.append(kv(
             "لینک دیجی‌کالا",
             f'<a href="https://www.digikala.com/product/dkp-{_dkp}/">'
             f"مشاهده در دیجی‌کالا</a>"))
+    if ghost:
+        lines.append(
+            "⚠️ این کالا در پنل فروشنده پیدا نشد؛ احتمالاً رکورد "
+            "قدیمی است و در دیجی‌کالا کالایی برای تطبیق وجود ندارد.")
     rows = []
     pid = product.get("basalam_pid")
     if pid:
@@ -431,10 +463,12 @@ async def _detail_view(product: dict, status: str, page: int,
                            f":{product['product_key']}"))])
     else:
         lines.append(kv("تطبیق باسلام", "⚠️ ندارد"))
-        rows.append([InlineKeyboardButton(
-            "🔗 ثبت لینک باسلام",
-            callback_data=(f"products:link:{status}:{match_filter}:{page}"
-                           f":{product['product_key']}"))])
+        if not ghost:
+            # Ghosts cannot be matched — no such Digikala product.
+            rows.append([InlineKeyboardButton(
+                "🔗 ثبت لینک باسلام",
+                callback_data=(f"products:link:{status}:{match_filter}:{page}"
+                               f":{product['product_key']}"))])
     rows.extend(footer_rows(f"products:status:{status}:{match_filter}:{page}"))
     text = card("🗂", "جزئیات کالا", lines=lines,
                 crumb=breadcrumb("home", "محصولات", label))
@@ -514,6 +548,11 @@ async def _send_detail(query, product: dict, status: str, page: int,
                        match_filter: str = "all") -> None:
     text, kb = await _detail_view(product, status, page, match_filter)
     dkp = product.get("dkp")
+    if is_ghost_dkp(dkp):
+        # v1.6.2: verified not in panel — no photo fetch attempt;
+        # _detail_view already carries the ghost explanation.
+        await _edit_or_send(query, text, kb)
+        return
     if not dkp:
         await _edit_or_send(
             query, text + "\n\n📷 عکس برای پیش‌نویس در دسترس نیست.", kb)

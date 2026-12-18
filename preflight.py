@@ -1737,6 +1737,7 @@ async def main() -> int:
         from types import SimpleNamespace as _SN21
         import digikala_images as _dimg21
         from db import (
+            get_catalog_product as _get_cat21,
             get_digikala_image_url as _get_url21,
             init_db as _init21,
             list_catalog as _list_cat21,
@@ -1792,7 +1793,11 @@ async def main() -> int:
 
                 _ctx21 = _SN21(bot_data={"platform": "telegram"},
                                args=[], user_data={})
-                _rows21 = await _list_cat21(_db21, "approved", "unmatched", 5, 0)
+                # v1.6.2: photo targets are real products, not
+                # ghosts (ghosts never show a photo by design).
+                _rows21 = [r for r in await _list_cat21(
+                    _db21, "approved", "unmatched", 39, 0)
+                    if not _dimg21.is_ghost_dkp(r.get("dkp"))]
                 # Cached photo: instant photo detail, caption capped.
                 _p21 = _dimg21.image_path_for(_data21, _rows21[0]["dkp"])
                 _p21.parent.mkdir(parents=True, exist_ok=True)
@@ -1862,6 +1867,25 @@ async def main() -> int:
                 assert not _m21.photos and any(
                     "عکس برای پیش‌نویس در دسترس نیست" in t
                     for t in _m21.edits), _m21.edits
+                # v1.6.2 ghost: verified not in panel — no Digikala
+                # link, no photo attempt, ghost note; seed has 18.
+                assert len(_dimg21.GHOST_DKPS) == 18
+                assert _dimg21.is_ghost_dkp("22055559")
+                _ghost21 = await _get_cat21(_db21, "d22055559")
+                assert _ghost21, "ghost row missing from catalog seed"
+                _m21 = _Msg21()
+                await _prod21.products_callback(_upd21(_Query21(
+                    "products:detail:approved:unmatched:0:d22055559",
+                    _m21)), _ctx21)
+                assert not _m21.photos and any(
+                    "این کالا در پنل فروشنده پیدا نشد" in t
+                    for t in _m21.edits + _m21.texts), _m21.edits
+                assert all("digikala.com/product/dkp-" not in t
+                           for t in _m21.edits + _m21.texts)
+                assert all("در حال دریافت عکس کالا" not in t
+                           for t in _m21.edits + _m21.texts)
+                assert await _dimg21.fetch_digikala_image(
+                    _db21, _data21, "22055559") is None
                 # Prefetch priority + bound; URL-sync staleness.
                 _t21 = await _targets21(_db21)
                 assert _t21 and _t21[0]["panel_status"] == "approved"
@@ -1888,12 +1912,12 @@ async def main() -> int:
                     _mock21, _db21) == -1
             finally:
                 settings.database_path = _old_db21
-        check("digikala photo detail v1.6.1", True,
+        check("digikala photo detail v1.6.2", True,
               "cached photo detail; cache-miss ack+async replace; "
               "failure/no-URL/draft notes; prefetch priority+bound; "
               "URL sync staleness guard; guide updated")
     except Exception as exc:
-        check("digikala photo detail v1.6.1", False, str(exc)[:200])
+        check("digikala photo detail v1.6.2", False, str(exc)[:200])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

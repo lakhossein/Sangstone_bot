@@ -7,6 +7,25 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.6.2 — 2026-12-18 (ghost products marked, wrong link removed)
+
+- **Verified live in the seller panel** (2026-12-18 22:22-22:31
+  Tehran, read-only): the 18 imageless approved-unmatched DKPs
+  (22055559..22056093) do not exist in the Sangestoon panel —
+  code search in completed products 0 for each (control
+  DKP-22057282 found), edit pages redirect not_owner, variant
+  search 0. Stale catalog rows; their public DKP now belongs to
+  other sellers, so the v1.6.1 Digikala link pointed to the
+  wrong product and no photo exists to show.
+- **Bot:** `ghost_products.json` seed (18 DKPs + source note).
+  Ghost detail: NO Digikala link, no photo fetch attempt, no
+  register-link button, note «این کالا در پنل فروشنده پیدا نشد؛
+  احتمالاً رکورد قدیمی است». Unmatched list rows marked «در پنل
+  نیست»; Products home summary notes the 18 old records inside
+  the approved count. Catalog counts/rows unchanged in the bot —
+  the shared repo database owns the status correction
+  (accounts/muse-main/ghost-products-2026-12-18.md).
+
 ## v1.6.1 — 2026-12-18 (photo fallback + Digikala link in detail)
 
 - **Root cause (18 imageless approved):** DKP-22055559..22056093

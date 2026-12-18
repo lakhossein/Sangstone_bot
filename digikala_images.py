@@ -30,6 +30,15 @@ accepts an image only when the public title matches the catalog
 title. All 18 fail that check and keep the honest note; their real
 photo exists only in the seller panel UI.
 
+v1.6.2: panel verification 2026-12-18 22:22-22:31 Tehran proved
+those 18 do not exist in the seller panel at all (code search 0,
+edit page not_owner, variant search 0; control DKP found fine) —
+stale catalog rows whose public DKP now belongs to other sellers.
+They are listed in ghost_products.json; no photo fetch is ever
+attempted for them and the detail shows no Digikala link (it would
+point to the wrong product), only «این کالا در پنل فروشنده پیدا
+نشد؛ احتمالاً رکورد قدیمی است».
+
 Design mirrors order_images/basalam_live: URL sync + downloads run
 in the background refresh (bounded, paced); the detail tap serves
 cached bytes instantly, and on a cache miss with a known URL the
@@ -57,6 +66,34 @@ DOWNLOAD_TIMEOUT = 10.0
 PREFETCH_PER_ROUND = 10
 URL_SYNC_MIN_INTERVAL = timedelta(hours=6)
 JPEG_MAGIC = b"\xff\xd8\xff"
+
+# -- v1.6.2: ghost products (verified not in the seller panel) ------
+# ghost_products.json beside this module: DKPs proven absent from
+# the Sangestoon panel on 2026-12-18 (see the file's source note).
+# Their public DKP belongs to another seller now, so a photo fetch
+# or a Digikala link would show the WRONG product — both are
+# suppressed for this set everywhere.
+
+def _load_ghost_dkps() -> frozenset[str]:
+    import json
+
+    try:
+        seed = Path(__file__).resolve().parent / "ghost_products.json"
+        data = json.loads(seed.read_text(encoding="utf-8"))
+        return frozenset(
+            str(d).removeprefix("DKP-").strip()
+            for d in data.get("dkps") or []
+            if str(d).removeprefix("DKP-").strip().isdigit())
+    except Exception:
+        logger.warning("ghost_products.json unreadable", exc_info=True)
+        return frozenset()
+
+
+GHOST_DKPS = _load_ghost_dkps()
+
+
+def is_ghost_dkp(dkp: str | int | None) -> bool:
+    return str(dkp or "").removeprefix("DKP-").strip() in GHOST_DKPS
 
 
 def images_dir(data_dir: str | Path) -> Path:
@@ -131,7 +168,8 @@ async def fetch_digikala_image(db_path: str, data_dir: str | Path,
     """Cache-first photo for a DKP: cached file, else download from
     the stored image_src URL, else None (unknown DKP / no URL /
     download failure — the caller shows the unavailable note)."""
-    if not dkp:
+    if not dkp or is_ghost_dkp(dkp):
+        # Ghost: no photo exists; never fetch the reused DKP's.
         return None
     cached = cached_digikala_image_path(data_dir, dkp)
     if cached is not None:
@@ -362,6 +400,8 @@ async def fill_missing_image_urls(db_path: str, limit: int = 25) -> int:
         return 0
     rows, failures = [], 0
     for row in missing:
+        if is_ghost_dkp(row["dkp"]):
+            continue  # verified not in panel; never fetch (v1.6.2)
         url = await fetch_public_image_url(row["dkp"], row.get("title"))
         if url:
             rows.append({"dkp": row["dkp"], "image_url": url})
