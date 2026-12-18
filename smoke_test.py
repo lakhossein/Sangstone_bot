@@ -950,11 +950,11 @@ async def main() -> None:
                 "22055818", "22055853", "22056035", "22056049",
                 "22056069", "22056093"})
         _d_text, _d_kb = await products_h._detail_view(_real_unmatched, "approved", 0, "unmatched")
-        _d_cbs = [b.callback_data for r in _d_kb.inline_keyboard for b in r]
+        _d_cbs = [b.callback_data or "" for r in _d_kb.inline_keyboard for b in r]
         assert any(c.startswith("products:link:approved:unmatched:0:") for c in _d_cbs), _d_cbs
         _m_text, _m_kb = await products_h._detail_view(_matched[0], "approved", 0, "matched")
         assert f"https://basalam.com/p/{_matched[0]['basalam_pid']}" in _m_text, _m_text
-        _m_cbs = [b.callback_data for r in _m_kb.inline_keyboard for b in r]
+        _m_cbs = [b.callback_data or "" for r in _m_kb.inline_keyboard for b in r]
         assert any(c.startswith("products:basalam:") for c in _m_cbs), _m_cbs
         assert any(c.startswith("products:link:approved:matched:0:") for c in _m_cbs), _m_cbs
         # Allowlist (v1.4.1): owner Telegram/Bale + Heydar Bale;
@@ -1383,10 +1383,27 @@ async def main() -> None:
             (_msg.edits, _msg.texts)
         # v1.6.1: Digikala link in detail (DKP products only) +
         # public-fallback title verification (reused DKP rejected).
-        _link_text, _ = await products_h._detail_view(
+        _link_text, _link_kb = await products_h._detail_view(
             _nourl_target, "approved", 0, "unmatched")
-        assert (f"https://www.digikala.com/product/dkp-{_nourl_target['dkp']}/"
+        _dk_url = (f"https://www.digikala.com/product/"
+                   f"dkp-{_nourl_target['dkp']}/")
+        assert _dk_url in _link_text, _link_text
+        # v1.6.4: the anchor must be REAL HTML, not kv()-escaped
+        # (&lt;a …) — escaped, Telegram showed it literally and
+        # Bale stripped it to untappable plain text (user
+        # screenshot 2026-12-18 23:38). Bale conversion must yield
+        # a Markdown link, and a URL button must be present.
+        assert (f'<a href="{_dk_url}">مشاهده در دیجی‌کالا</a>'
                 in _link_text), _link_text
+        assert "&lt;a" not in _link_text, _link_text
+        assert (f"[مشاهده در دیجی‌کالا]({_dk_url})"
+                in to_bale_markdown(_link_text)), \
+            to_bale_markdown(_link_text)
+        _link_btns = [(b.text, b.url)
+                      for r in _link_kb.inline_keyboard for b in r]
+        assert ("🌐 مشاهده در دیجی‌کالا", _dk_url) in _link_btns, \
+            _link_btns
+        assert len(_link_text) <= 900, len(_link_text)
         assert _dimg160.titles_match(
             "دستبند چرمی مدل آکوامارین",
             "دستبند چرمی، مهره‌ای مدل آکوامارین بافت")

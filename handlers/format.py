@@ -34,7 +34,7 @@ from utils import fmt_jalali, fmt_jalali_dt, fmt_jalali_month, fmt_jalali_short
 __all__ = [
     "title", "home_row", "back_row", "footer_rows", "fmt_table",
     "fmt_jalali", "fmt_jalali_dt", "fmt_jalali_month", "fmt_jalali_short",
-    "kv", "card", "empty_state", "page_text", "breadcrumb",
+    "kv", "kv_html", "card", "empty_state", "page_text", "breadcrumb",
     "remember_view", "last_view", "PAGE_SIZE", "answer_query",
     "edit_text_or_caption", "delete_message_quietly", "is_photo_message",
 ]
@@ -145,6 +145,17 @@ def footer_rows(back_cb: str | None = None) -> list[list[InlineKeyboardButton]]:
 def kv(label: str, value: str) -> str:
     """One «• برچسب: مقدار» line (Design D). Value is HTML-escaped."""
     return f"• {escape(str(label))}: {escape(str(value))}"
+
+
+def kv_html(label: str, html_value: str) -> str:
+    """kv() for a TRUSTED HTML value (e.g. an <a href> link built by
+    the handler itself from a validated numeric id). Label is still
+    escaped; the value is NOT — passing a link through kv() escapes
+    the tag (&lt;a href=&quot;…), Telegram shows it literally and
+    Bale strips it to plain text, so the link is not tappable
+    (v1.6.4, user screenshot 2026-12-18 23:38). Never pass
+    user/API-supplied text here unescaped."""
+    return f"• {escape(str(label))}: {html_value}"
 
 
 def breadcrumb(*parts: str) -> str:

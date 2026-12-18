@@ -1463,7 +1463,7 @@ async def main() -> int:
                 _md19, _mkb19 = await _prod19._detail_view(
                     _matched19[0], "approved", 0, "matched")
                 assert f"https://basalam.com/p/{_matched19[0]['basalam_pid']}" in _md19
-                _mcbs19 = [b.callback_data for r in _mkb19.inline_keyboard for b in r]
+                _mcbs19 = [b.callback_data or "" for r in _mkb19.inline_keyboard for b in r]
                 assert any(c.startswith("products:link:approved:matched:0:")
                            for c in _mcbs19), _mcbs19
 
@@ -1852,6 +1852,23 @@ async def main() -> int:
                 assert any(
                     f"digikala.com/product/dkp-{_rows21[2]['dkp']}/" in t
                     for t in _m21.edits + _m21.texts), _m21.texts
+                # v1.6.4: detail anchor must be real HTML (kv()
+                # escaped it; Bale showed plain untappable text),
+                # Bale conversion a Markdown link, URL button set.
+                _lt21, _lkb21 = await _prod21._detail_view(
+                    _rows21[2], "approved", 0, "unmatched")
+                _url21 = ("https://www.digikala.com/product/"
+                          f"dkp-{_rows21[2]['dkp']}/")
+                assert (f'<a href="{_url21}">مشاهده در دیجی‌کالا</a>'
+                        in _lt21), _lt21
+                assert "&lt;a" not in _lt21, _lt21
+                from utils import to_bale_markdown as _tbm21
+                assert (f"[مشاهده در دیجی‌کالا]({_url21})"
+                        in _tbm21(_lt21)), _tbm21(_lt21)
+                assert any(
+                    b.text == "🌐 مشاهده در دیجی‌کالا" and b.url == _url21
+                    for r in _lkb21.inline_keyboard for b in r), \
+                    "Digikala URL button missing"
                 assert _dimg21.titles_match(
                     "دستبند چرمی مدل آکوامارین",
                     "دستبند چرمی، مهره‌ای مدل آکوامارین")

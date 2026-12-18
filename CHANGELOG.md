@@ -7,6 +7,24 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.6.4 — 2026-12-18 (fix Digikala link on Bale)
+
+- **User (2026-12-18 23:38, Bale screenshot DKP-786457):**
+  «مشاهده در دیجی‌کالا رو ببین. اصلا لینک نیست.»
+- **Root cause:** the detail link line was built with `kv()`,
+  which HTML-escapes its value — the `<a href>` tag became
+  `&lt;a href=&quot;…`, Telegram showed it literally and Bale
+  stripped it to plain untappable text. Order-item links and
+  raw Basalam URLs were unaffected (not built via `kv()`).
+- **Fix:** new `handlers.format.kv_html()` for trusted handler-
+  built HTML; the Digikala link is a real anchor again (HTML on
+  Telegram, `[text](url)` Markdown on Bale via the existing
+  converter), plus a «🌐 مشاهده در دیجی‌کالا» URL button under
+  the detail so it is tappable on both platforms regardless of
+  caption-link rendering. Ghost/draft products still get no link.
+- **Tests:** smoke + preflight assert the unescaped anchor, the
+  Bale Markdown form, the URL button and the caption cap.
+
 ## v1.6.3 — 2026-12-18 (hide not-in-panel products, everything syncs every 15 min)
 
 - **User (2026-12-18 23:23-23:28):** «دکمه ثبت لینک رو چرا

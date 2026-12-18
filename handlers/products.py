@@ -80,7 +80,8 @@ from digikala_images import (
 )
 from handlers.format import (
     PAGE_SIZE, answer_query, breadcrumb, card, delete_message_quietly,
-    footer_rows, home_row, is_photo_message, kv, page_text, remember_view,
+    footer_rows, home_row, is_photo_message, kv, kv_html, page_text,
+    remember_view,
 )
 from utils import fa_num, fmt_jalali_dt, fmt_rial, fmt_toman
 
@@ -433,16 +434,25 @@ async def _detail_view(product: dict, status: str, page: int,
     # seller, so the link would point to the wrong product.
     _dkp = str(product.get("dkp") or "").removeprefix("DKP-").strip()
     ghost = is_ghost_dkp(_dkp)
+    digikala_url = None
     if _dkp.isdigit() and not ghost:
-        lines.append(kv(
+        digikala_url = f"https://www.digikala.com/product/dkp-{_dkp}/"
+        # v1.6.4: kv_html, NOT kv — kv() escaped the <a> tag, so
+        # Telegram showed it literally and Bale stripped it to
+        # plain untappable text (user screenshot 2026-12-18 23:38).
+        lines.append(kv_html(
             "لینک دیجی‌کالا",
-            f'<a href="https://www.digikala.com/product/dkp-{_dkp}/">'
-            f"مشاهده در دیجی‌کالا</a>"))
+            f'<a href="{digikala_url}">مشاهده در دیجی‌کالا</a>'))
     if ghost:
         lines.append(
             "⚠️ این کالا در پنل فروشنده پیدا نشد؛ احتمالاً رکورد "
             "قدیمی است.")
     rows = []
+    if digikala_url:
+        # URL button as well: tappable on both platforms even if a
+        # client does not render caption Markdown links.
+        rows.append([InlineKeyboardButton(
+            "🌐 مشاهده در دیجی‌کالا", url=digikala_url)])
     pid = product.get("basalam_pid")
     if pid:
         lines.append(kv("تطبیق باسلام", f"🔗 https://basalam.com/p/{pid}"))
