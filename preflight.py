@@ -2072,6 +2072,16 @@ async def main() -> int:
                 {"product_title": "مهره چشم ببر مدل TE32", "dkp": None,
                  "product_variant_id": "93709339", "quantity": 1,
                  "unit_price": 2500000, "amount": 2500000}]}]
+        # v1.8.2: the 500 ms gate measures the user-facing build, and
+        # bot startup warms the PDF stack first (bot._post_init) — so
+        # warm here too and report the cold cost separately instead of
+        # letting a fresh-VM cold font parse (506 ms on 2026-12-19)
+        # block the start. The warm build must still be < 500 ms.
+        _cold_ms23 = _rep23.warm_up_pdf()
+        import inspect as _insp_warm
+        import bot as _bot_warm
+        assert "warm_up_pdf" in _insp_warm.getsource(_bot_warm._post_init), \
+            "bot startup must warm the PDF stack"
         _t0 = _time23.perf_counter()
         _pdf23, _stats23 = _rep23.build_open_orders_pdf(
             _orders_fix23, _now23)
@@ -2101,7 +2111,7 @@ async def main() -> int:
         check("daily status report + open-orders PDF v1.7.0", True,
               f"deltas/new/transitions/zero/first-run text, sync "
               f"events, baseline seed, once-per-day to 3 managers, "
-              f"PDF %PDF stats+link {_pdf_ms:.0f}ms, button both "
+              f"PDF %PDF stats+link warm {_pdf_ms:.0f}ms (cold warm-up {_cold_ms23:.0f}ms), button both "
               f"platforms, Bale caption conversion")
     except Exception as exc:
         check("daily status report + open-orders PDF v1.7.0", False,

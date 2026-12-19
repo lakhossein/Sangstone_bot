@@ -7,6 +7,18 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.8.2 — 2026-12-19 (PDF cold-start warm-up)
+
+- The open-orders PDF stack (reportlab + reshaper/bidi imports, 4 TTF
+  font parses) costs ~660 ms cold vs ~18 ms warm. On 2026-12-19 a
+  post-VM-replacement start failed preflight at 506 ms on the 500 ms
+  PDF gate and only came up on systemd's auto-restart; the first user
+  PDF click after every restart paid the same cold cost.
+- `reports.warm_up_pdf()` now runs once in `bot._post_init` (off-loop,
+  before polling, warn-only on failure), and preflight warms first,
+  reports the cold cost separately, and keeps the <500 ms assert on
+  the warm, user-facing build. No feature or access change.
+
 ## v1.8.1 — 2026-12-19 (stock queue mock guard)
 
 - `enqueue_stock_confirmations` refuses to run in mock mode with

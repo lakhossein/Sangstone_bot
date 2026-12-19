@@ -233,6 +233,16 @@ async def _post_init(app: Application) -> None:
     settings.data_dir()
     await init_db(settings.database_path)
     if not _scheduler_started:
+        # v1.8.2: warm the PDF stack (fonts/reportlab) off-loop before
+        # polling, so the first PDF click meets the 500 ms KPI instead
+        # of paying the ~660 ms cold font parse. Failure only warns —
+        # preflight already gates font presence before start.
+        try:
+            from reports import warm_up_pdf
+            _warm_ms = await asyncio.to_thread(warm_up_pdf)
+            logger.info("PDF warm-up done in %.0f ms", _warm_ms)
+        except Exception as exc:
+            logger.warning("PDF warm-up failed: %s", exc)
         scheduler = build_scheduler(app.bot_data["digikala"], app.bot_data["notifier"])
         scheduler.start()
         _scheduler_started = True

@@ -1,4 +1,4 @@
-"""Daily product-status report + open-orders PDF (v1.7.0).
+"""Daily product-status report + open-orders PDF (v1.7.0, warm-up v1.8.2).
 
 User 2026-12-19: «۱ در ساعت ۹ صبح هر روز تغییرات استاتوس محصول رو
 گزارش کنه. مثلا ۵ تا به تایید شده ها اضافه شد. ۱۰ تا محصول جدید
@@ -191,6 +191,30 @@ def _fa_markup(text, bold: bool = False) -> str:
     if pos < len(str(text)):
         parts.append(xml_escape(_fa(str(text)[pos:])))
     return "".join(reversed(parts))
+
+
+_PDF_WARMED = False
+
+
+def warm_up_pdf() -> float:
+    """Pay the one-time PDF cost (reportlab/reshaper/bidi imports +
+    parsing 4 TTF fonts) once at bot startup, so the first user click
+    on «گزارش PDF سفارش‌های باز» is as fast as every later one.
+    Measured 2026-12-19: cold build ~660 ms, warm ~18 ms — the cold
+    cost inside the preflight 500 ms gate failed a start at 506 ms
+    after a VM replacement. Returns elapsed ms; idempotent."""
+    global _PDF_WARMED
+    import time as _time
+    t0 = _time.perf_counter()
+    if not _PDF_WARMED:
+        build_open_orders_pdf([{
+            "order_id": "warmup", "status": "pending",
+            "created_at": None, "ship_deadline": None, "amount": 0,
+            "items": [{"product_title": "گرم‌کردن AV01", "dkp": None,
+                       "product_variant_id": None, "quantity": 1,
+                       "unit_price": 0, "amount": 0}]}])
+        _PDF_WARMED = True
+    return (_time.perf_counter() - t0) * 1000
 
 
 def build_open_orders_pdf(orders: list[dict],
