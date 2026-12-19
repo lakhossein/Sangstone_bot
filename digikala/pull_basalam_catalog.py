@@ -792,7 +792,9 @@ def basalam_rows(snapshot: dict, products: list[dict], catalog: list[dict],
 
 DIGIKALA_PRODUCT_COLS = ["dkp", "draft_id", "title", "panel_status",
                          "basalam_pid", "match_method", "fetched_at",
-                         "purchase_price_rial"]
+                         "purchase_price_rial", "digikala_url"]
+MATCH_COLS = ["dkp", "basalam_pid", "basalam_url", "digikala_url",
+              "match_method", "evidence", "matched_on"]
 
 
 def digikala_product_rows(snapshot: dict, products: list[dict],
@@ -898,7 +900,7 @@ CREATE TABLE basalam_products (
     basalam_status TEXT,
     fetched_at TEXT,
     digikala_draft_id INTEGER,
-    digikala_dkp TEXT,
+    digikala_dkp TEXT REFERENCES digikala_products(dkp) DEFERRABLE INITIALLY DEFERRED,
     digikala_status TEXT,
     match_method TEXT
 );
@@ -925,15 +927,26 @@ CREATE TABLE basalam_options (
     PRIMARY KEY (pid, position)
 );
 CREATE TABLE digikala_products (
-    dkp TEXT,
+    dkp TEXT UNIQUE,
     draft_id INTEGER,
     title TEXT,
     panel_status TEXT,
-    basalam_pid INTEGER,
+    basalam_pid INTEGER REFERENCES basalam_products(pid) DEFERRABLE INITIALLY DEFERRED,
     match_method TEXT,
     fetched_at TEXT,
-    purchase_price_rial INTEGER
+    purchase_price_rial INTEGER,
+    digikala_url TEXT
 );
+CREATE TABLE digikala_basalam_matches (
+    dkp TEXT PRIMARY KEY REFERENCES digikala_products(dkp),
+    basalam_pid INTEGER NOT NULL UNIQUE REFERENCES basalam_products(pid),
+    basalam_url TEXT NOT NULL,
+    digikala_url TEXT NOT NULL,
+    match_method TEXT,
+    evidence TEXT,
+    matched_on TEXT
+);
+CREATE INDEX idx_digikala_basalam_matches_pid ON digikala_basalam_matches(basalam_pid);
 CREATE INDEX idx_digikala_products_dkp ON digikala_products(dkp);
 CREATE INDEX idx_digikala_products_draft ON digikala_products(draft_id);
 CREATE INDEX idx_digikala_products_basalam_pid ON digikala_products(basalam_pid);
@@ -1002,9 +1015,21 @@ def dictionary_rows() -> list[tuple]:
         ("digikala_products", "title", "TEXT", "Panel product title (Persian).", None, "Panel list extract.", "Title matching against basalam_products.title uses this title."),
         ("digikala_products", "panel_status", "TEXT", "Panel status as extracted (e.g. approved, needs_edit, in_review, incomplete_draft).", None, "Panel list extract.", "Stored exactly as supplied by the extract."),
         ("digikala_products", "basalam_pid", "INTEGER", "Basalam product id of the counterpart; NULL when not identified.", None, "Recorded basalam_pid in products/catalog_joins, else unique title match.", "NULL is the explicit unidentified residual, never a forced guess."),
-        ("digikala_products", "match_method", "TEXT", "How the Basalam counterpart was established; NULL when not identified.", "recorded, source_evidence, model_code, title_exact, title_numeric_exact, title_strong, title_near, title_core, title_tokens, title_fuzzy", "Derived at build time.", "Title matches are derived, not recorded fact."),
+        ("digikala_products", "match_method", "TEXT", "How the Basalam counterpart was established; NULL when not identified.", "recorded, source_evidence, model_code, title_exact, title_numeric_exact, title_strong, title_near, title_core, title_tokens, title_fuzzy, manual_bot_link, duplicate_loser", "Derived at build time.", "Title matches are derived, not recorded fact. duplicate_loser: this listing lost a one-to-one duplicate resolution for the same Basalam pid; see the duplicate inventory."),
         ("digikala_products", "fetched_at", "TEXT", "When the panel list was extracted (ISO 8601), where the snapshot records it.", None, "Panel-list snapshot metadata.", None),
         ("digikala_products", "purchase_price_rial", "INTEGER", "Purchase price in Rial: 70% of the matched Basalam product's UNDISCOUNTED price, rounded to the nearest 100; NULL when unmapped or the Basalam price is unknown.", None, "Derived at build time from basalam_products (original_price_toman, else price_toman) via basalam_pid.", "round(undiscounted_toman * 7 / 100) * 100. Same definition as basalam_products.purchase_price_rial and the bot DB column (Ekhtesasi 2026-12-19)."),
+        ("digikala_products", "digikala_url", "TEXT", "Digikala product page URL; NULL for incomplete drafts without a DKP.", None, "Derived: https://www.digikala.com/product/dkp-<number>/ from dkp.", None),
+        ("digikala_basalam_matches", "", None,
+         "One-to-one Basalam<->Digikala mapping (seller rule 2026-12-20: one Basalam product must not have two Digikala listings). One row per matched DKP; basalam_pid is UNIQUE and both codes are foreign keys. Every row carries the Basalam link and the Digikala link.",
+         "digikala_products.basalam_pid after recorded/matching_updates/submission-report harvest and one-to-one duplicate resolution.",
+         "Row count equals digikala_products rows with dkp and basalam_pid both set. Duplicate listings for one pid are resolved to a single keeper here; losers keep basalam_pid NULL with match_method duplicate_loser and are listed in the duplicate inventory."),
+        ("digikala_basalam_matches", "dkp", "TEXT", "Digikala product code (DKP-...).", None, "digikala_products.dkp.", "Primary key; foreign key to digikala_products(dkp)."),
+        ("digikala_basalam_matches", "basalam_pid", "INTEGER", "Basalam product id in shop javaheri_masih.", None, "basalam_products.pid.", "UNIQUE (one-to-one); foreign key to basalam_products(pid)."),
+        ("digikala_basalam_matches", "basalam_url", "TEXT", "Basalam product page URL.", None, "Derived: https://basalam.com/p/<pid>.", "NOT NULL on every match row."),
+        ("digikala_basalam_matches", "digikala_url", "TEXT", "Digikala product page URL.", None, "Derived: https://www.digikala.com/product/dkp-<number>/ from dkp.", "NOT NULL on every match row."),
+        ("digikala_basalam_matches", "match_method", "TEXT", "How the counterpart was established.", "recorded, source_evidence, model_code, title_exact, title_numeric_exact, title_strong, title_near, title_core, title_tokens, title_fuzzy, manual_bot_link", "digikala_products.match_method.", None),
+        ("digikala_basalam_matches", "evidence", "TEXT", "Evidence source for the match (report/claim/matching batch), where recorded.", None, "matching_updates.json evidence or submission-report harvest source.", None),
+        ("digikala_basalam_matches", "matched_on", "TEXT", "Date the match was recorded (YYYY-MM-DD), where known.", None, "matching_updates.json matched_on.", None),
         # basalam_shop columns
         ("basalam_shop", "id", "INTEGER", "Basalam vendor id.", None, "Vendor profile id.", "Primary key."),
         ("basalam_shop", "identifier", "TEXT", "Shop identifier in basalam.com/<identifier>.", None, "Vendor profile identifier.", None),
@@ -1050,7 +1075,7 @@ def dictionary_rows() -> list[tuple]:
         ("basalam_products", "basalam_status", "TEXT", "Basalam product status label (Persian).", None, "Product detail status.title.", None),
         ("basalam_products", "fetched_at", "TEXT", "When this product detail was fetched (ISO 8601 with offset).", None, "Pull checkpoint.", None),
         ("basalam_products", "digikala_draft_id", "INTEGER", "Digikala incomplete-draft id of the counterpart, where identified.", None, "products.draft_id (recorded) or title match against products/panel incomplete list.", "NULL when published without a recorded draft or not identified. See match_method."),
-        ("basalam_products", "digikala_dkp", "TEXT", "Digikala product code (DKP-...) of the counterpart, where identified.", None, "products.dkp / catalog_joins.catalog_dkp (recorded) or title match against products/approved/panel titles.", "NULL when not published or not identified. See match_method."),
+        ("basalam_products", "digikala_dkp", "TEXT", "Digikala product code (DKP-...) of the one-to-one counterpart keeper, where identified.", None, "products.dkp / catalog_joins.catalog_dkp (recorded) or title match against products/approved/panel titles; kept in sync with digikala_basalam_matches at build time.", "NULL when not published or not identified. Foreign key to digikala_products(dkp), deferred for load order. See match_method."),
         ("basalam_products", "digikala_status", "TEXT", "Import state of this Basalam product in Digikala.",
          "published, catalog_joined, draft_parked, draft_incomplete, deleted, duplicate, not_imported",
          "Derived at build time from products, catalog_joins and title matching.",

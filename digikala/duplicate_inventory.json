@@ -1,0 +1,3202 @@
+{
+ "generated_on": "2026-12-20",
+ "account": "muse-main",
+ "rule": "one-to-one only; delete list = rule-decisive only; undecided cases go to the seller decision list",
+ "counts": {
+  "decision": 37,
+  "delete": 54,
+  "no_action": 19
+ },
+ "pairs": [
+  {
+   "pid": 21858512,
+   "claimant": "DKP-23556901",
+   "holder": "DKP-23533477",
+   "evidence": "seller-confirmed counterpart KS244 (claims prose 2026-12-20)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/21858512",
+   "basalam_title": "دستبند اوناکیت طبیعی و معدنی رشد درونی ",
+   "claimant_title": "دستبند شمبالا کشویی اوناکیت سنگ دفرمه مدل KS244",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "ریسه مهره چیپسی اوناکیت مدل MC003",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 17552169,
+   "claimant": "DKP-23556851",
+   "holder": "DKP-23179987",
+   "evidence": "seller-confirmed counterpart MD094 (claims prose 2026-12-20)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/17552169",
+   "basalam_title": "دستبند مرجان سرخ دفرمه طبیعی باخواص درمانی کشی",
+   "claimant_title": "دستبند کشی مرجان سنگ دفرمه مدل MD094",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند مرجان دفرمه زنانه و مردانه مدل RC1",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "both approved with equal active-variant/sales evidence"
+  },
+  {
+   "pid": 17320455,
+   "claimant": "DKP-23181172",
+   "holder": "DKP-23167379",
+   "evidence": "seller-confirmed counterpart OBS02 (claims prose 2026-12-20)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/17320455",
+   "basalam_title": "دستبند آبسیدین دونه برفی ابسیدین اصلی  کشی ",
+   "claimant_title": "دستبند مدل OBS02",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند آبسیدین دانه برفی اصلی کشی مدل SO79",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "both approved with equal active-variant/sales evidence"
+  },
+  {
+   "pid": 14256365,
+   "claimant": "DKP-23171638",
+   "holder": "DKP-23262560",
+   "evidence": "submission report accounts/muse-thomas/batch127-131-submission-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/14256365",
+   "basalam_title": "گردن بند بدلی مدل نوت موسیقی پلاک آویز به قیمت عمده بدل ابکاری طلایی",
+   "claimant_title": "آویز زنانه نوت موسیقی مدل NT38",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "آویز گردنبند زنانه طرح نوت موسیقی مدل MU01",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23262560",
+   "loser": "DKP-23171638",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 16080931,
+   "claimant": "DKP-23172626",
+   "holder": "DKP-23177687",
+   "evidence": "submission report accounts/muse-thomas/batch127-131-submission-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/16080931",
+   "basalam_title": "مهره شب چراغ سایز8 سنگ شب چراغ آبی",
+   "claimant_title": "مهره گرد شب چراغ آبی سایز ۸ میلی‌متر مدل SC26",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "مهره شب‌ چراغ سنتتیک مدل MG110",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 0,
+    "order_items": 1,
+    "units_sold": 1
+   },
+   "action": "delete",
+   "keeper": "DKP-23177687",
+   "loser": "DKP-23172626",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 19718283,
+   "claimant": "DKP-23277458",
+   "holder": "DKP-23504951",
+   "evidence": "submission report accounts/muse-thomas/batch133-bracelets-submission-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/19718283",
+   "basalam_title": "دستبند تورمالین هندوانه ای کشویی فری سایز",
+   "claimant_title": "دستبند تورمالین هندوانه ای کشویی فری سایز",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند تورمالین هندوانه‌ای مدل TO02",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23504951",
+   "loser": "DKP-23277458",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 21510421,
+   "claimant": "DKP-23186239",
+   "holder": "DKP-23519708",
+   "evidence": "submission report accounts/muse-thomas/batch135-bracelets-submission-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/21510421",
+   "basalam_title": "دستبند مالاکیت آزوریت سنگ شهود و آگاهی",
+   "claimant_title": "دستبند مالاکیت آزوریت کشی مدل MAZ",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند مالاکیت آزوریت مدل MA03",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23519708",
+   "loser": "DKP-23186239",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 27992383,
+   "claimant": "DKP-23185249",
+   "holder": "DKP-23568100",
+   "evidence": "submission report accounts/muse-thomas/batch151-submission-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/27992383",
+   "basalam_title": "مهره لابرادوریت سایز10 سنگ لابرادوریت (کم تلالو) طبیعی ",
+   "claimant_title": "مهره دستبند لابرادوریت سایز 10 کم‌تلالو متفرقه مدل LB-02 بسته 1 عددی",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "مهره لابرادوریت سایز 10 مدل MG18512",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23568100",
+   "loser": "DKP-23185249",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 18363341,
+   "claimant": "DKP-23180742",
+   "holder": "DKP-23567916",
+   "evidence": "submission report accounts/muse-thomas/batch172-submission-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/18363341",
+   "basalam_title": "  مهره لاجورد افغان سایز8اصلی سنگ لاجورد تراش جواهر",
+   "claimant_title": "مهره لاجورد افغان سایز 8 مدل LP8",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "مهره لاجورد سایز 8 مدل MG18504",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23567916",
+   "loser": "DKP-23180742",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 25190047,
+   "claimant": "DKP-23555927",
+   "holder": "DKP-23271383",
+   "evidence": "submission report accounts/muse-thomas/phase3-first50-registrations-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/25190047",
+   "basalam_title": "  سنگ فیروزه عجمی فیروزه مغز احیایی سنتتیک fifi26",
+   "claimant_title": "نگین فیروزه عجمی سنتتیک احیایی مدل NG029",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "ریسه سنگ زینتی فیروزه متفرقه مدل fifi26",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23555927",
+   "loser": "DKP-23271383",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 24654743,
+   "claimant": "DKP-23555946",
+   "holder": "DKP-23172629",
+   "evidence": "submission report accounts/muse-thomas/phase3-first50-registrations-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/24654743",
+   "basalam_title": "   زیرکؤن زیرکن اشکیa11 طرح زبرجد مناسب رکاب زنانه",
+   "claimant_title": "نگین زیرکن سنتتیک اشکی طرح زبرجد مدل NG030",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "نگین زیرکن اشکی طرح زبرجد مدل a11",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23555946",
+   "loser": "DKP-23172629",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 54960926,
+   "claimant": "DKP-23556268",
+   "holder": "DKP-23170127",
+   "evidence": "submission report accounts/muse-thomas/phase3-first50-registrations-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/54960926",
+   "basalam_title": "سنگ حدید صینی حکاکی دعای نادعلی اصل وطبیعی",
+   "claimant_title": "نگین حدید صینی حکاکی دعای نادعلی 25×18 میلی‌متر مدل NG164",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "نگین سنگ زینتی حدید صینی حکاکی نادعلی مدل NA27",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23556268",
+   "loser": "DKP-23170127",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 54961892,
+   "claimant": "DKP-23556468",
+   "holder": "DKP-23169977",
+   "evidence": "submission report accounts/muse-thomas/phase3-first50-registrations-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/54961892",
+   "basalam_title": "سنگ حدید صینی حکاکی چهار قل اصل وطبیعی",
+   "claimant_title": "نگین حدید صینی حکاکی چهار قل بیضی 25×18 میلی‌متر مدل NG208",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "نگین زینتی حدید صینی حکاکی چهار قل مدل HQ77",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23556468",
+   "loser": "DKP-23169977",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 17320105,
+   "claimant": "DKP-23556901",
+   "holder": "DKP-23168480",
+   "evidence": "submission report accounts/muse-thomas/phase3-first50-registrations-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/17320105",
+   "basalam_title": "دستبند اوناکیت سنگ ماه مهر وخرداد دفرمه کشویی ",
+   "claimant_title": "دستبند شمبالا کشویی اوناکیت سنگ دفرمه مدل KS244",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند اوناکیت دفرمه کشویی متفرقه مدل ON80",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23556901",
+   "loser": "DKP-23168480",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 18059242,
+   "claimant": "DKP-23556920",
+   "holder": "DKP-23176623",
+   "evidence": "submission report accounts/muse-thomas/phase3-first50-registrations-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/18059242",
+   "basalam_title": "دستبند  فیروزه افریقایی سایز هشت اصلی",
+   "claimant_title": "دستبند شمبالا مکرومه کشویی فیروزه آفریقایی سایز 8 مدل KS256",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند سنگ فیروزه آفریقایی مدل 23176623",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23176623",
+   "loser": "DKP-23556920",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 20348231,
+   "claimant": "DKP-23556998",
+   "holder": "DKP-23168431",
+   "evidence": "submission report accounts/muse-thomas/phase3-first50-registrations-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/20348231",
+   "basalam_title": "دستبند اوناکیت و جاسپر منظره ماه مهر وخرداد  ",
+   "claimant_title": "دستبند شمبالا مکرومه اوناکیت و جاسپر منظره سایز 8 مدل KS266",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند اوناکیت و جاسپر منظره مدل UJ31",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 3,
+    "active_variants": 3,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23168431",
+   "loser": "DKP-23556998",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 15238809,
+   "claimant": "DKP-23557167",
+   "holder": "DKP-23170289",
+   "evidence": "submission report accounts/muse-thomas/phase3-first50-registrations-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/15238809",
+   "basalam_title": "گردنبند  فیروزه  کد av193 کاروینگ تراش اسکلت  گردن آویز    ",
+   "claimant_title": "آویز فیروزه سنتتیک تراش اسکلت مدل AV239",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "آویز زنانه سنگ زینتی فیروزه کاروینگ تراش اسکلت مدل av193",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23557167",
+   "loser": "DKP-23170289",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 21659072,
+   "claimant": "DKP-23557246",
+   "holder": "DKP-23168485",
+   "evidence": "submission report accounts/muse-thomas/phase3-first50-registrations-2026-12-17.md",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/21659072",
+   "basalam_title": "ست دستبند گلدستون دلربای سرمه ای و قهوه ای",
+   "claimant_title": "ست دو دستبند کشویی گلدستون دلربا سرمه‌ای قهوه‌ای مدل NS222",
+   "claimant_status": "in_review",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "ست دستبند گلدستون دلربا مدل ST85",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23557246",
+   "loser": "DKP-23168485",
+   "reason": "neither approved; keeper status in_review over needs_edit"
+  },
+  {
+   "pid": 25753232,
+   "claimant": "DKP-23181577",
+   "holder": "DKP-23256757",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/25753232",
+   "basalam_title": "سنگ حدید صینی حکاکی دعای نادعلی اصل ومعدنی",
+   "claimant_title": "سنگ زینتی حدید صینی حکاکی دعای نادعلی مدل 25753232",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "سنگ زینتی حدید صینی حکاکی دعای نادعلی مدل H2",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23256757",
+   "loser": "DKP-23181577",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 21862293,
+   "claimant": "DKP-23181580",
+   "holder": "DKP-23556803",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/21862293",
+   "basalam_title": "دستبند اپاتیت آپاتیت طبیعی سنگ نماد استقامت",
+   "claimant_title": "دستبند سنگ زینتی اپاتیت مدل 21862293",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند کشویی آپاتیت مهره گرد مدل DK074",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23556803",
+   "loser": "DKP-23181580",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 44771645,
+   "claimant": "DKP-23278022",
+   "holder": "DKP-22053852",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/44771645",
+   "basalam_title": "دستبند حدید چرم مردانه تراش خاص طبیعی هماتیت",
+   "claimant_title": "دستبند چرمی متفرقه مدل حدید چرم تراش خاص هماتیت کد 44771645",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند بافت مدل حدید",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-22053852",
+   "loser": "DKP-23278022",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 55138013,
+   "claimant": "DKP-23578316",
+   "holder": "DKP-23559153",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/55138013",
+   "basalam_title": "دستبند نفوذ قدرت کلام سنگ لاجورد آکوامارین شکوفه",
+   "claimant_title": "دستبند سنگی لاجورد و آکوامارین دفرمه مدل DB892 کد 55138013",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند دفرمه کشویی لاجورد و آکوامارین و آپاتیت مدل شکوفه کد MD369",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "both approved with equal active-variant/sales evidence"
+  },
+  {
+   "pid": 55141494,
+   "claimant": "DKP-23578337",
+   "holder": "DKP-23559196",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/55141494",
+   "basalam_title": "دستبند شهرت سنگ چشم ببر سیترین مدل شکوفه",
+   "claimant_title": "دستبند سنگی چشم ببر و سیترین دفرمه مدل DB894 کد 55141494",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند دفرمه چشم ببر و سیترین مدل شکوفه کد MD371",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "both approved with equal active-variant/sales evidence"
+  },
+  {
+   "pid": 55142460,
+   "claimant": "DKP-23578347",
+   "holder": "DKP-23181438",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/55142460",
+   "basalam_title": "دستبند عشق و شانس آونتورین رزکوارتر مدل شکوفه",
+   "claimant_title": "دستبند سنگی آونتورین و رزکوارتز دفرمه مدل DB895 کد 55142460",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند آونتورین رزکوارتز متفرقه مدل AVN01",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23578347",
+   "loser": "DKP-23181438",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 55932764,
+   "claimant": "DKP-23578356",
+   "holder": "DKP-23178852",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/55932764",
+   "basalam_title": "دستبند چشم ببر تورمالین حدید طبیعی دستبند محافظ ",
+   "claimant_title": "دستبند بافت چرمی چشم ببر و تورمالین و حدید مدل DB896 کد 55932764",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 3,
+    "active_variants": 3,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند زنانه و مردانه سنگ تورمالین و چشم ببر و حدید با قفل T مدل TTH01",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23578356",
+   "loser": "DKP-23178852",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 56029043,
+   "claimant": "DKP-23578366",
+   "holder": "DKP-23565363",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/56029043",
+   "basalam_title": "دستبند چشم ببر دورج سنگ طبیعی تایگر اصل ",
+   "claimant_title": "دستبند سنگی دو رج چشم ببر مدل DB897 کد 56029043",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند دورج بافت چشم ببر مدل DB17619",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "both approved with equal active-variant/sales evidence"
+  },
+  {
+   "pid": 17552169,
+   "claimant": "DKP-23578407",
+   "holder": "DKP-23179987",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/17552169",
+   "basalam_title": "دستبند مرجان سرخ دفرمه طبیعی باخواص درمانی کشی",
+   "claimant_title": "دستبند کشی مرجان سرخ دفرمه مدل DB931 کد 17552169",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند مرجان دفرمه زنانه و مردانه مدل RC1",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "both approved with equal active-variant/sales evidence"
+  },
+  {
+   "pid": 61316703,
+   "claimant": "DKP-23578412",
+   "holder": "DKP-23568397",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/61316703",
+   "basalam_title": "دستبند حدید مدل دولاین هولوگرامی هماتیت طبیعی",
+   "claimant_title": "دستبند سنگی دو رج حدید هولوگرامی مدل DB900 کد 61316703",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند دولاین حدید هماتیت هولوگرامی مدل DK19250",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23568397",
+   "loser": "DKP-23578412",
+   "reason": "neither approved, equal status; keeper title closer to Basalam title (0.86 vs 0.57)"
+  },
+  {
+   "pid": 22082532,
+   "claimant": "DKP-23578420",
+   "holder": "DKP-23175152",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/22082532",
+   "basalam_title": "دستبند فیروزه نیشابوری طبیعی ومعدنی + فیروزه افریقایی ",
+   "claimant_title": "دستبند کشویی فیروزه نیشابوری و فیروزه آفریقایی مدل DB933 کد 22082532",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند فیروزه نیشابوری و فیروزه آفریقایی مدل TU04",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23578420",
+   "loser": "DKP-23175152",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 22342740,
+   "claimant": "DKP-23578533",
+   "holder": "DKP-23278489",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/22342740",
+   "basalam_title": "دستبند سیترین طلایی گرد معدنی وطبیعی Citrine سنگ ثروت",
+   "claimant_title": "دستبند کشویی سیترین مدل DB934 کد 22342740",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند سیترین طلایی گرد معدنی وطبیعی Citrine سنگ ثروت",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23578533",
+   "loser": "DKP-23278489",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 18059077,
+   "claimant": "DKP-23578543",
+   "holder": "DKP-23179978",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/18059077",
+   "basalam_title": "دستبند آمیتیست و رزکوارتز طبیعی ومعدنی دفرمه ",
+   "claimant_title": "دستبند کشویی آمیتیست و رزکوارتز دفرمه مدل DB942 کد 18059077",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند آمیتیست و رز کوارتز دفرمه مدل AM07",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23578543",
+   "loser": "DKP-23179978",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 22343432,
+   "claimant": "DKP-23578545",
+   "holder": "DKP-23181044",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/22343432",
+   "basalam_title": "دستبند رز کوارتز طبیعی و معدنی رزکوارتز سنگ عشق",
+   "claimant_title": "دستبند کشویی رزکوارتز مدل DB935 کد 22343432",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند رز کوارتز مدل RQ11",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23181044",
+   "loser": "DKP-23578545",
+   "reason": "neither approved, equal status; keeper title closer to Basalam title (0.60 vs 0.29)"
+  },
+  {
+   "pid": 21659022,
+   "claimant": "DKP-23578553",
+   "holder": "DKP-23176073",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/21659022",
+   "basalam_title": "دستبند گارنت و آمیتیست آرامش نشاط و امیدواری",
+   "claimant_title": "دستبند کشویی گارنت و آمیتیست مدل DB944 کد 21659022",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند سنگ گارنت و آمیتیست مدل 23176073",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23578553",
+   "loser": "DKP-23176073",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 22343454,
+   "claimant": "DKP-23578554",
+   "holder": "DKP-23171029",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/22343454",
+   "basalam_title": "دستبند رز کوارتز طبیعی معدنی رزکوارتز سنگ عشق",
+   "claimant_title": "دستبند کشویی رزکوارتز دفرمه مدل DB936 کد 22343454",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند رز کوارتز دفرمه مدل RQ10",
+   "holder_status": "in_review",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23171029",
+   "loser": "DKP-23578554",
+   "reason": "neither approved; keeper status in_review over needs_edit"
+  },
+  {
+   "pid": 17319831,
+   "claimant": "DKP-23578556",
+   "holder": "DKP-23181039",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/17319831",
+   "basalam_title": "دستبند دلربا سرمه ای سنگ باپریت طلایی سایز8",
+   "claimant_title": "دستبند کشویی دلربای سنتتیک مدل DB953 کد 17319831",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند دلربا مدل DE03",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "both approved with equal active-variant/sales evidence"
+  },
+  {
+   "pid": 22344019,
+   "claimant": "DKP-23578565",
+   "holder": "DKP-23168467",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/22344019",
+   "basalam_title": "دستبند سان استون کشی معدنی و طبیعی ",
+   "claimant_title": "دستبند کشی سان استون مدل DB937 کد 22344019",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند سان استون مدل SO08",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23168467",
+   "loser": "DKP-23578565",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 17320586,
+   "claimant": "DKP-23578569",
+   "holder": "DKP-23178861",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/17320586",
+   "basalam_title": "دستبند آونتورین سنگ دفرمه طبیعی ومعدنی کشویی ",
+   "claimant_title": "دستبند کشویی آونتورین دفرمه مدل DB955 کد 17320586",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند آونتورین دفرمه کشویی مدل AV15",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "both approved with equal active-variant/sales evidence"
+  },
+  {
+   "pid": 17552721,
+   "claimant": "DKP-23578584",
+   "holder": "DKP-23188873",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/17552721",
+   "basalam_title": "دستبند آونتورین سنگ سایز8 طبیعی ومعدنی کشی ",
+   "claimant_title": "دستبند کشی آونتورین مدل DB957 کد 17552721",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 1,
+    "units_sold": 1
+   },
+   "holder_title": "دستبند زنانه و مردانه سنگ آونتورین سنگستوون مدل AV01",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23578584",
+   "loser": "DKP-23188873",
+   "reason": "both approved; keeper has stronger active-variant/sales evidence {'variants': 1, 'active_variants': 1, 'order_items': 1, 'units_sold': 1} vs {'variants': 1, 'active_variants': 0, 'order_items': 0, 'units_sold': 0}"
+  },
+  {
+   "pid": 18094889,
+   "claimant": "DKP-23579783",
+   "holder": "DKP-9115859",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/18094889",
+   "basalam_title": "دستبند ثروت چشم ببر + سیترین طبیعی ومعدنی",
+   "claimant_title": "دستبند چشم ببر سیترین سایز 8 کشویی مدل DB1255 کد 18094889",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند مدل سیترین و چشم ببر طبیعی 123",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-9115859",
+   "loser": "DKP-23579783",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 23700846,
+   "claimant": "DKP-23580519",
+   "holder": "DKP-7438838",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/23700846",
+   "basalam_title": "دستبند دلربا طلاکوب دلربا قهوه ای زنجیر استیل ",
+   "claimant_title": "دستبند زنانه و مردانه دلربا قهوه‌ای دفرمه زنجیر استیل مدل DB1314 کد 23700846",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند زنانه مدل سنگ دلربا نامنظم بافت کد 843",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-7438838",
+   "loser": "DKP-23580519",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 23699805,
+   "claimant": "DKP-23580606",
+   "holder": "DKP-848627",
+   "evidence": "Basalam pid embedded in Digikala title, verified in javaheri_masih",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/23699805",
+   "basalam_title": "دستبند هماتیت اصل طبیعی و معدنی هماتیت زنجیری",
+   "claimant_title": "دستبند هماتیت زنجیری قفل‌دار استیل مدل DB1315 کد 23699805",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند مدل hematit",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-848627",
+   "loser": "DKP-23580606",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 27558260,
+   "claimant": "DKP-23169960",
+   "holder": "DKP-23170299",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/27558260",
+   "basalam_title": "تسبیح سنگ طبیعی مناسب ماه تولد شهریور 33عددی",
+   "claimant_title": "تسبیح سنگ طبیعی مناسب ماه تولد شهریور 33عددی",
+   "claimant_status": "deleted",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "تسبیح ماه تولد شهریور 33 دانه مدل SH99",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-23170299",
+   "loser": "DKP-23169960",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 25257542,
+   "claimant": "DKP-23277854",
+   "holder": "DKP-23188871",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/25257542",
+   "basalam_title": "دستبند هفت سنگ چشم ببر طبیعی و معدنی ",
+   "claimant_title": "دستبند هفت سنگ چشم ببر طبیعی و معدنی",
+   "claimant_status": "deleted",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند زنانه و مردانه سنگ چشم ببر، آمیتیست، لاجورد، آونتورین، عقیق، سیترین، رزکوارتز و جاسپر سنگستوون مدل TB03",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-23188871",
+   "loser": "DKP-23277854",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 23700846,
+   "claimant": "DKP-23168465",
+   "holder": "DKP-7438838",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_catalog_join)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/23700846",
+   "basalam_title": "دستبند دلربا طلاکوب دلربا قهوه ای زنجیر استیل ",
+   "claimant_title": "دستبند دلربا طلاکوب دلربا قهوه ای زنجیر استیل",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند زنانه مدل سنگ دلربا نامنظم بافت کد 843",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-7438838",
+   "loser": "DKP-23168465",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 23700048,
+   "claimant": "DKP-23169830",
+   "holder": "DKP-786457",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_catalog_join)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/23700048",
+   "basalam_title": " گردنبند اونیکس سایز8 میل سنگ اونیکس سیاه",
+   "claimant_title": "گردنبند اونیکس سایز8 میل سنگ اونیکس سیاه",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "گردنبند سنگ اونیکس طرح نبض مدل z11",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-786457",
+   "loser": "DKP-23169830",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 22927601,
+   "claimant": "DKP-23169841",
+   "holder": "DKP-9792905",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_catalog_join)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/22927601",
+   "basalam_title": "تسبیح مروارید 101عددی سفید وبراق ",
+   "claimant_title": "تسبیح مروارید 101عددی سفید وبراق",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "تسبیح سلین کالا مدل مروارید 101 s6",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-9792905",
+   "loser": "DKP-23169841",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 17550854,
+   "claimant": "DKP-23174356",
+   "holder": "DKP-21508728",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_catalog_join)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/17550854",
+   "basalam_title": "دستبند آونتورین سنگ شانس دفرمه طبیعی کشویی ",
+   "claimant_title": "دستبند آونتورین سنگ شانس دفرمه طبیعی کشویی",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند سنگی زنانه مدل آونتورین چیپسی",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-21508728",
+   "loser": "DKP-23174356",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 33247790,
+   "claimant": "DKP-23179375",
+   "holder": "DKP-22053835",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_catalog_join)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/33247790",
+   "basalam_title": "دستبند حدید یا هماتیت مشکی طبیعی دستبند چرم",
+   "claimant_title": "دستبند حدید یا هماتیت مشکی طبیعی دستبند چرم",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند چرمی مدل حدید",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-22053835",
+   "loser": "DKP-23179375",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 33247790,
+   "claimant": "DKP-23179375",
+   "holder": "DKP-18089715",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_catalog_join)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/33247790",
+   "basalam_title": "دستبند حدید یا هماتیت مشکی طبیعی دستبند چرم",
+   "claimant_title": "دستبند حدید یا هماتیت مشکی طبیعی دستبند چرم",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند مردانه مدل چرم سنگ حدید کد 6677",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-18089715",
+   "loser": "DKP-23179375",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 12831524,
+   "claimant": "DKP-23179981",
+   "holder": "DKP-23182340",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/12831524",
+   "basalam_title": "مهره مروارید سفید سایز 8میل مروارید درخشان سنتتیک",
+   "claimant_title": "مهره مروارید سفید سایز 8میل سنتتیک مروارید درخشان",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "مهره مروارید سنتتیک سفید سایز 8 میلی‌متر مدل MP004",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-23182340",
+   "loser": "DKP-23179981",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 18094889,
+   "claimant": "DKP-23180467",
+   "holder": "DKP-9115859",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_catalog_join)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/18094889",
+   "basalam_title": "دستبند ثروت چشم ببر + سیترین طبیعی ومعدنی",
+   "claimant_title": "دستبند ثروت چشم ببر  سیترین طبیعی ومعدنی",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند مدل سیترین و چشم ببر طبیعی 123",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-9115859",
+   "loser": "DKP-23180467",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 23699805,
+   "claimant": "DKP-23183591",
+   "holder": "DKP-848627",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_catalog_join)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/23699805",
+   "basalam_title": "دستبند هماتیت اصل طبیعی و معدنی هماتیت زنجیری",
+   "claimant_title": "دستبند هماتیت اصل طبیعی و معدنی هماتیت زنجیری",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند مدل hematit",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-848627",
+   "loser": "DKP-23183591",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 23632457,
+   "claimant": "DKP-23184438",
+   "holder": "DKP-14067741",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_catalog_join)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/23632457",
+   "basalam_title": "دستبند تورمالین + دُر سایز8 سنگ کریستال کوارتز ",
+   "claimant_title": "دستبند تورمالین  دُر سایز8 سنگ کریستال کوارتز",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند زنانه مدل تورمالین سیاه و کریستال کوارتز",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-14067741",
+   "loser": "DKP-23184438",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 17319504,
+   "claimant": "DKP-23185262",
+   "holder": "DKP-14052042",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_catalog_join)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/17319504",
+   "basalam_title": "دستبند اوناکیت سنگ ماه مهر وخرداد طبیعی کشویی ",
+   "claimant_title": "دستبند اوناکیت سنگ ماه مهر وخرداد طبیعی کشویی",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند زنانه مدل سنگ اوناکیت",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-14052042",
+   "loser": "DKP-23185262",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  },
+  {
+   "pid": 27555753,
+   "claimant": "draft-8727716",
+   "holder": "DKP-23187174",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/27555753",
+   "basalam_title": "تسبیح تورمالین سیاه + سنگ های طبیعی 33عددی",
+   "claimant_title": null,
+   "claimant_status": null,
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "تسبیح تورمالین سیاه  سنگ های طبیعی 33عددی",
+   "holder_status": "deleted",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-23187174",
+   "loser": "draft-8727716",
+   "reason": "incomplete draft side; no live duplicate listing to delete"
+  },
+  {
+   "pid": 23073851,
+   "claimant": "draft-8744472",
+   "holder": "DKP-23170291",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/23073851",
+   "basalam_title": "آویز چشم ببر سنگ چشم ببر طبیعی ومعدنی",
+   "claimant_title": null,
+   "claimant_status": null,
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "آویز گردنبند زنانه سنگ زینتی طرح قلبی مدل CB91",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "no_action",
+   "keeper": "DKP-23170291",
+   "loser": "draft-8744472",
+   "reason": "incomplete draft side; no live duplicate listing to delete"
+  },
+  {
+   "pid": 12653869,
+   "claimant": "DKP-23170513",
+   "holder": "DKP-23178224",
+   "evidence": "matching round 2026-12-20 candidate prob 0.794 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/12653869",
+   "basalam_title": "گوشواره عصایی پک 2عددی خرج کار عصایی نقره ای",
+   "claimant_title": "گوشواره عصایی پک 100 عددی خرج کار عصایی نقره ای",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "میخ گوشواره عصایی استیل آبکاری نقره مدل AS01 بسته 2 عددی",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 21836901,
+   "claimant": "DKP-23171026",
+   "holder": "DKP-23175163",
+   "evidence": "matching round 2026-12-20 candidate prob 0.614 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/21836901",
+   "basalam_title": "دستبند ترکیب چشم ببر و سیترین بافت چرمی",
+   "claimant_title": "دستبند چشم ببر و سیترین مدل TC26",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند زنانه و مردانه بافت چرم مصنوعی سنگ چشم ببر و سیترین مدل DB028",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 31822745,
+   "claimant": "DKP-23175165",
+   "holder": "DKP-23170298",
+   "evidence": "matching round 2026-12-20 candidate prob 0.651 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/31822745",
+   "basalam_title": "تسبیح حدید سنگ حدید طبیعی 33 عددی طبیعی ",
+   "claimant_title": "دستبند سنگ حدید طبیعی مدل 23175165",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "تسبیح حدید سنگ حدید طبیعی 33 عددی طبیعی",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 18506469,
+   "claimant": "DKP-23178213",
+   "holder": "DKP-23270229",
+   "evidence": "matching round 2026-12-20 candidate prob 0.764 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/18506469",
+   "basalam_title": "خورده سنگ ابسیدین آبسیدین برفی (بدون سوراخ)(یک گرم) ",
+   "claimant_title": "خورده سنگ زینتی ابسیدین برفی بدون سوراخ یک گرم",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "خورده سنگ زینتی ابسیدین برفی مدل MG113 یک گرم",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 17370611,
+   "claimant": "DKP-23181166",
+   "holder": "draft-None",
+   "evidence": "matching round 2026-12-20 candidate prob 0.636 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/17370611",
+   "basalam_title": "زمرد پنجشیر 4.45 قیراطی زمرد افغان تراش جواهر ",
+   "claimant_title": "نگین زمرد پنجشیر 4.45 قیراطی تراش جواهر مدل PNJ01",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": null,
+   "holder_status": null,
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 54960926,
+   "claimant": "DKP-23181577",
+   "holder": "DKP-23170127",
+   "evidence": "matching round 2026-12-20 candidate prob 0.717 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/54960926",
+   "basalam_title": "سنگ حدید صینی حکاکی دعای نادعلی اصل وطبیعی",
+   "claimant_title": "سنگ زینتی حدید صینی حکاکی دعای نادعلی مدل 25753232",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "نگین سنگ زینتی حدید صینی حکاکی نادعلی مدل NA27",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 16703920,
+   "claimant": "DKP-23184415",
+   "holder": "draft-None",
+   "evidence": "matching round 2026-12-20 candidate prob 0.724 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/16703920",
+   "basalam_title": "زمرد پنجشیر 3.75 قیراطی زمرد افغانستان تراش جواهری ",
+   "claimant_title": "زمرد زینتی پنجشیر افغانستان 8.70 قیراطی تراش جواهری مدل ZM-01",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": null,
+   "holder_status": null,
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 20689675,
+   "claimant": "DKP-23187162",
+   "holder": "DKP-23558145",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/20689675",
+   "basalam_title": "گردنبند ارواح مونونوکه کوداما کدavm2 شبتاب با زنجیر",
+   "claimant_title": "گردنبند ارواح مونونوکه کوداما کدavm2 شبتاب با زنجیر",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "گردنبند زنانه شب تاب طرح کوداما مدل AVM2",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23187162",
+   "loser": "DKP-23558145",
+   "reason": "neither approved, equal status; keeper title closer to Basalam title (1.00 vs 0.25)"
+  },
+  {
+   "pid": 24654602,
+   "claimant": "DKP-23187168",
+   "holder": "DKP-23518086",
+   "evidence": "matching round 2026-12-20 candidate prob 0.612 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/24654602",
+   "basalam_title": "   زیرکؤن زیرکن مربعی طرح زبرجد مناسب رکاب زنانه",
+   "claimant_title": "سنگ زیرکن مربعی طرح زبرجد مدل ZRS مناسب رکاب زنانه",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "نگین زیرکن مربعی طرح زبرجد متفرقه مدل ZR03",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 25002760,
+   "claimant": "DKP-23187180",
+   "holder": "DKP-23531006",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/25002760",
+   "basalam_title": "دستبند آونتورین طبیعی6 سنگ شانس اونتورین Aventurine بندچرمی",
+   "claimant_title": "دستبند آونتورین طبیعی6 سنگ شانس اونتورین Aventurine بندچرمی",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند آونتورین مدل AV01",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23531006",
+   "loser": "DKP-23187180",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 20689747,
+   "claimant": "DKP-23190170",
+   "holder": "DKP-23251046",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/20689747",
+   "basalam_title": "گردنبند ارواح مونونوکه کوداما کدavm3 شبتاب با زنجیر",
+   "claimant_title": "گردنبند ارواح مونونوکه کوداما کدavm3 شبتاب با زنجیر",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "گردنبند ارواح مونونوکه کوداما کدavm3 شبتاب با زنجیر",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23251046",
+   "loser": "DKP-23190170",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 17320517,
+   "claimant": "DKP-23272988",
+   "holder": "DKP-23171030",
+   "evidence": "matching round 2026-12-20 candidate prob 0.969 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/17320517",
+   "basalam_title": "گردنبند سیترین طلایی برزیلی اصلی دفرمه طبیعی ",
+   "claimant_title": "گردنبند سیترین طلایی برزیلی اصلی دفرمه طبیعی",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "گردنبند زنانه متفرقه مدل سیترین طلایی برزیلی اصلی دفرمه طبیعی",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23272988",
+   "loser": "DKP-23171030",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 25753931,
+   "claimant": "DKP-23274160",
+   "holder": "DKP-23271438",
+   "evidence": "matching round 2026-12-20 candidate prob 0.805 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/25753931",
+   "basalam_title": "نگین زمرد 14.45 قیراطی زمرد هندوستان تراش جواهری ",
+   "claimant_title": "زمرد 14.45 قیراطی سنگ زمرد هندوستان تراش جواهری",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "نگین زمرد 14.45 قیراطی زمرد هندوستان تراش جواهری",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 15751762,
+   "claimant": "DKP-23274737",
+   "holder": "DKP-23254481",
+   "evidence": "matching round 2026-12-20 candidate prob 0.871 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/15751762",
+   "basalam_title": "یاقوت سرخ 5.25 قیراطی یاقوت تراش جواهری هندوستان ",
+   "claimant_title": "یاقوت سرخ 7.20 قیراطی یاقوت تراش جواهری هندوستان",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "سنگ زینتی یاقوت سرخ متفرقه مدل 5.25",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 14256365,
+   "claimant": "DKP-23274739",
+   "holder": "DKP-23262560",
+   "evidence": "matching round 2026-12-20 candidate prob 0.755 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/14256365",
+   "basalam_title": "گردن بند بدلی مدل نوت موسیقی پلاک آویز به قیمت عمده بدل ابکاری طلایی",
+   "claimant_title": "گردن بند بدلی نوت موسیقی قفل پلاک اویز به قیمت عمده بدل ابکاری طلایی",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "آویز گردنبند زنانه طرح نوت موسیقی مدل MU01",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 20689675,
+   "claimant": "DKP-23275159",
+   "holder": "DKP-23558145",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/20689675",
+   "basalam_title": "گردنبند ارواح مونونوکه کوداما کدavm2 شبتاب با زنجیر",
+   "claimant_title": "گردنبند ارواح مونونوکه کوداما کدavm2 شبتاب با زنجیر",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "گردنبند زنانه شب تاب طرح کوداما مدل AVM2",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23275159",
+   "loser": "DKP-23558145",
+   "reason": "neither approved, equal status; keeper title closer to Basalam title (1.00 vs 0.25)"
+  },
+  {
+   "pid": 21814822,
+   "claimant": "DKP-23275910",
+   "holder": "DKP-23475474",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/21814822",
+   "basalam_title": "گردنبند گوی یاقوت سرخ رگه دار متولدین تیر، مرداد، دی و بهمن",
+   "claimant_title": "گردنبند گوی یاقوت سرخ رگه دار متولدین تیر، مرداد، دی و بهمن",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "آویز گوی یاقوت سرخ رگه‌دار بدون زنجیر مدل 21814822",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23275910",
+   "loser": "DKP-23475474",
+   "reason": "neither approved, equal status; keeper title closer to Basalam title (1.00 vs 0.50)"
+  },
+  {
+   "pid": 25754094,
+   "claimant": "DKP-23276264",
+   "holder": "DKP-23271538",
+   "evidence": "matching round 2026-12-20 candidate prob 0.671 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/25754094",
+   "basalam_title": "نگین زمرد 8 قیراطی زمرد هندوستان تراش جواهری ",
+   "claimant_title": "زمرد 8.25 قیراطی کدzh1 زمرد هندوستان تراش جواهری",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "نگین زمرد 8 قیراطی زمرد هندوستان تراش جواهری",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 21940701,
+   "claimant": "DKP-23276320",
+   "holder": "DKP-23270574",
+   "evidence": "matching round 2026-12-20 candidate prob 0.827 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/21940701",
+   "basalam_title": "زمرد 8 قیراطی زمرد برزیل جواهری کد zb50",
+   "claimant_title": "زمرد 19.65 قیراطی زمرد برزیل جواهری کد zb50",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "سنگ زینتی زمرد تراش‌خورده مدل zb50",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 40348381,
+   "claimant": "DKP-23276684",
+   "holder": "DKP-23504959",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/40348381",
+   "basalam_title": "تسبیح مولتی استون سایز درشت 10میل 33عددی کلکسیونی ",
+   "claimant_title": "تسبیح مولتی استون سایز درشت 10میل 33عددی کلکسیونی",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "تسبیح مولتی استون سایز 10 مدل MS02 33 دانه",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23504959",
+   "loser": "DKP-23276684",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 14845765,
+   "claimant": "DKP-23276752",
+   "holder": "DKP-23475554",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/14845765",
+   "basalam_title": "پک ده عددی زیر کن اتمی قرمز  تراش قلب تحمل درجه حرارت ذوب سوراخ شده مناسب مخراج کاری",
+   "claimant_title": "پک ده عددی زیر کن اتمی قرمز  تراش قلب تحمل درجه حرارت ذوب سوراخ شده مناسب مخراج کاری",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "سنگ زینتی زیرکن قرمز تراش قلب متفرقه مدل A100 بسته 10 عددی",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23475554",
+   "loser": "DKP-23276752",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 40348381,
+   "claimant": "DKP-23277231",
+   "holder": "DKP-23504959",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/40348381",
+   "basalam_title": "تسبیح مولتی استون سایز درشت 10میل 33عددی کلکسیونی ",
+   "claimant_title": "تسبیح مولتی استون سایز درشت 10میل 33عددی کلکسیونی",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "تسبیح مولتی استون سایز 10 مدل MS02 33 دانه",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23504959",
+   "loser": "DKP-23277231",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 19373064,
+   "claimant": "DKP-23277322",
+   "holder": "DKP-23504930",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/19373064",
+   "basalam_title": "آویز چشم گربه بال فرشته چشم گربه آبی",
+   "claimant_title": "آویز چشم گربه بال فرشته چشم گربه آبی",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "آویز چشم گربه آبی بال فرشته مدل CG01",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23504930",
+   "loser": "DKP-23277322",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 25582590,
+   "claimant": "DKP-23277366",
+   "holder": "DKP-23562471",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/25582590",
+   "basalam_title": "مهره یاقوت سرخ تراش جواهری سایز8 درجه یک ",
+   "claimant_title": "مهره یاقوت سرخ تراش جواهری سایز8 درجه یک",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "مهره یاقوت سرخ تراش جواهری سایز 8 مدل MG16535",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23562471",
+   "loser": "DKP-23277366",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 21511621,
+   "claimant": "DKP-23277390",
+   "holder": "DKP-23253693",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/21511621",
+   "basalam_title": "تسبیح در نجف یا کریستال کوارتز سایزشش101عددی",
+   "claimant_title": "تسبیح در نجف یا کریستال کوارتز سایزشش101عددی",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "تسبیح در نجف یا کریستال کوارتز سایزشش101عددی",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23277390",
+   "loser": "DKP-23253693",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 23273348,
+   "claimant": "DKP-23277435",
+   "holder": "DKP-23534033",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/23273348",
+   "basalam_title": "مهره سنگ فلورین فلوریت اصلی طبیعی ومعدنی سایز8",
+   "claimant_title": "مهره سنگ فلورین فلوریت اصلی طبیعی ومعدنی سایز8",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "مهره گرد سنگ فلوریت سایز ۸ میلی‌متر مدل MG079",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23534033",
+   "loser": "DKP-23277435",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 14137161,
+   "claimant": "DKP-23278007",
+   "holder": "DKP-23242940",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/14137161",
+   "basalam_title": "آویز منشور چشم ببر آفریقایی مناسب هدیه چشم ببر اصل",
+   "claimant_title": "آویز منشور چشم ببر آفریقایی مناسب هدیه چشم ببر اصل",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "آویز منشور چشم ببر مدل PR04",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23242940",
+   "loser": "DKP-23278007",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 18829148,
+   "claimant": "DKP-23278094",
+   "holder": "DKP-23534047",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/18829148",
+   "basalam_title": "مهره سنگ زمرد سبز سایز 8میل تراش جواهری",
+   "claimant_title": "مهره سنگ زمرد سبز سایز 8میل تراش جواهری",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "ریسه مهره تراش‌دار سنگ زمرد سبز سایز ۸ میلی‌متر مدل MT010",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23534047",
+   "loser": "DKP-23278094",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 14107859,
+   "claimant": "DKP-23278556",
+   "holder": "DKP-23534061",
+   "evidence": "matching round 2026-12-20 candidate prob 0.97 (pid_held_by_other_identity)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/14107859",
+   "basalam_title": "  مهره مرجان سرخ اصل دفرمه  سنگ  مرجان اقیانوسی معدنی",
+   "claimant_title": "مهره مرجان سرخ اصل دفرمه  سنگ  مرجان اقیانوسی معدنی",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "مهره دستبند مدل مرجان اقیانوسی معدنی",
+   "holder_status": "needs_reedit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23534061",
+   "loser": "DKP-23278556",
+   "reason": "neither approved; keeper status needs_reedit over needs_edit"
+  },
+  {
+   "pid": 48395084,
+   "claimant": "DKP-23557867",
+   "holder": "DKP-23170048",
+   "evidence": "matching round 2026-12-20 candidate prob 0.617 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/48395084",
+   "basalam_title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
+   "claimant_title": "شیخک تسبیح فلزی نقره ای مدل SK84",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "شیخک تسبیح طرح کرکوش امام رنگ نقره‌ای مدل KR060",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 21857564,
+   "claimant": "DKP-23560399",
+   "holder": "draft-None",
+   "evidence": "matching round 2026-12-20 candidate prob 0.613 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/21857564",
+   "basalam_title": "دستبند در مویی دفرمه کوارتز رتایل طلایی طبیعی ",
+   "claimant_title": "دستبند دفرمه در مویی کوارتز رتایل مشکی مدل DFM046",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": null,
+   "holder_status": null,
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 21857564,
+   "claimant": "DKP-23560399",
+   "holder": "DKP-23168491",
+   "evidence": "matching round 2026-12-20 candidate prob 0.613 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/21857564",
+   "basalam_title": "دستبند در مویی دفرمه کوارتز رتایل طلایی طبیعی ",
+   "claimant_title": "دستبند دفرمه در مویی کوارتز رتایل مشکی مدل DFM046",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند در مویی دفرمه کوارتز مدل DM91",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 32949024,
+   "claimant": "DKP-23568584",
+   "holder": "DKP-23170216",
+   "evidence": "matching round 2026-12-20 candidate prob 0.625 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/32949024",
+   "basalam_title": "کرکوش تسبیح استیل نقره ای شیخک کرکوش برگ",
+   "claimant_title": "کرکوش سر تسبیح استیل نقره‌ای طرح برگ مدل KR19201",
+   "claimant_status": "in_review",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "کرکوش تسبیح استیل نقره‌ای طرح برگ سه‌رشته مدل KR070",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 49726641,
+   "claimant": "DKP-23576444",
+   "holder": "DKP-22056328",
+   "evidence": "matching round 2026-12-20 candidate prob 0.636 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/49726641",
+   "basalam_title": "دستبند عقیق سرخ درجه یک طبیعی بافت چرمی",
+   "claimant_title": "دستبند بافت چرمی عقیق سرخ مدل DB725",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند چرمی مدل عقیق",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 1,
+    "order_items": 1,
+    "units_sold": 1
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 23763686,
+   "claimant": "DKP-23577356",
+   "holder": "DKP-23173627",
+   "evidence": "matching round 2026-12-20 candidate prob 0.714 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/23763686",
+   "basalam_title": "دستبند مردانه مدل لاجورد افغانستان بافت چرمی",
+   "claimant_title": "دستبند بافت چرمی سنگ لاجورد افغانستان مدل DB743",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 3,
+    "active_variants": 3,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند سنگی لاجورد مدل LJ27",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 23763686,
+   "claimant": "DKP-23577368",
+   "holder": "DKP-23173627",
+   "evidence": "matching round 2026-12-20 candidate prob 0.714 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/23763686",
+   "basalam_title": "دستبند مردانه مدل لاجورد افغانستان بافت چرمی",
+   "claimant_title": "دستبند بافت چرمی سنگ لاجورد افغانستان مدل DB744",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 4,
+    "active_variants": 4,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند سنگی لاجورد مدل LJ27",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 21836901,
+   "claimant": "DKP-23577429",
+   "holder": "DKP-23175163",
+   "evidence": "matching round 2026-12-20 candidate prob 0.632 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/21836901",
+   "basalam_title": "دستبند ترکیب چشم ببر و سیترین بافت چرمی",
+   "claimant_title": "دستبند بافت چرمی سنگ چشم ببر و سیترین مدل DB763",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 3,
+    "active_variants": 3,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند زنانه و مردانه بافت چرم مصنوعی سنگ چشم ببر و سیترین مدل DB028",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 55761048,
+   "claimant": "DKP-23577479",
+   "holder": "DKP-23170514",
+   "evidence": "matching round 2026-12-20 candidate prob 0.626 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/55761048",
+   "basalam_title": "گوشواره سنگ عقیق زرد طبیعی گوشواره شرف شمس",
+   "claimant_title": "دستبند بافت چرمی سنگ عقیق زرد شرف شمس مدل DB767",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "گوشواره جفتی زنانه عقیق زرد مدل GS18501",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 23763764,
+   "claimant": "DKP-23577593",
+   "holder": "DKP-23531121",
+   "evidence": "matching round 2026-12-20 candidate prob 0.613 (pid_held_by_other_identity)",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/23763764",
+   "basalam_title": "دستبند مردانه مدل گارنت سرخ بافت چرمی",
+   "claimant_title": "دستبند گارنت سرخ کشی مدل DB811",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند مردانه گارنت سرخ با بافت چرمی مدل SN1121",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 14406040,
+   "claimant": "DKP-23474625",
+   "holder": "DKP-23504855",
+   "evidence": "both listings were mapped to this pid in repo DB; one-to-one resolution at build kept keeper, loser cleared (duplicate_loser)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/14406040",
+   "basalam_title": "نگین چیتو معروف به مهره سنگ قاجاری طرح و نقش گل",
+   "claimant_title": "سنگ زینتی چیتو تراش گل مدل 4625",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "نگین چیتو طرح گل مدل CH01",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "both approved with equal active-variant/sales evidence"
+  },
+  {
+   "pid": 16003265,
+   "claimant": "DKP-23259005",
+   "holder": "DKP-23492032",
+   "evidence": "both listings were mapped to this pid in repo DB; one-to-one resolution at build kept keeper, loser cleared (duplicate_loser)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/16003265",
+   "basalam_title": "چشم گربه مشکی g48 تلألورنگ عالی عین الحر",
+   "claimant_title": "سنگ زینتی چشم گربه مدل MC008",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "سنگ زینتی چشم گربه کد g48",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23492032",
+   "loser": "DKP-23259005",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 16163087,
+   "claimant": "DKP-23504848",
+   "holder": "DKP-23519653",
+   "evidence": "both listings were mapped to this pid in repo DB; one-to-one resolution at build kept keeper, loser cleared (duplicate_loser)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/16163087",
+   "basalam_title": "دستبند یشم اصل سنگ طبیعی کشی فیری سایز",
+   "claimant_title": "دستبند یشم دفرمه مدل YS01",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند یشم دفرمه مدل JA04",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23519653",
+   "loser": "DKP-23504848",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 21605317,
+   "claimant": "DKP-23517945",
+   "holder": "DKP-23519818",
+   "evidence": "both listings were mapped to this pid in repo DB; one-to-one resolution at build kept keeper, loser cleared (duplicate_loser)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/21605317",
+   "basalam_title": "دستبند آکوامارین اکوامارین اصلی طبیعی بافت چرم اسپورت",
+   "claimant_title": "دستبند آکوامارین بافت مدل AQ03",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند آکوامارین بافت مدل AQ09",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23519818",
+   "loser": "DKP-23517945",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 21943955,
+   "claimant": "DKP-23486082",
+   "holder": "DKP-23256599",
+   "evidence": "both listings were mapped to this pid in repo DB; one-to-one resolution at build kept keeper, loser cleared (duplicate_loser)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/21943955",
+   "basalam_title": "زمرد 16.20 قیراطی زمرد برزیل اشرافی کد zb49",
+   "claimant_title": "سنگ زینتی زمرد برزیل 16.20 قیراطی متفرقه مدل zb49",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "زمرد 16.20 قیراطی زمرد برزیل اشرافی کد zb49",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23256599",
+   "loser": "DKP-23486082",
+   "reason": "neither approved, equal status; keeper title closer to Basalam title (1.00 vs 0.71)"
+  },
+  {
+   "pid": 24464086,
+   "claimant": "DKP-23475381",
+   "holder": "DKP-23242884",
+   "evidence": "both listings were mapped to this pid in repo DB; one-to-one resolution at build kept keeper, loser cleared (duplicate_loser)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/24464086",
+   "basalam_title": "دستبند هائولیت رگه سرخ گرد معدنی و طبیعی ",
+   "claimant_title": "دستبند مدل هائولیت رگه سرخ",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "دستبند هائولیت رگه سرخ گرد مدل HO03",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23242884",
+   "loser": "DKP-23475381",
+   "reason": "neither approved, equal status; keeper title carries model code"
+  },
+  {
+   "pid": 24766667,
+   "claimant": "DKP-23251516",
+   "holder": "DKP-23504942",
+   "evidence": "both listings were mapped to this pid in repo DB; one-to-one resolution at build kept keeper, loser cleared (duplicate_loser)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/24766667",
+   "basalam_title": "گردنبند شب چراغ ونکلیف همراه زنجیر شب تاب",
+   "claimant_title": "آویز زنانه شبتاب طرح گل چهارپر مدل AG040",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "آویز گردنبند زنانه شبچراغ ونکلیف متفرقه مدل NC01",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23504942",
+   "loser": "DKP-23251516",
+   "reason": "neither approved, equal status; keeper title closer to Basalam title (0.29 vs 0.00)"
+  },
+  {
+   "pid": 25874931,
+   "claimant": "DKP-23262103",
+   "holder": "DKP-23491957",
+   "evidence": "both listings were mapped to this pid in repo DB; one-to-one resolution at build kept keeper, loser cleared (duplicate_loser)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/25874931",
+   "basalam_title": " رینگ حدید طبیعی و اصل معدنی حلقه حدید",
+   "claimant_title": "انگشتر حدید مدل HM23",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "انگشتر سنگ حدید زنانه و مردانه مدل HD05",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23491957",
+   "loser": "DKP-23262103",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 19241394,
+   "claimant": "DKP-23557674",
+   "holder": "DKP-23557264",
+   "evidence": "code atr11 exact in Basalam title, same ring type",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/19241394",
+   "basalam_title": "انگشتر زنانه طرحدار طلاروسی کد atr11",
+   "claimant_title": "انگشتر زنانه طرح برگ مدل ATR11",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "انگشتر زنانه طلا روسی مدل AN207",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23557264",
+   "loser": "DKP-23557674",
+   "reason": "exactly one approved; delete the unapproved duplicate"
+  },
+  {
+   "pid": 19236164,
+   "claimant": "DKP-23558369",
+   "holder": "DKP-23561275",
+   "evidence": "code atr2 exact in Basalam title, same ring type",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/19236164",
+   "basalam_title": "انگشتر زنانه مدل برگی طلاروسی کد atr2",
+   "claimant_title": "انگشتر زنانه طرح برگ مدل ATR2",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "انگشتر زنانه طلاروسی طرح برگ مدل ANM077",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "delete",
+   "keeper": "DKP-23561275",
+   "loser": "DKP-23558369",
+   "reason": "neither approved, equal status/model-code; newer registration kept"
+  },
+  {
+   "pid": 16400698,
+   "claimant": "DKP-23187163",
+   "holder": "DKP-23251000",
+   "evidence": "code zb26 in Basalam title but carat/identity not verified",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/16400698",
+   "basalam_title": "زمرد 14.20 قیراطی زمرد برزیل شفاف کد zb26",
+   "claimant_title": "سنگ زینتی زمرد برزیل شفاف مدل ZB26",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "زمرد 14.20 قیراطی زمرد برزیل شفاف کد zb26",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 16385887,
+   "claimant": "DKP-23189525",
+   "holder": "DKP-23251416",
+   "evidence": "code zb21 in Basalam title but carat/identity not verified",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/16385887",
+   "basalam_title": "زمرد 10.10 قیراطی زمرد برزیل شفاف کد zb21",
+   "claimant_title": "سنگ زینتی زمرد برزیل سنگستوون مدل zb21",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "زمرد 10.10 قیراطی زمرد برزیل شفاف کد zb21",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 16081748,
+   "claimant": "DKP-23172637",
+   "holder": "DKP-23254237",
+   "evidence": "code ya12 in Basalam title, identity not verified",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/16081748",
+   "basalam_title": "یاقوت سرخ مصنوعی سنتتیک تراش الماس سایز7کدya12",
+   "claimant_title": "نگین سنگ زینتی یاقوت مصنوعی مدل ya12",
+   "claimant_status": "approved",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "سنگ زینتی یاقوت سرخ مصنوعی سنتتیک تراش الماس سایز 7 مدل ya12",
+   "holder_status": "needs_reedit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 19640439,
+   "claimant": "DKP-23173626",
+   "holder": "DKP-23244247",
+   "evidence": "code js26 but Basalam title is red jasper/bloodstone vs Picasso jasper bead",
+   "identity": "uncertain",
+   "basalam_url": "https://basalam.com/p/19640439",
+   "basalam_title": "جاسپر سرخ معروف به سنگ خونبند js26 طبیعی ",
+   "claimant_title": "مهره سنگ جاسپر پیکاسو سایز 8 مدل JS26",
+   "claimant_status": "needs_edit",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "نگین زینتی جاسپر سرخ مدل JS26",
+   "holder_status": "needs_edit",
+   "holder_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "identity of pid claim not certain"
+  },
+  {
+   "pid": 20896435,
+   "claimant": "DKP-23179981",
+   "holder": "DKP-5988037",
+   "evidence": "unique exact title in javaheri_masih (fresh bot catalog)",
+   "identity": "certain",
+   "basalam_url": "https://basalam.com/p/20896435",
+   "basalam_title": "مهره مروارید سفید سایز 8میل سنتتیک مروارید درخشان",
+   "claimant_title": "مهره مروارید سفید سایز 8میل سنتتیک مروارید درخشان",
+   "claimant_status": "duplicate",
+   "claimant_variant": {
+    "variants": 0,
+    "active_variants": 0,
+    "order_items": 0,
+    "units_sold": 0
+   },
+   "holder_title": "مروارید مدل WPS08",
+   "holder_status": "approved",
+   "holder_variant": {
+    "variants": 1,
+    "active_variants": 0,
+    "order_items": 2,
+    "units_sold": 2
+   },
+   "action": "no_action",
+   "keeper": "DKP-5988037",
+   "loser": "DKP-23179981",
+   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+  }
+ ]
+}

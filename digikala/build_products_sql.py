@@ -8,6 +8,8 @@ Sources are read, never modified:
   * the Nov-13 Basalam export only as a title lookup for matched pids
   * panel_review_updates.json for verified follow-up review outcomes
   * matching_updates.json for manually verified Basalam<->Digikala matches
+  * accounts/* submission/registration reports for recorded DKP<->pid pairs
+    (one-to-one only; duplicate listings are never second holders)
   * basalam_snapshot/ — committed Basalam catalog snapshot (shop, list scan,
     per-product details, sales stats; optional digikala_panel_products.json
     panel-list extract for title matching). See pull_basalam_catalog.py.
@@ -1332,6 +1334,8 @@ def apply_matching_updates(bas):
                              f"{prod['digikala_dkp']}, not {dkp}")
         row["basalam_pid"] = pid
         row["match_method"] = method
+        row["_evidence"] = change.get("evidence")
+        row["_matched_on"] = change.get("matched_on")
         pid_owner[pid] = dkp
         prod["digikala_dkp"] = dkp
         if move_from and str(move_from).startswith("draft-"):
@@ -1340,6 +1344,180 @@ def apply_matching_updates(bas):
                                    else "duplicate" if row.get("panel_status") == "duplicate"
                                    else "published")
         prod["match_method"] = method
+
+
+def harvest_submission_pairs(bas):
+    """Record DKP<->Basalam pid pairs stated in submission/registration
+    reports (accounts/*/*submission*.md, *registrations*.md): table rows
+    "| DKP-... | <pid> |" and "(باسلام <pid>) = DKP-..." lines.
+
+    Strictly one-to-one (seller rule 2026-12-20): a pair is applied only
+    when the DKP row exists and is still unmatched, the pid exists in the
+    Basalam snapshot, the DKP has a single pid across all reports, and no
+    other DKP already holds that pid. Everything else is skipped and
+    reported (duplicate listings go to the duplicate inventory, never a
+    second holder). Returns (applied, skipped) lists for the build log."""
+    root = OUT.parent.parent
+    pairs = {}
+    for path in sorted(root.glob("accounts/*/*submission*.md")) + \
+            sorted(root.glob("accounts/*/*registrations*.md")):
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        rel = str(path.relative_to(root))
+        found = re.findall(r"\|\s*(DKP-\d+)\s*\|\s*(\d{6,9})\s*\|", text)
+        found += [(dkp, pid) for pid, dkp in
+                  re.findall(r"باسلام\s*(\d{6,9})\)?\s*=\s*(DKP-\d+)", text)]
+        for dkp, pid in found:
+            pairs.setdefault(dkp, {}).setdefault(int(pid), rel)
+    by_dkp = {r["dkp"]: r for r in bas["digikala_products"] if r.get("dkp")}
+    by_pid = {r["pid"]: r for r in bas["products"]}
+    holder = {r["basalam_pid"]: r["dkp"] for r in bas["digikala_products"]
+              if r.get("basalam_pid") and r.get("dkp")}
+    applied, skipped = [], []
+    for dkp in sorted(pairs):
+        pids = pairs[dkp]
+        if len(pids) != 1:
+            skipped.append((dkp, sorted(pids), "conflicting pids in reports"))
+            continue
+        pid, rel = next(iter(pids.items()))
+        row = by_dkp.get(dkp)
+        if row is None:
+            skipped.append((dkp, pid, "DKP not in panel snapshot"))
+        elif row.get("basalam_pid") == pid:
+            continue  # already recorded, same pair
+        elif row.get("basalam_pid"):
+            skipped.append((dkp, pid,
+                            f"DKP already matched to {row['basalam_pid']}"))
+        elif pid not in by_pid:
+            skipped.append((dkp, pid, "pid not in Basalam snapshot"))
+        elif holder.get(pid) not in (None, dkp):
+            skipped.append((dkp, pid,
+                            f"pid held by {holder[pid]} (duplicate listing)"))
+        else:
+            row["basalam_pid"] = pid
+            row["match_method"] = "recorded"
+            row["_evidence"] = f"submission report {rel}"
+            holder[pid] = dkp
+            prod = by_pid[pid]
+            if prod.get("digikala_dkp") in (None, dkp):
+                prod["digikala_dkp"] = dkp
+                prod["digikala_status"] = (
+                    "deleted" if row.get("panel_status") == "deleted"
+                    else "duplicate" if row.get("panel_status") == "duplicate"
+                    else "published")
+                prod["match_method"] = "recorded"
+            applied.append((dkp, pid, rel))
+    return applied, skipped
+
+
+_STATUS_RANK = {"approved": 6, "in_review": 5, "in_review_changes": 5,
+                "ready_to_publish": 4, "needs_reedit": 3, "needs_edit": 2,
+                "duplicate": 1, "deleted": 0, "incomplete_draft": 0}
+
+
+def _title_overlap(a, b):
+    tok = lambda s: set(re.findall(r"[^\s|]+", (s or "").replace("‌", " ")))
+    ta, tb = tok(a), tok(b)
+    return len(ta & tb) / max(1, min(len(ta), len(tb))) if ta and tb else 0.0
+
+
+def resolve_duplicate_holders(bas):
+    """Enforce one-to-one: when several DKP rows claim one Basalam pid,
+    keep a single keeper (approved wins; otherwise best panel status,
+    model code in title, closest title to the Basalam title, then the
+    newer registration — seller duplicate rule 2026-12-20) and clear
+    the losers' basalam_pid
+    with match_method='duplicate_loser'. Losers are duplicate listings
+    for the duplicate inventory / seller decision, not second holders.
+    Returns the list of (pid, keeper_dkp, [loser_dkps])."""
+    by_pid = {r["pid"]: r for r in bas["products"]}
+    claims = {}
+    for row in bas["digikala_products"]:
+        if row.get("dkp") and row.get("basalam_pid"):
+            claims.setdefault(row["basalam_pid"], []).append(row)
+    resolved = []
+    for pid, rows in sorted(claims.items()):
+        if len(rows) < 2:
+            continue
+        bas_title = (by_pid.get(pid) or {}).get("title")
+        keeper = max(rows, key=lambda r: (
+            _STATUS_RANK.get(r.get("panel_status"), 0),
+            1 if model_code(r.get("title")) else 0,
+            round(_title_overlap(r.get("title"), bas_title), 3),
+            int(r["dkp"].split("-")[1])))
+        losers = []
+        for row in rows:
+            if row is keeper:
+                continue
+            row["basalam_pid"] = None
+            row["match_method"] = "duplicate_loser"
+            row["_evidence"] = (f"duplicate listing for Basalam pid {pid}; "
+                                f"keeper {keeper['dkp']}")
+            losers.append(row["dkp"])
+        prod = by_pid.get(pid)
+        if prod is not None:
+            prod["digikala_dkp"] = keeper["dkp"]
+            prod["digikala_status"] = (
+                "deleted" if keeper.get("panel_status") == "deleted"
+                else "duplicate" if keeper.get("panel_status") == "duplicate"
+                else "published")
+            prod["match_method"] = keeper.get("match_method")
+        resolved.append((pid, keeper["dkp"], losers))
+    return resolved
+
+
+def add_orphan_basalam_stubs(bas):
+    """Recorded counterparts whose pid is absent from the Basalam snapshot
+    (listing removed from the shop since recording) get a stub
+    basalam_products row with the product URL, so the foreign keys hold
+    and the pair is never silently dropped. Returns stub pids."""
+    by_pid = {r["pid"]: r for r in bas["products"]}
+    stubs = []
+    for row in bas["digikala_products"]:
+        pid = row.get("basalam_pid")
+        if pid and pid not in by_pid:
+            stub = {"pid": pid, "title": None,
+                    "url": f"https://basalam.com/p/{pid}",
+                    "basalam_status": "not_in_snapshot",
+                    "digikala_dkp": row.get("dkp"),
+                    "digikala_status": "published" if row.get("dkp") else None,
+                    "match_method": row.get("match_method")}
+            bas["products"].append(stub)
+            by_pid[pid] = stub
+            stubs.append(pid)
+    return stubs
+
+
+def build_match_rows(bas):
+    """digikala_basalam_matches rows: one per matched DKP, with both
+    links. Validates one-to-one and non-empty links; fails the build on
+    any orphan or duplicate instead of emitting a broken database."""
+    by_pid = {r["pid"]: r for r in bas["products"]}
+    rows, seen_pid = [], {}
+    for row in bas["digikala_products"]:
+        dkp, pid = row.get("dkp"), row.get("basalam_pid")
+        row["digikala_url"] = (
+            f"https://www.digikala.com/product/dkp-{dkp.split('-')[1]}/"
+            if dkp else None)
+        if not dkp or not pid:
+            continue
+        if pid not in by_pid:
+            raise ValueError(f"match orphan: {dkp} -> unknown Basalam pid {pid}")
+        if pid in seen_pid:
+            raise ValueError(
+                f"one-to-one violation: Basalam pid {pid} claimed by "
+                f"{seen_pid[pid]} and {dkp}")
+        seen_pid[pid] = dkp
+        bas_url = by_pid[pid].get("url") or f"https://basalam.com/p/{pid}"
+        rows.append({"dkp": dkp, "basalam_pid": pid, "basalam_url": bas_url,
+                     "digikala_url": row["digikala_url"],
+                     "match_method": row.get("match_method"),
+                     "evidence": row.get("_evidence"),
+                     "matched_on": row.get("_matched_on")})
+    # Canonical holder sync: basalam_products.digikala_dkp names the keeper.
+    for m in rows:
+        prod = by_pid[m["basalam_pid"]]
+        prod["digikala_dkp"] = m["dkp"]
+    return sorted(rows, key=lambda r: r["dkp"])
 
 
 def apply_panel_review_updates(products, digikala_products=None):
@@ -1398,6 +1576,10 @@ def main(argv=None):
     apply_muse_thomas_overlays(products, bas["digikala_products"])
     preserve_recorded_pairs(bas)
     apply_matching_updates(bas)
+    harvested, harvest_skipped = harvest_submission_pairs(bas)
+    duplicates_resolved = resolve_duplicate_holders(bas)
+    orphan_stubs = add_orphan_basalam_stubs(bas)
+    match_rows = build_match_rows(bas)
     # purchase_price_rial on digikala_products: 70% of the matched Basalam
     # product's undiscounted price (see basalam.purchase_price_rial);
     # NULL when unmapped or the Basalam price is unknown.
@@ -1428,7 +1610,7 @@ def main(argv=None):
         dict(key="store_digikala", value="سنگستوون (Sangestoon)"),
         dict(key="seller_code", value="1948836"),
         dict(key="shop_basalam", value="javaheri_masih"),
-        dict(key="schema_version", value="2"),
+        dict(key="schema_version", value="3"),
         dict(key="generated_at", value=today),
         dict(key="source", value=f"closing reports batch1-{batch_numbers[-1]} + work JSONs"
                                  " + Basalam catalog snapshot (basalam_snapshot/)"),
@@ -1448,6 +1630,7 @@ def main(argv=None):
         "PRAGMA foreign_keys = ON;",
         "BEGIN TRANSACTION;",
         "DROP VIEW IF EXISTS basalam_digikala_mapping;",
+        "DROP TABLE IF EXISTS digikala_basalam_matches;",
         "DROP TABLE IF EXISTS digikala_products;",
         "DROP TABLE IF EXISTS basalam_options;",
         "DROP TABLE IF EXISTS basalam_attributes;",
@@ -1475,6 +1658,7 @@ def main(argv=None):
     lines += insert("basalam_options", basalam.OPTION_COLS, bas["options"])
     lines += insert("digikala_products", basalam.DIGIKALA_PRODUCT_COLS,
                     bas["digikala_products"])
+    lines += insert("digikala_basalam_matches", basalam.MATCH_COLS, match_rows)
     lines += insert("data_dictionary", DICTIONARY_COLS, dictionary)
     lines.append("COMMIT;")
     text = "\n".join(lines) + "\n"
@@ -1487,7 +1671,8 @@ def main(argv=None):
                         "approved_titles", "data_dictionary", "basalam_shop",
                         "basalam_products", "basalam_photos",
                         "basalam_attributes", "basalam_options",
-                        "digikala_products", "basalam_digikala_mapping")}
+                        "digikala_products", "digikala_basalam_matches",
+                        "basalam_digikala_mapping")}
     fk = con.execute("PRAGMA foreign_key_check").fetchall()
     # Dictionary must cover every table and column exactly: no missing
     # column, no phantom row.
@@ -1501,6 +1686,14 @@ def main(argv=None):
             expected_dict.add((t, col[1]))
     actual_dict = set(con.execute(
         "SELECT table_name, column_name FROM data_dictionary").fetchall())
+    integrity = con.execute("PRAGMA integrity_check").fetchone()[0]
+    matched_dkp_rows = con.execute(
+        "SELECT COUNT(*) FROM digikala_products"
+        " WHERE dkp IS NOT NULL AND basalam_pid IS NOT NULL").fetchone()[0]
+    bad_links = con.execute(
+        "SELECT COUNT(*) FROM digikala_basalam_matches"
+        " WHERE basalam_url IS NULL OR basalam_url = ''"
+        " OR digikala_url IS NULL OR digikala_url = ''").fetchone()[0]
     con.close()
     expected = {"meta": 8, "batches": len(batch_numbers),
                 "products": expected_products,
@@ -1512,8 +1705,11 @@ def main(argv=None):
                 "basalam_attributes": len(bas["attributes"]),
                 "basalam_options": len(bas["options"]),
                 "digikala_products": len(bas["digikala_products"]),
+                "digikala_basalam_matches": len(match_rows),
                 "basalam_digikala_mapping": len(bas["products"])}
-    if counts != expected or fk or actual_dict != expected_dict:
+    if (counts != expected or fk or actual_dict != expected_dict
+            or integrity != "ok" or bad_links
+            or matched_dkp_rows != len(match_rows)):
         raise ValueError(
             f"self-check failed: counts={counts} fk={fk} "
             f"dict_missing={sorted(expected_dict - actual_dict)} "
@@ -1527,6 +1723,14 @@ def main(argv=None):
     print("basalam mapping by status:", bas["mapping_report"]["by_status"])
     print("basalam ambiguous titles left unmatched:",
           len(bas["mapping_report"]["ambiguous_titles"]))
+    print(f"one-to-one matches: {len(match_rows)} rows in"
+          " digikala_basalam_matches (UNIQUE basalam_pid, FKs, links)")
+    print(f"submission-report harvest applied: {len(harvested)} {harvested}")
+    print(f"submission-report harvest skipped: {len(harvest_skipped)}")
+    for item in harvest_skipped:
+        print("  harvest skip:", item)
+    print(f"duplicate holders resolved: {duplicates_resolved}")
+    print(f"orphan Basalam stub rows: {len(orphan_stubs)} {orphan_stubs}")
     return 0
 
 

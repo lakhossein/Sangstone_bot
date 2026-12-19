@@ -6362,5 +6362,25 @@
   "batch": "matching-round-2026-12-20",
   "title": "تسبیح سلین کالا مدل مروارید 101 s6",
   "panel_status": "approved"
+ },
+ "DKP-23578763": {
+  "basalam_pid": 64001241,
+  "method": "recorded",
+  "evidence": "seller-confirmed counterpart KR19277 (claims prose 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-round-2026-12-20-rerun",
+  "title": "آویز تسبیح مدل KR19277",
+  "panel_status": "approved"
+ },
+ "DKP-23578807": {
+  "basalam_pid": 51956685,
+  "method": "recorded",
+  "evidence": "seller-confirmed counterpart TST288 (claims prose 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-round-2026-12-20-rerun",
+  "title": "تسبیح گارنت مدل TST288",
+  "panel_status": "approved"
  }
 }

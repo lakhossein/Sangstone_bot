@@ -1,18 +1,19 @@
 {
  "generated_on": "2026-12-20",
  "account": "muse-main",
- "round": "matching-round-2026-12-20",
+ "round": "matching-round-2026-12-20-rerun",
  "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (embedded pid, exact/near title, model-code conflict, holder identity); never auto-match from this file.",
- "examined_unmatched": 750,
- "new_certain_matches": 71,
- "remaining_unmatched": 679,
+ "examined_unmatched": 676,
+ "new_certain_matches": 3,
+ "remaining_unmatched": 674,
  "remaining_by_reason": {
-  "weak_generic_title": 520,
-  "no_candidate": 9,
-  "pid_held_by_other_identity": 44,
-  "equally_strong_candidates": 35,
-  "strong_but_not_certain": 38,
+  "weak_generic_title": 502,
   "pid_held_by_catalog_join": 12,
+  "equally_strong_candidates": 34,
+  "pid_held_by_other_identity": 42,
+  "duplicate_pid_held": 23,
+  "strong_but_not_certain": 36,
+  "no_candidate": 4,
   "embedded_pid_held_by_other_identity": 18,
   "duplicate_claimant": 3
  },
@@ -87,7 +88,7 @@
   "DKP-23172637": {
    "title": "نگین سنگ زینتی یاقوت مصنوعی مدل ya12",
    "panel_status": "approved",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 55690011,
@@ -164,13 +165,13 @@
   "DKP-23181172": {
    "title": "دستبند مدل OBS02",
    "panel_status": "approved",
-   "reason": "no_candidate",
+   "reason": "duplicate_pid_held",
    "candidates": []
   },
   "DKP-23556851": {
    "title": "دستبند کشی مرجان سنگ دفرمه مدل MD094",
    "panel_status": "approved",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 55017645,
@@ -256,7 +257,7 @@
   "DKP-23556901": {
    "title": "دستبند شمبالا کشویی اوناکیت سنگ دفرمه مدل KS244",
    "panel_status": "approved",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 17320105,
@@ -1604,83 +1605,6 @@
        "status": "incomplete_draft"
       }
      ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23190149": {
-   "title": "نیم‌ست گردنبند و دستبند سنگ چشم ببر و اونیکس و هفت سنگ طبیعی مدل AM01",
-   "panel_status": "deleted",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 18094777,
-     "title": "نیم ست چشم ببر + هفت سنگ طبیعی",
-     "probability": 0.531,
-     "score": 0.671,
-     "price_toman": 708708,
-     "original_price_toman": 778800,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22329749,
-     "title": "نیم ست گردنبند و گوشواره هفت سنگ طبیعی",
-     "probability": 0.507,
-     "score": 0.611,
-     "price_toman": 342160,
-     "original_price_toman": 376000,
-     "stock": 94,
-     "held_by": [
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 25257542,
-     "title": "دستبند هفت سنگ چشم ببر طبیعی و معدنی",
-     "probability": 0.441,
-     "score": 0.553,
-     "price_toman": 724087,
-     "original_price_toman": 795700,
-     "stock": 85,
-     "held_by": [
-      {
-       "dkp": "23188871",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 25257797,
-     "title": "ست دستبند گردنبند لاجورد چشم ببر قفلT طبیعی",
-     "probability": 0.317,
-     "score": 0.434,
-     "price_toman": 2501135,
-     "original_price_toman": 2748500,
-     "stock": 9,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 18603711,
-     "title": "دستبند چشم ببر اصل افریقا + هفت سنگ",
-     "probability": 0.315,
-     "score": 0.433,
-     "price_toman": 575939,
-     "original_price_toman": 632900,
-     "stock": 10,
-     "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -6535,13 +6459,13 @@
   "DKP-23171638": {
    "title": "آویز زنانه نوت موسیقی مدل NT38",
    "panel_status": "needs_edit",
-   "reason": "no_candidate",
+   "reason": "duplicate_pid_held",
    "candidates": []
   },
   "DKP-23172626": {
    "title": "مهره گرد شب چراغ آبی سایز ۸ میلی‌متر مدل SC26",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 17161428,
@@ -6777,7 +6701,7 @@
   "DKP-23173626": {
    "title": "مهره سنگ جاسپر پیکاسو سایز 8 مدل JS26",
    "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 17481931,
@@ -8833,7 +8757,7 @@
   "DKP-23180742": {
    "title": "مهره لاجورد افغان سایز 8 مدل LP8",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 16446434,
@@ -10908,7 +10832,7 @@
   "DKP-23181580": {
    "title": "دستبند سنگ زینتی اپاتیت مدل 21862293",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 17556810,
@@ -11490,7 +11414,7 @@
   "DKP-23185249": {
    "title": "مهره دستبند لابرادوریت سایز 10 کم‌تلالو متفرقه مدل LB-02 بسته 1 عددی",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 27992383,
@@ -12069,7 +11993,7 @@
   "DKP-23186239": {
    "title": "دستبند مالاکیت آزوریت کشی مدل MAZ",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 21510421,
@@ -12489,7 +12413,7 @@
   "DKP-23187163": {
    "title": "سنگ زینتی زمرد برزیل شفاف مدل ZB26",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 16400698,
@@ -14280,7 +14204,7 @@
   "DKP-23189525": {
    "title": "سنگ زینتی زمرد برزیل سنگستوون مدل zb21",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 26411558,
@@ -17845,88 +17769,6 @@
     }
    ]
   },
-  "DKP-23533928": {
-   "title": "ریسه مهره گرد مالاکیت سایز 10 مدل MG073",
-   "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 47123611,
-     "title": "مهره مالاکیت سایز 10 مالاکیت کروی سبز احیایی",
-     "probability": 0.215,
-     "score": 0.35,
-     "price_toman": 38584,
-     "original_price_toman": 42400,
-     "stock": 59,
-     "held_by": [
-      {
-       "dkp": "23531394",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 61324779,
-     "title": "تسبیح مالاکیت طبیعی سایز12درشت اصلی33عددی تراش گرد",
-     "probability": 0.206,
-     "score": 0.309,
-     "price_toman": 14599130,
-     "original_price_toman": 16043000,
-     "stock": 1,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17768572,
-     "title": "مهره مالاکیت سایز 6 مالاکیت کروی سبز احیایی",
-     "probability": 0.198,
-     "score": 0.3,
-     "price_toman": 10556,
-     "original_price_toman": 11600,
-     "stock": 64,
-     "held_by": [
-      {
-       "dkp": "23533073",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17768597,
-     "title": "مهره مالاکیت سایز 8 مالاکیت کروی سبز احیایی",
-     "probability": 0.198,
-     "score": 0.3,
-     "price_toman": 28119,
-     "original_price_toman": 30900,
-     "stock": 446,
-     "held_by": [
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 61324197,
-     "title": "تسبیح مالاکیت طبیعی عالی سایز10 اصلی33عددی تراش گرد",
-     "probability": 0.19,
-     "score": 0.29,
-     "price_toman": 10079524,
-     "original_price_toman": 11076400,
-     "stock": 1,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23533978": {
    "title": "ریسه مهره دفرمه مرجان سرخ مدل MD021",
    "panel_status": "needs_edit",
@@ -18622,7 +18464,7 @@
   "DKP-23555927": {
    "title": "نگین فیروزه عجمی سنتتیک احیایی مدل NG029",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 55690011,
@@ -18709,7 +18551,7 @@
   "DKP-23555946": {
    "title": "نگین زیرکن سنتتیک اشکی طرح زبرجد مدل NG030",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 24654683,
@@ -19533,7 +19375,7 @@
   "DKP-23556268": {
    "title": "نگین حدید صینی حکاکی دعای نادعلی 25×18 میلی‌متر مدل NG164",
    "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 54960926,
@@ -20503,7 +20345,7 @@
   "DKP-23556468": {
    "title": "نگین حدید صینی حکاکی چهار قل بیضی 25×18 میلی‌متر مدل NG208",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 54961892,
@@ -22467,7 +22309,7 @@
   "DKP-23556920": {
    "title": "دستبند شمبالا مکرومه کشویی فیروزه آفریقایی سایز 8 مدل KS256",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 17319711,
@@ -22630,7 +22472,7 @@
   "DKP-23556998": {
    "title": "دستبند شمبالا مکرومه اوناکیت و جاسپر منظره سایز 8 مدل KS266",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 20348231,
@@ -23394,7 +23236,7 @@
   "DKP-23557167": {
    "title": "آویز فیروزه سنتتیک تراش اسکلت مدل AV239",
    "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 25578182,
@@ -23621,7 +23463,7 @@
   "DKP-23557246": {
    "title": "ست دو دستبند کشویی گلدستون دلربا سرمه‌ای قهوه‌ای مدل NS222",
    "panel_status": "in_review",
-   "reason": "weak_generic_title",
+   "reason": "duplicate_pid_held",
    "candidates": [
     {
      "pid": 21659072,
@@ -25249,7 +25091,7 @@
   "DKP-23557674": {
    "title": "انگشتر زنانه طرح برگ مدل ATR11",
    "panel_status": "needs_edit",
-   "reason": "no_candidate",
+   "reason": "duplicate_pid_held",
    "candidates": []
   },
   "DKP-23557712": {
@@ -27378,7 +27220,7 @@
   "DKP-23558369": {
    "title": "انگشتر زنانه طرح برگ مدل ATR2",
    "panel_status": "needs_edit",
-   "reason": "no_candidate",
+   "reason": "duplicate_pid_held",
    "candidates": []
   },
   "DKP-23558605": {
@@ -46336,12 +46178,6 @@
    "reason": "no_candidate",
    "candidates": []
   },
-  "DKP-23578763": {
-   "title": "آویز تسبیح مدل KR19277",
-   "panel_status": "approved",
-   "reason": "no_candidate",
-   "candidates": []
-  },
   "DKP-23578773": {
    "title": "آویز گوی هائولیت بدون زنجیر مدل AV19211",
    "panel_status": "needs_edit",
@@ -46770,78 +46606,6 @@
      "price_toman": 301665,
      "original_price_toman": 331500,
      "stock": 98,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23578807": {
-   "title": "تسبیح گارنت مدل TST288",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 23763764,
-     "title": "دستبند مردانه مدل گارنت سرخ بافت چرمی",
-     "probability": 0.22,
-     "score": 0.356,
-     "price_toman": 844480,
-     "original_price_toman": 928000,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23531121",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21511557,
-     "title": "تسبیح گارنت یاقوت گارنت سرخ سایزشش 101 عددی",
-     "probability": 0.203,
-     "score": 0.306,
-     "price_toman": 4353986,
-     "original_price_toman": 4784600,
-     "stock": 3,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 35317108,
-     "title": "تسبیح گارنت سنگ یاقوت گارنت اصلی سایز8-33 عددی",
-     "probability": 0.191,
-     "score": 0.291,
-     "price_toman": 3643276,
-     "original_price_toman": 4003600,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 51957313,
-     "title": "تسبیح گارنت سنگ یاقوت گارنت اصلی سایز10درشت-33 عددی",
-     "probability": 0.184,
-     "score": 0.281,
-     "price_toman": 3701971,
-     "original_price_toman": 4068100,
-     "stock": 9,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21511013,
-     "title": "دستبند گارنت اصل یاقوته گارنت سنگ اشتیاق",
-     "probability": 0.182,
-     "score": 0.28,
-     "price_toman": 1000363,
-     "original_price_toman": 1099300,
-     "stock": 99,
      "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
@@ -52038,6 +51802,183 @@
      "price_toman": 1558739,
      "original_price_toman": 1712900,
      "stock": 186,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    }
+   ]
+  },
+  "DKP-23588688": {
+   "title": "کرکوش سر تسبیح زنجیر استیل ترک با سنگ عقیق کبود مدل KR19736",
+   "panel_status": "in_review",
+   "reason": "weak_generic_title",
+   "candidates": [
+    {
+     "pid": 56704087,
+     "title": "سر تسبیح کرکوش منگوله تسبیح زنجیر استیل شیخک",
+     "probability": 0.357,
+     "score": 0.357,
+     "price_toman": 222768,
+     "original_price_toman": 244800,
+     "stock": 15,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    },
+    {
+     "pid": 63831949,
+     "title": "کرکوش سنگ عقیق کبود سرتسبیح منگوله تسبیح شیخک",
+     "probability": 0.333,
+     "score": 0.333,
+     "price_toman": 205023,
+     "original_price_toman": 225300,
+     "stock": 199,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    },
+    {
+     "pid": 58366202,
+     "title": "سر تسبیح کرکوش منگوله تسبیح100عددی شیخک زنجیر استیل",
+     "probability": 0.333,
+     "score": 0.333,
+     "price_toman": 20186985,
+     "original_price_toman": 22183500,
+     "stock": 2,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    }
+   ]
+  },
+  "DKP-23588691": {
+   "title": "کرکوش سر تسبیح زنجیر استیل ترک با سنگ پرهنیت مدل KR19734",
+   "panel_status": "in_review",
+   "reason": "weak_generic_title",
+   "candidates": [
+    {
+     "pid": 56704087,
+     "title": "سر تسبیح کرکوش منگوله تسبیح زنجیر استیل شیخک",
+     "probability": 0.385,
+     "score": 0.385,
+     "price_toman": 222768,
+     "original_price_toman": 244800,
+     "stock": 15,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    },
+    {
+     "pid": 58366202,
+     "title": "سر تسبیح کرکوش منگوله تسبیح100عددی شیخک زنجیر استیل",
+     "probability": 0.357,
+     "score": 0.357,
+     "price_toman": 20186985,
+     "original_price_toman": 22183500,
+     "stock": 2,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    },
+    {
+     "pid": 56616471,
+     "title": "تسبیح لاروکیت سنگ لاروکیت کرکوش استیل سایز6-101عددی",
+     "probability": 0.308,
+     "score": 0.308,
+     "price_toman": 1948492,
+     "original_price_toman": 2141200,
+     "stock": 7,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    },
+    {
+     "pid": 51954961,
+     "title": "تسبیح پریت سنگ پریت کرکوش استیل سایز8-33عددی",
+     "probability": 0.308,
+     "score": 0.308,
+     "price_toman": 1227499,
+     "original_price_toman": 1348900,
+     "stock": 8,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    },
+    {
+     "pid": 51936823,
+     "title": "تسبیح لاروکیت سنگ لاروکیت کرکوش استیل سایز8-33عددی",
+     "probability": 0.308,
+     "score": 0.308,
+     "price_toman": 1227499,
+     "original_price_toman": 1348900,
+     "stock": 7,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    }
+   ]
+  },
+  "DKP-23190149": {
+   "title": "نیم‌ست گردنبند و دستبند سنگ چشم ببر و اونیکس و هفت سنگ طبیعی مدل AM01",
+   "panel_status": "deleted",
+   "reason": "weak_generic_title",
+   "candidates": [
+    {
+     "pid": 25257542,
+     "title": "دستبند هفت سنگ چشم ببر طبیعی و معدنی ",
+     "probability": 0.49,
+     "score": 0.5,
+     "price_toman": 724087,
+     "original_price_toman": 795700,
+     "stock": 85,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    },
+    {
+     "pid": 22329749,
+     "title": "نیم ست گردنبند و گوشواره هفت سنگ طبیعی ",
+     "probability": 0.49,
+     "score": 0.5,
+     "price_toman": 342160,
+     "original_price_toman": 376000,
+     "stock": 94,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    },
+    {
+     "pid": 18094777,
+     "title": "نیم ست چشم ببر + هفت سنگ طبیعی ",
+     "probability": 0.49,
+     "score": 0.5,
+     "price_toman": 708708,
+     "original_price_toman": 778800,
+     "stock": 5,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    },
+    {
+     "pid": 21837886,
+     "title": " ست گردنبند دستبند هفت سنگ طبیعی ومعدنی ",
+     "probability": 0.429,
+     "score": 0.429,
+     "price_toman": 909272,
+     "original_price_toman": 999200,
+     "stock": 70,
+     "held_by": [],
+     "catalog_join_dkp": null,
+     "code_conflict": false
+    },
+    {
+     "pid": 20579000,
+     "title": "نیم ست دستبند و گردنبند هفت سنگ مجمع الخواص 55 نوع سنگ",
+     "probability": 0.412,
+     "score": 0.412,
+     "price_toman": 2023021,
+     "original_price_toman": 2223100,
+     "stock": 72,
      "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
