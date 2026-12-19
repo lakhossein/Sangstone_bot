@@ -227,29 +227,29 @@ CREATE TABLE IF NOT EXISTS pending_link_flows (
 CREATE TABLE IF NOT EXISTS digikala_image_urls (
     dkp TEXT PRIMARY KEY, image_url TEXT, fetched_at TEXT
 );
--- v1.14.0 (guided ambiguous matching): Basalam catalog snapshot
--- seeded from basalam_catalog.json (repository database export),
+-- v1.14.0/v1.14.1 (match suggestions inside each product; NO
+-- separate «مبهم‌ها» section): Basalam catalog snapshot seeded
+-- from basalam_catalog.json — javaheri_masih ONLY (seller
+-- 2026-12-20: «در باسلام فقط باید در جواهری مسیح بگردی») — and
 -- precomputed top candidates per unmatched Digikala product
--- (recomputed every 15-minute refresh; taps only read), and the
--- managers' persistent skip marks for the «🔀 مبهم‌ها» queue.
+-- (recomputed every 15-minute refresh; taps only read).
 -- Suggestions only — a match is registered solely through the
 -- existing manual-match confirmation flow.
 CREATE TABLE IF NOT EXISTS basalam_catalog (
     pid INTEGER PRIMARY KEY, title TEXT,
     price_toman INTEGER NOT NULL DEFAULT 0,
     original_price_toman INTEGER NOT NULL DEFAULT 0,
-    stock INTEGER NOT NULL DEFAULT 0, photo_url TEXT
+    stock INTEGER NOT NULL DEFAULT 0, photo_url TEXT,
+    vendor TEXT NOT NULL DEFAULT 'javaheri_masih'
 );
 CREATE TABLE IF NOT EXISTS match_candidates (
     product_key TEXT NOT NULL, basalam_pid INTEGER NOT NULL,
     score REAL NOT NULL DEFAULT 0, rank INTEGER NOT NULL DEFAULT 1,
+    probability REAL NOT NULL DEFAULT 0, reason_text TEXT,
     computed_at TEXT, PRIMARY KEY (product_key, basalam_pid)
 );
 CREATE INDEX IF NOT EXISTS idx_match_candidates_product
     ON match_candidates(product_key, rank);
-CREATE TABLE IF NOT EXISTS match_skips (
-    product_key TEXT PRIMARY KEY, skipped_at TEXT, skipped_by TEXT
-);
 CREATE TABLE IF NOT EXISTS packages_cache (
     package_id TEXT PRIMARY KEY, package_number TEXT, status TEXT, status_title TEXT,
     delivery_type TEXT, warehouse TEXT, created_at TEXT, is_shippable_by_dk INTEGER,
@@ -418,6 +418,22 @@ async def init_db(path: str) -> None:
             if _have_bq and _col not in _have_bq:
                 await db.execute(
                     f"ALTER TABLE buyer_questions ADD COLUMN {_col} TEXT")
+        # v1.14.1: javaheri_masih vendor tag + recorded probability.
+        async with db.execute("PRAGMA table_info(basalam_catalog)") as cur:
+            _have_bc = {row[1] for row in await cur.fetchall()}
+        if _have_bc and "vendor" not in _have_bc:
+            await db.execute(
+                "ALTER TABLE basalam_catalog ADD COLUMN vendor TEXT"
+                " NOT NULL DEFAULT 'javaheri_masih'")
+        async with db.execute("PRAGMA table_info(match_candidates)") as cur:
+            _have_mc = {row[1] for row in await cur.fetchall()}
+        if _have_mc and "probability" not in _have_mc:
+            await db.execute(
+                "ALTER TABLE match_candidates ADD COLUMN probability"
+                " REAL NOT NULL DEFAULT 0")
+        if _have_mc and "reason_text" not in _have_mc:
+            await db.execute(
+                "ALTER TABLE match_candidates ADD COLUMN reason_text TEXT")
         await db.commit()
     # v1.3.0: seed/refresh the DKP -> Basalam mapping from the shipped
     # seed file. Idempotent; reseeds only when the file hash changes.
@@ -1725,9 +1741,12 @@ async def seed_basalam_map(path: str, seed_path: str | None = None) -> int:
             current = int((await cur.fetchone())[0] or 0)
         if meta and meta[1] == digest and current > 0:
             return current
-        await db.execute("DELETE FROM basalam_map")
+        # v1.14.1: merge, never wipe — the live map may hold rows
+        # newer than the seed; seed rows upsert over them.
         await db.executemany(
-            "INSERT INTO basalam_map(dkp, basalam_pid, title) VALUES(?,?,?)",
+            "INSERT INTO basalam_map(dkp, basalam_pid, title) VALUES(?,?,?)"
+            " ON CONFLICT(dkp) DO UPDATE SET"
+            " basalam_pid=excluded.basalam_pid, title=excluded.title",
             [(dkp, pid, title) for dkp, (pid, title) in clean.items()],
         )
         await db.execute(
@@ -1738,7 +1757,8 @@ async def seed_basalam_map(path: str, seed_path: str | None = None) -> int:
             (tehran_now_str(), len(clean), "seed", digest),
         )
         await db.commit()
-        return len(clean)
+        async with db.execute("SELECT COUNT(*) FROM basalam_map") as cur:
+            return int((await cur.fetchone())[0] or 0)
 
 
 async def count_basalam_map(path: str) -> int:
@@ -1883,10 +1903,17 @@ async def seed_digikala_catalog(path: str, seed_path: str | None = None) -> int:
             current = int((await cur.fetchone())[0] or 0)
         if meta and meta[1] == digest and current > 0:
             return current
-        await db.execute("DELETE FROM digikala_catalog")
+        # v1.14.1: merge, never wipe — live catalog sync is fresher
+        # than the seed for status/title and may hold products the
+        # seed lacks; the seed contributes missing rows and the
+        # recorded basalam_pid matches (manual matches re-apply
+        # after this in init_db).
         await db.executemany(
             "INSERT INTO digikala_catalog(product_key, dkp, draft_id, title,"
-            " panel_status, basalam_pid) VALUES(?,?,?,?,?,?)", clean)
+            " panel_status, basalam_pid) VALUES(?,?,?,?,?,?)"
+            " ON CONFLICT(product_key) DO UPDATE SET"
+            " basalam_pid=COALESCE(excluded.basalam_pid,"
+            " digikala_catalog.basalam_pid)", clean)
         await db.execute(
             "INSERT INTO cache_meta(dataset, last_updated_at, row_count, source, note)"
             " VALUES('digikala_catalog',?,?,?,?) ON CONFLICT(dataset) DO UPDATE SET"

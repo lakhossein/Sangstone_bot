@@ -1,8 +1,12 @@
-"""Guided ambiguous matching (v1.14.0).
+"""Match suggestions inside each product (v1.14.0, v1.14.1).
 
 Seller 2026-12-20: «مورد مبهم داشتی در ربات، وقتی کاربر دستی
 تطبیق‌ها رو ثبت می‌کنه، موارد مبهمی که بینش موندی رو پیشنهاد بده
 تا کاربر راهنمایی بشه و راحت‌تر بتونه تطبیق‌ها رو انجام بده.»
+Correction same night: NO separate «مبهم‌ها» section — suggestions
+live inside each unmatched product's detail, within its status
+list; and Basalam is searched ONLY in shop javaheri_masih
+(جواهری مسیح, vendor 363394), nowhere else.
 
 Automated matching leaves examined-unmatched products whose
 Basalam counterpart is ambiguous (candidate pid held by another
@@ -10,9 +14,12 @@ live identity, weak generic title, several equally strong
 candidates). This module precomputes, for every unmatched Digikala
 product, the top Basalam candidates by title similarity against
 the shipped Basalam catalog snapshot (basalam_catalog.json —
-6,518 javaheri_masih products exported from the repository
+javaheri_masih products ONLY, exported from the repository
 database digikala/products.sql; regenerate it from there when the
-catalog is rebuilt). Candidates are SUGGESTIONS only: the manager
+catalog is rebuilt). When matching_candidates.json (the matching
+round's evidence-based candidates, most probable first) covers a
+product, its probabilities/order win over title similarity.
+Candidates are SUGGESTIONS only: the manager
 judges the photos and confirms through the existing manual-match
 flow (vendor guard, explicit-tap conflict move, announce, repo
 sync). Nothing here ever registers a match.
@@ -40,6 +47,27 @@ MIN_SCORE = 0.35
 TOP_N = 3
 # Two candidates within this score gap are «چند گزینه هم‌قدرت».
 CLOSE_GAP = 0.08
+# Seller 2026-12-20: «در باسلام فقط باید در جواهری مسیح بگردی.
+# نه هیچ جای دیگه‌ای!» — every candidate/lookup is javaheri_masih
+# only; anything from another Basalam shop is excluded/rejected.
+EXPECTED_VENDOR = "javaheri_masih"
+EXPECTED_VENDOR_ID = 363394
+
+
+def is_javaheri_masih(row: dict) -> bool:
+    """True unless the row carries a vendor/shop identity that is
+    NOT javaheri_masih. Rows without vendor fields come from the
+    shipped javaheri_masih-only snapshot and pass; any explicit
+    foreign vendor (slug or id) is rejected."""
+    vendor = str(row.get("vendor") or row.get("vendor_id_slug")
+                 or row.get("shop") or "").strip()
+    if vendor and vendor != EXPECTED_VENDOR:
+        return False
+    vendor_id = row.get("vendor_id")
+    if vendor_id not in (None, "", EXPECTED_VENDOR_ID,
+                         str(EXPECTED_VENDOR_ID), EXPECTED_VENDOR):
+        return False
+    return True
 
 _STOP = {"مدل", "و", "با", "برای", "در", "از", "به", "سایز", "عدد",
          "پک", "بسته", "کد"}
@@ -77,6 +105,8 @@ class CandidateIndex:
     """IDF-weighted title index over the Basalam catalog."""
 
     def __init__(self, catalog: list[dict]):
+        # javaheri_masih only — foreign-shop rows never suggest.
+        catalog = [c for c in catalog if is_javaheri_masih(c)]
         self.catalog = catalog
         self.docs = [normalize_tokens(c.get("title")) for c in catalog]
         df: Counter = Counter()
@@ -141,6 +171,8 @@ def candidate_reason(candidate: dict, candidates: list[dict]) -> str:
     """Why this is only a suggestion, in plain Persian. Never
     presents a guess as certain."""
     reasons = []
+    if candidate.get("reason_text"):
+        reasons.append(str(candidate["reason_text"]))
     if candidate.get("holder_key"):
         reasons.append("این کالای باسلام الان به کالای دیگری در "
                        "دیجی‌کالا وصل است؛ انتخابش یعنی جابه‌جایی تطبیق")
@@ -172,12 +204,15 @@ async def seed_basalam_catalog(path: str,
             pid = row.get("pid")
             if not pid:
                 continue
+            if not is_javaheri_masih(row):
+                continue  # another Basalam shop: never seeded
             clean.append((
                 int(pid), str(row.get("title") or ""),
                 int(row.get("price_toman") or 0),
                 int(row.get("original_price_toman") or 0),
                 int(row.get("stock") or 0),
-                str(row.get("photo_url") or "")))
+                str(row.get("photo_url") or ""),
+                EXPECTED_VENDOR))
     except Exception:
         async with aiosqlite.connect(path) as db:
             try:
@@ -200,8 +235,8 @@ async def seed_basalam_catalog(path: str,
         await db.execute("DELETE FROM basalam_catalog")
         await db.executemany(
             "INSERT INTO basalam_catalog(pid, title, price_toman,"
-            " original_price_toman, stock, photo_url)"
-            " VALUES(?,?,?,?,?,?)", clean)
+            " original_price_toman, stock, photo_url, vendor)"
+            " VALUES(?,?,?,?,?,?,?)", clean)
         await db.execute(
             "INSERT INTO cache_meta(dataset, last_updated_at,"
             " row_count, source, note) VALUES('basalam_catalog',?,?,?,?)"
@@ -214,16 +249,87 @@ async def seed_basalam_catalog(path: str,
     return len(clean)
 
 
-def _compute(unmatched: list[dict], catalog: list[dict]) -> list[tuple]:
-    """Pure compute (run in a thread): match_candidates rows."""
+def _compute(unmatched: list[dict], catalog: list[dict],
+             recorded: dict) -> list[tuple]:
+    """Pure compute (run in a thread): match_candidates rows
+    (product_key, pid, score, rank, probability, reason_text).
+    Recorded matching-round candidates (matching_candidates.json,
+    most probable first) win when they cover the product and the
+    pid is in the javaheri_masih catalog; title similarity fills
+    the rest. Foreign-shop pids never appear."""
+    catalog_pids = {int(c["pid"]) for c in catalog
+                    if is_javaheri_masih(c)}
     index = CandidateIndex(catalog)
     rows = []
     for product in unmatched:
+        key = product["product_key"]
+        entry = recorded.get(key)
+        if entry:
+            rank = 0
+            for cand in entry.get("candidates", [])[:TOP_N]:
+                pid = int(cand.get("pid") or 0)
+                if not pid or pid not in catalog_pids:
+                    continue
+                rank += 1
+                rows.append((key, pid,
+                             float(cand.get("score") or 0), rank,
+                             float(cand.get("probability") or 0),
+                             _recorded_reason(entry, cand)))
+            if rank:
+                continue
         for rank, cand in enumerate(
                 index.suggest(product.get("title")), start=1):
-            rows.append((product["product_key"], cand["pid"],
-                         cand["score"], rank))
+            rows.append((key, cand["pid"], cand["score"], rank,
+                         0.0, ""))
     return rows
+
+
+_REASON_FA = {
+    "weak_generic_title": "عنوان کلی است و از روی آن نمی‌شود قطعی گفت",
+    "no_candidate": "گزینه روشنی در جواهری مسیح پیدا نشد",
+    "pid_held_by_other_identity":
+        "این کالای باسلام الان به کالای دیگری در دیجی‌کالا وصل است؛ "
+        "انتخابش یعنی جابه‌جایی تطبیق",
+    "equally_strong_candidates":
+        "چند گزینه هم‌قدرت وجود دارد و از روی عنوان نمی‌شود قطعی گفت کدام است",
+    "strong_but_not_certain": "شاهد قوی است ولی هنوز قطعی نیست؛ عکس‌ها را مقایسه کن",
+    "pid_held_by_catalog_join":
+        "این کالای باسلام به یک کالای تکراری/کاتالوگی وصل است",
+    "embedded_pid_held_by_other_identity":
+        "کد باسلام داخل عنوان هست ولی آن کالا به محصول دیگری وصل است",
+    "duplicate_claimant": "چند کالای دیجی‌کالا مدعی همین کالای باسلام‌اند",
+}
+
+
+def _recorded_reason(entry: dict, cand: dict) -> str:
+    parts = []
+    base = _REASON_FA.get(str(entry.get("reason") or ""))
+    if base:
+        parts.append(base)
+    if cand.get("held_by"):
+        parts.append("الان به کالای دیگری وصل است؛ انتخابش یعنی جابه‌جایی تطبیق")
+    if cand.get("code_conflict"):
+        parts.append("کد مدل گزینه با عنوان دیجی‌کالا نمی‌خواند")
+    return "؛ ".join(dict.fromkeys(parts))
+
+
+def load_recorded_candidates(seed_path: str | None = None) -> dict:
+    """matching_candidates.json beside this module, keyed by
+    product_key (d<dkp>). Missing/broken file -> {} (title
+    similarity still works)."""
+    seed = Path(seed_path) if seed_path else \
+        Path(__file__).resolve().parent / "matching_candidates.json"
+    try:
+        data = json.loads(seed.read_text(encoding="utf-8"))
+        entries = data.get("entries") or {}
+        out = {}
+        for dkp, entry in entries.items():
+            num = str(dkp).removeprefix("DKP-").strip()
+            if num.isdigit() and isinstance(entry, dict):
+                out[f"d{num}"] = entry
+        return out
+    except Exception:
+        return {}
 
 
 async def refresh_match_candidates(path: str) -> dict:
@@ -240,24 +346,23 @@ async def refresh_match_candidates(path: str) -> dict:
                 " AND COALESCE(not_in_panel,0)=0") as cur:
             unmatched = [dict(r) for r in await cur.fetchall()]
         async with db.execute(
-                "SELECT pid, title FROM basalam_catalog") as cur:
+                "SELECT pid, title, vendor FROM basalam_catalog"
+                " WHERE vendor=?", (EXPECTED_VENDOR,)) as cur:
             catalog = [dict(r) for r in await cur.fetchall()]
     if not catalog:
         return {"unmatched": len(unmatched), "with_candidates": 0,
                 "candidates": 0}
-    rows = await asyncio.to_thread(_compute, unmatched, catalog)
+    recorded = load_recorded_candidates()
+    rows = await asyncio.to_thread(_compute, unmatched, catalog, recorded)
     now = tehran_now_str()
     async with aiosqlite.connect(path) as db:
         await db.execute("DELETE FROM match_candidates")
         await db.executemany(
             "INSERT INTO match_candidates(product_key, basalam_pid,"
-            " score, rank, computed_at) VALUES(?,?,?,?,?)",
-            [(k, pid, score, rank, now) for k, pid, score, rank in rows])
-        # Skips for products matched meanwhile are dead weight.
-        await db.execute(
-            "DELETE FROM match_skips WHERE product_key IN"
-            " (SELECT product_key FROM digikala_catalog"
-            "  WHERE basalam_pid IS NOT NULL)")
+            " score, rank, probability, reason_text, computed_at)"
+            " VALUES(?,?,?,?,?,?,?)",
+            [(k, pid, score, rank, prob, reason, now)
+             for k, pid, score, rank, prob, reason in rows])
         await db.commit()
     return {"unmatched": len(unmatched),
             "with_candidates": len({r[0] for r in rows}),
@@ -265,112 +370,26 @@ async def refresh_match_candidates(path: str) -> dict:
 
 
 async def get_match_candidates(path: str, product_key: str) -> list[dict]:
-    """Candidates for one product with catalog info and, when the
-    pid is already matched elsewhere, the current holder."""
+    """Candidates for one product (best first) with catalog info
+    and, when the pid is already matched elsewhere, the holder.
+    javaheri_masih rows only."""
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT mc.basalam_pid AS pid, mc.score, mc.rank,"
+                " mc.probability, mc.reason_text,"
                 " bc.title, bc.price_toman, bc.original_price_toman,"
                 " bc.stock, bc.photo_url,"
                 " holder.product_key AS holder_key,"
                 " holder.title AS holder_title, holder.dkp AS holder_dkp"
                 " FROM match_candidates mc"
                 " JOIN basalam_catalog bc ON bc.pid = mc.basalam_pid"
+                "  AND bc.vendor=?"
                 " LEFT JOIN digikala_catalog holder"
                 "   ON holder.basalam_pid = mc.basalam_pid"
                 "  AND holder.product_key != mc.product_key"
                 " WHERE mc.product_key=? ORDER BY mc.rank",
-                (product_key,)) as cur:
+                (EXPECTED_VENDOR, product_key)) as cur:
             return [dict(r) for r in await cur.fetchall()]
 
 
-# Queue order: approved first (they can sell), then in-review,
-# needs-edit, and the rest; oldest DKP first inside a status.
-_STATUS_PRIORITY = (
-    "CASE panel_status WHEN 'approved' THEN 0 WHEN 'in_review' THEN 1"
-    " WHEN 'needs_edit' THEN 2 WHEN 'needs_reedit' THEN 3"
-    " WHEN 'incomplete_draft' THEN 4 WHEN 'duplicate' THEN 5"
-    " ELSE 6 END")
-
-
-async def ambiguous_counts(path: str) -> dict:
-    """{unmatched, with_candidates, remaining, skipped} over the
-    displayed catalog. remaining = with candidates, not skipped."""
-    async with aiosqlite.connect(path) as db:
-        async with db.execute(
-                "SELECT"
-                " (SELECT COUNT(*) FROM digikala_catalog"
-                "   WHERE basalam_pid IS NULL"
-                "   AND COALESCE(not_in_panel,0)=0),"
-                " (SELECT COUNT(DISTINCT mc.product_key)"
-                "   FROM match_candidates mc"
-                "   JOIN digikala_catalog dc"
-                "     ON dc.product_key = mc.product_key"
-                "   WHERE dc.basalam_pid IS NULL"
-                "   AND COALESCE(dc.not_in_panel,0)=0),"
-                " (SELECT COUNT(DISTINCT mc.product_key)"
-                "   FROM match_candidates mc"
-                "   JOIN digikala_catalog dc"
-                "     ON dc.product_key = mc.product_key"
-                "   LEFT JOIN match_skips ms"
-                "     ON ms.product_key = mc.product_key"
-                "   WHERE dc.basalam_pid IS NULL"
-                "   AND COALESCE(dc.not_in_panel,0)=0"
-                "   AND ms.product_key IS NULL),"
-                " (SELECT COUNT(*) FROM match_skips ms"
-                "   JOIN digikala_catalog dc"
-                "     ON dc.product_key = ms.product_key"
-                "   WHERE dc.basalam_pid IS NULL"
-                "   AND COALESCE(dc.not_in_panel,0)=0)") as cur:
-            row = await cur.fetchone()
-    unmatched, with_candidates, remaining, skipped = \
-        (int(v or 0) for v in row)
-    return {"unmatched": unmatched, "with_candidates": with_candidates,
-            "remaining": remaining, "skipped": skipped,
-            "without_candidates": unmatched - with_candidates}
-
-
-async def next_ambiguous_product(path: str) -> dict | None:
-    """First unmatched, unskipped product that has candidates,
-    ordered by best candidate probability descending (seller
-    2026-12-20: «به ترتیب بیشترین احتمال تطبیق») so the most
-    likely matches come first; ties keep status priority, then
-    oldest DKP — a stable order."""
-    async with aiosqlite.connect(path) as db:
-        db.row_factory = aiosqlite.Row
-        async with db.execute(
-                "SELECT dc.* FROM digikala_catalog dc"
-                " WHERE dc.basalam_pid IS NULL"
-                " AND COALESCE(dc.not_in_panel,0)=0"
-                " AND EXISTS (SELECT 1 FROM match_candidates mc"
-                "             WHERE mc.product_key = dc.product_key)"
-                " AND NOT EXISTS (SELECT 1 FROM match_skips ms"
-                "                 WHERE ms.product_key = dc.product_key)"
-                " ORDER BY (SELECT MAX(mc.score) FROM match_candidates mc"
-                "           WHERE mc.product_key = dc.product_key) DESC,"
-                f" {_STATUS_PRIORITY},"
-                " CAST(COALESCE(dc.dkp, dc.draft_id) AS INTEGER),"
-                " dc.product_key LIMIT 1") as cur:
-            row = await cur.fetchone()
-            return dict(row) if row else None
-
-
-async def skip_ambiguous_product(path: str, product_key: str,
-                                 skipped_by: str = "") -> None:
-    from db import tehran_now_str
-    async with aiosqlite.connect(path) as db:
-        await db.execute(
-            "INSERT INTO match_skips(product_key, skipped_at, skipped_by)"
-            " VALUES(?,?,?) ON CONFLICT(product_key) DO UPDATE SET"
-            " skipped_at=excluded.skipped_at,"
-            " skipped_by=excluded.skipped_by",
-            (product_key, tehran_now_str(), skipped_by))
-        await db.commit()
-
-
-async def reset_ambiguous_skips(path: str) -> int:
-    async with aiosqlite.connect(path) as db:
-        cur = await db.execute("DELETE FROM match_skips")
-        await db.commit()
-        return int(cur.rowcount or 0)

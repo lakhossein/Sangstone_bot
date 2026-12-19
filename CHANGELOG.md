@@ -7,6 +7,27 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.14.1 — 2026-12-20 (suggestions in-product only, javaheri_masih only)
+
+- User correction: «نباید بخش جدید مبهم‌ها اضافه کنی. باید
+  پیشنهادها در دل هر وضعیت باشه… فقط باید دکمه مبهم رو حذف کنی.
+  دوما در باسلام فقط باید در جواهری مسیح بگردی. نه هیچ جای
+  دیگه‌ای!»
+- «🔀 مبهم‌ها» section/button/queue/skip removed entirely; old
+  buttons in chat history answer that it was removed and point
+  at «💡 پیشنهادهای تطبیق» inside each unmatched product's detail
+  within its status list (candidates by descending match
+  probability, one tap into the existing confirmation flow).
+- Basalam search scope is shop javaheri_masih ONLY (vendor
+  363394): catalog seed rows carry the vendor tag, foreign-shop
+  rows are excluded at seed/index/query, and the live vendor
+  guard on pick/link stays. Rule recorded in PROTOCOL.md.
+- Mapping/catalog seeds refreshed from the repository database
+  after the 2026-12-20 matching round (71 new certain matches);
+  seeds now merge into the live catalog instead of wiping it.
+  Suggestions prefer digikala/matching_candidates.json
+  probabilities/order when available.
+
 ## v1.14.0 — 2026-12-20 (guided ambiguous matching)
 
 - User: «مورد مبهم داشتی در ربات، وقتی کاربر دستی تطبیق‌ها رو ثبت

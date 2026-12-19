@@ -85,10 +85,7 @@ from handlers.format import (
     truncate_words,
 )
 from match_suggest import (
-    ambiguous_counts, candidate_reason, get_match_candidates,
-    match_probability,
-    next_ambiguous_product, reset_ambiguous_skips,
-    skip_ambiguous_product,
+    candidate_reason, get_match_candidates, match_probability,
 )
 from utils import fa_num, fmt_jalali_dt, fmt_rial, fmt_toman
 
@@ -277,13 +274,9 @@ async def _home_view() -> tuple[str, InlineKeyboardMarkup]:
         rows.append([InlineKeyboardButton(
             f"⚠️ موجودی کم (کمتر از ۳) • {fa_num(low_count)}",
             callback_data="products:lowstock:0")])
-    # v1.14.0: guided ambiguous matching queue — unmatched
-    # products that HAVE Basalam candidates, one at a time.
-    amb = await ambiguous_counts(settings.database_path)
-    rows.append([InlineKeyboardButton(
-        f"🔀 مبهم‌ها • {fa_num(amb['remaining'])}"
-        f" از {fa_num(amb['with_candidates'])}",
-        callback_data="products:ambig")])
+    # v1.14.1 (seller correction): NO separate «مبهم‌ها» section —
+    # match suggestions live inside each unmatched product's
+    # detail, within its status list below.
     for status in STATUS_ORDER:
         c = counts.get(status)
         if not c:
@@ -517,7 +510,7 @@ async def _detail_view(product: dict, status: str, page: int,
             "🔗 ثبت لینک باسلام",
             callback_data=(f"products:link:{status}:{match_filter}:{page}"
                            f":{product['product_key']}"))])
-        # v1.14.0: guided suggestions for the ambiguous cases.
+        # v1.14.0: match suggestions inside the product detail.
         rows.append([InlineKeyboardButton(
             "💡 پیشنهادهای تطبیق",
             callback_data=f"products:suggest:{product['product_key']}")])
@@ -527,7 +520,7 @@ async def _detail_view(product: dict, status: str, page: int,
     return text, InlineKeyboardMarkup(rows)
 
 
-# -- v1.14.0: guided ambiguous matching ------------------------------
+# -- v1.14.0/v1.14.1: match suggestions in product detail --------
 # Suggestions only, never certain: each candidate shows photo,
 # full title, Toman price, stock, Basalam link and why it stayed
 # ambiguous. Picking one enters the EXISTING confirmation flow
@@ -536,10 +529,13 @@ async def _detail_view(product: dict, status: str, page: int,
 def _candidate_blocks(candidates: list[dict]) -> list[str]:
     blocks = []
     for i, cand in enumerate(candidates, start=1):
+        _prob = cand.get("probability") or 0
+        _pct = (min(95, int(_prob * 100 + 0.5)) if _prob
+                else match_probability(cand.get('score') or 0))
         lines = [f"<b>گزینه {fa_num(i)}: {rich(cand.get('title') or '—')}</b>",
                  kv("احتمال تطبیق",
-                    f"{fa_num(match_probability(cand.get('score') or 0))}٪"
-                    " (بر اساس شباهت عنوان)")]
+                    f"{fa_num(_pct)}٪"
+                    + ("" if _prob else " (بر اساس شباهت عنوان)"))]
         price = int(cand.get("price_toman") or 0)
         original = int(cand.get("original_price_toman") or 0)
         if price:
@@ -564,8 +560,8 @@ def _candidate_blocks(candidates: list[dict]) -> list[str]:
     return blocks
 
 
-def _suggest_kb(product: dict, candidates: list[dict],
-                queue: bool) -> InlineKeyboardMarkup:
+def _suggest_kb(product: dict,
+                candidates: list[dict]) -> InlineKeyboardMarkup:
     rows = []
     for i, cand in enumerate(candidates, start=1):
         rows.append([
@@ -582,16 +578,11 @@ def _suggest_kb(product: dict, candidates: list[dict],
         "🔗 ثبت لینک باسلام",
         callback_data=(f"products:link:{status}:unmatched:0"
                        f":{product['product_key']}"))])
-    if queue:
-        rows.append([InlineKeyboardButton(
-            "⏭ رد کن / بعدی",
-            callback_data=f"products:ambskip:{product['product_key']}")])
     rows.extend(footer_rows("products:home"))
     return InlineKeyboardMarkup(rows)
 
 
-async def _suggest_view(product: dict, queue: bool = False,
-                        progress: tuple[int, int] | None = None,
+async def _suggest_view(product: dict,
                         ) -> tuple[str, InlineKeyboardMarkup, list[dict]]:
     candidates = await get_match_candidates(
         settings.database_path, product["product_key"])
@@ -620,26 +611,17 @@ async def _suggest_view(product: dict, queue: bool = False,
         lines.append(
             "برای این کالا گزینه قابل اعتمادی در باسلام پیدا نشد؛ "
             "اگر معادلش را می‌شناسی، لینکش را دستی ثبت کن.")
-    title = "🔀 مبهم‌ها" if queue else "💡 پیشنهادهای تطبیق"
-    key = None
-    if queue and progress:
-        key = (f"مورد <b>{fa_num(progress[0])} از "
-               f"{fa_num(progress[1])}</b> — دانه‌دانه جلو برو؛ "
-               "«رد کن» این مورد را کنار می‌گذارد و بعداً با "
-               "«بازگردانی ردشده‌ها» برمی‌گردد.")
-    text = card("🔀" if queue else "💡",
-                "مبهم‌ها" if queue else "پیشنهادهای تطبیق",
-                key=key, lines=lines,
-                crumb=breadcrumb("home", "محصولات", title))
-    return text, _suggest_kb(product, candidates, queue), candidates
+    text = card("💡", "پیشنهادهای تطبیق", lines=lines,
+                crumb=breadcrumb("home", "محصولات",
+                                 "💡 پیشنهادهای تطبیق"))
+    return text, _suggest_kb(product, candidates), candidates
 
 
-async def _send_suggest(query, product: dict, queue: bool = False,
-                        progress: tuple[int, int] | None = None) -> None:
+async def _send_suggest(query, product: dict) -> None:
     """Candidate photos first (one media group, best-effort), then
     the card — with the Digikala photo when cached."""
     from telegram import InputMediaPhoto
-    text, kb, candidates = await _suggest_view(product, queue, progress)
+    text, kb, candidates = await _suggest_view(product)
     photos = [c for c in candidates if c.get("photo_url")]
     if photos:
         try:
@@ -660,39 +642,6 @@ async def _send_suggest(query, product: dict, queue: bool = False,
             query.message, photo_path, text, kb):
         return
     await query.message.reply_text(text, reply_markup=kb, parse_mode="HTML")
-
-
-async def _ambiguous_queue_view(query) -> None:
-    counts = await ambiguous_counts(settings.database_path)
-    product = await next_ambiguous_product(settings.database_path)
-    if product is None:
-        lines = []
-        if counts["with_candidates"] == 0:
-            lines.append(
-                "فعلاً کالای بدون تطبیقی که گزینه قابل اعتمادی در "
-                "باسلام داشته باشد نیست.")
-        else:
-            lines.append(
-                f"همه {fa_num(counts['with_candidates'])} مورد مبهم "
-                "بررسی شدند 🎉")
-        lines.append(
-            f"بدون تطبیق: {fa_num(counts['unmatched'])} کالا — "
-            f"دارای گزینه: {fa_num(counts['with_candidates'])} — "
-            f"بدون گزینه: {fa_num(counts['without_candidates'])} — "
-            f"ردشده: {fa_num(counts['skipped'])}")
-        rows = []
-        if counts["skipped"]:
-            rows.append([InlineKeyboardButton(
-                "↩️ بازگردانی ردشده‌ها",
-                callback_data="products:ambreset")])
-        rows.extend(footer_rows("products:home"))
-        text = card("🔀", "مبهم‌ها", lines=lines,
-                    crumb=breadcrumb("home", "محصولات", "🔀 مبهم‌ها"))
-        await _edit_or_send(query, text, InlineKeyboardMarkup(rows))
-        return
-    done = counts["with_candidates"] - counts["remaining"]
-    await _send_suggest(query, product, queue=True,
-                        progress=(done + 1, counts["with_candidates"]))
 
 
 def _basalam_info_caption(info: dict, pid: int) -> str:
@@ -907,23 +856,18 @@ async def products_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
             return
         await _send_detail(query, rows[0], status, 0, "unmatched")
         return
-    # v1.14.0: guided ambiguous matching (managers only — the
-    # access gate stops every products: callback for non-managers,
-    # and is_products_allowed above re-checks).
-    if data == "products:ambig":
-        remember_view(context, "products", 0, "ambig")
-        await _ambiguous_queue_view(query)
+    # v1.14.1: the «🔀 مبهم‌ها» section was removed at the
+    # seller's correction; old buttons in chat history answer
+    # politely and point at the in-product suggestions.
+    if data == "products:ambig" or data == "products:ambreset" \
+            or data.startswith("products:ambskip:"):
+        await query.message.reply_text(
+            "بخش «مبهم‌ها» حذف شد؛ پیشنهادهای تطبیق داخل جزئیات هر "
+            "کالای بدون تطبیق، در همان وضعیتش، آمده است.")
         return
-    if data.startswith("products:ambskip:"):
-        key = data.rsplit(":", 1)[1]
-        await skip_ambiguous_product(
-            settings.database_path, key, _matcher_label(update, context))
-        await _ambiguous_queue_view(query)
-        return
-    if data == "products:ambreset":
-        await reset_ambiguous_skips(settings.database_path)
-        await _ambiguous_queue_view(query)
-        return
+    # v1.14.0: match suggestions (managers only — the access gate
+    # stops every products: callback for non-managers, and
+    # is_products_allowed above re-checks).
     if data.startswith("products:suggest:"):
         key = data.rsplit(":", 1)[1]
         product = await get_catalog_product(settings.database_path, key)
@@ -1217,11 +1161,12 @@ async def products_pick_entry(update: Update, context: ContextTypes.DEFAULT_TYPE
     context.user_data["products_match"] = {
         "product_key": product["product_key"],
         "status": product.get("panel_status") or "",
-        "back_cb": "products:ambig",
-        "origin": "ambig",
+        "back_cb": f"products:suggest:{product['product_key']}",
+        "origin": "suggest",
     }
     return await _show_confirm_card(
-        update, context, product, pid, "products:ambig", "ambig",
+        update, context, product, pid,
+        f"products:suggest:{product['product_key']}", "suggest",
         query.message, failure_state=ConversationHandler.END)
 
 
@@ -1348,9 +1293,6 @@ async def _finish_match(update, context, move: bool) -> int:
         f"در وضعیت «{label}» هنوز {fa_num(remaining)} کالای بدون تطبیق مانده است."
     )
     rows = []
-    if origin == "ambig":
-        rows.append([InlineKeyboardButton(
-            "🔀 مبهم بعدی", callback_data="products:ambig")])
     if remaining > 0 and status in STATUS_FA:
         rows.append([InlineKeyboardButton(
             "⏭ کالای بعدی", callback_data=f"products:next:{status}")])

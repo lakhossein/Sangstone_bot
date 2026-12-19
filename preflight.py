@@ -1493,7 +1493,7 @@ async def main() -> int:
         _seed19 = HERE / "digikala_catalog.json"
         assert _seed19.is_file(), "digikala_catalog.json seed missing"
         _seed_rows19 = len(json.loads(_seed19.read_text(encoding="utf-8")))
-        assert _seed_rows19 == 2394, _seed_rows19
+        assert _seed_rows19 == 2636, _seed_rows19
         assert _prod19.parse_basalam_pid("https://basalam.com/p/18048336") == 18048336
         assert _prod19.parse_basalam_pid(
             "https://basalam.com/javaheri_masih/product/12345") == 12345
@@ -1505,19 +1505,19 @@ async def main() -> int:
             settings.database_path = _db19
             try:
                 await _init19(_db19)
-                assert await _count_cat19(_db19) == 2394
+                assert await _count_cat19(_db19) == 2636
                 _c19 = {c["panel_status"]: c for c in await _counts19(_db19)}
-                assert _c19["approved"]["total"] == 183
-                assert _c19["approved"]["unmatched"] == 21
-                assert sum(c["unmatched"] for c in _c19.values()) == 425
+                assert _c19["approved"]["total"] == 237
+                assert _c19["approved"]["unmatched"] == 10
+                assert sum(c["unmatched"] for c in _c19.values()) == 576
                 _home19, _home_kb19 = await _prod19._home_view()
-                assert "۲,۳۷۶" in _home19 and "۴۲۵" in _home19, _home19
+                assert "۲,۶۱۸" in _home19 and "۵۷۶" in _home19, _home19
                 _all19, _ = await _prod19._status_view("approved", 0, "all")
-                assert "۱۸۳ کالا" in _all19, _all19
+                assert "۲۳۷ کالا" in _all19, _all19
                 _un19, _ = await _prod19._status_view("approved", 0, "unmatched")
-                assert "۲۱ کالا" in _un19 and "⚠️" in _un19, _un19
+                assert "۱۰ کالا" in _un19 and "⚠️" in _un19, _un19
                 _ma19, _ = await _prod19._status_view("approved", 0, "matched")
-                assert "۱۶۲ کالا" in _ma19 and "🔗" in _ma19, _ma19
+                assert "۲۲۷ کالا" in _ma19 and "🔗" in _ma19, _ma19
                 _matched19 = await _list_cat19(_db19, "approved", "matched", 1, 0)
                 _md19, _mkb19 = await _prod19._detail_view(
                     _matched19[0], "approved", 0, "matched")
@@ -1726,7 +1726,7 @@ async def main() -> int:
             finally:
                 settings.database_path = _old_db19
         check("products matching v1.5.1", True,
-              "catalog 2394 by exact status; all/unmatched/matched filters; "
+              "catalog 2636 by exact status; all/unmatched/matched filters; "
               "matched detail + change-link; allowlist owner+Heydar, "
               "stranger refused; link parse; vendor "
               "guard; confirm writes manual+catalog+map; reseed preserves; "
@@ -3550,9 +3550,9 @@ async def main() -> int:
         check("procurement colors + priority v1.13.1", False,
               " | ".join(_tb28.format_exc().strip().splitlines()[-3:])[:300])
 
-    # 29. GUIDED AMBIGUOUS MATCHING (v1.14.0): suggestions for
-    # unmatched products, «🔀 مبهم‌ها» queue one at a time with
-    # persistent skip, pick -> existing confirm flow (vendor
+    # 29. MATCH SUGGESTIONS (v1.14.0/v1.14.1): suggestions inside
+    # each unmatched product's detail, NO «مبهم‌ها» section,
+    # javaheri_masih only, pick -> existing confirm flow (vendor
     # guard + explicit conflict move), managers only.
     try:
         import tempfile as _tf29
@@ -3563,16 +3563,14 @@ async def main() -> int:
         from handlers import menu as _menu29
         from handlers import products as _prod29
         from match_suggest import (
-            CandidateIndex as _Idx29, ambiguous_counts as _amb29,
+            CandidateIndex as _Idx29,
             candidate_reason as _reason29,
             get_match_candidates as _cands29,
-            next_ambiguous_product as _next29,
+            is_javaheri_masih as _isjv29,
             refresh_match_candidates as _refresh29,
-            reset_ambiguous_skips as _reset29,
             seed_basalam_catalog as _seed29,
-            skip_ambiguous_product as _skip29,
         )
-        assert "مبهم‌ها" in _menu29.GUIDE_TEXT
+        assert "مبهم‌ها" not in _menu29.GUIDE_TEXT
         assert "پیشنهادهای تطبیق" in _menu29.GUIDE_TEXT
         # Pure scoring fixtures: similar titles rank first, a
         # glued model code matches, unrelated titles get nothing.
@@ -3581,10 +3579,18 @@ async def main() -> int:
             {"pid": 12, "title": "دستبند مرجان سرخ دفرمه کشویی"},
             {"pid": 13, "title": "نگین یاقوت سرخ کدya12"},
             {"pid": 14, "title": "تسبیح شاه مقصود اصل"},
+            {"pid": 15, "title": "دستبند مرجان سرخ دفرمه کشی",
+             "vendor": "someone_else"},
         ]
+        assert _isjv29({"vendor": "javaheri_masih"})
+        assert _isjv29({"vendor_id": 363394})
+        assert not _isjv29({"vendor": "someone_else"})
+        assert not _isjv29({"vendor_id": 999})
         _idx29 = _Idx29(_fix29)
         _s29 = _idx29.suggest("دستبند مرجان سرخ دفرمه مدل MD094")
         assert [c["pid"] for c in _s29][:2] == [11, 12], _s29
+        assert 15 not in [c["pid"] for c in _idx29.suggest(
+            "دستبند مرجان سرخ دفرمه کشی")]
         assert _idx29.suggest("نگین یاقوت مصنوعی مدل ya12")[0]["pid"] == 13
         assert _idx29.suggest("گواشا سنگی ماساژ صورت") == []
         assert "هم‌قدرت" in _reason29(
@@ -3603,7 +3609,7 @@ async def main() -> int:
             settings.database_path = _db29
             try:
                 await _init29(_db29)
-                assert await _seed29(_db29) == 6518
+                assert await _seed29(_db29) == 6537
                 async with _aio29.connect(_db29) as _c29:
                     await _c29.execute("DELETE FROM digikala_catalog")
                     await _c29.executemany(
@@ -3626,15 +3632,17 @@ async def main() -> int:
                           120000, 5, "https://example.invalid/11.jpg"),
                          (12, "دستبند مرجان سرخ دفرمه کشویی", 90000,
                           90000, 0, "")])
+                    # Foreign-shop row in DB: never a candidate.
+                    await _c29.execute(
+                        "INSERT INTO basalam_catalog(pid, title,"
+                        " price_toman, original_price_toman, stock,"
+                        " photo_url, vendor) VALUES(15,"
+                        " 'دستبند مرجان سرخ دفرمه کشی', 1, 1, 9, '',"
+                        " 'someone_else')")
                     await _c29.commit()
                 _res29 = await _refresh29(_db29)
                 assert _res29["unmatched"] == 2, _res29
                 assert _res29["with_candidates"] == 1, _res29
-                _counts29 = await _amb29(_db29)
-                assert _counts29 == {"unmatched": 2,
-                                     "with_candidates": 1,
-                                     "remaining": 1, "skipped": 0,
-                                     "without_candidates": 1}, _counts29
                 _cands_d1001 = await _cands29(_db29, "d1001")
                 assert [c["pid"] for c in _cands_d1001] == [11, 12]
                 # pid 11 is held by d1003 — reason must say so.
@@ -3642,51 +3650,29 @@ async def main() -> int:
                 assert "جابه‌جایی" in _reason29(
                     _cands_d1001[0], _cands_d1001)
                 assert await _cands29(_db29, "d1002") == []
-                # Queue order = best candidate probability desc:
-                # d1004's best score is weaker, so d1001 is first
-                # even though both are approved/unmatched.
-                async with _aio29.connect(_db29) as _c29:
-                    await _c29.execute(
-                        "INSERT INTO digikala_catalog(product_key, dkp,"
-                        " title, panel_status, basalam_pid, not_in_panel)"
-                        " VALUES('d1004','1004','دستبند مرجان کشی',"
-                        " 'approved', NULL, 0)")
-                    # Direct low-score candidate row: queue order
-                    # must follow best score, not insertion order.
-                    await _c29.execute(
-                        "INSERT INTO match_candidates(product_key,"
-                        " basalam_pid, score, rank, computed_at)"
-                        " VALUES('d1004', 12, 0.36, 1, 'test')")
-                    await _c29.commit()
-                _weak29 = await _cands29(_db29, "d1004")
-                assert _weak29 and _weak29[0]["score"] < \
-                    _cands_d1001[0]["score"], (_weak29, _cands_d1001)
-                # Candidates inside a product: score descending.
+                _next_p29 = {"product_key": "d1001", "dkp": "1001",
+                             "title": "دستبند مرجان سرخ دفرمه مدل MD094",
+                             "panel_status": "approved",
+                             "basalam_pid": None}
+                # Candidates inside a product: score descending,
+                # foreign-shop pid 15 excluded.
+                assert 15 not in [c["pid"] for c in _cands_d1001]
                 _scores29 = [c["score"] for c in _cands_d1001]
                 assert _scores29 == sorted(_scores29, reverse=True)
-                # Queue: one at a time, skip persists, reset returns.
-                _next_p29 = await _next29(_db29)
-                assert _next_p29["product_key"] == "d1001"
-                await _skip29(_db29, "d1001", "test")
-                assert (await _next29(_db29))["product_key"] == "d1004"
-                assert (await _amb29(_db29))["skipped"] == 1
-                assert await _reset29(_db29) == 1
-                assert (await _next29(_db29))["product_key"] == "d1001"
                 # Views: full titles, Toman, stock, link, reason;
                 # no-candidate product says so plainly.
                 _t0_29 = _time29.perf_counter()
-                _text29, _kb29, _ = await _prod29._suggest_view(
-                    _next_p29, queue=True, progress=(1, 1))
+                _text29, _kb29, _ = await _prod29._suggest_view(_next_p29)
                 _ms29 = (_time29.perf_counter() - _t0_29) * 1000
                 assert _ms29 < 500, _ms29
-                for _frag29 in ("مورد", "۱ از ۱", "دستبند مرجان سرخ دفرمه کشی",
+                for _frag29 in ("دستبند مرجان سرخ دفرمه کشی",
                                 "تومان", "مشاهده در باسلام", "چرا مبهم است",
                                 "فقط پیشنهادند", "احتمال تطبیق", "٪"):
                     assert _frag29 in _text29, _frag29
                 _cbs29 = [b.callback_data or "" for r in _kb29.inline_keyboard
                           for b in r]
                 assert "products:pick:d1001:11" in _cbs29, _cbs29
-                assert "products:ambskip:d1001" in _cbs29, _cbs29
+                assert not any("amb" in c for c in _cbs29), _cbs29
                 _none29 = {"product_key": "d1002", "dkp": "1002",
                            "title": "گواشا سنگی ماساژ صورت",
                            "panel_status": "approved",
@@ -3697,11 +3683,14 @@ async def main() -> int:
                            for r in _kb29b.inline_keyboard for b in r]
                 assert any(c.startswith("products:link:")
                            for c in _cbs29b), _cbs29b
-                # Home carries the queue entry with counts.
+                # Home has NO «مبهم‌ها» entry (seller correction).
                 _home29, _home_kb29 = await _prod29._home_view()
                 _hcbs29 = [b.callback_data or ""
                            for r in _home_kb29.inline_keyboard for b in r]
-                assert "products:ambig" in _hcbs29, _hcbs29
+                assert "products:ambig" not in _hcbs29, _hcbs29
+                _htexts29 = [b.text for r in _home_kb29.inline_keyboard
+                             for b in r]
+                assert not any("مبهم" in t for t in _htexts29), _htexts29
                 # Detail of an unmatched product offers suggestions.
                 _det29, _det_kb29 = await _prod29._detail_view(
                     _next_p29, "approved", 0, "unmatched")
@@ -3749,13 +3738,18 @@ async def main() -> int:
                 for _uid29, _plat29 in ((999999, "telegram"),
                                         (1346735843, "bale")):
                     _m29 = _Msg29()
-                    _q29 = _Query29("products:ambig", _m29, uid=_uid29)
+                    _q29 = _Query29("products:suggest:d1001", _m29, uid=_uid29)
                     await _prod29.products_callback(
                         _upd29(query=_q29, uid=_uid29),
                         _SN29(bot_data={"platform": _plat29},
                               args=[], user_data={}))
                     assert _m29.texts and "برای شما فعال نیست" in _m29.texts[0], \
                         _m29.texts
+                # Old «مبهم‌ها» button: polite removed answer.
+                _m29 = _Msg29()
+                _q29 = _Query29("products:ambig", _m29)
+                await _prod29.products_callback(_upd29(query=_q29), _ctx29)
+                assert any("حذف شد" in t for t in _m29.texts), _m29.texts
                 # Pick with a foreign shop: vendor guard, no match.
                 _orig_fetch29 = _prod29.fetch_product
                 async def _other29(pid):
@@ -3806,15 +3800,14 @@ async def main() -> int:
                 assert (await _get29(_db29, "d1003"))["basalam_pid"] is None
             finally:
                 settings.database_path = _old_db29
-        check("guided ambiguous matching v1.14.0", True,
-              "candidates from Basalam snapshot (similar titles, "
-              "model code, no-candidate plain), holder/close-score "
-              "reasons, queue one-at-a-time + skip persists + reset, "
-              "pick via existing confirm (vendor guard, explicit "
-              "move), non-manager/Milad refused, view <500ms")
+        check("match suggestions v1.14.1", True,
+              "candidates in product detail only, no ambig section, "
+              "javaheri_masih only (foreign excluded), holder/close "
+              "reasons, pick via existing confirm (vendor guard, "
+              "explicit move), non-manager/Milad refused, <500ms")
     except Exception as exc:
         import traceback as _tb29
-        check("guided ambiguous matching v1.14.0", False,
+        check("match suggestions v1.14.1", False,
               " | ".join(_tb29.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
