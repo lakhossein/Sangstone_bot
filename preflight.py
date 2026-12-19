@@ -343,18 +343,20 @@ async def main() -> int:
         # v1.10.2 exact importance order: ship, PDF, all, proc,
         # return, cancel (rows: ship / PDF / all+proc / return+cancel).
         _fcbs = [[b.callback_data for b in r]
-                 for r in _fkb.inline_keyboard[:4]]
+                 for r in _fkb.inline_keyboard[:5]]
         assert _fcbs == [["orders:f:ship:0"], ["orders:pdf"],
+                         ["orders:f:unproc:0"],
                          ["orders:f:all:0", "orders:f:proc:0"],
                          ["orders:f:return:0", "orders:f:cancel:0"]], _fcbs
         # Non-manager: ship first, PDF second, no other chips.
         _rkb = _ord._list_keyboard(_sample_orders, 0, True, 2, "ship",
                                    _counts, restricted=True)
         _rcbs = [[b.callback_data for b in r]
-                 for r in _rkb.inline_keyboard[:2]]
-        assert _rcbs == [["orders:f:ship:0"], ["orders:pdf"]], _rcbs
-        assert _ord.FILTER_ORDER == ["ship", "all", "proc", "return",
-                                     "cancel"]
+                 for r in _rkb.inline_keyboard[:3]]
+        assert _rcbs == [["orders:f:ship:0"], ["orders:pdf"],
+                         ["orders:f:unproc:0"]], _rcbs
+        assert _ord.FILTER_ORDER == ["ship", "unproc", "all", "proc",
+                                     "return", "cancel"]
         _sample_qs = [{"question_id": "1", "product_title": "دستبند عقیق مدل X",
                        "question": "اصل است؟", "status": "unanswered"},
                       {"question_id": "2", "product_title": "گردنبند یشم",
@@ -545,12 +547,13 @@ async def main() -> int:
         assert _go["all"] == _sum["total"]
         assert _go["ship"] + _go["proc"] + _go["cancel"] + _go["return"] == _go["all"], \
             f"filter order groups do not sum to total orders: {_go}"
-        # Ship view: only must-ship statuses, deadline-ascending.
+        # Ship view: only must-ship statuses, newest first (v1.11.0).
         _t_s, _r_s, _n_s, _p_s, _c_s = await _ord12._orders_page_text(0, "ship")
         assert all(r["status"] in ("awaiting_shipment", "awaited_drop_off", "delayed_drop_off") for r in _r_s), \
             "ship filter leaked a non-ship order"
-        _dls = [r["ship_deadline"] for r in _r_s if r.get("ship_deadline")]
-        assert _dls == sorted(_dls), "ship view is not deadline-ascending"
+        _created = [str(r.get("created_at") or "") for r in _r_s]
+        assert _created == sorted(_created, reverse=True), \
+            "ship view is not newest-first"
         assert "برای ارسال" in _t_s, "ship view missing its breadcrumb/key line"
         # Cancel view: only canceled/rejected.
         _t_c, _r_c, _n_c, _p_c, _c_c = await _ord12._orders_page_text(0, "cancel")
@@ -593,7 +596,7 @@ async def main() -> int:
             f"detail Back does not preserve filter: {_dkb.inline_keyboard[0][0].callback_data}"
         check("orders filter v1.2.0", True,
               f"item groups sum to total_items={_g['all']} (ship={_g['ship']}, proc={_g['proc']}, "
-              f"cancel={_g['cancel']}, return={_g['return']}); ship sorted by deadline; "
+              f"cancel={_g['cancel']}, return={_g['return']}); ship newest-first; "
               "detail weekday+remaining; closed orders omit deadline; Back preserves filter")
     except Exception as exc:
         check("orders filter v1.2.0", False, str(exc)[:200])
@@ -2192,6 +2195,9 @@ async def main() -> int:
                             "grand_total": 12500000, "photos": 1,
                             "grand_purchase_total": 7000000,
                             "purchase_missing": 1,
+                            "procured_items": 0, "unprocured_items": 2,
+                            "unprocured_purchase_total": 7000000,
+                            "unprocured_sale_total": 12500000,
                             # v1.9.5: summary page + 1 order page.
                             "pages": 2}, _stats23
         # v1.9.5: every order starts on a NEW page under a large
@@ -2225,6 +2231,10 @@ async def main() -> int:
                               "grand_total": 12500000, "photos": 1,
                               "grand_purchase_total": 7000000,
                               "purchase_missing": 1,
+                              "procured_items": 0,
+                              "unprocured_items": 2,
+                              "unprocured_purchase_total": 7000000,
+                              "unprocured_sale_total": 12500000,
                               "pages": 1}, _stats1_23
         assert b"/Subtype /Image" in _pdf1_23
         assert b"digikala.com/product/dkp-23188873" in _pdf1_23
@@ -3117,6 +3127,158 @@ async def main() -> int:
         import traceback as _tb25
         check("extras cleanup v1.10.0", False,
               " | ".join(_tb25.format_exc().strip().splitlines()[-3:])[:300])
+
+
+    # 26. PROCUREMENT MARKING + NEWEST-FIRST v1.11.0: per-item and
+    # whole-order marks survive refresh replace-all, role guard
+    # (managers + Milad mark, strangers view-only), progress +
+    # unprocured filter, PDF status/totals, lists newest->oldest.
+    try:
+        import tempfile as _tf26
+        from types import SimpleNamespace as _NS26
+        import db as _db26
+        from handlers import orders as _ord26
+        from handlers.access import can_mark_procurement as _can26
+        import reports as _rep26
+        with _tf26.TemporaryDirectory() as _td26:
+            _path26 = f"{_td26}/t.db"
+            await _db26.init_db(_path26)
+            # Three ship orders, oldest..newest by created_at.
+            for _oid, _created in (("111", "2026-12-17 10:00"),
+                                   ("222", "2026-12-18 10:00"),
+                                   ("333", "2026-12-19 10:00")):
+                await _db26.upsert_order(_path26, {
+                    "order_id": _oid, "status": "awaiting_shipment",
+                    "amount": 3000, "quantity": 2, "item_count": 2,
+                    "order_created_at": _created,
+                    "product_title": "کالا"})
+                await _db26.replace_order_items(_path26, _oid, [
+                    {"order_item_id": f"{_oid}1",
+                     "product_variant_id": "9001",
+                     "product_title": "دستبند عقیق", "quantity": 1,
+                     "unit_price": 1000, "amount": 1000,
+                     "status": "awaiting_shipment"},
+                    {"order_item_id": f"{_oid}2",
+                     "product_variant_id": "9002",
+                     "product_title": "گردنبند یشم", "quantity": 1,
+                     "unit_price": 2000, "amount": 2000,
+                     "status": "awaiting_shipment"}])
+            # Newest first everywhere.
+            _rows26 = await _db26.list_orders(
+                _path26, source="digikala",
+                statuses=_ord26.SHIP_STATUSES)
+            assert [r["order_id"] for r in _rows26] == \
+                ["333", "222", "111"], _rows26
+            assert all(r["proc_done"] == 0 and r["proc_total"] == 2
+                       for r in _rows26), _rows26
+            # Mark one item of the newest order (Milad).
+            _items26 = await _db26.list_order_items(_path26, "333")
+            assert not _items26[0].get("procured_at")
+            await _db26.set_item_procurement(
+                _path26, "333", _items26[0], True,
+                "bale", 1346735843, "میلاد")
+            # Refresh replace-all must NOT wipe the mark.
+            await _db26.replace_order_items(_path26, "333", [
+                {"order_item_id": "3331", "product_variant_id": "9001",
+                 "product_title": "دستبند عقیق", "quantity": 1,
+                 "unit_price": 1000, "amount": 1000,
+                 "status": "awaiting_shipment"},
+                {"order_item_id": "3332", "product_variant_id": "9002",
+                 "product_title": "گردنبند یشم", "quantity": 1,
+                 "unit_price": 2000, "amount": 2000,
+                 "status": "awaiting_shipment"}])
+            _items26 = await _db26.list_order_items(_path26, "333")
+            assert _items26[0]["procured_at"], _items26
+            assert _items26[0]["procured_by_name"] == "میلاد"
+            assert not _items26[1].get("procured_at")
+            # Progress + unprocured filter + summary counts.
+            _rows26 = await _db26.list_orders(
+                _path26, source="digikala",
+                statuses=_ord26.SHIP_STATUSES)
+            assert (_rows26[0]["proc_done"],
+                    _rows26[0]["proc_total"]) == (1, 2), _rows26[0]
+            assert "تأمین: ۱ از ۲ قلم" in _ord26._order_line(
+                _rows26[0], "ship")
+            # Whole-order mark for 222 -> leaves unprocured filter.
+            assert await _db26.set_order_procurement(
+                _path26, "222", True, "bale", 1549620209,
+                "حیدر") == 2
+            _un26 = await _db26.list_orders(
+                _path26, source="digikala",
+                statuses=_ord26.SHIP_STATUSES, unprocured_only=True)
+            assert [r["order_id"] for r in _un26] == ["333", "111"], _un26
+            _sum26 = await _db26.orders_summary(_path26)
+            assert _sum26["groups"]["unproc"] == 3, _sum26
+            assert _sum26["group_orders"]["unproc"] == 2, _sum26
+            # Unmark whole order again.
+            await _db26.set_order_procurement(
+                _path26, "222", False, "bale", 1549620209, "حیدر")
+            _un26 = await _db26.list_orders(
+                _path26, source="digikala",
+                statuses=_ord26.SHIP_STATUSES, unprocured_only=True)
+            assert [r["order_id"] for r in _un26] == \
+                ["333", "222", "111"], _un26
+            # Digest numbers.
+            _dig26 = await _db26.procurement_digest(
+                _path26, "2000-01-01 00:00", _ord26.SHIP_STATUSES)
+            assert _dig26 == {"marked_24h": 1, "unprocured_items": 5,
+                              "unprocured_orders": 3}, _dig26
+            # PDF: status column stats + unprocured totals, newest
+            # order first in the document order list.
+            _open26 = await _db26.list_open_orders_with_items(
+                _path26, _ord26.SHIP_STATUSES)
+            assert [o["order_id"] for o in _open26] == \
+                ["333", "222", "111"]
+            for _o in _open26:
+                for _i in _o["items"]:
+                    _i["purchase_price_rial"] = 700
+            _pdf26, _stats26 = _rep26.build_open_orders_pdf(_open26)
+            assert _pdf26[:4] == b"%PDF"
+            assert _stats26["procured_items"] == 1, _stats26
+            assert _stats26["unprocured_items"] == 5, _stats26
+            assert _stats26["unprocured_purchase_total"] == 3500
+            assert _stats26["unprocured_sale_total"] == 8000, _stats26
+        # Role guard: managers + Milad mark; stranger cannot.
+        def _upd26(chat_id):
+            return _NS26(effective_chat=_NS26(id=chat_id),
+                         effective_user=_NS26(id=chat_id),
+                         callback_query=None)
+        _ctx_bale = _NS26(bot_data={"platform": "bale"})
+        _ctx_tg = _NS26(bot_data={"platform": "telegram"})
+        assert _can26(_upd26(1346735843), _ctx_bale)  # Milad
+        assert _can26(_upd26(1549620209), _ctx_bale)  # Heydar
+        assert _can26(_upd26(2031059511), _ctx_tg)    # owner TG
+        assert not _can26(_upd26(999999999), _ctx_bale)  # stranger
+        # Detail keyboard: whole-order button primary + per-item.
+        _kb26 = _ord26._detail_keyboard(
+            "ship", 0, "333",
+            [{"product_title": "دستبند عقیق",
+              "procured_at": "2026-12-20 01:00"},
+             {"product_title": "گردنبند یشم", "procured_at": None}],
+            restricted=True, can_mark=True, proc_done=1, proc_total=2)
+        _cbs26 = [b.callback_data for r in _kb26.inline_keyboard
+                  for b in r]
+        assert "orders:procall:333:1" in _cbs26, _cbs26
+        assert "orders:proc:333:0" in _cbs26
+        assert "orders:proc:333:1" in _cbs26
+        _labels26 = [b.text for r in _kb26.inline_keyboard for b in r]
+        assert any("کل سفارش تأمین شد" in x for x in _labels26)
+        # View-only stranger: no marking buttons.
+        _kb26b = _ord26._detail_keyboard(
+            "ship", 0, "333",
+            [{"product_title": "دستبند عقیق", "procured_at": None}],
+            restricted=True, can_mark=False, proc_done=0, proc_total=1)
+        assert not any((b.callback_data or "").startswith(
+            ("orders:proc:", "orders:procall:"))
+            for r in _kb26b.inline_keyboard for b in r)
+        check("procurement + newest-first v1.11.0", True,
+              "per-item/whole-order marks survive refresh, role "
+              "guard Milad+managers, progress/filter/summary, PDF "
+              "status+unprocured totals, newest->oldest lists+PDF")
+    except Exception as exc:
+        import traceback as _tb26
+        check("procurement + newest-first v1.11.0", False,
+              " | ".join(_tb26.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

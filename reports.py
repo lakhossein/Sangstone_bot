@@ -155,7 +155,8 @@ def daily_report_text(*, counts: dict, baseline: dict | None,
                       variant_created: list[dict] | None = None,
                       variant_blocked: list[dict] | None = None,
                       pending_queue: int = 0,
-                      weekly: dict | None = None) -> str:
+                      weekly: dict | None = None,
+                      procurement: dict | None = None) -> str:
     """Persian daily digest (pure; fixture-testable), v1.9.7.
 
     ONE report a day (user 2026-12-19: «نمی‌خواد تند به تند پیام
@@ -194,7 +195,8 @@ def daily_report_text(*, counts: dict, baseline: dict | None,
                 deltas.append(
                     f"• {_status_fa(status)}: {fa_num(-diff)} تا کمتر شد")
     has_activity = bool(new_rows or moved or deltas or variant_created
-                        or variant_blocked or pending_queue)
+                        or variant_blocked or pending_queue
+                        or (procurement or {}).get("marked_24h"))
     if baseline is None:
         lines.append("این اولین گزارش است؛ مبنای مقایسه از امروز "
                      "ثبت شد و از فردا تغییرات روزانه گزارش می‌شود.")
@@ -252,6 +254,16 @@ def daily_report_text(*, counts: dict, baseline: dict | None,
         if pending_queue:
             lines.append(
                 f"• در صف ثبت تنوع: {fa_num(pending_queue)} کالا")
+    if procurement:
+        lines.append("")
+        lines.append("<b>🧺 تأمین اقلام سفارش‌ها:</b>")
+        lines.append(
+            f"• در ۲۴ ساعت گذشته تأمین شد: "
+            f"{fa_num(procurement.get('marked_24h', 0))} قلم")
+        lines.append(
+            f"• تأمین‌نشدهٔ سفارش‌های باز: "
+            f"{fa_num(procurement.get('unprocured_items', 0))} قلم در "
+            f"{fa_num(procurement.get('unprocured_orders', 0))} سفارش")
     lines.append("")
     lines.append("<b>وضعیت فعلی محصولات:</b>")
     total = 0
@@ -271,8 +283,8 @@ async def build_daily_report(db_path: str, now: datetime | None = None):
     report snapshot, or the deploy-day seed). Variant activity
     window = last 24h (Tehran 'YYYY-MM-DD HH:MM')."""
     from db import (catalog_counts_dict, latest_status_snapshot,
-                    status_events_since, variant_digest_since,
-                    weekly_sales_summary)
+                    procurement_digest, status_events_since,
+                    variant_digest_since, weekly_sales_summary)
     now = now or datetime.now(TEHRAN_TZ)
     counts = await catalog_counts_dict(db_path)
     day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -293,7 +305,11 @@ async def build_daily_report(db_path: str, now: datetime | None = None):
         counts=counts, baseline=baseline, events=events, now=now,
         variant_created=digest["created"],
         variant_blocked=digest["blocked"],
-        pending_queue=digest["pending_queue"], weekly=weekly)
+        pending_queue=digest["pending_queue"], weekly=weekly,
+        procurement=await procurement_digest(
+            db_path, since_dt.strftime("%Y-%m-%d %H:%M"),
+            ("awaiting_shipment", "awaited_drop_off",
+             "delayed_drop_off", "pending", "processing")))
     return text, counts, baseline is not None
 
 
@@ -589,10 +605,31 @@ def build_open_orders_pdf(orders: list[dict],
                 grand_purchase += int(_p) * int(_i.get("quantity") or 1)
             else:
                 purchase_missing += 1
+    # v1.11.0 procurement: per-item status + unprocured totals.
+    _procured_items = 0
+    _unproc_purchase = 0
+    _unproc_sale = 0
+    for _o in orders:
+        for _i in _o.get("items") or []:
+            if _i.get("procured_at"):
+                _procured_items += 1
+            else:
+                _p = (_i.get("purchase_unit_price")
+                      or _i.get("purchase_price_rial"))
+                if _p:
+                    _unproc_purchase += int(_p) * int(
+                        _i.get("quantity") or 1)
+                _unproc_sale += int(_i.get("amount") or 0) or (
+                    int(_i.get("unit_price") or 0)
+                    * int(_i.get("quantity") or 1))
     stats = {"orders": len(orders), "items": item_count,
              "grand_total": grand_total, "photos": 0,
              "grand_purchase_total": grand_purchase,
-             "purchase_missing": purchase_missing}
+             "purchase_missing": purchase_missing,
+             "procured_items": _procured_items,
+             "unprocured_items": item_count - _procured_items,
+             "unprocured_purchase_total": _unproc_purchase,
+             "unprocured_sale_total": _unproc_sale}
     import time as _time
     _photo_budget = {"downloads": 0,
                      "deadline": _time.monotonic()
@@ -631,6 +668,13 @@ def build_open_orders_pdf(orders: list[dict],
         para(f"جمع کل فروش: {fmt_rial(grand_total)}", body_style),
         para(f"جمع کل خرید (۷۰٪ باسلام): {fmt_rial(grand_purchase)}",
              body_style),
+        para(f"تأمین‌شده: {fa_num(stats['procured_items'])} قلم — "
+             f"تأمین‌نشده: {fa_num(stats['unprocured_items'])} قلم",
+             body_style),
+        para(f"جمع خرید تأمین‌نشده‌ها: "
+             f"{fmt_rial(stats['unprocured_purchase_total'])} — "
+             f"جمع فروش تأمین‌نشده‌ها: "
+             f"{fmt_rial(stats['unprocured_sale_total'])}", body_style),
         Spacer(1, 6 * mm),
     ]
     # Summary page doubles as an order index (v1.9.5): each order
@@ -648,7 +692,8 @@ def build_open_orders_pdf(orders: list[dict],
                 body_style))
     # RTL table: first column in the list renders leftmost, so the
     # title column goes LAST to sit at the right edge.
-    header = [para("جمع خرید", cell_bold, bold=True),
+    header = [para("تأمین", cell_bold, bold=True),
+              para("جمع خرید", cell_bold, bold=True),
               para("قیمت خرید (۷۰٪ باسلام)", cell_bold, bold=True),
               para("جمع فروش", cell_bold, bold=True),
               para("قیمت فروش", cell_bold, bold=True),
@@ -676,7 +721,10 @@ def build_open_orders_pdf(orders: list[dict],
                 f"ثبت: {fmt_jalali(order.get('created_at')) if order.get('created_at') else '—'}")
         if order.get("ship_deadline"):
             meta += f" — مهلت ارسال: {fmt_jalali(order['ship_deadline'])}"
-        meta += f" — {fa_num(len(order.get('items') or []))} قلم"
+        _oi = order.get('items') or []
+        _od = sum(1 for _i in _oi if _i.get("procured_at"))
+        meta += (f" — {fa_num(len(_oi))} قلم — تأمین: "
+                 f"{fa_num(_od)} از {fa_num(len(_oi))} قلم")
         if single_order:
             meta += f" — تاریخ گزارش: {fmt_jalali_dt(now)}"
         story.append(para(meta, order_meta_style))
@@ -718,6 +766,8 @@ def build_open_orders_pdf(orders: list[dict],
                 purchase_unit_text = "—"
                 purchase_total_text = "—"
             rows.append([
+                para("✅ تأمین‌شده" if item.get("procured_at")
+                     else "⏳ تأمین‌نشده", cell_style),
                 para(purchase_total_text, cell_style),
                 para(purchase_unit_text, cell_style),
                 para(fmt_rial(line_total), cell_style),
@@ -727,9 +777,9 @@ def build_open_orders_pdf(orders: list[dict],
                 title_para,
                 photo,
             ])
-        table = Table(rows, colWidths=[20 * mm, 20 * mm, 20 * mm,
-                                       20 * mm, 10 * mm, 24 * mm,
-                                       38 * mm, 28 * mm],
+        table = Table(rows, colWidths=[17 * mm, 19 * mm, 19 * mm,
+                                       19 * mm, 19 * mm, 9 * mm,
+                                       21 * mm, 29 * mm, 28 * mm],
                       repeatRows=1)
         table.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#d6eaf8")),
@@ -754,6 +804,14 @@ def build_open_orders_pdf(orders: list[dict],
         head_style, bold=True))
     story.append(para(
         f"جمع کل خرید (۷۰٪ باسلام): {fmt_rial(grand_purchase)}",
+        head_style, bold=True))
+    story.append(para(
+        f"تأمین‌شده: {fa_num(stats['procured_items'])} قلم — "
+        f"تأمین‌نشده: {fa_num(stats['unprocured_items'])} قلم — "
+        f"جمع خرید تأمین‌نشده‌ها: "
+        f"{fmt_rial(stats['unprocured_purchase_total'])} — "
+        f"جمع فروش تأمین‌نشده‌ها: "
+        f"{fmt_rial(stats['unprocured_sale_total'])}",
         head_style, bold=True))
     if purchase_missing:
         story.append(para(

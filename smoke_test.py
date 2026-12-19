@@ -2703,6 +2703,10 @@ async def main() -> None:
     assert _stats_sm == {"orders": 1, "items": 1, "grand_total": 1000,
                          "photos": 0, "grand_purchase_total": 700,
                          "purchase_missing": 0,
+                         # v1.11.0 procurement stats (unmarked item).
+                         "procured_items": 0, "unprocured_items": 1,
+                         "unprocured_purchase_total": 700,
+                         "unprocured_sale_total": 1000,
                          # v1.9.5: summary page + 1 order page.
                          "pages": 2}
     assert b"digikala.com/product/dkp-23188873" in _pdf_bytes_sm

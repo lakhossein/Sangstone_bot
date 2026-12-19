@@ -43,6 +43,12 @@ _ORDERS_GUIDE = (
     "سفارش‌های باز با عکس و مشخصات تمام اقلام را می‌فرستد؛ در "
     "جزئیات هر سفارش هم دکمه «📄 PDF این سفارش» فایل PDF همان یک "
     "سفارش با تمام اقلامش را می‌دهد.\n"
+    "✅ <b>تأمین اقلام</b> — کنار هر قلم مشخص است «⏳ تأمین‌نشده» "
+    "است یا «✅ تأمین‌شده»؛ مدیرها و میلاد می‌توانند در جزئیات "
+    "سفارش هر قلم را جدا یا کل سفارش را با دکمه «✅ کل سفارش "
+    "تأمین شد» علامت بزنند. فیلتر «⏳ تأمین‌نشده‌ها» فقط "
+    "سفارش‌هایی را نشان می‌دهد که هنوز قلم تأمین‌نشده دارند؛ "
+    "سفارش تازه خودکار تأمین‌نشده است.\n"
     "❓ <b>راهنما</b> — همین راهنما."
 )
 
@@ -103,6 +109,16 @@ def role_of(update, context) -> str:
 
 def is_manager(update, context) -> bool:
     return role_of(update, context) == "manager"
+
+
+def can_mark_procurement(update, context) -> bool:
+    """v1.11.0: managers + Milad (STOCK_USERS) may mark order
+    items procured; other non-managers only see the status.
+    Independent of STOCK_CONFIRMATION_ENABLED — Milad's role is
+    'user' while that flow is disabled, but marking is his job."""
+    if is_manager(update, context):
+        return True
+    return is_stock_chat(platform_of(context), chat_id_of(update))
 
 
 def user_keyboard() -> ReplyKeyboardMarkup:

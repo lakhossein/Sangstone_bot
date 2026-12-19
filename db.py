@@ -80,6 +80,23 @@ CREATE TABLE IF NOT EXISTS order_items (
     purchase_price_rial INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
+-- v1.11.0 (per-item procurement marking): after an order registers,
+-- its items are procured from the supplier; after a procurement
+-- round new orders arrive and procured items must stay distinct
+-- from newly registered ones. Marks live in their OWN table keyed
+-- by (order_id, item_key) so the refresh replace-all of order_items
+-- can never wipe them. item_key: 'i:<order_item_id>' when Digikala
+-- gave one, else 'v:<variant_id>', else 't:<title>'. procured_at
+-- NULL = unmarked (row kept for history); no row = never marked =
+-- «تأمین‌نشده» (new items default unprocured).
+CREATE TABLE IF NOT EXISTS order_item_procurement (
+    order_id TEXT NOT NULL, item_key TEXT NOT NULL,
+    order_item_id TEXT, product_variant_id TEXT, product_title TEXT,
+    procured_at TEXT, procured_by_platform TEXT,
+    procured_by_chat_id INTEGER, procured_by_name TEXT,
+    updated_at TEXT,
+    PRIMARY KEY(order_id, item_key)
+);
 CREATE TABLE IF NOT EXISTS order_status_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL,
     old_status TEXT, new_status TEXT NOT NULL, source TEXT NOT NULL DEFAULT 'digikala',
@@ -494,13 +511,137 @@ async def list_order_items(path: str, order_id: str) -> list[dict]:
     and the caller omits the link (never guessed)."""
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row
+        await _ensure_procurement_table(db)
         async with db.execute(
-                "SELECT oi.*, pc.dkp AS dkp FROM order_items oi"
+                "SELECT oi.*, pc.dkp AS dkp,"
+                " p.procured_at AS procured_at,"
+                " p.procured_by_name AS procured_by_name,"
+                " p.procured_by_platform AS procured_by_platform,"
+                " p.procured_by_chat_id AS procured_by_chat_id"
+                " FROM order_items oi"
                 " LEFT JOIN products_cache pc"
                 "   ON pc.product_id = oi.product_variant_id"
+                " LEFT JOIN order_item_procurement p"
+                "   ON p.order_id = oi.order_id"
+                f"  AND p.item_key = {_ITEM_KEY_SQL}"
                 " WHERE oi.order_id=? ORDER BY oi.id",
                 (str(order_id),)) as cur:
             return [dict(r) for r in await cur.fetchall()]
+
+
+# -- v1.11.0 per-item procurement marking ---------------------------
+# SQL expression for an order_items row's stable procurement key
+# (alias oi). Must match procurement_item_key() exactly.
+_ITEM_KEY_SQL = (
+    "(CASE WHEN oi.order_item_id IS NOT NULL AND oi.order_item_id <> ''"
+    " THEN 'i:' || oi.order_item_id"
+    " WHEN oi.product_variant_id IS NOT NULL"
+    "  AND oi.product_variant_id <> ''"
+    " THEN 'v:' || oi.product_variant_id"
+    " ELSE 't:' || COALESCE(oi.product_title, '') END)")
+
+
+def procurement_item_key(item: dict) -> str:
+    """Stable identity of one order item across refresh rounds."""
+    if item.get("order_item_id"):
+        return f"i:{item['order_item_id']}"
+    if item.get("product_variant_id"):
+        return f"v:{item['product_variant_id']}"
+    return f"t:{item.get('product_title') or ''}"
+
+
+async def _ensure_procurement_table(db) -> None:
+    await db.execute(
+        "CREATE TABLE IF NOT EXISTS order_item_procurement ("
+        " order_id TEXT NOT NULL, item_key TEXT NOT NULL,"
+        " order_item_id TEXT, product_variant_id TEXT,"
+        " product_title TEXT, procured_at TEXT,"
+        " procured_by_platform TEXT, procured_by_chat_id INTEGER,"
+        " procured_by_name TEXT, updated_at TEXT,"
+        " PRIMARY KEY(order_id, item_key))")
+
+
+async def set_item_procurement(path: str, order_id: str, item: dict,
+                               procured: bool, platform: str | None,
+                               chat_id: int | None,
+                               name: str | None) -> bool:
+    """Mark/unmark ONE item procured (v1.11.0). Tehran timestamp +
+    who marked it; unmark clears procured_at (row kept)."""
+    now = tehran_now_str()
+    async with aiosqlite.connect(path) as db:
+        await _ensure_procurement_table(db)
+        await db.execute(
+            "INSERT INTO order_item_procurement(order_id, item_key,"
+            " order_item_id, product_variant_id, product_title,"
+            " procured_at, procured_by_platform, procured_by_chat_id,"
+            " procured_by_name, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(order_id, item_key) DO UPDATE SET"
+            " order_item_id=excluded.order_item_id,"
+            " product_variant_id=excluded.product_variant_id,"
+            " product_title=excluded.product_title,"
+            " procured_at=excluded.procured_at,"
+            " procured_by_platform=excluded.procured_by_platform,"
+            " procured_by_chat_id=excluded.procured_by_chat_id,"
+            " procured_by_name=excluded.procured_by_name,"
+            " updated_at=excluded.updated_at",
+            (str(order_id), procurement_item_key(item),
+             item.get("order_item_id") or "",
+             item.get("product_variant_id") or "",
+             item.get("product_title") or "",
+             now if procured else None,
+             platform, chat_id, name, now))
+        await db.commit()
+    return procured
+
+
+async def set_order_procurement(path: str, order_id: str,
+                                procured: bool, platform: str | None,
+                                chat_id: int | None,
+                                name: str | None) -> int:
+    """Mark/unmark EVERY current item of an order in one tap
+    («✅ کل سفارش تأمین شد»). Returns items affected. Falls back
+    to the aggregate order row when no order_items exist yet."""
+    items = await list_order_items(path, order_id)
+    if not items:
+        order = await get_order(path, order_id)
+        if not order:
+            return 0
+        items = [{"order_item_id": order.get("order_item_id"),
+                  "product_variant_id": order.get("product_variant_id"),
+                  "product_title": order.get("product_title")}]
+    for item in items:
+        await set_item_procurement(path, order_id, item, procured,
+                                   platform, chat_id, name)
+    return len(items)
+
+
+async def procurement_digest(path: str, since_tehran: str,
+                             open_statuses: tuple[str, ...]) -> dict:
+    """Daily-digest procurement numbers: items marked procured in
+    the window + currently-unprocured items/orders among open
+    orders (the pending procurement round)."""
+    async with aiosqlite.connect(path) as db:
+        await _ensure_procurement_table(db)
+        async with db.execute(
+                "SELECT COUNT(*) FROM order_item_procurement"
+                " WHERE procured_at IS NOT NULL AND procured_at >= ?",
+                (since_tehran,)) as cur:
+            marked = int((await cur.fetchone())[0] or 0)
+        ph = ",".join("?" * len(open_statuses))
+        async with db.execute(
+                "SELECT COUNT(*), COUNT(DISTINCT oi.order_id)"
+                " FROM order_items oi JOIN orders o"
+                "   ON o.order_id = oi.order_id"
+                " LEFT JOIN order_item_procurement p"
+                "   ON p.order_id = oi.order_id"
+                f"  AND p.item_key = {_ITEM_KEY_SQL}"
+                f" WHERE o.source='digikala' AND o.status IN ({ph})"
+                " AND p.procured_at IS NULL",
+                tuple(open_statuses)) as cur:
+            row = await cur.fetchone()
+    return {"marked_24h": marked,
+            "unprocured_items": int(row[0] or 0),
+            "unprocured_orders": int(row[1] or 0)}
 
 
 async def list_order_item_images(path: str) -> list[dict]:
@@ -524,29 +665,59 @@ async def get_order(path: str, order_id: str) -> dict | None:
 
 
 async def list_orders(path: str, limit: int = 50, offset: int = 0, source: str | None = None,
-                    statuses: tuple[str, ...] | None = None, order_by_deadline: bool = False) -> list[dict]:
-    """List orders, SQL-side pagination. v1.2.0: optional status filter
-    (WHERE status IN (...)) and deadline-ascending sort for the
-    «برای ارسال» view (soonest deadline first, NULL deadlines last)."""
+                    statuses: tuple[str, ...] | None = None,
+                    unprocured_only: bool = False) -> list[dict]:
+    """List orders, SQL-side pagination, NEWEST first (v1.11.0 user
+    order: «سفارش‌ها رو به صورت جدیدترین به قدیم‌ترین باشه. الان
+    برعکسه» — the old «برای ارسال» deadline-ascending sort put the
+    oldest first). Every row also carries procurement progress
+    (proc_total / proc_done item counts, v1.11.0); an order with no
+    order_items rows yet falls back to item_count, all unprocured.
+    unprocured_only keeps orders with at least one unprocured item
+    (the «⏳ تأمین‌نشده‌ها» filter)."""
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row
+        await _ensure_procurement_table(db)
         where = []
         args: list = []
         if source:
-            where.append("source=?")
+            where.append("orders.source=?")
             args.append(source)
         if statuses:
-            where.append(f"status IN ({','.join('?' * len(statuses))})")
+            where.append(f"orders.status IN ({','.join('?' * len(statuses))})")
             args.extend(statuses)
+        if unprocured_only:
+            where.append(
+                "(NOT EXISTS (SELECT 1 FROM order_items oi"
+                " WHERE oi.order_id = orders.order_id)"
+                " OR EXISTS (SELECT 1 FROM order_items oi"
+                "  LEFT JOIN order_item_procurement p"
+                "    ON p.order_id = oi.order_id"
+                f"   AND p.item_key = {_ITEM_KEY_SQL}"
+                "  WHERE oi.order_id = orders.order_id"
+                "  AND p.procured_at IS NULL))")
         where_sql = ("WHERE " + " AND ".join(where)) if where else ""
-        if order_by_deadline:
-            order_sql = "ORDER BY (ship_deadline IS NULL), ship_deadline ASC, created_at DESC, order_id DESC"
-        else:
-            order_sql = "ORDER BY created_at DESC, order_id DESC"
-        sql = f"SELECT * FROM orders {where_sql} {order_sql} LIMIT ? OFFSET ?"
+        sql = (
+            "SELECT orders.*, "
+            "(SELECT COUNT(*) FROM order_items oi"
+            " WHERE oi.order_id = orders.order_id) AS proc_total, "
+            "(SELECT COUNT(*) FROM order_items oi"
+            " JOIN order_item_procurement p"
+            "   ON p.order_id = oi.order_id"
+            f"  AND p.item_key = {_ITEM_KEY_SQL}"
+            " WHERE oi.order_id = orders.order_id"
+            " AND p.procured_at IS NOT NULL) AS proc_done "
+            f"FROM orders {where_sql} "
+            "ORDER BY orders.created_at DESC, orders.order_id DESC "
+            "LIMIT ? OFFSET ?")
         args.extend([limit, offset])
         async with db.execute(sql, tuple(args)) as cur:
-            return [dict(r) for r in await cur.fetchall()]
+            rows = [dict(r) for r in await cur.fetchall()]
+    for r in rows:
+        if not r.get("proc_total"):
+            r["proc_total"] = int(r.get("item_count") or 1)
+            r["proc_done"] = 0
+    return rows
 
 
 async def count_orders(path: str, source: str | None = None) -> int:
@@ -576,6 +747,7 @@ async def orders_summary(path: str, source: str = "digikala") -> dict:
     _return = "status = 'returned'"
     _open = "status NOT IN ('canceled','returned')"
     async with aiosqlite.connect(path) as db:
+        await _ensure_procurement_table(db)
         async with db.execute(
             "SELECT COUNT(*), COALESCE(SUM(item_count), 0),"
             f" COALESCE(SUM(CASE WHEN {_open} THEN item_count ELSE 0 END), 0),"
@@ -594,6 +766,33 @@ async def orders_summary(path: str, source: str = "digikala") -> dict:
             row = await cur.fetchone()
             total = int(row[0] or 0)
             total_items = int(row[1] or 0)
+            # v1.11.0 «⏳ تأمین‌نشده‌ها»: ship-status orders with at
+            # least one unprocured item (items + orders, panel-style).
+            async with db.execute(
+                "SELECT COUNT(*), COUNT(DISTINCT oi.order_id)"
+                " FROM order_items oi JOIN orders o"
+                "   ON o.order_id = oi.order_id"
+                " LEFT JOIN order_item_procurement p"
+                "   ON p.order_id = oi.order_id"
+                f"  AND p.item_key = {_ITEM_KEY_SQL}"
+                " WHERE o.source=? AND o.status IN"
+                "  ('awaiting_shipment','awaited_drop_off',"
+                "   'delayed_drop_off')"
+                " AND p.procured_at IS NULL", (source,)) as cur2:
+                _u = await cur2.fetchone()
+            _unproc_items, _unproc_orders = int(_u[0] or 0), int(_u[1] or 0)
+            # Ship orders with no item rows yet count fully unprocured.
+            async with db.execute(
+                "SELECT COALESCE(SUM(item_count),0), COUNT(*) FROM orders"
+                " WHERE source=? AND status IN"
+                "  ('awaiting_shipment','awaited_drop_off',"
+                "   'delayed_drop_off')"
+                " AND NOT EXISTS (SELECT 1 FROM order_items oi"
+                "  WHERE oi.order_id = orders.order_id)",
+                (source,)) as cur3:
+                _u2 = await cur3.fetchone()
+            _unproc_items += int(_u2[0] or 0)
+            _unproc_orders += int(_u2[1] or 0)
             return {
                 "total": total,
                 "total_items": total_items,
@@ -605,6 +804,7 @@ async def orders_summary(path: str, source: str = "digikala") -> dict:
                     "proc": int(row[6] or 0),
                     "cancel": int(row[8] or 0),
                     "return": int(row[10] or 0),
+                    "unproc": _unproc_items,
                 },
                 "group_orders": {
                     "all": total,
@@ -612,6 +812,7 @@ async def orders_summary(path: str, source: str = "digikala") -> dict:
                     "proc": int(row[7] or 0),
                     "cancel": int(row[9] or 0),
                     "return": int(row[11] or 0),
+                    "unproc": _unproc_orders,
                 },
             }
 
@@ -1910,21 +2111,35 @@ async def list_open_orders_with_items(path: str,
     PDF report). Orders without order_items rows fall back to the
     aggregate order row as a single item — never dropped."""
     orders = await list_orders(path, limit=100000, source="digikala",
-                               statuses=statuses, order_by_deadline=True)
+                               statuses=statuses)  # v1.11.0 newest first
     out = []
     for order in orders:
         if not _is_real_order(order):
             continue
         items = await list_order_items(path, order["order_id"])
         if not items:
-            items = [{
+            _fb = {
+                "order_item_id": order.get("order_item_id"),
                 "product_title": order.get("product_title"),
                 "product_variant_id": order.get("product_variant_id"),
                 "quantity": order.get("quantity") or 1,
                 "unit_price": order.get("unit_price") or 0,
                 "amount": order.get("amount") or 0,
                 "dkp": order.get("dkp"),
-            }]
+                "procured_at": None, "procured_by_name": None,
+            }
+            async with aiosqlite.connect(path) as db:
+                await _ensure_procurement_table(db)
+                async with db.execute(
+                        "SELECT procured_at, procured_by_name FROM"
+                        " order_item_procurement WHERE order_id=?"
+                        " AND item_key=?",
+                        (str(order["order_id"]),
+                         procurement_item_key(_fb))) as cur:
+                    _pr = await cur.fetchone()
+            if _pr:
+                _fb["procured_at"], _fb["procured_by_name"] = _pr
+            items = [_fb]
         out.append({**order, "items": items})
     return out
 

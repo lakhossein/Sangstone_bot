@@ -67,7 +67,7 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto
 from telegram.ext import ContextTypes
 
 from config import settings
-from handlers.access import role_of
+from handlers.access import can_mark_procurement, chat_id_of, platform_of, role_of
 from basalam_live import (
     cache_is_fresh, cached_basalam_image_path, get_or_fetch_basalam_info,
 )
@@ -81,6 +81,8 @@ from db import (
     list_order_items,
     list_orders,
     list_status_history,
+    set_item_procurement,
+    set_order_procurement,
     orders_summary,
     search_orders_db,
 )
@@ -126,6 +128,15 @@ FILTERS: dict[str, dict] = {
         "crumb": "برای ارسال", "key_noun": "برای ارسال",
         "empty": "سفارشی برای ارسال نیست.",
     },
+    "unproc": {
+        # v1.11.0: ship-status orders still holding unprocured
+        # items — the pending procurement round after new orders
+        # arrive on top of already-procured ones.
+        "label": "⏳ تأمین‌نشده‌ها",
+        "statuses": ("awaiting_shipment", "awaited_drop_off", "delayed_drop_off"),
+        "crumb": "تأمین‌نشده‌ها", "key_noun": "با قلم تأمین‌نشده",
+        "empty": "همه اقلام سفارش‌های برای ارسال تأمین شده‌اند. 🎉",
+    },
     "proc": {
         "label": "پردازش",
         "statuses": ("pending", "processing", "processed", "edited"),
@@ -146,7 +157,7 @@ FILTERS: dict[str, dict] = {
     },
 }
 # v1.10.2 importance order: ship, (PDF), all, proc, return, cancel.
-FILTER_ORDER = ["ship", "all", "proc", "return", "cancel"]
+FILTER_ORDER = ["ship", "unproc", "all", "proc", "return", "cancel"]
 
 # Statuses for which a ship deadline is applicable. Closed orders
 # (processed / canceled / returned / rejected) never show deadline
@@ -195,7 +206,14 @@ def _order_line(o: dict, filter_key: str = "all") -> str:
     # v1.4.2: multi-item orders say so — the panel counts items.
     if int(o.get("item_count") or 1) > 1:
         base += f" — {fa_num(o['item_count'])} قلم"
-    if filter_key == "ship":
+    if filter_key in ("ship", "unproc"):
+        # v1.11.0 procurement progress + badge.
+        total = int(o.get("proc_total") or o.get("item_count") or 1)
+        done = int(o.get("proc_done") or 0)
+        badge = ("✅ کامل" if done >= total else
+                 "🆕 تازه" if done == 0 else "⏳ ناقص")
+        base += (f" — تأمین: {fa_num(done)} از {fa_num(total)} قلم"
+                 f" ({badge})")
         if o.get("ship_deadline"):
             return base + f" — مهلت {fmt_jalali_short(o['ship_deadline'])}"
         return base + " — مهلت ثبت نشده"
@@ -241,6 +259,15 @@ def _item_pagination(items: list[dict], item_page: int = 0):
     return list(items or [])[start:start + ITEM_PAGE_SIZE], page, pages, start
 
 
+def _procurement_label(item: dict, plain: bool = False) -> str:
+    """«⏳ تأمین‌نشده» / «✅ تأمین‌شده (تاریخ، نام)» for one item."""
+    if not item.get("procured_at"):
+        return "⏳ تأمین‌نشده"
+    when = fmt_jalali_short(item["procured_at"])
+    who = str(item.get("procured_by_name") or "").strip()
+    return "✅ تأمین‌شده" + (f" ({when}" + (f"، {escape(who)}" if who else "") + ")")
+
+
 def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
                  items_total: int | None = None,
                  title_limit: int | None = None,
@@ -273,6 +300,7 @@ def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
                 f"• {escape(_trim_title(it.get('product_title'), title_limit))}"
                 + (f" ×{fa_num(qty)}" if qty > 1 else "")
                 + f" — {fmt_rial(it.get('amount') or 0)}"
+                + f" — {_procurement_label(it)}"
                 + (f" — {link}" if link else ""))
         if item_pages > 1:
             lines.append(f"• صفحه اقلام: {fa_num(item_page + 1)} از {fa_num(item_pages)}")
@@ -286,6 +314,9 @@ def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
             kv("وضعیت", _status_fa(o.get("status"))),
             kv("نوع ارسال", o.get("shipping_type") or "—"),
         ]
+        if items:
+            lines.append(kv("تأمین", _procurement_label(items[0],
+                                                        plain=True)))
         single_dkp = (items[0].get("dkp") if items else None) or o.get("dkp")
         link = _digikala_link(single_dkp)
         if link:
@@ -583,14 +614,19 @@ async def _detail_items(order: dict) -> list[dict]:
 async def _reply_order_detail(message, order: dict, timeline: list[dict],
                               fresh: str, filter_key: str = "all", page: int = 0,
                               context=None, item_page: int = 0,
-                              restricted: bool = False) -> None:
+                              restricted: bool = False,
+                              can_mark: bool = False) -> None:
     """Send order detail as a NEW message (/order command): this
     item page's photos (album when ≥2 cached) + caption, else text."""
     items = await _detail_items(order)
     page_items, item_page, item_pages, item_start = _item_pagination(items, item_page)
-    kb = _detail_keyboard(filter_key, page, order.get("order_id"), page_items,
-                          item_page=item_page, item_pages=item_pages,
-                          item_start=item_start, restricted=restricted)
+    kb = _detail_keyboard(
+        filter_key, page, order.get("order_id"), page_items,
+        item_page=item_page, item_pages=item_pages,
+        item_start=item_start, restricted=restricted,
+        can_mark=can_mark,
+        proc_done=sum(1 for i in items if i.get("procured_at")),
+        proc_total=len(items))
     if await _send_detail_photos(message, order, timeline, fresh, page_items, kb,
                                  context, items_total=len(items),
                                  item_page=item_page, item_pages=item_pages,
@@ -612,7 +648,8 @@ async def _reply_order_detail(message, order: dict, timeline: list[dict],
 async def _edit_order_detail(query, order: dict, timeline: list[dict],
                              fresh: str, filter_key: str = "all", page: int = 0,
                              context=None, item_page: int = 0,
-                             restricted: bool = False) -> None:
+                             restricted: bool = False,
+                             can_mark: bool = False) -> None:
     """Show order detail on the CURRENT message (callback / refresh
     reopen / item-page nav). An album cannot be edited into an
     existing message, so a multi-photo page always deletes the
@@ -621,9 +658,13 @@ async def _edit_order_detail(query, order: dict, timeline: list[dict],
     the v1.2.2 transitions. Returns the clamped item page."""
     items = await _detail_items(order)
     page_items, item_page, item_pages, item_start = _item_pagination(items, item_page)
-    kb = _detail_keyboard(filter_key, page, order.get("order_id"), page_items,
-                          item_page=item_page, item_pages=item_pages,
-                          item_start=item_start, restricted=restricted)
+    kb = _detail_keyboard(
+        filter_key, page, order.get("order_id"), page_items,
+        item_page=item_page, item_pages=item_pages,
+        item_start=item_start, restricted=restricted,
+        can_mark=can_mark,
+        proc_done=sum(1 for i in items if i.get("procured_at")),
+        proc_total=len(items))
     photos, missing, overflow = _detail_photos(order, page_items, len(items))
     msg = query.message
     if len(photos) >= 2:
@@ -719,19 +760,20 @@ def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int
         # v1.9.0 non-manager list: «برای ارسال» only — no other
         # status chips. v1.10.2 importance order: ship first,
         # PDF second (same as manager orders home).
-        kb_rows = [[_filter_chip("ship", "ship", counts)],
+        kb_rows = [[_filter_chip("ship", filter_key, counts)],
                    [InlineKeyboardButton(
-                       "📄 دانلود PDF", callback_data="orders:pdf")]]
+                       "📄 دانلود PDF", callback_data="orders:pdf")],
+                   [_filter_chip("unproc", filter_key, counts)]]
         kb_rows += [[InlineKeyboardButton(
             f"جزئیات {o['order_id']}",
             callback_data=f"orders:detail:{o['order_id']}")] for o in rows]
         nav = []
         if page > 0:
             nav.append(InlineKeyboardButton(
-                "قبلی ▶", callback_data=f"orders:f:ship:{page - 1}"))
+                "قبلی ▶", callback_data=f"orders:f:{filter_key}:{page - 1}"))
         if has_next:
             nav.append(InlineKeyboardButton(
-                "◀ بعدی", callback_data=f"orders:f:ship:{page + 1}"))
+                "◀ بعدی", callback_data=f"orders:f:{filter_key}:{page + 1}"))
         if nav:
             kb_rows.append(nav)
         kb_rows.append([InlineKeyboardButton(
@@ -744,6 +786,7 @@ def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int
         [_filter_chip("ship", filter_key, counts)],
         [InlineKeyboardButton(
             "📄 گزارش PDF سفارش‌های باز", callback_data="orders:pdf")],
+        [_filter_chip("unproc", filter_key, counts)],
         [_filter_chip("all", filter_key, counts), _filter_chip("proc", filter_key, counts)],
         [_filter_chip("return", filter_key, counts), _filter_chip("cancel", filter_key, counts)],
     ]
@@ -768,7 +811,10 @@ async def _orders_page_text(page: int, filter_key: str = "all",
     # The header counts come from one SQL aggregate instead.
     # v1.2.0: the same single aggregate also yields the per-filter
     # group counts, and the page query filters by status in SQL.
-    filter_key = "ship" if restricted else _valid_filter(filter_key)
+    if restricted:
+        filter_key = filter_key if filter_key in ("ship", "unproc") else "ship"
+    else:
+        filter_key = _valid_filter(filter_key)
     summary = await orders_summary(settings.database_path, "digikala")
     # v1.10.2: chips carry items + orders, like the panel counts.
     counts = {k: (summary["groups"].get(k, 0),
@@ -780,15 +826,19 @@ async def _orders_page_text(page: int, filter_key: str = "all",
     rows = await list_orders(settings.database_path, limit=PAGE_SIZE,
                              offset=page * PAGE_SIZE, source="digikala",
                              statuses=FILTERS[filter_key]["statuses"],
-                             order_by_deadline=(filter_key == "ship"))
+                             unprocured_only=(filter_key == "unproc"))
     has_next = page < total_pages - 1
     fresh = await freshness_line(settings.database_path, "orders")
     if not rows:
         return empty_state("📦", "سفارش‌ها", FILTERS[filter_key]["empty"], fresh), rows, has_next, total_pages, counts
-    if restricted:
+    if restricted and filter_key == "ship":
         key = (f"<b>{fa_num(counts['ship'][0])} قلم در {fa_num(total)} سفارش "
                "برای ارسال</b>")
         crumb = breadcrumb("home", "سفارش‌ها", "برای ارسال")
+    elif restricted:
+        key = (f"<b>{fa_num(counts['unproc'][0])} قلم تأمین‌نشده در "
+               f"{fa_num(total)} سفارش</b>")
+        crumb = breadcrumb("home", "سفارش‌ها", "تأمین‌نشده‌ها")
     elif filter_key == "all":
         key = (f"سفارش‌های باز: <b>{fa_num(summary['open'])} قلم در "
                f"{fa_num(summary['open_orders'])} سفارش</b>"
@@ -846,7 +896,10 @@ def _detail_keyboard(filter_key: str = "all", page: int = 0,
                      items: list[dict] | None = None,
                      item_page: int = 0, item_pages: int = 1,
                      item_start: int = 0,
-                     restricted: bool = False) -> InlineKeyboardMarkup:
+                     restricted: bool = False,
+                     can_mark: bool = False,
+                     proc_done: int = 0,
+                     proc_total: int = 0) -> InlineKeyboardMarkup:
     """Detail footer: Back returns to the exact filtered page the user
     came from (v1.2.0). «🛍 اطلاعات در باسلام» below [Back, Refresh],
     above [Home] (v1.3.0); a multi-item order gets one Basalam
@@ -857,8 +910,9 @@ def _detail_keyboard(filter_key: str = "all", page: int = 0,
     if restricted:
         # v1.9.0: back to the «برای ارسال» page + user home; the
         # Basalam buttons below are skipped entirely.
+        _back_filter = filter_key if filter_key in ("ship", "unproc") else "ship"
         rows = [[InlineKeyboardButton(
-                    "▶ بازگشت", callback_data=f"orders:f:ship:{max(0, page)}")],
+                    "▶ بازگشت", callback_data=f"orders:f:{_back_filter}:{max(0, page)}")],
                 [InlineKeyboardButton(
                     "🏠 منوی اصلی", callback_data="user:home")]]
     else:
@@ -872,6 +926,31 @@ def _detail_keyboard(filter_key: str = "all", page: int = 0,
             "📄 PDF این سفارش",
             callback_data=f"orders:orderpdf:{order_id}")])
         insert_at += 1
+    if order_id and can_mark:
+        # v1.11.0: whole-order procure is the PRIMARY action
+        # (user: «بشه کل سفارش رو هم با یه دکمه تأمین کرد»), then
+        # per-item toggles for this page.
+        if proc_total and proc_done >= proc_total:
+            rows.insert(insert_at, [InlineKeyboardButton(
+                "↩️ برگرداندن تأمین کل سفارش",
+                callback_data=f"orders:procall:{order_id}:0")])
+        else:
+            rows.insert(insert_at, [InlineKeyboardButton(
+                "✅ کل سفارش تأمین شد",
+                callback_data=f"orders:procall:{order_id}:1")])
+        insert_at += 1
+        for idx, it in enumerate(items or []):
+            label = str(it.get("product_title") or "کالا").strip()
+            if len(label) > 34:
+                label = label[:33].rstrip() + "…"
+            if it.get("procured_at"):
+                text = f"↩️ تأمین نشده: {label}"
+            else:
+                text = f"✅ تأمین شد: {label}"
+            rows.insert(insert_at + idx, [InlineKeyboardButton(
+                text,
+                callback_data=f"orders:proc:{order_id}:{item_start + idx}")])
+        insert_at += len(items or [])
     if order_id and item_pages > 1:
         nav = []
         if item_page > 0:
@@ -1070,7 +1149,8 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     # else the text detail exactly as before.
     await _reply_order_detail(update.message, stored, timeline, fresh,
                               filter_key="ship" if restricted else "all",
-                              context=context, restricted=restricted)
+                              context=context, restricted=restricted,
+                              can_mark=can_mark_procurement(update, context))
 
 
 async def _fill_missing_purchase_prices(orders: list[dict]) -> None:
@@ -1192,13 +1272,25 @@ async def _send_order_pdf(update, context, query, order_id: str,
         # Pre-v1.4.2 aggregate row as the single item — never dropped
         # (same fallback as list_open_orders_with_items).
         items = [{
+            "order_item_id": stored.get("order_item_id"),
             "product_title": stored.get("product_title"),
             "product_variant_id": stored.get("product_variant_id"),
             "quantity": stored.get("quantity") or 1,
             "unit_price": stored.get("unit_price") or 0,
             "amount": stored.get("amount") or 0,
             "dkp": stored.get("dkp"),
+            "procured_at": None,
         }]
+        from db import procurement_item_key as _pkey
+        import aiosqlite as _aiosqlite
+        async with _aiosqlite.connect(settings.database_path) as _db:
+            async with _db.execute(
+                    "SELECT procured_at FROM order_item_procurement"
+                    " WHERE order_id=? AND item_key=?",
+                    (order_id, _pkey(items[0]))) as _cur:
+                _row = await _cur.fetchone()
+        if _row:
+            items[0]["procured_at"] = _row[0]
     order = {**stored, "items": items}
     await _fill_missing_purchase_prices([order])
     now = datetime.now(TEHRAN_TZ)
@@ -1233,8 +1325,8 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             page = int(parts[3]) if len(parts) > 3 else 0
         except ValueError:
             page = 0
-        if restricted:
-            filter_key = "ship"  # v1.9.0: no other status filter
+        if restricted and filter_key not in ("ship", "unproc"):
+            filter_key = "ship"  # v1.9.0: ship scope only (+unproc v1.11.0)
         remember_view(context, "orders", page, filter_key)
         await _show_orders_list(query, page, filter_key, context,
                                 restricted=restricted)
@@ -1276,6 +1368,95 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                 item_page = idx // ITEM_PAGE_SIZE  # back to same item page
         await _send_basalam_info(query, stored, context, item_page=item_page)
         return
+    if data.startswith("orders:proc:") or data.startswith("orders:procall:"):
+        # v1.11.0 per-item / whole-order procurement marking.
+        # Managers + Milad only; other non-managers see status.
+        if not can_mark_procurement(update, context):
+            await query.message.reply_text(
+                "علامت‌زدن تأمین برای شما فعال نیست.")
+            return
+        parts = data.split(":")
+        order_id = parts[2] if len(parts) > 2 else ""
+        stored = await get_order(settings.database_path, order_id)
+        if not stored or not _is_digikala(stored):
+            await _edit_order_not_found(query, restricted=restricted)
+            return
+        if restricted and stored.get("status") not in SHIP_STATUSES:
+            await _edit_order_not_found(
+                query, restricted=True,
+                text="این سفارش دیگر در فهرست «برای ارسال» نیست.")
+            return
+        user = getattr(update, "effective_user", None)
+        name = (getattr(user, "first_name", None)
+                or getattr(user, "username", None) or "")
+        platform = platform_of(context)
+        chat_id = chat_id_of(update)
+        item_page = 0
+        if data.startswith("orders:procall:"):
+            procured = len(parts) > 3 and parts[3] == "1"
+            await set_order_procurement(
+                settings.database_path, order_id, procured,
+                platform, chat_id, name)
+        else:
+            try:
+                idx = int(parts[3]) if len(parts) > 3 else -1
+            except ValueError:
+                idx = -1
+            items = await list_order_items(
+                settings.database_path, order_id)
+            if not items:
+                items = [{
+                    "order_item_id": stored.get("order_item_id"),
+                    "product_variant_id":
+                        stored.get("product_variant_id"),
+                    "product_title": stored.get("product_title"),
+                    "procured_at": None}]
+                # aggregate fallback: read current mark
+                from db import procurement_item_key as _pkey
+                import aiosqlite as _aiosqlite
+                async with _aiosqlite.connect(
+                        settings.database_path) as _db:
+                    async with _db.execute(
+                            "SELECT procured_at FROM"
+                            " order_item_procurement WHERE order_id=?"
+                            " AND item_key=?",
+                            (order_id, _pkey(items[0]))) as _cur:
+                        _row = await _cur.fetchone()
+                if _row:
+                    items[0]["procured_at"] = _row[0]
+            if not (0 <= idx < len(items)):
+                await query.message.reply_text("قلم پیدا نشد.")
+                return
+            item = items[idx]
+            item_page = idx // ITEM_PAGE_SIZE
+            await set_item_procurement(
+                settings.database_path, order_id, item,
+                not bool(item.get("procured_at")),
+                platform, chat_id, name)
+        # Re-render detail on same item page, back context kept.
+        view = last_view(context) or {}
+        filter_key, page = _view_filter_page(context)
+        if view.get("kind") == "order_detail" and "|" in str(view.get("arg") or ""):
+            _oid, _, _back = str(view["arg"]).partition("|")
+            if _oid == order_id:
+                filter_key, _, _bp = (_back or "all:0").partition(":")
+                filter_key = _valid_filter(filter_key)
+                try:
+                    page = int(_bp)
+                except ValueError:
+                    page = 0
+                item_page = int(view.get("page") or item_page)
+        if restricted and filter_key not in ("ship", "unproc"):
+            filter_key = "ship"
+        timeline = await list_status_history(
+            settings.database_path, order_id)
+        fresh = await freshness_line(settings.database_path, "orders")
+        shown_page = await _edit_order_detail(
+            query, stored, timeline, fresh, filter_key, page, context,
+            item_page=item_page, restricted=restricted, can_mark=True)
+        remember_view(context, "order_detail", shown_page or 0,
+                      f"{order_id}|{filter_key}:{page}")
+        return
     if data.startswith("orders:detail:") or data.startswith("orders:items:"):
         parts = data.split(":")
         order_id = parts[2] if len(parts) > 2 else ""
@@ -1310,11 +1491,12 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             filter_key, page = _view_filter_page(context)
         timeline = await list_status_history(settings.database_path, order_id)
         fresh = await freshness_line(settings.database_path, "orders")
-        if restricted:
+        if restricted and filter_key not in ("ship", "unproc"):
             filter_key = "ship"
         shown_page = await _edit_order_detail(
             query, stored, timeline, fresh, filter_key, page, context,
-            item_page=item_page, restricted=restricted)
+            item_page=item_page, restricted=restricted,
+            can_mark=can_mark_procurement(update, context))
         # arg carries "order_id|filter:page"; view page = item page,
         # so refresh-reopen keeps the current item page (v1.5.2).
         remember_view(context, "order_detail", shown_page or 0,

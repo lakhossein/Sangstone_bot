@@ -106,7 +106,11 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             # v1.2.2: photo-aware re-render — caption edit when the
             # detail is already a photo, delete + photo when a text
             # detail gains an image, delete + text when it loses one.
-            await orders._edit_order_detail(query, stored, timeline, fresh, filter_key, back_page_n, context, item_page=int(page or 0))
+            from handlers.access import can_mark_procurement as _can_mark
+            await orders._edit_order_detail(
+                query, stored, timeline, fresh, filter_key, back_page_n,
+                context, item_page=int(page or 0),
+                can_mark=_can_mark(update, context))
         else:
             # v1.1.2 (audit P1-4): error edits used to strip all buttons.
             await orders._edit_order_not_found(query)

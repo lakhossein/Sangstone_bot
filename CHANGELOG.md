@@ -7,6 +7,32 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.11.0 — 2026-12-20 (per-item procurement marking + newest-first orders)
+
+- User need: after an order registers, items are procured from the
+  supplier; after a procurement round new orders arrive and
+  procured items must stay distinct from newly registered ones.
+  Chosen: per item, managers + Milad can mark. Whole order also
+  markable with one prominent button («✅ کل سفارش تأمین شد»).
+- Marks live in `order_item_procurement` keyed by
+  (order_id, item_key) with Tehran timestamp + who marked;
+  refresh replace-all of order_items never wipes them; new items
+  default «⏳ تأمین‌نشده».
+- Order detail: per-item status (date + marker), whole-order
+  button primary, per-item toggles (paginated pages included);
+  other non-managers view-only.
+- «برای ارسال» list: procurement progress «تأمین: X از Y قلم»
+  + badge کامل/ناقص/تازه; new «⏳ تأمین‌نشده‌ها» filter after
+  the PDF button (manager + non-manager).
+- PDF (all-open + per-order): procurement column per item,
+  procured/unprocured counts, unprocured purchase/sale totals.
+- Orders lists + PDF sequence NEWEST → OLDEST everywhere
+  (user: «الان برعکسه»); ship view no longer deadline-ascending.
+- Daily digest: items procured in 24h + unprocured pending.
+  No immediate announcement on marking.
+- Preflight check 26: marks survive refresh, role guard,
+  progress/filter/summary, PDF status/totals, newest-first.
+
 ## v1.10.2 — 2026-12-20 (orders-section button order by importance)
 
 - User order: inside orders — 1 برای ارسال, 2 PDF سفارش‌های باز,
