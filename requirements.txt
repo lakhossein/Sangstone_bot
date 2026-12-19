@@ -8,3 +8,4 @@ numpy>=1.26
 jdatetime>=6.0
 arabic-reshaper>=3.0
 python-bidi>=0.6
+reportlab>=4.0

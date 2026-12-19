@@ -10,7 +10,8 @@ This subclass converts every outgoing text/caption from the bot's HTML
 subset to Bale Markdown (utils.to_bale_markdown) and drops parse_mode,
 so the SAME handlers render correctly on both platforms: Telegram gets
 HTML, Bale gets Markdown. It covers send_message, edit_message_text,
-send_photo (caption), edit_message_caption and send_media_group
+send_photo (caption), edit_message_caption, send_document
+(caption, v1.7.0 PDF report) and send_media_group
 (album captions, v1.4.3 — Bale's tapi.bale.ai documents
 sendMediaGroup with 2-10 media, caption ≤1024) — every path handlers
 use (reply_text / edit_message_text / reply_photo / reply_media_group /
@@ -41,6 +42,11 @@ class BaleBot(ExtBot):
     async def edit_message_caption(self, *args, **kwargs):
         args, kwargs = self._convert(args, kwargs, "caption")
         return await super().edit_message_caption(*args, **kwargs)
+
+    async def send_document(self, *args, **kwargs):
+        # v1.7.0 open-orders PDF: caption HTML -> Bale Markdown.
+        args, kwargs = self._convert(args, kwargs, "caption")
+        return await super().send_document(*args, **kwargs)
 
     async def send_media_group(self, *args, **kwargs):
         # v1.4.3 album captions: each InputMediaPhoto carries its own

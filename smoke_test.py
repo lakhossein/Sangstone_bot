@@ -1982,14 +1982,15 @@ async def main() -> None:
             client.get_products = _orig_get_products
         print("SMOKE OK (db-first proof): handlers reply from cache with live client broken")
 
-        # Scheduler: 5 jobs, data_refresh 15 min, NO login-code poll.
+        # Scheduler: 7 jobs, data_refresh 15 min, daily status
+    # report 09:00 + catch-up (v1.7.0), NO login-code poll.
         from scheduler import build_scheduler as _build_sched
         _sched = _build_sched(client, notifier)
         _job_ids = {j.id for j in _sched.get_jobs()}
-        assert _job_ids == {"data_refresh", "shipping_reminders", "settlements", "weekly_report", "daily_goal"}, _job_ids
+        assert _job_ids == {"data_refresh", "shipping_reminders", "settlements", "weekly_report", "daily_goal", "daily_status_report", "daily_status_catchup"}, _job_ids
         _dr = _sched.get_job("data_refresh")
         assert _dr.trigger.interval == __import__("datetime").timedelta(minutes=15), _dr.trigger
-        print("SMOKE OK (scheduler): 5 jobs, data_refresh 15min, no login_code_watch")
+        print("SMOKE OK (scheduler): 7 jobs, data_refresh 15min, daily status 09:00, no login_code_watch")
 
         # Config: Digikala tokens file present + structured (values never printed).
         import json as _json
@@ -2653,6 +2654,39 @@ async def main() -> None:
         _saved2 = _json.load(open(_tf))["data"]
         assert _saved2["refresh_token"] == "NEW-REFRESH", "rotated refresh token not saved"
     print("SMOKE OK (reliability): unit StartLimit in [Unit] + MemoryMax 512M, poll-health present, deploy.sh + fixed rollback.sh, token refresh preserves refresh_token")
+
+    # v1.7.0: daily status report text + open-orders PDF + button.
+    from datetime import datetime as _dt_sm
+    from reports import build_open_orders_pdf as _pdf_sm
+    from reports import daily_report_text as _daily_sm
+    from utils import TEHRAN_TZ as _tz_sm
+    _now_sm = _dt_sm.now(_tz_sm)
+    _txt_sm = _daily_sm(
+        counts={"approved": 221}, baseline={"approved": 216},
+        events=[{"old_status": None, "new_status": "in_review"}] * 10,
+        now=_now_sm)
+    assert "۱۰ محصول جدید ثبت شد" in _txt_sm
+    assert "تایید شده: ۵ تا بیشتر شد" in _txt_sm
+    assert "تغییری در وضعیت محصولات نبود" in _daily_sm(
+        counts={"approved": 1}, baseline={"approved": 1}, events=[],
+        now=_now_sm)
+    assert "اولین گزارش است" in _daily_sm(
+        counts={"approved": 1}, baseline=None, events=[], now=_now_sm)
+    _pdf_bytes_sm, _stats_sm = _pdf_sm([{
+        "order_id": "1", "status": "awaiting_shipment",
+        "created_at": "2026-12-18T10:00:00+03:30",
+        "ship_deadline": None, "amount": 1000,
+        "items": [{"product_title": "دستبند مدل AV01", "dkp": "23188873",
+                   "product_variant_id": "9", "quantity": 1,
+                   "unit_price": 1000, "amount": 1000}]}], _now_sm)
+    assert _pdf_bytes_sm[:5] == b"%PDF-"
+    assert _stats_sm == {"orders": 1, "items": 1, "grand_total": 1000}
+    assert b"digikala.com/product/dkp-23188873" in _pdf_bytes_sm
+    from handlers.orders import _list_keyboard as _lk_sm
+    assert any(b.callback_data == "orders:pdf"
+               for r in _lk_sm([], 0, False, 1, "all", {}).inline_keyboard
+               for b in r)
+    print("SMOKE OK (v1.7.0): daily status text + open-orders PDF + button")
 
     assert main_menu_keyboard().keyboard  # reply keyboard (v1.1.0 UI)
     for page in (1, 2, 3):

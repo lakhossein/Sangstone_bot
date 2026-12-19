@@ -228,11 +228,11 @@ async def main() -> int:
         client = DigikalaClient(mock_mode=True)
         sched = scheduler_mod.build_scheduler(client, notifier.DualNotifier("", ""))
         ids = {j.id for j in sched.get_jobs()}
-        assert ids == {"data_refresh", "shipping_reminders", "settlements", "weekly_report", "daily_goal"}, str(ids)
+        assert ids == {"data_refresh", "shipping_reminders", "settlements", "weekly_report", "daily_goal", "daily_status_report", "daily_status_catchup"}, str(ids)
         interval = sched.get_job("data_refresh").trigger.interval
         from datetime import timedelta
         assert interval == timedelta(minutes=15), str(interval)
-        check("scheduler jobs", True, "5 jobs, data_refresh 15min, no login_code_watch")
+        check("scheduler jobs", True, "7 jobs, data_refresh 15min, daily status 09:00+catchup, no login_code_watch")
     except Exception as exc:
         check("scheduler jobs", False, str(exc)[:200])
 
@@ -1952,6 +1952,155 @@ async def main() -> int:
               "URL sync staleness guard; guide updated")
     except Exception as exc:
         check("digikala photo detail v1.6.2", False, str(exc)[:200])
+
+    # 23. Daily status report + open-orders PDF (v1.7.0)
+    try:
+        import tempfile as _tf23
+        import time as _time23
+        from datetime import datetime as _dt23, timedelta as _td23
+        from pathlib import Path as _Path23
+        import db as _db23
+        import reports as _rep23
+        import scheduler as _sched23
+        from handlers import orders as _orders23
+        from handlers import products as _prod23
+        from handlers.menu import GUIDE_TEXT as _guide23
+        from utils import TEHRAN_TZ as _tz23
+        assert _rep23.STATUS_FA == {**_prod23.STATUS_FA,
+                                    "not_in_panel": "خارج از پنل"}
+        assert _rep23.STATUS_ORDER == _prod23.STATUS_ORDER
+        assert "گزارش روزانه محصولات" in _guide23
+        assert "گزارش PDF سفارش‌های باز" in _guide23
+        _now23 = _dt23.now(_tz23).replace(hour=10, minute=0)
+        # Pure text: deltas + new + transitions, zero-change, first run.
+        _txt23 = _rep23.daily_report_text(
+            counts={"approved": 221, "in_review": 266},
+            baseline={"approved": 216, "in_review": 270},
+            events=[{"old_status": None, "new_status": "in_review"}] * 10
+                   + [{"old_status": "needs_edit",
+                       "new_status": "in_review"}] * 12,
+            now=_now23)
+        assert "۱۰ محصول جدید ثبت شد" in _txt23, _txt23
+        assert "تایید شده: ۵ تا بیشتر شد" in _txt23, _txt23
+        assert "در حال بررسی: ۴ تا کمتر شد" in _txt23, _txt23
+        assert "از «نیاز به ویرایش» به «در حال بررسی»: ۱۲ کالا" in _txt23
+        _zero23 = _rep23.daily_report_text(
+            counts={"approved": 221}, baseline={"approved": 221},
+            events=[], now=_now23)
+        assert "تغییری در وضعیت محصولات نبود" in _zero23, _zero23
+        _first23 = _rep23.daily_report_text(
+            counts={"approved": 221}, baseline=None, events=[],
+            now=_now23)
+        assert "اولین گزارش است" in _first23, _first23
+        # DB: baseline seed, sync events, once-per-day send.
+        _tmp23 = _Path23(_tf23.mkdtemp()) / "t.db"
+        _dbp23 = str(_tmp23)
+        await _db23.init_db(_dbp23)
+        assert await _db23.latest_status_snapshot(_dbp23), "no baseline seed"
+        import aiosqlite as _aio23
+        async with _aio23.connect(_dbp23) as _c23:
+            await _c23.execute(
+                "INSERT INTO digikala_catalog(product_key, dkp, title,"
+                " panel_status, not_in_panel) VALUES"
+                "('d999000001','999000001','x','needs_edit',0)")
+            await _c23.commit()
+        _res23 = await _db23.apply_catalog_sync(_dbp23, [
+            {"dkp": "999000001", "title": "x", "panel_status": "approved"},
+            {"dkp": "999000002", "title": "y", "panel_status": "in_review"},
+        ], complete=False)
+        assert _res23["events"] == 2, _res23
+        _ev23 = await _db23.status_events_since(
+            _dbp23, (_now23 - _td23(hours=24)).isoformat())
+        assert {(e["old_status"], e["new_status"]) for e in _ev23} == {
+            ("needs_edit", "approved"), (None, "in_review")}, _ev23
+        # Yesterday baseline with known counts -> report has deltas.
+        _counts23 = await _db23.catalog_counts_dict(_dbp23)
+        _base23 = dict(_counts23)
+        _base23["approved"] = _base23.get("approved", 0) - 5
+        await _db23.record_status_snapshot(
+            _dbp23, _base23,
+            taken_at=(_now23 - _td23(days=1)).isoformat())
+        _sent23 = []
+
+        class _FakeNotifier23:
+            async def send_telegram(self, chat_id, text, reply_markup=None):
+                _sent23.append(("telegram", chat_id, text)); return True
+            async def send_bale(self, chat_id, text, reply_markup=None):
+                _sent23.append(("bale", chat_id, text)); return True
+        _old_db23 = settings.database_path
+        settings.database_path = _dbp23
+        try:
+            assert not await _sched23.maybe_send_daily_status_report(
+                _FakeNotifier23(), _now23.replace(hour=8))
+            assert await _sched23.maybe_send_daily_status_report(
+                _FakeNotifier23(), _now23)
+            assert not await _sched23.maybe_send_daily_status_report(
+                _FakeNotifier23(), _now23), "sent twice in one day"
+        finally:
+            settings.database_path = _old_db23
+        assert {(p, c) for p, c, _ in _sent23} == {
+            ("telegram", 2031059511), ("bale", 2128791021),
+            ("bale", 1549620209)}, _sent23
+        assert "تایید شده: ۵ تا بیشتر شد" in _sent23[0][2], _sent23[0][2]
+        assert "۱ محصول جدید ثبت شد" in _sent23[0][2], _sent23[0][2]
+        # Baseline day: seeded today only -> no send, day claimed.
+        _tmp23b = _Path23(_tf23.mkdtemp()) / "t.db"
+        await _db23.init_db(str(_tmp23b))
+        settings.database_path = str(_tmp23b)
+        try:
+            assert not await _sched23.maybe_send_daily_status_report(
+                _FakeNotifier23(), _now23)
+        finally:
+            settings.database_path = _old_db23
+        assert len(_sent23) == 3, "baseline day must not send"
+        # PDF: fixture orders, bytes, stats, Digikala link, speed.
+        _orders_fix23 = [{
+            "order_id": "393606467", "status": "awaiting_shipment",
+            "created_at": "2026-12-18T10:00:00+03:30",
+            "ship_deadline": "2026-12-20T00:00:00+03:30",
+            "amount": 12500000,
+            "items": [
+                {"product_title": "دستبند آونتورین مدل AV01",
+                 "dkp": "23188873", "product_variant_id": "93409762",
+                 "quantity": 2, "unit_price": 5000000,
+                 "amount": 10000000},
+                {"product_title": "مهره چشم ببر مدل TE32", "dkp": None,
+                 "product_variant_id": "93709339", "quantity": 1,
+                 "unit_price": 2500000, "amount": 2500000}]}]
+        _t0 = _time23.perf_counter()
+        _pdf23, _stats23 = _rep23.build_open_orders_pdf(
+            _orders_fix23, _now23)
+        _pdf_ms = (_time23.perf_counter() - _t0) * 1000
+        assert _pdf23[:5] == b"%PDF-" and len(_pdf23) > 5000
+        assert _stats23 == {"orders": 1, "items": 2,
+                            "grand_total": 12500000}, _stats23
+        assert b"digikala.com/product/dkp-23188873" in _pdf23
+        assert _pdf_ms < 500, f"PDF generation {_pdf_ms:.0f}ms"
+        # Button in orders list (same keyboard both platforms) +
+        # callback branch + Bale document caption conversion.
+        _kb23 = _orders23._list_keyboard([], 0, False, 1, "all", {})
+        assert any(b.text == "📄 گزارش PDF سفارش‌های باز"
+                   and b.callback_data == "orders:pdf"
+                   for r in _kb23.inline_keyboard for b in r)
+        import inspect as _insp23
+        assert "orders:pdf" in _insp23.getsource(_orders23.orders_callback)
+        assert "reply_document" in _insp23.getsource(
+            _orders23._send_open_orders_pdf)
+        assert "سفارش بازی نیست" in _insp23.getsource(
+            _orders23._send_open_orders_pdf)
+        from bale_bot import BaleBot as _BaleBot23
+        _a23, _k23 = _BaleBot23._convert(
+            (), {"caption": "<b>گزارش</b>", "parse_mode": "HTML"},
+            "caption")
+        assert _k23["caption"] == "*گزارش*" and "parse_mode" not in _k23
+        check("daily status report + open-orders PDF v1.7.0", True,
+              f"deltas/new/transitions/zero/first-run text, sync "
+              f"events, baseline seed, once-per-day to 3 managers, "
+              f"PDF %PDF stats+link {_pdf_ms:.0f}ms, button both "
+              f"platforms, Bale caption conversion")
+    except Exception as exc:
+        check("daily status report + open-orders PDF v1.7.0", False,
+              str(exc)[:200])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

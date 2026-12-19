@@ -15,6 +15,10 @@ Jobs:
 - shipping_reminders (30 min): 24h / 6h deadlines, from stored orders
 - settlements_reminder (daily 08:00): tomorrow/today + amount mismatch, from DB
 - weekly_report (Sat 09:00): 7-day sales from DB sales_history
+- daily_status_report (daily 09:00 Tehran, v1.7.0): product
+  status changes of the last 24h to all managers; a 15-min
+  catch-up tick sends it the same day if the bot was down at
+  09:00 (once per day, DB marker)
 - daily_goal_check (daily 20:00): monthly progress from DB
 """
 from __future__ import annotations
@@ -218,6 +222,42 @@ async def daily_goal_check(client: DigikalaClient, notifier: DualNotifier) -> No
                                       _alert_keyboard(("🎯 هدف فروش", "more:goal")))
 
 
+async def maybe_send_daily_status_report(notifier: DualNotifier,
+                                         now: datetime | None = None) -> bool:
+    """09:00 Tehran daily product-status report (v1.7.0).
+
+    Once per Tehran day, guaranteed across restarts by the
+    notifications_log marker; if the bot was down at 09:00 the
+    15-minute catch-up tick sends it later the same day. On the
+    very first day (baseline snapshot seeded at deploy, no snapshot
+    from before today) nothing is sent — the day is claimed
+    silently so tomorrow's 09:00 report carries real deltas
+    instead of a same-day partial one. Returns True if sent."""
+    from db import record_status_snapshot
+    from reports import build_daily_report
+    now = now or datetime.now(TEHRAN_TZ)
+    if now.hour < 9:
+        return False
+    text, counts, has_baseline = await build_daily_report(
+        settings.database_path, now)
+    key = f"daily_status:{now.date().isoformat()}"
+    if not await notification_sent_once(
+            settings.database_path, "daily_status_report", key):
+        return False  # already handled today
+    if not has_baseline:
+        logger.info("daily status report: baseline day, first "
+                    "report tomorrow 09:00")
+        return False
+    await _notify_admins(notifier, text)
+    await record_status_snapshot(settings.database_path, counts)
+    return True
+
+
+async def daily_status_report(client: DigikalaClient,
+                              notifier: DualNotifier) -> None:
+    await maybe_send_daily_status_report(notifier)
+
+
 def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOScheduler:
     sched = AsyncIOScheduler(timezone=settings.timezone)
     # v1.1.3 (performance): the job options used to be implicit
@@ -237,4 +277,9 @@ def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOSc
     sched.add_job(settlements_reminder, CronTrigger(hour=8, minute=0), args=[client, notifier], id="settlements")
     sched.add_job(weekly_report, CronTrigger(day_of_week="sat", hour=9, minute=0), args=[client, notifier], id="weekly_report")
     sched.add_job(daily_goal_check, CronTrigger(hour=20, minute=0), args=[client, notifier], id="daily_goal")
+    # v1.7.0: daily 09:00 product-status report + 15-min catch-up
+    # tick (same-day send if the bot was down at 09:00; the DB
+    # marker keeps it to once per day).
+    sched.add_job(daily_status_report, CronTrigger(hour=9, minute=0), args=[client, notifier], id="daily_status_report")
+    sched.add_job(daily_status_report, "interval", minutes=15, args=[client, notifier], id="daily_status_catchup")
     return sched

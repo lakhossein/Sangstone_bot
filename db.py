@@ -220,6 +220,21 @@ CREATE TABLE IF NOT EXISTS seller_performance (
     perf_id INTEGER PRIMARY KEY CHECK(perf_id = 1), level TEXT, score INTEGER,
     next_level TEXT, points_to_next INTEGER, raw TEXT, updated_at TEXT
 );
+-- v1.7.0 (daily status report): every catalog-sync status change /
+-- first-seen product, timestamped (Tehran ISO), for the 09:00
+-- report. old_status NULL = newly registered (first seen in sync).
+CREATE TABLE IF NOT EXISTS product_status_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, dkp TEXT NOT NULL,
+    old_status TEXT, new_status TEXT NOT NULL, changed_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_product_status_events_time
+    ON product_status_events(changed_at);
+-- v1.7.0: per-status counts snapshot taken at each daily report
+-- (and seeded once at first startup as the baseline).
+CREATE TABLE IF NOT EXISTS product_status_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, taken_at TEXT NOT NULL,
+    counts_json TEXT NOT NULL
+);
 """
 
 
@@ -307,6 +322,9 @@ async def init_db(path: str) -> None:
     # v1.6.3: verified not-in-panel rows are hidden from the UI
     # from the first screen, before the first catalog sync runs.
     await flag_ghost_products_hidden(path)
+    # v1.7.0: seed the daily-report baseline snapshot once, so the
+    # first 09:00 report after deploy has real deltas.
+    await seed_status_snapshot_baseline(path)
 
 
 async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
@@ -1572,11 +1590,29 @@ async def apply_catalog_sync(path: str, rows: list[dict], complete: bool,
     result = {"seen": len(clean), "added": 0, "updated": 0,
               "hidden": 0, "complete": bool(complete)}
     async with aiosqlite.connect(path) as db:
+        # v1.7.0: status events for the daily report. CREATE IF NOT
+        # EXISTS keeps direct apply_catalog_sync callers (tests that
+        # skip init_db) working.
+        await db.execute(
+            "CREATE TABLE IF NOT EXISTS product_status_events ("
+            " id INTEGER PRIMARY KEY AUTOINCREMENT, dkp TEXT NOT NULL,"
+            " old_status TEXT, new_status TEXT NOT NULL,"
+            " changed_at TEXT NOT NULL)")
         async with db.execute(
-                "SELECT dkp FROM digikala_catalog WHERE dkp IS NOT NULL") as cur:
-            existing = {str(r[0]) for r in await cur.fetchall()}
+                "SELECT dkp, panel_status, COALESCE(not_in_panel,0)"
+                " FROM digikala_catalog WHERE dkp IS NOT NULL") as cur:
+            existing_rows = {str(r[0]): (r[1], int(r[2] or 0))
+                             for r in await cur.fetchall()}
+        existing = set(existing_rows)
+        _now = _dt.now(TEHRAN).isoformat(timespec="seconds")
+        _events = []
         for dkp, (title, status) in clean.items():
             if dkp in existing:
+                _old_status, _was_hidden = existing_rows[dkp]
+                if _was_hidden:
+                    _events.append((dkp, "not_in_panel", status, _now))
+                elif _old_status != status:
+                    _events.append((dkp, _old_status, status, _now))
                 await db.execute(
                     "UPDATE digikala_catalog SET title=?, panel_status=?,"
                     " not_in_panel=0 WHERE dkp=?",
@@ -1589,16 +1625,131 @@ async def apply_catalog_sync(path: str, rows: list[dict], complete: bool,
                     " not_in_panel) VALUES(?,?,NULL,?,?,NULL,0)",
                     (f"d{dkp}", dkp, title, status))
                 result["added"] += 1
+                _events.append((dkp, None, status, _now))
         if complete and len(clean) >= int(min_rows_for_absence):
             absent = sorted(existing - set(clean))
             if absent:
+                for _dkp in absent:
+                    if not existing_rows[_dkp][1]:
+                        _events.append(
+                            (_dkp, existing_rows[_dkp][0],
+                             "not_in_panel", _now))
                 cur = await db.execute(
                     "UPDATE digikala_catalog SET not_in_panel=1"
                     " WHERE dkp IS NOT NULL"
                     f" AND dkp IN ({','.join('?' * len(absent))})", absent)
                 result["hidden"] = int(cur.rowcount or 0)
+        if _events:
+            await db.executemany(
+                "INSERT INTO product_status_events"
+                "(dkp, old_status, new_status, changed_at)"
+                " VALUES(?,?,?,?)", _events)
+        result["events"] = len(_events)
         await db.commit()
     return result
+
+
+async def catalog_counts_dict(path: str) -> dict:
+    """{panel_status: total} over the DISPLAYED catalog (v1.7.0)."""
+    return {c["panel_status"]: c["total"]
+            for c in await catalog_status_counts(path)}
+
+
+async def record_status_snapshot(path: str, counts: dict | None = None,
+                                 taken_at: str | None = None) -> dict:
+    """Store one per-status counts snapshot (v1.7.0 daily report)."""
+    import json as _json
+    if counts is None:
+        counts = await catalog_counts_dict(path)
+    taken_at = taken_at or _dt.now(TEHRAN).isoformat(timespec="seconds")
+    async with aiosqlite.connect(path) as db:
+        await db.execute(
+            "CREATE TABLE IF NOT EXISTS product_status_snapshots ("
+            " id INTEGER PRIMARY KEY AUTOINCREMENT, taken_at TEXT NOT NULL,"
+            " counts_json TEXT NOT NULL)")
+        await db.execute(
+            "INSERT INTO product_status_snapshots(taken_at, counts_json)"
+            " VALUES(?,?)", (taken_at, _json.dumps(counts)))
+        await db.commit()
+    return {"taken_at": taken_at, "counts": dict(counts)}
+
+
+async def latest_status_snapshot(path: str,
+                                 before: str | None = None) -> dict | None:
+    """Newest snapshot (optionally strictly before an ISO time)."""
+    import json as _json
+    async with aiosqlite.connect(path) as db:
+        await db.execute(
+            "CREATE TABLE IF NOT EXISTS product_status_snapshots ("
+            " id INTEGER PRIMARY KEY AUTOINCREMENT, taken_at TEXT NOT NULL,"
+            " counts_json TEXT NOT NULL)")
+        if before:
+            cur = await db.execute(
+                "SELECT taken_at, counts_json FROM product_status_snapshots"
+                " WHERE taken_at < ? ORDER BY taken_at DESC, id DESC"
+                " LIMIT 1", (before,))
+        else:
+            cur = await db.execute(
+                "SELECT taken_at, counts_json FROM product_status_snapshots"
+                " ORDER BY taken_at DESC, id DESC LIMIT 1")
+        row = await cur.fetchone()
+    if not row:
+        return None
+    return {"taken_at": row[0], "counts": _json.loads(row[1] or "{}")}
+
+
+async def seed_status_snapshot_baseline(path: str) -> bool:
+    """Seed the baseline snapshot once (v1.7.0); True if seeded."""
+    if await latest_status_snapshot(path) is not None:
+        return False
+    await record_status_snapshot(path)
+    return True
+
+
+async def status_events_since(path: str, since_iso: str) -> list[dict]:
+    """Status-change / first-seen events at/after an ISO time."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        await db.execute(
+            "CREATE TABLE IF NOT EXISTS product_status_events ("
+            " id INTEGER PRIMARY KEY AUTOINCREMENT, dkp TEXT NOT NULL,"
+            " old_status TEXT, new_status TEXT NOT NULL,"
+            " changed_at TEXT NOT NULL)")
+        async with db.execute(
+                "SELECT dkp, old_status, new_status, changed_at"
+                " FROM product_status_events WHERE changed_at >= ?"
+                " ORDER BY id", (since_iso,)) as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+
+async def list_open_orders_with_items(path: str,
+                                      statuses: tuple[str, ...]) -> list[dict]:
+    """ALL open orders (given statuses) with EVERY item + DKP (v1.7.0
+    PDF report). Orders without order_items rows fall back to the
+    aggregate order row as a single item — never dropped."""
+    orders = await list_orders(path, limit=100000, source="digikala",
+                               statuses=statuses, order_by_deadline=True)
+    out = []
+    for order in orders:
+        if not _is_real_order(order):
+            continue
+        items = await list_order_items(path, order["order_id"])
+        if not items:
+            items = [{
+                "product_title": order.get("product_title"),
+                "product_variant_id": order.get("product_variant_id"),
+                "quantity": order.get("quantity") or 1,
+                "unit_price": order.get("unit_price") or 0,
+                "amount": order.get("amount") or 0,
+                "dkp": order.get("dkp"),
+            }]
+        out.append({**order, "items": items})
+    return out
+
+
+def _is_real_order(order: dict) -> bool:
+    return (order.get("source") != "manual"
+            and not str(order.get("order_id") or "").startswith("LOCAL-"))
 
 
 async def get_catalog_product(path: str, product_key: str) -> dict | None:

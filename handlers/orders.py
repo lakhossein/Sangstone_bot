@@ -689,6 +689,8 @@ def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int
         [_filter_chip("all", filter_key, counts), _filter_chip("proc", filter_key, counts)],
         [_filter_chip("cancel", filter_key, counts), _filter_chip("return", filter_key, counts)],
     ]
+    kb_rows.append([InlineKeyboardButton(
+        "📄 گزارش PDF سفارش‌های باز", callback_data="orders:pdf")])
     kb_rows += [[InlineKeyboardButton(f"جزئیات {o['order_id']}", callback_data=f"orders:detail:{o['order_id']}")] for o in rows]
     nav = []
     if page > 0:
@@ -962,10 +964,52 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     await _reply_order_detail(update.message, stored, timeline, fresh, context=context)
 
 
+async def _send_open_orders_pdf(update, context, query) -> None:
+    """v1.7.0: PDF of ALL open orders, every item, to the manager
+    who tapped. The tap was already acked (answer_query, not
+    awaited); generation runs in a thread so the handler path stays
+    under the 500 ms KPI. No open orders -> clear message, no
+    empty file."""
+    import asyncio
+    import io
+    from datetime import datetime
+
+    from telegram import InputFile
+
+    from admins import is_admin_chat
+    from db import list_open_orders_with_items
+    from reports import build_open_orders_pdf
+    from utils import TEHRAN_TZ
+
+    platform = (context.bot_data or {}).get("platform") if context else None
+    chat_id = getattr(getattr(query.message, "chat", None), "id", None)
+    if platform is not None and not is_admin_chat(platform, chat_id):
+        await query.message.reply_text(
+            "گزارش PDF سفارش‌های باز فقط برای مدیرهای ربات است.")
+        return
+    orders = await list_open_orders_with_items(
+        settings.database_path, OPEN_STATUSES)
+    if not orders:
+        await query.message.reply_text("سفارش بازی نیست.")
+        return
+    now = datetime.now(TEHRAN_TZ)
+    pdf, stats = await asyncio.to_thread(build_open_orders_pdf, orders, now)
+    filename = f"open-orders-{now:%Y%m%d-%H%M}.pdf"
+    caption = (f"📄 گزارش سفارش‌های باز — {fa_num(stats['items'])} قلم در "
+               f"{fa_num(stats['orders'])} سفارش — "
+               f"جمع کل: {fmt_rial(stats['grand_total'])}")
+    await query.message.reply_document(
+        document=InputFile(io.BytesIO(pdf), filename=filename),
+        caption=caption, parse_mode="HTML")
+
+
 async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     answer_query(query)
     data = query.data or ""
+    if data == "orders:pdf":
+        await _send_open_orders_pdf(update, context, query)
+        return
     if data.startswith("orders:f:"):
         parts = data.split(":")
         filter_key = _valid_filter(parts[2] if len(parts) > 2 else None)

@@ -7,6 +7,43 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.7.0 — 2026-12-19 (daily status report + open-orders PDF)
+
+- **User (2026-12-19):** «می‌خوام دو تا فیچر به ربات اضافه کنی: ۱ در
+  ساعت ۹ صبح هر روز تغییرات استاتوس محصول رو گزارش کنه. مثلا ۵ تا
+  به تایید شده ها اضافه شد. ۱۰ تا محصول جدید ثبت شد و .... ۲ بشه
+  از ربات یه گزارش از تمام سفارش‌های باز (تمام اقلام به تفکیک
+  سفارش) رو گرفت. مثلا در قالب فایل pdf.»
+- **Daily 09:00 Tehran product-status report** to all 3 managers:
+  new products registered, per-status deltas vs yesterday's
+  snapshot («تایید شده: ۵ تا بیشتر شد»), main status transitions,
+  current counts per status; zero-change days still report.
+  `product_status_events` is written by every 15-min catalog sync
+  (first-seen = old NULL; absent-from-panel = not_in_panel);
+  `product_status_snapshots` is taken at report time and seeded
+  once at first startup as the baseline, so the first report
+  (tomorrow 09:00) already has real deltas — deploy day itself
+  sends nothing. Once per Tehran day via the notifications_log
+  marker; a 15-min catch-up tick sends it same-day if the bot was
+  down at 09:00.
+- **Open-orders PDF:** «📄 گزارش PDF سفارش‌های باز» button in the
+  orders list (both platforms, managers only) sends a Persian RTL
+  PDF (`reports.py`, reportlab + arabic-reshaper + python-bidi,
+  system Noto Sans Arabic + DejaVu for Latin model codes/DKP) of
+  ALL open orders (OPEN_STATUSES) grouped by order with EVERY
+  item: linked title, DKP/variant, quantity, unit price and line
+  total in Rial, ship deadline, order total, grand total and
+  orders+items counts. Tap acks instantly; PDF builds in a thread.
+  No open orders -> «سفارش بازی نیست» message, no empty file.
+  BaleBot converts the document caption to Bale Markdown.
+- **Tests:** preflight check 23 (report text deltas/new/
+  transitions/zero-change/first-run, sync events, baseline seed,
+  once-per-day to exactly the 3 manager chats, baseline-day
+  silence, PDF %PDF + stats + Digikala link + <500ms, button,
+  Bale caption) + smoke v1.7.0 block. reportlab added to
+  requirements.txt (installed in the shared venv; fonts are system
+  fonts, never committed).
+
 ## v1.6.4 — 2026-12-18 (fix Digikala link on Bale)
 
 - **User (2026-12-18 23:38, Bale screenshot DKP-786457):**
