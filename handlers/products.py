@@ -287,10 +287,11 @@ async def _home_view() -> tuple[str, InlineKeyboardMarkup]:
         _sq = await stock_queue_counts(settings.database_path)
         if _sq:
             home_lines.append(
-                "📦 صف اعلام موجودی: "
-                f"{fa_num(_sq.get('pending', 0))} در انتظار، "
-                f"{fa_num(_sq.get('confirmed', 0))} تاییدشده، "
-                f"{fa_num(_sq.get('no_stock', 0))} بدون موجودی")
+                "📦 صف ثبت تنوع: "
+                f"{fa_num(_sq.get('pending_creation', 0))} در انتظار ثبت، "
+                f"{fa_num(_sq.get('pending', 0))} در انتظار اعلام موجودی، "
+                f"{fa_num(_sq.get('done', 0))} ثبت‌شده، "
+                f"{fa_num(_sq.get('blocked_no_variant', 0) + _sq.get('blocked_title_mismatch', 0))} مسدود")
     except Exception:
         pass
     # v1.6.3: freshness is visible — last catalog sync with panel.

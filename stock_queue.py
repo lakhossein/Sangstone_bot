@@ -16,6 +16,19 @@ When new products enter the queue and a stock user exists
 (admins.STOCK_USERS), they get ONE batched notice per round, not a
 message per product. With the allowlist empty the queue simply
 accumulates until the user is activated.
+
+v1.9.1: Ekhtesasi disabled the Milad confirmation step for now
+(admins.STOCK_CONFIRMATION_ENABLED=False) — «مثل قبل مستقیم تایید
+شد، تنوع ثبت کنه». With the flag off this module records an AUTO
+decision instead of a pending queue row: default stock 10 (beads
+20), price Basalam undiscounted x1.7, status pending_creation with
+a decision_seq so the sangstone-stock-decision-sync hook hands it
+to the variant-creation pipeline. Basalam stock <=5 records
+blocked_no_variant (PROTOCOL 2026-12-19: live stock must be >5;
+beads get no variant at all and are excluded like gems) and a clear title contradiction records
+blocked_title_mismatch — both recorded only, never handed off.
+Already-decided DKPs are never re-queued (candidates exclude every
+row already in stock_confirmations, any status).
 """
 from __future__ import annotations
 
@@ -50,6 +63,61 @@ def proposed_price_rial(basalam_primary_toman: int) -> int:
     return int(round(rial / 100.0)) * 100
 
 
+# Stone keywords for the conservative title-contradiction guard.
+# A mismatch is recorded only when BOTH titles name stones and the
+# sets are disjoint (generic Digikala title vs specific Basalam
+# title is NOT a mismatch), or both name incompatible product
+# types. Compatible type groups share a key.
+_STONES = ("اونیکس", "سان استون", "لاجورد", "حدید", "هماتیت",
+           "چشم ببر", "آونتورین", "آمیتیست", "امیتیست", "گارنت",
+           "فیروزه", "عقیق", "جاسپر", "آمازونیت", "کریزوکلا",
+           "سپتارین", "الیون", "در نجف", "دُرنجف", "رز کوارتز",
+           "کوارتز", "تورمالین", "سیترین", "اوناکیت", "زبرجد",
+           "مرجان", "یاقوت", "زمرد", "دلربا", "آکوامارین",
+           "هفت سنگ", "7سنگ", "هفتسنگ")
+_TYPE_GROUPS = {
+    "دستبند": "bracelet", "انگشتر": "ring", "حلقه": "ring",
+    "رینگ": "ring", "آویز": "pendant", "گردنبند": "pendant",
+    "تسبیح": "tasbih", "کرکوش": "tasbih", "شیخک": "tasbih",
+    "مهره": "bead", "گوشواره": "earring", "میخ": "pin",
+    "گیره": "pin",
+}
+
+
+def _stones_in(title: str | None) -> set:
+    text = " ".join(str(title or "").split())
+    return {s for s in _STONES if s in text}
+
+
+def _types_in(title: str | None) -> set:
+    text = " ".join(str(title or "").split())
+    return {g for word, g in _TYPE_GROUPS.items() if word in text}
+
+
+def title_mismatch(digikala_title: str | None,
+                   basalam_title: str | None) -> bool:
+    """Clear contradiction between the Digikala title and its
+    linked Basalam title (stone or product type). Conservative:
+    generic-vs-specific never blocks."""
+    ds, bs = _stones_in(digikala_title), _stones_in(basalam_title)
+    if ds and bs and not (ds & bs):
+        # هفت سنگ contains every stone — never a contradiction.
+        if not ({"هفت سنگ", "7سنگ", "هفتسنگ"} & (ds | bs)):
+            return True
+    dt, bt = _types_in(digikala_title), _types_in(basalam_title)
+    # Bead listings are titled by use (مهره دستبند…) — bead vs
+    # bracelet wording is not a contradiction.
+    if dt and bt and not (dt & bt) and "bead" not in (dt | bt):
+        return True
+    return False
+
+
+def default_stock_for_title(title: str | None) -> int:
+    """Confirmed rules: stock 10, beads (مهره) 20. A bead bracelet
+    (دستبند مهره‌ای) is a bracelet, not a bead — stock 10."""
+    return 20 if str(title or "").strip().startswith("مهره") else 10
+
+
 async def enqueue_stock_confirmations(db_path: str, notifier=None,
                                       fetch_limit: int = FETCH_LIMIT_PER_ROUND,
                                       fetcher=None) -> dict:
@@ -58,8 +126,10 @@ async def enqueue_stock_confirmations(db_path: str, notifier=None,
     deferred} — deferred = eligible but beyond this round's fetch
     bound (they queue next round)."""
     from basalam_live import fetch_product
+    import admins
     from db import (enqueue_stock_confirmation, get_basalam_cache,
-                    list_stock_queue_candidates, upsert_basalam_cache)
+                    list_stock_queue_candidates,
+                    record_auto_stock_decision, upsert_basalam_cache)
 
     if fetcher is None:
         # Never seed the queue from mock Basalam data: fetch_product
@@ -70,15 +140,22 @@ async def enqueue_stock_confirmations(db_path: str, notifier=None,
         if settings.mock_mode:
             logger.warning("stock queue: mock mode, not enqueueing")
             return {"candidates": 0, "gems_excluded": 0, "enqueued": 0,
-                    "no_price": 0, "vendor_rejected": 0, "deferred": 0}
+                    "no_price": 0, "vendor_rejected": 0, "deferred": 0,
+                    "auto_queued": 0, "blocked_no_variant": 0,
+                    "blocked_title_mismatch": 0}
     fetch = fetcher or fetch_product
     result = {"candidates": 0, "gems_excluded": 0, "enqueued": 0,
-              "no_price": 0, "vendor_rejected": 0, "deferred": 0}
+              "no_price": 0, "vendor_rejected": 0, "deferred": 0,
+              "auto_queued": 0, "blocked_no_variant": 0,
+              "blocked_title_mismatch": 0}
     candidates = await list_stock_queue_candidates(db_path)
     result["candidates"] = len(candidates)
     eligible = []
     for row in candidates:
-        if is_single_gem_title(row.get("title")):
+        if is_single_gem_title(row.get("title")) or \
+                str(row.get("title") or "").strip().startswith("مهره"):
+            # Single gems + beads (PROTOCOL 2026-12-19: no bead
+            # variant creation) never enter the auto queue.
             result["gems_excluded"] += 1
         else:
             eligible.append(row)
@@ -106,17 +183,65 @@ async def enqueue_stock_confirmations(db_path: str, notifier=None,
         if not primary:
             result["no_price"] += 1
             continue
-        inserted = await enqueue_stock_confirmation(
+        price = proposed_price_rial(primary)
+        if admins.STOCK_CONFIRMATION_ENABLED:
+            inserted = await enqueue_stock_confirmation(
+                db_path, str(row["dkp"]), row.get("title") or "", pid,
+                (info or {}).get("title"), price, primary)
+            if inserted:
+                result["enqueued"] += 1
+            continue
+        # Auto path (v1.9.1): direct decision, no Milad step.
+        stock = (info or {}).get("stock")
+        if stock is None or int(stock) <= 5:
+            # Cached low stock may be stale — verify live once
+            # (bounded by the same per-round fetch limit) before
+            # recording a blocked_no_variant decision.
+            if fetched < fetch_limit:
+                fetched += 1
+                fresh = await fetch(pid)
+                if fresh:
+                    vendor = str(fresh.get("vendor_id") or "")
+                    if vendor and vendor != EXPECTED_VENDOR:
+                        result["vendor_rejected"] += 1
+                        continue
+                    await upsert_basalam_cache(db_path, fresh)
+                    info = fresh
+                    primary = int(fresh.get("primary_price_toman") or primary)
+                    price = proposed_price_rial(primary)
+                    stock = fresh.get("stock")
+                if fetched < fetch_limit:
+                    await asyncio.sleep(0.2)
+            elif stock is None:
+                result["deferred"] += 1
+                continue
+        basalam_title = (info or {}).get("title")
+        if title_mismatch(row.get("title"), basalam_title):
+            status, reason = "blocked_title_mismatch", (
+                f"title mismatch: digikala={row.get('title')!r} "
+                f"basalam={basalam_title!r}")
+        elif stock is not None and int(stock) <= 5:
+            status, reason = "blocked_no_variant", (
+                f"basalam stock {int(stock)} <= 5")
+        else:
+            status, reason = "pending_creation", None
+        decided = await record_auto_stock_decision(
             db_path, str(row["dkp"]), row.get("title") or "", pid,
-            (info or {}).get("title"), proposed_price_rial(primary),
-            primary)
-        if inserted:
-            result["enqueued"] += 1
-    if result["enqueued"]:
+            basalam_title, price, primary,
+            default_stock_for_title(row.get("title")), status, reason)
+        if decided:
+            if status == "pending_creation":
+                result["auto_queued"] += 1
+                result["enqueued"] += 1
+            else:
+                result[status] += 1
+    if result["enqueued"] or result["blocked_no_variant"] or \
+            result["blocked_title_mismatch"]:
         logger.info("stock queue: %s", result)
-        if notifier is not None:
+    if result["enqueued"] and notifier is not None:
+        from utils import fa_num
+        if admins.STOCK_CONFIRMATION_ENABLED:
             from admins import STOCK_USERS, notify_stock_users
-            from utils import fa_num
             if STOCK_USERS:
                 await notify_stock_users(
                     notifier,
@@ -124,4 +249,81 @@ async def enqueue_stock_confirmations(db_path: str, notifier=None,
                     f"{fa_num(result['enqueued'])} محصول تازه در صف "
                     "اعلام موجودی است. دکمه «📦 اعلام موجودی» را بزن "
                     "تا دانه‌دانه بررسی‌شان کنی.")
+        else:
+            from admins import notify_admins
+            await notify_admins(
+                notifier,
+                "📦 <b>ثبت مستقیم تنوع</b>\n"
+                f"{fa_num(result['auto_queued'])} محصول تاییدشده "
+                "بدون تنوع، مستقیم برای ثبت تنوع در صف قرار گرفت "
+                "(مرحله اعلام موجودی فعلاً غیرفعال است).")
+    return result
+
+
+async def convert_pending_to_auto(db_path: str, fetcher=None) -> dict:
+    """v1.9.1 one-time conversion of the existing pending queue to
+    auto decisions (same rules as the auto path). DKP-23170291 is
+    forced blocked_title_mismatch: its Basalam link («آویز چشم
+    ببر») contradicts the Digikala title («آویز قلبی CB91») and is
+    still awaiting Ekhtesasi's confirmation. Returns counts."""
+    from config import settings
+    if fetcher is None and settings.mock_mode:
+        # Never convert from mock Basalam data (sample price/stock
+        # would overwrite the real proposed prices).
+        logger.warning("stock conversion: mock mode, not converting")
+        return {"pending": 0, "auto_queued": 0,
+                "blocked_no_variant": 0,
+                "blocked_title_mismatch": 0, "skipped": 0}
+    from basalam_live import fetch_product
+    from db import (get_basalam_cache, list_pending_stock_confirmations,
+                    record_auto_stock_decision, upsert_basalam_cache)
+    fetch = fetcher or fetch_product
+    result = {"pending": 0, "auto_queued": 0,
+              "blocked_no_variant": 0, "blocked_title_mismatch": 0,
+              "skipped": 0}
+    rows = await list_pending_stock_confirmations(db_path)
+    result["pending"] = len(rows)
+    for row in rows:
+        pid = int(row["basalam_pid"])
+        info = await get_basalam_cache(db_path, pid)
+        fresh = await fetch(pid)
+        if fresh:
+            vendor = str(fresh.get("vendor_id") or "")
+            if vendor and vendor != EXPECTED_VENDOR:
+                result["skipped"] += 1
+                continue
+            await upsert_basalam_cache(db_path, fresh)
+            info = fresh
+        primary = int((info or {}).get("primary_price_toman")
+                      or row.get("basalam_primary_toman") or 0)
+        if not primary:
+            result["skipped"] += 1
+            continue
+        basalam_title = (info or {}).get("title") or row.get("basalam_title")
+        stock = (info or {}).get("stock")
+        if str(row.get("title") or "").strip().startswith("مهره"):
+            status, reason = "blocked_bead_protocol", (
+                "bead: no variant per PROTOCOL 2026-12-19")
+        elif str(row["dkp"]) == "23170291" or title_mismatch(
+                row.get("title"), basalam_title):
+            status, reason = "blocked_title_mismatch", (
+                f"title mismatch: digikala={row.get('title')!r} "
+                f"basalam={basalam_title!r}")
+        elif stock is not None and int(stock) <= 5:
+            status, reason = "blocked_no_variant", (
+                f"basalam stock {int(stock)} <= 5")
+        else:
+            status, reason = "pending_creation", None
+        decided = await record_auto_stock_decision(
+            db_path, str(row["dkp"]), row.get("title") or "", pid,
+            basalam_title, proposed_price_rial(primary), primary,
+            default_stock_for_title(row.get("title")), status, reason)
+        if decided:
+            key = ("auto_queued" if status == "pending_creation"
+                   else status)
+            result[key] = result.get(key, 0) + 1
+        else:
+            result["skipped"] += 1
+        await asyncio.sleep(0.2)
+    logger.info("stock queue conversion: %s", result)
     return result

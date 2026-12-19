@@ -7,6 +7,31 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.9.1 — 2026-12-19 (Milad confirmation step disabled, auto variant queue)
+
+- User: «اینکه کاربر میلاد بیاد تایید کنه رو فعلا در فلو غیرفعال
+  کن. یعنی مثل قبل مستقیم تایید شد، تنوع ثبت کنه.»
+- Reversible flag admins.STOCK_CONFIRMATION_ENABLED=False. Milad's
+  keyboard is now «🧾 سفارش‌ها» + «❓ راهنما» (same as other
+  non-managers), his help is the normal guide, stock callbacks are
+  denied for everyone, and no new-item notices go to him. All
+  stock code/tables stay intact; flip the flag + patch to restore.
+- Auto path: catalog sync records an auto decision for approved +
+  mapped + variant-less non-gem products (stock 10, beads 20,
+  price Basalam undiscounted x1.7 Rial rounded 100, status
+  pending_creation, decision_seq for the
+  sangstone-stock-decision-sync hook -> variant creation pipeline).
+  Basalam stock <=5 -> blocked_no_variant (PROTOCOL 2026-12-19; beads excluded entirely); clear title
+  contradiction -> blocked_title_mismatch; both recorded only.
+  Decided DKPs are never re-queued.
+- Existing pending queue converted to auto decisions by
+  stock_queue.convert_pending_to_auto (DKP-23170291 forced
+  blocked_title_mismatch, awaiting Ekhtesasi's link confirmation).
+- Preflight check 24: flag-off role/keyboard/help/gate, auto
+  decision + dedupe + stock<=5 block + title-mismatch block,
+  managers unchanged, admins exactly Ekhtesasi+Heydar; legacy
+  Milad flow still tested with the flag monkeypatched on.
+
 ## v1.9.0 — 2026-12-19 (non-manager orders + help)
 
 - User: «می‌خوام دکمه‌های زیر رو به میلاد و کلا کاربران جدید ربات

@@ -32,6 +32,7 @@ from pathlib import Path
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ContextTypes
 
+import admins
 from admins import is_stock_chat, notify_admins
 from config import settings
 from db import (
@@ -93,7 +94,9 @@ def _chat_id(update) -> int | None:
 
 
 def is_stock_user(update, context) -> bool:
-    return is_stock_chat(_platform(context), _chat_id(update))
+    # v1.9.1: flow disabled by flag — nobody is a stock user now.
+    return (admins.STOCK_CONFIRMATION_ENABLED
+            and is_stock_chat(_platform(context), _chat_id(update)))
 
 
 # v1.9.0: the gate lives in handlers/access.py (all roles).

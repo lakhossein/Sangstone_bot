@@ -251,6 +251,7 @@ CREATE TABLE IF NOT EXISTS stock_confirmations (
     confirmed_stock INTEGER, confirmed_price_rial INTEGER,
     decided_by_platform TEXT, decided_by_chat_id INTEGER,
     decided_at TEXT, decision_seq INTEGER,
+    source TEXT, block_reason TEXT, variant_id TEXT,
     queue_order REAL NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -342,6 +343,13 @@ async def init_db(path: str) -> None:
             import logging as _logging
             _logging.getLogger(__name__).warning(
                 "dedup unique index not created (old duplicates?): %s", exc)
+        # v1.9.1: auto-decision columns on stock_confirmations.
+        async with db.execute("PRAGMA table_info(stock_confirmations)") as cur:
+            _have_sc = {row[1] for row in await cur.fetchall()}
+        for _col in ("source", "block_reason", "variant_id"):
+            if _have_sc and _col not in _have_sc:
+                await db.execute(
+                    f"ALTER TABLE stock_confirmations ADD COLUMN {_col} TEXT")
         await db.commit()
     # v1.3.0: seed/refresh the DKP -> Basalam mapping from the shipped
     # seed file. Idempotent; reseeds only when the file hash changes.
@@ -2328,6 +2336,112 @@ async def decide_stock_confirmation(path: str, dkp: str, status: str,
             row = await cur2.fetchone()
         await db.commit()
         return dict(row) if row else None
+
+
+async def record_auto_stock_decision(path: str, dkp: str, title: str,
+                                     basalam_pid: int,
+                                     basalam_title: str | None,
+                                     price_rial: int,
+                                     basalam_primary_toman: int | None,
+                                     stock: int, status: str,
+                                     block_reason: str | None = None) -> dict | None:
+    """v1.9.1 auto path (Milad step disabled): record a direct
+    decision for an approved variant-less product. status is
+    'pending_creation' (handed to the creation pipeline via
+    decision_seq) or a blocked_* status (recorded only, no
+    decision_seq, never handed off). Inserts a new row or converts
+    an existing 'pending' queue row; any already-decided row is
+    left untouched (dedupe — returns None)."""
+    assert status == "pending_creation" or status.startswith("blocked")
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        await db.execute("BEGIN IMMEDIATE")
+        async with db.execute(
+                "SELECT status FROM stock_confirmations WHERE dkp=?",
+                (str(dkp),)) as cur:
+            existing = await cur.fetchone()
+        if existing is not None and existing[0] != "pending":
+            await db.rollback()
+            return None
+        seq = None
+        if status == "pending_creation":
+            async with db.execute(
+                    "SELECT COALESCE(MAX(decision_seq), 0) + 1"
+                    " FROM stock_confirmations") as cur:
+                seq = int((await cur.fetchone())[0])
+        if existing is None:
+            async with db.execute(
+                    "SELECT COALESCE(MAX(queue_order), 0) + 1"
+                    " FROM stock_confirmations") as cur:
+                order = float((await cur.fetchone())[0])
+            await db.execute(
+                "INSERT INTO stock_confirmations"
+                " (dkp, title, basalam_pid, basalam_title,"
+                "  proposed_price_rial, basalam_primary_toman, status,"
+                "  confirmed_stock, confirmed_price_rial,"
+                "  decided_by_platform, decided_by_chat_id, decided_at,"
+                "  decision_seq, source, block_reason, queue_order)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'auto', 0, ?, ?,"
+                "         'auto', ?, ?)",
+                (str(dkp), title, int(basalam_pid), basalam_title,
+                 int(price_rial),
+                 int(basalam_primary_toman) if basalam_primary_toman else None,
+                 status, int(stock), int(price_rial), tehran_now_str(),
+                 seq, block_reason, order))
+        else:
+            await db.execute(
+                "UPDATE stock_confirmations SET status=?, title=?,"
+                " basalam_pid=?, basalam_title=?, proposed_price_rial=?,"
+                " basalam_primary_toman=?, confirmed_stock=?,"
+                " confirmed_price_rial=?, decided_by_platform='auto',"
+                " decided_by_chat_id=0, decided_at=?, decision_seq=?,"
+                " source='auto', block_reason=?"
+                " WHERE dkp=? AND status='pending'",
+                (status, title, int(basalam_pid), basalam_title,
+                 int(price_rial),
+                 int(basalam_primary_toman) if basalam_primary_toman else None,
+                 int(stock), int(price_rial), tehran_now_str(), seq,
+                 block_reason, str(dkp)))
+        async with db.execute(
+                "SELECT * FROM stock_confirmations WHERE dkp=?",
+                (str(dkp),)) as cur:
+            row = await cur.fetchone()
+        await db.commit()
+        return dict(row) if row else None
+
+
+async def mark_stock_decision_result(path: str, dkp: str, status: str,
+                                     variant_id: str | None = None,
+                                     block_reason: str | None = None) -> dict | None:
+    """Creation pipeline outcome: pending_creation/confirmed ->
+    'done' (variant created, id recorded) or a blocked_* status."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        cur = await db.execute(
+            "UPDATE stock_confirmations SET status=?, variant_id=?,"
+            " block_reason=? WHERE dkp=?"
+            " AND status IN ('pending_creation', 'confirmed')",
+            (status, str(variant_id) if variant_id else None,
+             block_reason, str(dkp)))
+        if cur.rowcount == 0:
+            await db.rollback()
+            return None
+        async with db.execute(
+                "SELECT * FROM stock_confirmations WHERE dkp=?",
+                (str(dkp),)) as cur2:
+            row = await cur2.fetchone()
+        await db.commit()
+        return dict(row) if row else None
+
+
+async def list_stock_confirmations_by_status(path: str,
+                                             status: str) -> list[dict]:
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT * FROM stock_confirmations WHERE status=?"
+                " ORDER BY queue_order, id", (status,)) as cur:
+            return [dict(r) for r in await cur.fetchall()]
 
 
 def stock_flow_chat_key(platform: str, chat_id: int) -> str:

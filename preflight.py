@@ -53,11 +53,12 @@ are consumed — getMe only):
     build"): polling and sends use distinct HTTPX pools (2/8) —
     see check 6.
 
-24. Roles (v1.8.0 stock + v1.9.0 non-manager): Milad stock +
-    orders-for-shipment/PDF/help, strangers orders/help only,
-    isolation gate, queue seeding criteria, one-by-one card,
-    typed fa/ar/en stock + price edit, decisions announced to the
-    3 managers, restart persistence, speed gate.
+24. Roles (v1.8.0 stock + v1.9.0 non-manager + v1.9.1 auto):
+    Milad confirmation step DISABLED by flag (keyboard/help =
+    normal non-manager, stock callbacks denied for everyone),
+    auto decision + dedupe + stock<=3/title-mismatch blocks;
+    legacy one-by-one flow still tested with flag monkeypatched
+    on; managers unchanged, admins exactly Ekhtesasi+Heydar.
 
 Usage: .venv/bin/python preflight.py   (needs the service env:
 USE_VAULT_TOKENS=1 and the egress proxy vars; ExecStartPre inherits
@@ -2161,6 +2162,18 @@ async def main() -> int:
         assert not _sq24.is_single_gem_title("آویز گردنبند زنانه سنگ زینتی طرح قلبی مدل CB91")
         assert not _sq24.is_single_gem_title("مهره سنگ زینتی چشم ببر")
         assert _sq24.proposed_price_rial(100000) == 1700000
+        # v1.9.1: flag OFF by default; title guard conservative.
+        import admins as _admins24
+        assert _admins24.STOCK_CONFIRMATION_ENABLED is False
+        assert _sq24.title_mismatch(
+            "دستبند عقیق مدل A", "دستبند فیروزه مدل B")
+        assert not _sq24.title_mismatch(
+            "آویز قلبی مدل CB91", "آویز چشم ببر")
+        assert not _sq24.title_mismatch(
+            "دستبند هفت سنگ مدل H", "دستبند عقیق")
+        assert _sq24.default_stock_for_title("مهره عقیق") == 20
+        assert _sq24.default_stock_for_title("دستبند عقیق") == 10
+        assert _sq24.default_stock_for_title("دستبند مهره‌ای سنگی") == 10
         assert _stock24.parse_typed_number("۱۲") == 12
         assert _stock24.parse_typed_number("٧") == 7
         assert _stock24.parse_typed_number("1,234") == 1234
@@ -2247,6 +2260,44 @@ async def main() -> int:
             settings.database_path = _dbp24
             try:
                 await _db24.init_db(_dbp24)
+                # v1.9.1 flag OFF: Milad = normal non-manager.
+                _m24 = _Msg24("/start")
+                await _menu24.start(_upd24(msg=_m24), _ctx24)
+                assert "📦 <b>اعلام موجودی</b>" not in _m24.texts[0]
+                assert [[b.text for b in r] for r in
+                        _m24.last_kwargs["reply_markup"].keyboard] == \
+                    [["🧾 سفارش‌ها", "❓ راهنما"]]
+                for _txt24 in ("📦 اعلام موجودی", "/cancel"):
+                    _m24 = _Msg24(_txt24)
+                    try:
+                        await _stock24.stock_gate(_upd24(msg=_m24), _ctx24)
+                        raise AssertionError(f"flag-off gate {_txt24}")
+                    except _Stop24:
+                        pass
+                _m24 = _Msg24()
+                try:
+                    await _stock24.stock_gate(
+                        _upd24(query=_Query24("stock:confirm", _m24)),
+                        _ctx24)
+                    raise AssertionError("flag-off Milad stock cb")
+                except _Stop24:
+                    pass
+                # Even a manager's stock callback is denied flag-off.
+                _m24 = _Msg24()
+                try:
+                    await _stock24.stock_gate(
+                        _upd24(query=_Query24("stock:confirm", _m24,
+                                              uid=1549620209),
+                               uid=1549620209), _mgr_ctx24)
+                    raise AssertionError("flag-off manager stock cb")
+                except _Stop24:
+                    pass
+                _m24 = _Msg24("📦 اعلام موجودی")
+                await _stock24.stock_command(_upd24(msg=_m24), _ctx24)
+                assert "برای شما فعال نیست" in _m24.texts[0]
+                # Legacy flow tests below run with the flag ON
+                # (code/tables intact for re-enable).
+                _admins24.STOCK_CONFIRMATION_ENABLED = True
                 # Stock /start: normal guide + stock section, his
                 # three buttons, no manager guide/menu.
                 _m24 = _Msg24("/start")
@@ -2579,9 +2630,101 @@ async def main() -> int:
                     _upd24(query=_Query24("stock:confirm", _m24, uid=999999),
                            uid=999999), _mgr_ctx24)
                 assert "برای شما فعال نیست" in _m24.texts[0]
+                # v1.9.1 auto path: flag OFF again.
+                _admins24.STOCK_CONFIRMATION_ENABLED = False
+                async with _aio24.connect(_dbp24) as _c24:
+                    await _c24.execute("DELETE FROM digikala_catalog")
+                    await _c24.execute("DELETE FROM products_cache")
+                    await _c24.executemany(
+                        "INSERT INTO digikala_catalog(product_key, dkp,"
+                        " title, panel_status, basalam_pid, not_in_panel)"
+                        " VALUES (?, ?, ?, 'approved', ?, 0)",
+                        [("a301", "301", "دستبند عقیق مدل A301", 7001),
+                         ("a302", "302", "دستبند عقیق مدل A302", 7002),
+                         ("a303", "303", "دستبند عقیق مدل A303", 7003),
+                         ("a304", "304", "دستبند عقیق مدل A304", 7004),
+                         ("a305", "305", "دستبند عقیق مدل A305", 7005),
+                         ("a306", "306", "مهره عقیق مدل A306", 7006)])
+                    await _c24.commit()
+                _auto_stock24 = {7001: 9, 7002: 50, 7003: 5,
+                                 7004: 9, 7005: 9, 7006: 50}
+                _auto_title24 = {7004: "دستبند فیروزه باسلام"}
+                async def _fetch_auto24(pid):
+                    return {"basalam_pid": pid,
+                            "title": _auto_title24.get(
+                                pid, "دستبند عقیق باسلام"),
+                            "vendor_id": "javaheri_masih",
+                            "price_toman": 90000,
+                            "primary_price_toman": 100000,
+                            "stock": _auto_stock24[pid],
+                            "is_available": 1, "photo_url": ""}
+                _sent24.clear()
+                _auto24 = await _sq24.enqueue_stock_confirmations(
+                    _dbp24, notifier=_FakeNotifier24(),
+                    fetcher=_fetch_auto24)
+                assert _auto24["auto_queued"] == 3, _auto24
+                assert _auto24["blocked_no_variant"] == 1, _auto24
+                assert _auto24["blocked_title_mismatch"] == 1, _auto24
+                assert _auto24["gems_excluded"] == 1, _auto24  # bead
+                assert await _db24.get_stock_confirmation(
+                    _dbp24, "306") is None
+                _r301 = await _db24.get_stock_confirmation(_dbp24, "301")
+                assert _r301["status"] == "pending_creation"
+                assert _r301["source"] == "auto"
+                assert _r301["confirmed_stock"] == 10
+                assert _r301["confirmed_price_rial"] == 1700000
+                assert _r301["decision_seq"] is not None
+                _r302 = await _db24.get_stock_confirmation(_dbp24, "302")
+                assert _r302["confirmed_stock"] == 10
+                _r303 = await _db24.get_stock_confirmation(_dbp24, "303")
+                assert _r303["status"] == "blocked_no_variant"
+                assert _r303["decision_seq"] is None
+                _r304 = await _db24.get_stock_confirmation(_dbp24, "304")
+                assert _r304["status"] == "blocked_title_mismatch"
+                # Managers announced; Milad NOT notified.
+                assert {(p, c) for p, c, _ in _sent24} == {
+                    ("telegram", 2031059511), ("bale", 2128791021),
+                    ("bale", 1549620209)}, _sent24
+                # Dedupe: second round queues nothing again.
+                _auto24 = await _sq24.enqueue_stock_confirmations(
+                    _dbp24, fetcher=_fetch_auto24)
+                assert _auto24["candidates"] == 1, _auto24  # bead only, excluded
+                assert _auto24["auto_queued"] == 0, _auto24
+                # Conversion of a leftover pending row + forced
+                # DKP-23170291 block.
+                await _db24.enqueue_stock_confirmation(
+                    _dbp24, "401", "دستبند عقیق مدل A401", 8001,
+                    "دستبند عقیق باسلام", 1700000, 100000)
+                await _db24.enqueue_stock_confirmation(
+                    _dbp24, "23170291", "آویز قلبی مدل CB91", 8002,
+                    "آویز چشم ببر", 4649500, 273500)
+                async def _fetch_conv24(pid):
+                    return {"basalam_pid": pid,
+                            "title": ("آویز چشم ببر" if pid == 8002
+                                      else "دستبند عقیق باسلام"),
+                            "vendor_id": "javaheri_masih",
+                            "price_toman": 90000,
+                            "primary_price_toman": 100000,
+                            "stock": 9, "is_available": 1,
+                            "photo_url": ""}
+                _conv24 = await _sq24.convert_pending_to_auto(
+                    _dbp24, fetcher=_fetch_conv24)
+                assert _conv24["auto_queued"] == 1, _conv24
+                assert _conv24["blocked_title_mismatch"] == 1, _conv24
+                assert (await _db24.get_stock_confirmation(
+                    _dbp24, "401"))["status"] == "pending_creation"
+                assert (await _db24.get_stock_confirmation(
+                    _dbp24, "23170291"))["status"] == \
+                    "blocked_title_mismatch"
+                # Creation outcome marking.
+                _done24 = await _db24.mark_stock_decision_result(
+                    _dbp24, "401", "done", variant_id="99001")
+                assert _done24["status"] == "done"
+                assert _done24["variant_id"] == "99001"
             finally:
+                _admins24.STOCK_CONFIRMATION_ENABLED = False
                 settings.database_path = _old_db24
-        check("roles stock+non-manager v1.9.0", True,
+        check("roles stock+non-manager+auto v1.9.1", True,
               "manager keyboard/guide unchanged, Milad stock+orders+"
               "help, stranger orders+help only, gate denies stock/"
               "manager callbacks, ship-only list/detail no-Basalam, "
@@ -2594,7 +2737,7 @@ async def main() -> int:
               f"card {_ms24:.0f}ms")
     except Exception as exc:
         import traceback as _tb24
-        check("roles stock+non-manager v1.9.0", False,
+        check("roles stock+non-manager+auto v1.9.1", False,
               " | ".join(_tb24.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]

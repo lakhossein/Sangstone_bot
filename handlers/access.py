@@ -25,6 +25,7 @@ from __future__ import annotations
 from telegram import KeyboardButton, ReplyKeyboardMarkup, Update
 from telegram.ext import ApplicationHandlerStop, ContextTypes
 
+import admins
 from admins import is_admin_chat, is_stock_chat
 from config import settings
 from db import get_stock_flow_state
@@ -93,7 +94,7 @@ def role_of(update, context) -> str:
     platform, chat_id = platform_of(context), chat_id_of(update)
     if is_admin_chat(platform, chat_id):
         return "manager"
-    if is_stock_chat(platform, chat_id):
+    if admins.STOCK_CONFIRMATION_ENABLED and is_stock_chat(platform, chat_id):
         return "stock"
     return "user"
 
@@ -139,6 +140,12 @@ async def access_gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     while a card is open. Everything else is stopped here with
     the role's own keyboard."""
     role = role_of(update, context)
+    if not admins.STOCK_CONFIRMATION_ENABLED:
+        # v1.9.1: stock flow disabled for everyone, managers too.
+        _q = getattr(update, "callback_query", None)
+        if _q is not None and (_q.data or "").startswith("stock:"):
+            answer_query(_q, "این بخش برای شما فعال نیست.")
+            raise ApplicationHandlerStop
     if role == "manager":
         return
     query = getattr(update, "callback_query", None)
