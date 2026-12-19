@@ -1983,17 +1983,70 @@ async def main() -> int:
         assert "گزارش PDF سفارش‌های باز" in _guide23
         _now23 = _dt23.now(_tz23).replace(hour=10, minute=0)
         # Pure text: deltas + new + transitions, zero-change, first run.
+        # v1.9.7 daily digest: new/approved/in-review/needs-edit/
+        # deleted sections with titles+DKP, variant created/blocked
+        # grouped, pending queue; no frequent per-event messages.
+        _ev23 = ([{"dkp": str(1000 + _i), "title": f"کالای تازه {_i}",
+                   "old_status": None, "new_status": "in_review"}
+                  for _i in range(10)]
+                 + [{"dkp": str(2000 + _i), "title": f"کالای بررسی {_i}",
+                     "old_status": "needs_edit",
+                     "new_status": "in_review"} for _i in range(12)]
+                 + [{"dkp": "3001", "title": "دستبند تاییدشده",
+                     "old_status": "in_review",
+                     "new_status": "approved"},
+                    {"dkp": "3002", "title": "دستبند ویرایشی",
+                     "old_status": "in_review",
+                     "new_status": "needs_edit"},
+                    {"dkp": "3003", "title": "دستبند حذف‌شده",
+                     "old_status": "needs_edit",
+                     "new_status": "deleted"}])
         _txt23 = _rep23.daily_report_text(
             counts={"approved": 221, "in_review": 266},
             baseline={"approved": 216, "in_review": 270},
-            events=[{"old_status": None, "new_status": "in_review"}] * 10
-                   + [{"old_status": "needs_edit",
-                       "new_status": "in_review"}] * 12,
-            now=_now23)
-        assert "۱۰ محصول جدید ثبت شد" in _txt23, _txt23
+            events=_ev23, now=_now23,
+            variant_created=[{"dkp": "3001",
+                              "title": "دستبند تاییدشده",
+                              "confirmed_price_rial": 1700000}],
+            variant_blocked=[
+                {"dkp": "3004", "title": "دستبند کم‌موجودی",
+                 "status": "blocked_no_variant"},
+                {"dkp": "3005", "title": "انگشتر بی‌سایز",
+                 "status": "blocked_ring_size"}],
+            pending_queue=2)
+        assert "محصول جدید ثبت شد: ۱۰ کالا" in _txt23, _txt23
+        assert "کالای تازه 0 — DKP-1000" in _txt23, _txt23
+        assert "✅ تایید شد: ۱ کالا" in _txt23, _txt23
+        assert "دستبند تاییدشده — DKP-3001" in _txt23, _txt23
+        assert "رفت توی بررسی: ۱۲ کالا" in _txt23, _txt23
+        assert "نیاز به ویرایش شد: ۱ کالا" in _txt23, _txt23
+        assert "حذف/تکراری/خارج از پنل شد: ۱ کالا" in _txt23, _txt23
         assert "تایید شده: ۵ تا بیشتر شد" in _txt23, _txt23
         assert "در حال بررسی: ۴ تا کمتر شد" in _txt23, _txt23
-        assert "از «نیاز به ویرایش» به «در حال بررسی»: ۱۲ کالا" in _txt23
+        assert "تنوع ثبت شد: ۱ کالا" in _txt23, _txt23
+        assert "۱,۷۰۰,۰۰۰ ریال" in _txt23, _txt23
+        assert "تنوع ثبت نشد (مسدود): ۲ کالا" in _txt23, _txt23
+        assert "موجودی باسلام کم: ۱ کالا" in _txt23, _txt23
+        assert "سایز انگشتر نامعلوم: ۱ کالا" in _txt23, _txt23
+        assert "در صف ثبت تنوع: ۲ کالا" in _txt23, _txt23
+        assert "مرحله اعلام موجودی فعلاً غیرفعال است" not in _txt23
+        # Wording removed everywhere + no immediate enqueue/decision
+        # manager message; immediate alerts still present in source.
+        import pathlib as _pl23
+        _sq_src23 = _pl23.Path("stock_queue.py").read_text(
+            encoding="utf-8")
+        assert "مرحله اعلام موجودی فعلاً غیرفعال است" not in _sq_src23
+        assert "ثبت مستقیم تنوع" not in _sq_src23
+        assert "notify_admins" not in _sq_src23
+        _stock_src23 = _pl23.Path(
+            "handlers/stock.py").read_text(encoding="utf-8")
+        assert "notify_admins" not in _stock_src23
+        _cache_src23 = _pl23.Path("cache.py").read_text(encoding="utf-8")
+        assert "سفارش جدید" in _cache_src23
+        assert "format_low_stock_alert" in _cache_src23
+        _prod_src23 = _pl23.Path(
+            "handlers/products.py").read_text(encoding="utf-8")
+        assert "تطبیق ثبت شد" in _prod_src23
         _zero23 = _rep23.daily_report_text(
             counts={"approved": 221}, baseline={"approved": 221},
             events=[], now=_now23)
@@ -2052,7 +2105,7 @@ async def main() -> int:
             ("telegram", 2031059511), ("bale", 2128791021),
             ("bale", 1549620209)}, _sent23
         assert "تایید شده: ۵ تا بیشتر شد" in _sent23[0][2], _sent23[0][2]
-        assert "۱ محصول جدید ثبت شد" in _sent23[0][2], _sent23[0][2]
+        assert "محصول جدید ثبت شد: ۱ کالا" in _sent23[0][2], _sent23[0][2]
         # Baseline day: seeded today only -> no send, day claimed.
         _tmp23b = _Path23(_tf23.mkdtemp()) / "t.db"
         await _db23.init_db(str(_tmp23b))
@@ -2718,8 +2771,8 @@ async def main() -> int:
                 await _stock24.stock_text(_upd24(msg=_m24), _ctx24)
                 assert "قیمت شد ۲,۰۰۰,۰۰۰ ریال" in _m24.texts[-1], _m24.texts
                 assert "۲۰۰,۰۰۰ تومان" in _m24.texts[-1]
-                # Confirm: decision + announce to exactly 3 managers
-                # + next product immediately.
+                # Confirm: decision recorded, NO immediate manager
+                # announce (v1.9.7 daily digest) + next product.
                 _sent24.clear()
                 _m24 = _Msg24()
                 await _stock24.stock_callback(
@@ -2729,10 +2782,7 @@ async def main() -> int:
                 assert _dec24["confirmed_stock"] == 20
                 assert _dec24["confirmed_price_rial"] == 2000000
                 assert _dec24["decision_seq"] == 1
-                assert {(p, c) for p, c, _ in _sent24} == {
-                    ("telegram", 2031059511), ("bale", 2128791021),
-                    ("bale", 1549620209)}, _sent24
-                assert "اعلام موجودی" in _sent24[0][2]
+                assert _sent24 == [], _sent24
                 assert "محصول ۱ از ۲" in _m24.texts[-1], _m24.texts
                 assert "دستبند دوم" in _m24.texts[-1]
                 _jsonl24 = Path(_td24) / "stock_decisions.jsonl"
@@ -2847,10 +2897,9 @@ async def main() -> int:
                 assert _r303["decision_seq"] is None
                 _r304 = await _db24.get_stock_confirmation(_dbp24, "304")
                 assert _r304["status"] == "blocked_title_mismatch"
-                # Managers announced; Milad NOT notified.
-                assert {(p, c) for p, c, _ in _sent24} == {
-                    ("telegram", 2031059511), ("bale", 2128791021),
-                    ("bale", 1549620209)}, _sent24
+                # v1.9.7: auto-enqueue sends NO immediate message
+                # (daily digest only); Milad not notified either.
+                assert _sent24 == [], _sent24
                 # Dedupe: second round queues nothing again.
                 _auto24 = await _sq24.enqueue_stock_confirmations(
                     _dbp24, fetcher=_fetch_auto24)
@@ -2916,6 +2965,14 @@ async def main() -> int:
                     _dbp24, "401", "done", variant_id="99001")
                 assert _done24["status"] == "done"
                 assert _done24["variant_id"] == "99001"
+                assert _done24["result_at"], _done24
+                _digest24 = await _db24.variant_digest_since(
+                    _dbp24, "2000-01-01 00:00")
+                assert any(r["dkp"] == "401"
+                           for r in _digest24["created"]), _digest24
+                assert any(r["dkp"] == "303"
+                           for r in _digest24["blocked"]), _digest24
+                assert _digest24["pending_queue"] >= 3, _digest24
             finally:
                 _admins24.STOCK_CONFIRMATION_ENABLED = False
                 settings.database_path = _old_db24
@@ -2928,7 +2985,8 @@ async def main() -> int:
               "x1.7 price), one-by-one card photo/links/Rial+Toman, "
               "+/-/±5, typed stock fa/ar/en, price edit+validation, "
               "confirm/no-stock/typed-0/skip-requeue, restart "
-              "persistence, announce to 3 managers, Bale link, "
+              "persistence, no immediate enqueue/decision message "
+              "(daily digest), Bale link, "
               f"card {_ms24:.0f}ms")
     except Exception as exc:
         import traceback as _tb24

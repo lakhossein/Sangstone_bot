@@ -1,4 +1,4 @@
-"""Daily product-status report + open-orders PDF (v1.7.0, warm-up v1.8.2,
+"""Daily product-status digest + open-orders PDF (v1.7.0, digest v1.9.7, warm-up v1.8.2,
 item photos + Parastoo font v1.8.3, purchase price v1.9.4, one order
 per page start + large order heading v1.9.5, per-order PDF v1.9.6).
 
@@ -91,43 +91,140 @@ def _status_fa(status: str | None) -> str:
     return STATUS_FA.get(status or "", status or "—")
 
 
-def daily_report_text(*, counts: dict, baseline: dict | None,
-                      events: list[dict], now: datetime) -> str:
-    """Persian daily status-change report (pure; fixture-testable).
+_BLOCK_FA = {
+    "blocked_no_variant": "موجودی باسلام کم",
+    "blocked_title_mismatch": "تناقض عنوان دیجی‌کالا/باسلام",
+    "blocked_ring_size": "سایز انگشتر نامعلوم",
+    "blocked_bead_protocol": "مهره (تنوع ثبت نمی‌شود)",
+    "blocked_reference_price_pending": "قیمت مرجع در حال بررسی",
+    "blocked_reference_price_rejected": "درخواست قیمت مرجع رد شد",
+    "blocked_existing_inactive": "تنوع غیرفعال موجود",
+    "no_stock": "موجودی ندارد",
+}
 
-    counts/baseline: {panel_status: n}. events: last-24h rows with
-    old_status (None = first seen / newly registered) and
-    new_status. baseline None = first run: current counts only, no
-    fabricated deltas."""
+
+def _event_label(e: dict) -> str:
+    from html import escape as _esc
+    title = " ".join(str(e.get("title") or "").split())
+    dkp = str(e.get("dkp") or "").strip()
+    label = _esc(title) if title else "بدون عنوان"
+    if dkp:
+        label += f" — DKP-{dkp}"
+    return label
+
+
+def _list_section(lines: list, heading: str, rows: list,
+                  label_fn, limit: int = 20) -> None:
+    if not rows:
+        return
+    lines.append(f"<b>{heading}: {fa_num(len(rows))} کالا</b>")
+    for row in rows[:limit]:
+        lines.append(f"• {label_fn(row)}")
+    if len(rows) > limit:
+        lines.append(f"• و {fa_num(len(rows) - limit)} کالای دیگر")
+
+
+def daily_report_text(*, counts: dict, baseline: dict | None,
+                      events: list[dict], now: datetime,
+                      variant_created: list[dict] | None = None,
+                      variant_blocked: list[dict] | None = None,
+                      pending_queue: int = 0) -> str:
+    """Persian daily digest (pure; fixture-testable), v1.9.7.
+
+    ONE report a day (user 2026-12-19: «نمی‌خواد تند به تند پیام
+    بدی. یه بار در روز تمام تغییر وضعیت‌ها رو بگو»): newly
+    registered, approved, went to in-review, needs-edit/-reedit,
+    deleted/duplicate/out-of-panel, per-status deltas + current
+    counts, variants created, variants blocked (grouped by
+    reason), pending variant queue. counts/baseline:
+    {panel_status: n}; events: last-24h rows (old_status None =
+    first seen) with title/dkp; baseline None = first run."""
+    from html import escape as _esc
+    variant_created = variant_created or []
+    variant_blocked = variant_blocked or []
     lines = [f"<b>📊 گزارش روزانه وضعیت محصولات</b> — {fmt_jalali(now)}"]
-    new_count = sum(1 for e in events if not e.get("old_status"))
-    transitions = Counter(
-        (e.get("old_status"), e.get("new_status"))
-        for e in events if e.get("old_status")
-        and e.get("old_status") != e.get("new_status"))
-    if baseline is None:
-        lines.append("این اولین گزارش است؛ مبنای مقایسه از امروز "
-                     "ثبت شد و از فردا تغییرات روزانه گزارش می‌شود.")
-        if new_count:
-            lines.append(f"• {fa_num(new_count)} محصول جدید ثبت شد")
-    else:
-        deltas = []
+    new_rows = [e for e in events if not e.get("old_status")]
+    moved = [e for e in events if e.get("old_status")
+             and e.get("old_status") != e.get("new_status")]
+    approved_rows = [e for e in moved if e.get("new_status") == "approved"]
+    review_rows = [e for e in moved if e.get("new_status") == "in_review"]
+    edit_rows = [e for e in moved if e.get("new_status")
+                 in ("needs_edit", "needs_reedit")]
+    gone_rows = [e for e in moved if e.get("new_status")
+                 in ("deleted", "duplicate", "not_in_panel")]
+    covered = {id(e) for e in
+               approved_rows + review_rows + edit_rows + gone_rows}
+    other = Counter((e.get("old_status"), e.get("new_status"))
+                    for e in moved if id(e) not in covered)
+    deltas = []
+    if baseline is not None:
         for status in STATUS_ORDER:
             diff = int(counts.get(status, 0)) - int(baseline.get(status, 0))
             if diff > 0:
-                deltas.append(f"• {_status_fa(status)}: {fa_num(diff)} تا بیشتر شد")
+                deltas.append(
+                    f"• {_status_fa(status)}: {fa_num(diff)} تا بیشتر شد")
             elif diff < 0:
-                deltas.append(f"• {_status_fa(status)}: {fa_num(-diff)} تا کمتر شد")
-        if not new_count and not deltas and not transitions:
-            lines.append("در ۲۴ ساعت گذشته تغییری در وضعیت محصولات نبود.")
-        else:
-            lines.append("تغییرات ۲۴ ساعت گذشته:")
-            if new_count:
-                lines.append(f"• {fa_num(new_count)} محصول جدید ثبت شد")
-            lines.extend(deltas)
-            for (old, new), n in transitions.most_common(8):
-                lines.append(f"• از «{_status_fa(old)}» به «{_status_fa(new)}»: "
-                             f"{fa_num(n)} کالا")
+                deltas.append(
+                    f"• {_status_fa(status)}: {fa_num(-diff)} تا کمتر شد")
+    has_activity = bool(new_rows or moved or deltas or variant_created
+                        or variant_blocked or pending_queue)
+    if baseline is None:
+        lines.append("این اولین گزارش است؛ مبنای مقایسه از امروز "
+                     "ثبت شد و از فردا تغییرات روزانه گزارش می‌شود.")
+    elif not has_activity:
+        lines.append("در ۲۴ ساعت گذشته تغییری در وضعیت محصولات نبود.")
+    if has_activity and baseline is not None:
+        lines.append("تغییرات ۲۴ ساعت گذشته:")
+    _list_section(
+        lines, "🆕 محصول جدید ثبت شد", new_rows,
+        lambda e: _event_label(e)
+        + f" ({_status_fa(e.get('new_status'))})")
+    _list_section(lines, "✅ تایید شد", approved_rows, _event_label)
+    _list_section(lines, "🔍 رفت توی بررسی", review_rows, _event_label)
+    _list_section(lines, "✏️ نیاز به ویرایش شد", edit_rows,
+                  lambda e: _event_label(e)
+                  + f" ({_status_fa(e.get('new_status'))})")
+    _list_section(lines, "🗑 حذف/تکراری/خارج از پنل شد", gone_rows,
+                  lambda e: _event_label(e)
+                  + f" ({_status_fa(e.get('new_status'))})")
+    for (old, new), n in other.most_common(8):
+        lines.append(f"• از «{_status_fa(old)}» به «{_status_fa(new)}»: "
+                     f"{fa_num(n)} کالا")
+    if deltas:
+        lines.append("<b>تغییر شمارش وضعیت‌ها:</b>")
+        lines.extend(deltas)
+    if variant_created or variant_blocked or pending_queue:
+        lines.append("")
+        lines.append("<b>📦 تنوع‌ها:</b>")
+        _list_section(
+            lines, "تنوع ثبت شد", variant_created,
+            lambda r: _event_label(r) + " — "
+            + fmt_rial(r.get("confirmed_price_rial")
+                       or r.get("proposed_price_rial") or 0))
+        if variant_blocked:
+            lines.append(
+                f"<b>تنوع ثبت نشد (مسدود): "
+                f"{fa_num(len(variant_blocked))} کالا</b>")
+            groups: dict[str, list] = {}
+            for r in variant_blocked:
+                label = _BLOCK_FA.get(str(r.get("status") or ""),
+                                      str(r.get("status") or "مسدود"))
+                groups.setdefault(label, []).append(r)
+            shown = 0
+            for label, rows in groups.items():
+                lines.append(f"• {_esc(label)}: {fa_num(len(rows))} کالا")
+                for r in rows:
+                    if shown >= 20:
+                        break
+                    lines.append(f"  – {_event_label(r)}")
+                    shown += 1
+            if len(variant_blocked) > shown:
+                lines.append(
+                    f"  – و {fa_num(len(variant_blocked) - shown)} "
+                    "کالای دیگر")
+        if pending_queue:
+            lines.append(
+                f"• در صف ثبت تنوع: {fa_num(pending_queue)} کالا")
     lines.append("")
     lines.append("<b>وضعیت فعلی محصولات:</b>")
     total = 0
@@ -141,21 +238,27 @@ def daily_report_text(*, counts: dict, baseline: dict | None,
 
 
 async def build_daily_report(db_path: str, now: datetime | None = None):
-    """(text, counts, has_baseline) for the 09:00 report. Baseline =
+    """(text, counts, has_baseline) for the 09:00 digest. Baseline =
     latest snapshot taken before today 00:00 Tehran (yesterday's
-    report snapshot, or the deploy-day seed)."""
+    report snapshot, or the deploy-day seed). Variant activity
+    window = last 24h (Tehran 'YYYY-MM-DD HH:MM')."""
     from db import (catalog_counts_dict, latest_status_snapshot,
-                    status_events_since)
+                    status_events_since, variant_digest_since)
     now = now or datetime.now(TEHRAN_TZ)
     counts = await catalog_counts_dict(db_path)
     day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     baseline_row = await latest_status_snapshot(
         db_path, before=day_start.isoformat())
     baseline = baseline_row["counts"] if baseline_row else None
-    since = (now - timedelta(hours=24)).isoformat()
-    events = await status_events_since(db_path, since)
-    text = daily_report_text(counts=counts, baseline=baseline,
-                             events=events, now=now)
+    since_dt = now - timedelta(hours=24)
+    events = await status_events_since(db_path, since_dt.isoformat())
+    digest = await variant_digest_since(
+        db_path, since_dt.strftime("%Y-%m-%d %H:%M"))
+    text = daily_report_text(
+        counts=counts, baseline=baseline, events=events, now=now,
+        variant_created=digest["created"],
+        variant_blocked=digest["blocked"],
+        pending_queue=digest["pending_queue"])
     return text, counts, baseline is not None
 
 

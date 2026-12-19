@@ -30,6 +30,9 @@ blocked_title_mismatch — both recorded only, never handed off.
 Already-decided DKPs are never re-queued (candidates exclude every
 row already in stock_confirmations, any status).
 
+v1.9.7: no immediate manager message on auto-enqueue; the daily
+09:00 digest reports queue/created/blocked once a day.
+
 v1.9.2 dedupe hardening: on 2026-12-19 a 429 on /variants page 7
 returned a partial variant list, products_cache was pruned
 341->303, and this queue enqueued 35 approved products that
@@ -302,14 +305,12 @@ async def enqueue_stock_confirmations(db_path: str, notifier=None,
                     f"{fa_num(result['enqueued'])} محصول تازه در صف "
                     "اعلام موجودی است. دکمه «📦 اعلام موجودی» را بزن "
                     "تا دانه‌دانه بررسی‌شان کنی.")
-        else:
-            from admins import notify_admins
-            await notify_admins(
-                notifier,
-                "📦 <b>ثبت مستقیم تنوع</b>\n"
-                f"{fa_num(result['auto_queued'])} محصول تاییدشده "
-                "بدون تنوع، مستقیم برای ثبت تنوع در صف قرار گرفت "
-                "(مرحله اعلام موجودی فعلاً غیرفعال است).")
+        # v1.9.7 (user 2026-12-19: «نمی‌خواد تند به تند پیام بدی.
+        # یه بار در روز تمام تغییر وضعیت‌ها رو بگو»): auto-enqueue
+        # sends NO immediate manager message — the enqueue, the
+        # creation result and any block are recorded in
+        # stock_confirmations and reported once in the daily
+        # 09:00 digest (reports.build_daily_report).
     return result
 
 

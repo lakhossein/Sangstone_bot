@@ -15,7 +15,7 @@ other non-manager update before any other handler runs. Managers
 keep every feature.
 
 Decisions are recorded in stock_confirmations + appended to
-data/stock_decisions.jsonl, announced to the 3 managers, and handed
+data/stock_decisions.jsonl and handed
 to the Muse pipeline by the sangstone-stock-decision-sync hook,
 which creates the variant with the confirmed stock/price under the
 confirmed rules (like manual matches). Typed 0 is accepted as a
@@ -33,7 +33,7 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ContextTypes
 
 import admins
-from admins import is_stock_chat, notify_admins
+from admins import is_stock_chat
 from config import settings
 from db import (
     decide_stock_confirmation, delete_stock_flow_state,
@@ -269,16 +269,8 @@ async def _record_decision(update, context, row: dict, status: str,
     _append_decision_jsonl(decided)
     await delete_stock_flow_state(
         settings.database_path, _platform(context), _chat_id(update) or 0)
-    title = escape(" ".join(str(decided.get("title") or "").split()))
-    if status == "confirmed":
-        text = (f"📦 <b>اعلام موجودی</b>: {title} — DKP-{decided['dkp']}\n"
-                f"موجودی {fa_num(stock or 0)} تا، قیمت {fmt_rial(price or 0)}")
-    else:
-        text = (f"📦 <b>اعلام موجودی</b>: {title} — DKP-{decided['dkp']}\n"
-                "موجودی ندارد")
-    notifier = context.bot_data.get("notifier")
-    if notifier is not None:
-        await notify_admins(notifier, text)
+    # v1.9.7: no immediate manager announcement per decision —
+    # recorded here, reported once in the daily 09:00 digest.
     return decided
 
 

@@ -2682,7 +2682,7 @@ async def main() -> None:
         counts={"approved": 221}, baseline={"approved": 216},
         events=[{"old_status": None, "new_status": "in_review"}] * 10,
         now=_now_sm)
-    assert "۱۰ محصول جدید ثبت شد" in _txt_sm
+    assert "محصول جدید ثبت شد: ۱۰ کالا" in _txt_sm
     assert "تایید شده: ۵ تا بیشتر شد" in _txt_sm
     assert "تغییری در وضعیت محصولات نبود" in _daily_sm(
         counts={"approved": 1}, baseline={"approved": 1}, events=[],

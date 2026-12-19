@@ -7,6 +7,27 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.9.7 — 2026-12-19 (daily digest instead of frequent messages)
+
+- User: «آره حذفش کن. ولی نمی‌خواد تند به تند پیام بدی. یه بار در
+  روز تمام تغییر وضعیت‌ها رو بگو. کالاهایی که جدیدا ثبت شدن. تایید
+  شدن. رفتن توی بررسی و ...» — the «(مرحله اعلام موجودی فعلاً
+  غیرفعال است)» parenthetical is removed everywhere.
+- No immediate per-event manager messages for auto variant-queue
+  enqueue, stock decisions, variant creation/blocked results or
+  product status changes; all are recorded durably
+  (product_status_events, stock_confirmations + new result_at
+  column) and reported once in the daily 09:00 Tehran digest.
+- The digest now lists, with title+DKP (first 20 per section):
+  newly registered, approved, went to in-review, needs-edit/
+  needs-reedit, deleted/duplicate/out-of-panel, per-status deltas
+  + current counts, variants created (with Rial price), variants
+  blocked grouped by reason, and the pending variant queue count.
+  Zero-change day stays a short message.
+- Immediate alerts unchanged: login-code, new order / order
+  status, low-stock + recovery, manual-match announcement,
+  release notes.
+
 ## v1.9.6 — 2026-12-19 (per-order PDF download)
 
 - User: «برای تک تک سفارش ها علاوه بر اینکه گزارش های باز رو پی دی

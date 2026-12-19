@@ -260,7 +260,7 @@ CREATE TABLE IF NOT EXISTS stock_confirmations (
     confirmed_stock INTEGER, confirmed_price_rial INTEGER,
     decided_by_platform TEXT, decided_by_chat_id INTEGER,
     decided_at TEXT, decision_seq INTEGER,
-    source TEXT, block_reason TEXT, variant_id TEXT,
+    source TEXT, block_reason TEXT, variant_id TEXT, result_at TEXT,
     queue_order REAL NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -355,7 +355,9 @@ async def init_db(path: str) -> None:
         # v1.9.1: auto-decision columns on stock_confirmations.
         async with db.execute("PRAGMA table_info(stock_confirmations)") as cur:
             _have_sc = {row[1] for row in await cur.fetchall()}
-        for _col in ("source", "block_reason", "variant_id"):
+        # v1.9.7: result_at = when variant creation/blocking was
+        # recorded, for the daily digest window.
+        for _col in ("source", "block_reason", "variant_id", "result_at"):
             if _have_sc and _col not in _have_sc:
                 await db.execute(
                     f"ALTER TABLE stock_confirmations ADD COLUMN {_col} TEXT")
@@ -1814,9 +1816,11 @@ async def status_events_since(path: str, since_iso: str) -> list[dict]:
             " old_status TEXT, new_status TEXT NOT NULL,"
             " changed_at TEXT NOT NULL)")
         async with db.execute(
-                "SELECT dkp, old_status, new_status, changed_at"
-                " FROM product_status_events WHERE changed_at >= ?"
-                " ORDER BY id", (since_iso,)) as cur:
+                "SELECT e.dkp, e.old_status, e.new_status, e.changed_at,"
+                " c.title AS title FROM product_status_events e"
+                " LEFT JOIN digikala_catalog c ON c.dkp = e.dkp"
+                " WHERE e.changed_at >= ?"
+                " ORDER BY e.id", (since_iso,)) as cur:
             return [dict(r) for r in await cur.fetchall()]
 
 
@@ -2475,12 +2479,17 @@ async def mark_stock_decision_result(path: str, dkp: str, status: str,
     'done' (variant created, id recorded) or a blocked_* status."""
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row
+        async with db.execute("PRAGMA table_info(stock_confirmations)") as _cur:
+            if "result_at" not in {r[1] for r in await _cur.fetchall()}:
+                await db.execute(
+                    "ALTER TABLE stock_confirmations"
+                    " ADD COLUMN result_at TEXT")
         cur = await db.execute(
             "UPDATE stock_confirmations SET status=?, variant_id=?,"
-            " block_reason=? WHERE dkp=?"
+            " block_reason=?, result_at=? WHERE dkp=?"
             " AND status IN ('pending_creation', 'confirmed')",
             (status, str(variant_id) if variant_id else None,
-             block_reason, str(dkp)))
+             block_reason, tehran_now_str(), str(dkp)))
         if cur.rowcount == 0:
             await db.rollback()
             return None
@@ -2500,6 +2509,42 @@ async def list_stock_confirmations_by_status(path: str,
                 "SELECT * FROM stock_confirmations WHERE status=?"
                 " ORDER BY queue_order, id", (status,)) as cur:
             return [dict(r) for r in await cur.fetchall()]
+
+
+async def variant_digest_since(path: str, since_tehran: str) -> dict:
+    """v1.9.7 daily digest variant activity in the window.
+    since_tehran: 'YYYY-MM-DD HH:MM' Tehran (decided_at/result_at
+    format). Returns {created, blocked, pending_queue}: created =
+    done/done_existing rows whose result (fallback decision) time
+    is in window; blocked = blocked_*/no_stock rows likewise;
+    pending_queue = current pending_creation+confirmed+pending."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute("PRAGMA table_info(stock_confirmations)") as cur:
+            cols = {r[1] for r in await cur.fetchall()}
+        if not cols:
+            return {"created": [], "blocked": [], "pending_queue": 0}
+        if "result_at" not in cols:
+            await db.execute(
+                "ALTER TABLE stock_confirmations ADD COLUMN result_at TEXT")
+            await db.commit()
+        async with db.execute(
+                "SELECT * FROM stock_confirmations"
+                " WHERE COALESCE(result_at, decided_at, '') >= ?"
+                " ORDER BY COALESCE(result_at, decided_at), id",
+                (since_tehran,)) as cur:
+            rows = [dict(r) for r in await cur.fetchall()]
+        async with db.execute(
+                "SELECT COUNT(*) FROM stock_confirmations WHERE status"
+                " IN ('pending_creation', 'confirmed', 'pending')") as cur:
+            pending = int((await cur.fetchone())[0])
+    created = [r for r in rows
+               if r.get("status") in ("done", "done_existing")]
+    blocked = [r for r in rows
+               if str(r.get("status") or "").startswith("blocked")
+               or r.get("status") == "no_stock"]
+    return {"created": created, "blocked": blocked,
+            "pending_queue": pending}
 
 
 def stock_flow_chat_key(platform: str, chat_id: int) -> str:

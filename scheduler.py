@@ -15,8 +15,10 @@ Jobs:
 - shipping_reminders (30 min): 24h / 6h deadlines, from stored orders
 - settlements_reminder (daily 08:00): tomorrow/today + amount mismatch, from DB
 - weekly_report (Sat 09:00): 7-day sales from DB sales_history
-- daily_status_report (daily 09:00 Tehran, v1.7.0): product
-  status changes of the last 24h to all managers; a 15-min
+- daily_status_report (daily 09:00 Tehran, v1.7.0, digest
+  v1.9.7): ALL product status changes + variant created/blocked/
+  queue of the last 24h in ONE message to all managers (no
+  per-event messages); a 15-min
   catch-up tick sends it the same day if the bot was down at
   09:00 (once per day, DB marker)
 - daily_goal_check (daily 20:00): monthly progress from DB
