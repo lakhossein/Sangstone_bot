@@ -333,15 +333,28 @@ async def main() -> int:
         _audit_kb(_ord._list_keyboard(_sample_orders, 0, True, 2), "orders list")
         # v1.2.0: filter chips — all five present, ASCII callbacks,
         # active chip marked ✓, primary ship chip full-width row 1.
-        _counts = {"all": 15, "ship": 2, "proc": 3, "cancel": 9, "return": 1}
+        _counts = {"all": (15, 10), "ship": (2, 1), "proc": (3, 2),
+                   "cancel": (9, 6), "return": (1, 1)}
         _fkb = _ord._list_keyboard(_sample_orders, 0, True, 2, "ship", _counts)
         _audit_kb(_fkb, "orders filter list")
         _flabels = [b.text for r in _fkb.inline_keyboard for b in r]
-        assert any("✓ 🚚 برای ارسال • ۲" in t for t in _flabels), f"active ship chip missing: {_flabels}"
-        assert any("همه • ۱۵" in t for t in _flabels), "all chip missing"
-        assert _fkb.inline_keyboard[0][0].callback_data == "orders:f:ship:0", "ship chip not row 1"
-        assert all(b.callback_data.startswith("orders:f:") for r in _fkb.inline_keyboard[:3] for b in r), \
-            "filter chip callback shape wrong"
+        assert any("✓ 🚚 برای ارسال • ۲ قلم / ۱ سفارش" in t for t in _flabels), f"active ship chip missing: {_flabels}"
+        assert any("همه • ۱۵ قلم / ۱۰ سفارش" in t for t in _flabels), "all chip missing"
+        # v1.10.2 exact importance order: ship, PDF, all, proc,
+        # return, cancel (rows: ship / PDF / all+proc / return+cancel).
+        _fcbs = [[b.callback_data for b in r]
+                 for r in _fkb.inline_keyboard[:4]]
+        assert _fcbs == [["orders:f:ship:0"], ["orders:pdf"],
+                         ["orders:f:all:0", "orders:f:proc:0"],
+                         ["orders:f:return:0", "orders:f:cancel:0"]], _fcbs
+        # Non-manager: ship first, PDF second, no other chips.
+        _rkb = _ord._list_keyboard(_sample_orders, 0, True, 2, "ship",
+                                   _counts, restricted=True)
+        _rcbs = [[b.callback_data for b in r]
+                 for r in _rkb.inline_keyboard[:2]]
+        assert _rcbs == [["orders:f:ship:0"], ["orders:pdf"]], _rcbs
+        assert _ord.FILTER_ORDER == ["ship", "all", "proc", "return",
+                                     "cancel"]
         _sample_qs = [{"question_id": "1", "product_title": "دستبند عقیق مدل X",
                        "question": "اصل است؟", "status": "unanswered"},
                       {"question_id": "2", "product_title": "گردنبند یشم",

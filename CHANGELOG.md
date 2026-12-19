@@ -7,6 +7,19 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.10.2 — 2026-12-20 (orders-section button order by importance)
+
+- User order: inside orders — 1 برای ارسال, 2 PDF سفارش‌های باز,
+  3 همه, 4 پردازش, 5 مرجوع, 6 لغو.
+- Manager orders home: row1 [🚚 برای ارسال] full width, row2
+  [📄 گزارش PDF سفارش‌های باز] full width, row3 [همه, پردازش],
+  row4 [مرجوع‌شده, لغوشده]; chips carry items + orders counts.
+  Default landing view is now «برای ارسال» for managers too.
+- Non-manager orders view: same order — ship chip first, PDF
+  second, then detail buttons; content unchanged.
+- Preflight asserts exact button order (manager + non-manager),
+  counts on chips, callbacks resolve.
+
 ## v1.10.1 — 2026-12-20 (manager main-menu layout by importance)
 
 - User order: buttons reordered by importance — 1 orders

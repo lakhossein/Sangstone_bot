@@ -145,7 +145,8 @@ FILTERS: dict[str, dict] = {
         "empty": "سفارش مرجوع‌شده‌ای نیست.",
     },
 }
-FILTER_ORDER = ["ship", "all", "proc", "cancel", "return"]
+# v1.10.2 importance order: ship, (PDF), all, proc, return, cancel.
+FILTER_ORDER = ["ship", "all", "proc", "return", "cancel"]
 
 # Statuses for which a ship deadline is applicable. Closed orders
 # (processed / canceled / returned / rejected) never show deadline
@@ -678,7 +679,7 @@ async def _edit_order_not_found(query, filter_key: str = "all", page: int = 0,
         ])
     else:
         kb = InlineKeyboardMarkup([
-            [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
+            [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:ship:0")],
             home_row(),
         ])
     if is_photo_message(query.message):
@@ -703,7 +704,11 @@ def _filter_chip(filter_key: str, active: str, counts: dict | None) -> InlineKey
     — a real action, never a noop/disabled button (Bale has none)."""
     n = (counts or {}).get(filter_key, 0)
     label = FILTERS[filter_key]["label"]
-    text = ("✓ " if filter_key == active else "") + f"{label} • {fa_num(n)}"
+    if isinstance(n, (tuple, list)):  # (items, orders) — panel-style
+        count = f"{fa_num(n[0])} قلم / {fa_num(n[1])} سفارش"
+    else:
+        count = fa_num(n)
+    text = ("✓ " if filter_key == active else "") + f"{label} • {count}"
     return InlineKeyboardButton(text, callback_data=f"orders:f:{filter_key}:0")
 
 
@@ -711,10 +716,12 @@ def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int
                    filter_key: str = "all", counts: dict | None = None,
                    restricted: bool = False) -> InlineKeyboardMarkup:
     if restricted:
-        # v1.9.0 non-manager list: «برای ارسال» only — no status
-        # chips, PDF download, detail buttons, pagination, home.
-        kb_rows = [[InlineKeyboardButton(
-            "📄 دانلود PDF", callback_data="orders:pdf")]]
+        # v1.9.0 non-manager list: «برای ارسال» only — no other
+        # status chips. v1.10.2 importance order: ship first,
+        # PDF second (same as manager orders home).
+        kb_rows = [[_filter_chip("ship", "ship", counts)],
+                   [InlineKeyboardButton(
+                       "📄 دانلود PDF", callback_data="orders:pdf")]]
         kb_rows += [[InlineKeyboardButton(
             f"جزئیات {o['order_id']}",
             callback_data=f"orders:detail:{o['order_id']}")] for o in rows]
@@ -730,17 +737,16 @@ def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int
         kb_rows.append([InlineKeyboardButton(
             "🏠 منوی اصلی", callback_data="user:home")])
         return InlineKeyboardMarkup(kb_rows)
-    # v1.2.0 filter chips (Design B + button Design B): primary
-    # «برای ارسال» full-width on row 1, the rest 2 per row. All five
-    # chips always show, including • ۰ — stable layout, and a zero
-    # count is information ("nothing to ship").
+    # v1.10.2 importance order (user): 1 «برای ارسال» full-width,
+    # 2 PDF full-width, 3 همه, 4 پردازش, 5 مرجوع, 6 لغو.
+    # All chips always show, including zero counts.
     kb_rows: list[list[InlineKeyboardButton]] = [
         [_filter_chip("ship", filter_key, counts)],
+        [InlineKeyboardButton(
+            "📄 گزارش PDF سفارش‌های باز", callback_data="orders:pdf")],
         [_filter_chip("all", filter_key, counts), _filter_chip("proc", filter_key, counts)],
-        [_filter_chip("cancel", filter_key, counts), _filter_chip("return", filter_key, counts)],
+        [_filter_chip("return", filter_key, counts), _filter_chip("cancel", filter_key, counts)],
     ]
-    kb_rows.append([InlineKeyboardButton(
-        "📄 گزارش PDF سفارش‌های باز", callback_data="orders:pdf")])
     kb_rows += [[InlineKeyboardButton(f"جزئیات {o['order_id']}", callback_data=f"orders:detail:{o['order_id']}")] for o in rows]
     nav = []
     if page > 0:
@@ -764,7 +770,10 @@ async def _orders_page_text(page: int, filter_key: str = "all",
     # group counts, and the page query filters by status in SQL.
     filter_key = "ship" if restricted else _valid_filter(filter_key)
     summary = await orders_summary(settings.database_path, "digikala")
-    counts = summary["groups"]  # v1.4.2: ITEM counts, like the panel
+    # v1.10.2: chips carry items + orders, like the panel counts.
+    counts = {k: (summary["groups"].get(k, 0),
+                  summary["group_orders"].get(k, 0))
+              for k in FILTERS}
     total = summary["group_orders"][filter_key]  # pagination counts orders
     total_pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
     page = max(0, min(page, total_pages - 1))
@@ -777,7 +786,7 @@ async def _orders_page_text(page: int, filter_key: str = "all",
     if not rows:
         return empty_state("📦", "سفارش‌ها", FILTERS[filter_key]["empty"], fresh), rows, has_next, total_pages, counts
     if restricted:
-        key = (f"<b>{fa_num(counts['ship'])} قلم در {fa_num(total)} سفارش "
+        key = (f"<b>{fa_num(counts['ship'][0])} قلم در {fa_num(total)} سفارش "
                "برای ارسال</b>")
         crumb = breadcrumb("home", "سفارش‌ها", "برای ارسال")
     elif filter_key == "all":
@@ -786,7 +795,7 @@ async def _orders_page_text(page: int, filter_key: str = "all",
                f" — از {fa_num(summary['total'])} سفارش")
         crumb = breadcrumb("home", "سفارش‌ها")
     else:
-        key = (f"<b>{fa_num(counts[filter_key])} قلم در {fa_num(total)} سفارش "
+        key = (f"<b>{fa_num(counts[filter_key][0])} قلم در {fa_num(total)} سفارش "
                f"{FILTERS[filter_key]['key_noun']}</b>"
                f" — از {fa_num(summary['total'])} سفارش")
         crumb = breadcrumb("home", "سفارش‌ها", FILTERS[filter_key]["crumb"])
@@ -1010,10 +1019,10 @@ async def orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     restricted = _restricted(update, context)
     if not restricted:
         await _maybe_refresh(context)
-    # v1.9.0: non-managers land on «برای ارسال» only.
-    remember_view(context, "orders", 0, "ship" if restricted else "all")
-    await _send_orders_page(update.message, 0,
-                            "ship" if restricted else "all",
+    # v1.10.2: everyone lands on «برای ارسال» (most important);
+    # non-managers see only that list.
+    remember_view(context, "orders", 0, "ship")
+    await _send_orders_page(update.message, 0, "ship",
                             restricted=restricted)
 
 
@@ -1027,7 +1036,7 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             reply_markup=InlineKeyboardMarkup([
                 [InlineKeyboardButton(
                     "🧾 سفارش‌های برای ارسال" if restricted else "📦 فهرست سفارش‌ها",
-                    callback_data="orders:f:ship:0" if restricted else "orders:f:all:0")],
+                    callback_data="orders:f:ship:0")],
                 [InlineKeyboardButton("🏠 منوی اصلی", callback_data="user:home")]
                 if restricted else home_row(),
             ]))
@@ -1047,7 +1056,7 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             reply_markup=InlineKeyboardMarkup([
                 [InlineKeyboardButton(
                     "🧾 سفارش‌های برای ارسال" if restricted else "📦 فهرست سفارش‌ها",
-                    callback_data="orders:f:ship:0" if restricted else "orders:f:all:0")],
+                    callback_data="orders:f:ship:0")],
                 [InlineKeyboardButton("🏠 منوی اصلی", callback_data="user:home")]
                 if restricted else home_row(),
             ]))
