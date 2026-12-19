@@ -281,6 +281,18 @@ async def _home_view() -> tuple[str, InlineKeyboardMarkup]:
     rows.append(home_row())
     home_lines = ["وضعیت کالا در دیجی‌کالا را انتخاب کن؛ همه کالاها دیده "
                   "می‌شوند و «بدون تطبیق» یک فیلتر داخل فهرست است."]
+    # v1.8.0: stock-confirmation queue visibility for managers.
+    try:
+        from db import stock_queue_counts
+        _sq = await stock_queue_counts(settings.database_path)
+        if _sq:
+            home_lines.append(
+                "📦 صف اعلام موجودی: "
+                f"{fa_num(_sq.get('pending', 0))} در انتظار، "
+                f"{fa_num(_sq.get('confirmed', 0))} تاییدشده، "
+                f"{fa_num(_sq.get('no_stock', 0))} بدون موجودی")
+    except Exception:
+        pass
     # v1.6.3: freshness is visible — last catalog sync with panel.
     _sync_meta = await get_cache_meta(settings.database_path, "catalog_sync")
     if _sync_meta and _sync_meta.get("last_updated_at"):

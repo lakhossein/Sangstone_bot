@@ -48,6 +48,7 @@ GUIDE_TEXT = (
     "🔄 <b>تازه‌کردن</b> — تازه‌کردن داده‌ها از دیجی‌کالا: /refresh\n"
     "📝 <b>درخواست فیچر</b> — ایده یا قابلیت جدید بخواه: /feature\n"
     "📅 <b>گزارش هفتگی</b> — هر شنبه ساعت ۹ صبح به‌صورت خودکار می‌آید\n"
+    "📦 <b>اعلام موجودی</b> — کالای تاییدشدهٔ بدون تنوع اول برای کاربر اعلام موجودی می‌رود تا موجودی و قیمت را تایید کند، بعد تنوعش ثبت می‌شود؛ صف و تصمیم‌ها در صفحه «محصولات» دیده می‌شود\n"
     "📊 <b>گزارش روزانه محصولات</b> — هر روز ساعت ۹ صبح تغییرات وضعیت محصولات (جدیدها، تاییدشده‌ها و …) به‌صورت خودکار می‌آید\n"
     "🔐 <b>کد ورود دیجی‌کالا</b> — فقط وقتی خودت بخواهی، جیمیل بررسی می‌شود: /logincode — اگر کسی در ربات درخواست کد بدهد، کد به‌صورت خودکار خوانده و برایش فرستاده می‌شود؛ اگر ارسال خودکار انجام نشد، مدیرها خبر می‌شوند و کد را برایش می‌فرستند"
     # NOTE: no voice-transcription line — transcription is BLOCKED
@@ -150,12 +151,18 @@ def more_menu_keyboard(page: int) -> InlineKeyboardMarkup:
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Every /start (not only the first) sends a welcome + the full
-    capability guide, then shows the main menu keyboard."""
+    capability guide, then shows the main menu keyboard. The v1.8.0
+    stock user gets a minimal welcome + their ONE button instead —
+    never the manager guide or menu."""
     user = update.effective_user
     if user:
         from db import upsert_user
         platform = context.application.bot_data.get("platform", "telegram")
         await upsert_user(settings.database_path, user.id, platform, user.username, user.first_name)
+    from handlers.stock import is_stock_user, stock_start
+    if is_stock_user(update, context):
+        await stock_start(update, context)
+        return
     await update.message.reply_text(WELCOME_TEXT, reply_markup=main_menu_keyboard(), parse_mode="HTML")
 
 
@@ -269,12 +276,18 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """v1.1.1 (audit H6): /help used to get no reply at all."""
+    """v1.1.1 (audit H6): /help used to get no reply at all.
+    v1.8.0: the stock user sees only their minimal welcome."""
+    from handlers.stock import is_stock_user, stock_start
+    if is_stock_user(update, context):
+        await stock_start(update, context)
+        return
     await update.message.reply_text(GUIDE_TEXT, reply_markup=main_menu_keyboard(), parse_mode="HTML")
 
 
 async def unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """v1.1.1 (audit H6): unknown commands used to get no reply at all."""
+    """v1.1.1 (audit H6): unknown commands used to get no reply at all.
+    (Stock chats never reach here — stock_gate stops them first.)"""
     await update.message.reply_text(
         "این دستور را نمی‌شناسم. از منوی اصلی یک گزینه را انتخاب کن، یا /help را بزن.",
         reply_markup=main_menu_keyboard(),

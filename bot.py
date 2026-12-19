@@ -30,12 +30,14 @@ import signal
 import time
 from pathlib import Path
 
+from telegram import Update
 from telegram.ext import (
     AIORateLimiter,
     Application,
     CallbackQueryHandler,
     CommandHandler,
     MessageHandler,
+    TypeHandler,
     filters,
 )
 
@@ -58,6 +60,7 @@ from handlers import (
     refresh,
     reorder,
     settlement,
+    stock,
     suggest,
     text_menu,
     voice,
@@ -100,6 +103,11 @@ def register_handlers(app: Application) -> None:
     # handler — the feature-request ConversationHandler — keeps the
     # default block=True, because PTB warns against concurrent
     # processing of stateful handlers; its updates stay sequential.
+    # v1.8.0: restricted stock role gate FIRST (group -1): a stock
+    # chat is stopped here for everything except /start, /help,
+    # /cancel, the «📦 اعلام موجودی» button, stock: callbacks and
+    # typed numbers while a card is open. Managers/strangers pass.
+    app.add_handler(TypeHandler(Update, stock.stock_gate, block=False), group=-1)
     app.add_handler(CommandHandler("start", menu.start, block=False))
     app.add_handler(CommandHandler("help", menu.help_command, block=False))  # v1.1.1 (audit H6)
     app.add_handler(CommandHandler("orders", orders.orders_command, block=False))
@@ -133,8 +141,12 @@ def register_handlers(app: Application) -> None:
     # v1.5.1: /cancel + plain text after a restart resume/clear a
     # DB-persisted link flow; registered after the other
     # conversations so an active one still claims its updates first.
+    # v1.8.0: /cancel routes the stock user to their flow; managers
+    # fall through to the link-flow cancel inside stock_cancel.
     app.add_handler(CommandHandler(
-        "cancel", products.products_pending_cancel, block=False))
+        "cancel", stock.stock_cancel, block=False))
+    app.add_handler(CallbackQueryHandler(
+        stock.stock_callback, pattern=r"^stock:", block=False))
     app.add_handler(CallbackQueryHandler(menu.more_callback, pattern=r"^more:", block=False))
     app.add_handler(CallbackQueryHandler(refresh.refresh_callback, pattern=r"^refresh:", block=False))
     app.add_handler(CallbackQueryHandler(logincode.logincode_callback, pattern=r"^logincode:", block=False))
@@ -148,9 +160,12 @@ def register_handlers(app: Application) -> None:
     # v1.5.1: DB-backed pending-link text routing wraps the text
     # menu (admins with a live awaiting_link flow send the link;
     # everyone else gets the normal menu/Q&A behaviour).
+    # v1.8.0: stock typed input (number / «لغو» / the one button)
+    # claims stock chats; everyone else falls through inside
+    # stock_text to the pending-link text routing below.
     app.add_handler(MessageHandler(
         filters.TEXT & ~filters.COMMAND,
-        products.products_pending_text, block=False))
+        stock.stock_text, block=False))
     # v1.1.1 (audit H6): unknown commands used to get NO reply at all.
     app.add_handler(MessageHandler(filters.COMMAND, menu.unknown_command, block=False))
     app.add_error_handler(_error_handler)

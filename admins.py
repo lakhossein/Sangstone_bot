@@ -29,6 +29,45 @@ def is_admin_chat(platform: str | None, chat_id: int | None) -> bool:
     return (platform, chat_id) in ADMIN_CHAT_SET
 
 
+# v1.8.0: restricted stock-confirmation role. Ekhtesasi 2026-12-19:
+# a new user who, after a product is approved on Digikala and before
+# its variant is created, confirms stock (and may correct the price)
+# one product at a time. Their access is ONLY that: one button
+# «📦 اعلام موجودی», no other section, alert or release note.
+# The stock user is Milad (Bale @milad_adrapana, identified by
+# Ekhtesasi 2026-12-19; he had already /start-ed the bot, so his
+# chat id is known). To change/add a stock user: they /start the
+# bot once (so their chat id is known), then edit ONE line here,
+# e.g. ("bale", 123456789) or ("telegram", 123456789), and ship a
+# patch release. Never read this from the users table.
+STOCK_USERS = (
+    ("bale", 1346735843),  # Milad (@milad_adrapana) — stock role only
+)
+STOCK_USER_SET = frozenset(STOCK_USERS)
+
+
+def is_stock_chat(platform: str | None, chat_id: int | None) -> bool:
+    return (platform, chat_id) in STOCK_USER_SET
+
+
+async def notify_stock_users(notifier, text: str, reply_markup=None) -> dict:
+    """Send `text` to every stock-confirmation user (v1.8.0).
+    Empty allowlist = no sends. Returns {(platform, chat_id): bool}."""
+    jobs = []
+    for platform, chat_id in STOCK_USERS:
+        if platform == "telegram":
+            jobs.append(((platform, chat_id),
+                         notifier.send_telegram(chat_id, text, reply_markup)))
+        else:
+            jobs.append(((platform, chat_id),
+                         notifier.send_bale(chat_id, text, reply_markup)))
+    if not jobs:
+        return {}
+    outcomes = await asyncio.gather(*(j[1] for j in jobs),
+                                     return_exceptions=True)
+    return {key: ok is True for (key, _), ok in zip(jobs, outcomes)}
+
+
 async def notify_admins(notifier, text: str, reply_markup=None,
                         exclude: tuple[str, int] | None = None) -> dict:
     """Send `text` to every admin chat (optionally excluding one,

@@ -53,6 +53,11 @@ are consumed — getMe only):
     build"): polling and sends use distinct HTTPX pools (2/8) —
     see check 6.
 
+24. Stock-confirmation role (v1.8.0): Milad (Bale) one-button
+    isolation gate, queue seeding criteria, one-by-one card,
+    typed fa/ar/en stock + price edit, decisions announced to the
+    3 managers, restart persistence, speed gate.
+
 Usage: .venv/bin/python preflight.py   (needs the service env:
 USE_VAULT_TOKENS=1 and the egress proxy vars; ExecStartPre inherits
 them from the unit file).
@@ -2101,6 +2106,307 @@ async def main() -> int:
     except Exception as exc:
         check("daily status report + open-orders PDF v1.7.0", False,
               str(exc)[:200])
+
+
+    # 24. Stock-confirmation role (v1.8.0)
+    try:
+        import tempfile as _tf24
+        import time as _time24
+        from types import SimpleNamespace as _SN24
+        import aiosqlite as _aio24
+        import db as _db24
+        import stock_queue as _sq24
+        from admins import STOCK_USERS as _STOCK24
+        from handlers import menu as _menu24
+        from handlers import stock as _stock24
+        from telegram.ext import ApplicationHandlerStop as _Stop24
+        assert _STOCK24 == (("bale", 1346735843),), _STOCK24  # Milad
+        # Managers are exactly TWO people (Ekhtesasi + Heydar,
+        # 3 chats); Milad is NOT and must never become admin, and
+        # the stock role is disjoint from admins.
+        from admins import ADMIN_CHATS as _ADMIN24
+        from admins import is_admin_chat as _is_admin24
+        assert _ADMIN24 == (("telegram", 2031059511),
+                            ("bale", 2128791021),
+                            ("bale", 1549620209)), _ADMIN24
+        assert not _is_admin24("bale", 1346735843), "Milad is admin!"
+        assert not (set(_STOCK24) & set(_ADMIN24)), "stock/admin overlap"
+        assert _sq24.is_single_gem_title("نگین مرجان مدل PA003")
+        assert _sq24.is_single_gem_title("سنگ زینتی زمرد مدل ZB5")
+        assert _sq24.is_single_gem_title("سنگ عقیق زینتی مدل تراش جواهری")
+        assert not _sq24.is_single_gem_title("دستبند زینتی آمیتیست و هماتیت")
+        assert not _sq24.is_single_gem_title("آویز گردنبند زنانه سنگ زینتی طرح قلبی مدل CB91")
+        assert not _sq24.is_single_gem_title("مهره سنگ زینتی چشم ببر")
+        assert _sq24.proposed_price_rial(100000) == 1700000
+        assert _stock24.parse_typed_number("۱۲") == 12
+        assert _stock24.parse_typed_number("٧") == 7
+        assert _stock24.parse_typed_number("1,234") == 1234
+        assert _stock24.parse_typed_number("۲٬۰۰۰٬۰۰۰") == 2000000
+        assert _stock24.parse_typed_number("abc") is None
+        _kb24 = _stock24.stock_keyboard()
+        assert [[b.text for b in r] for r in _kb24.keyboard] == [["📦 اعلام موجودی"]]
+
+        class _Msg24:
+            def __init__(self, text=""):
+                self.text = text
+                self.texts = []
+                self.edits = []
+                self.photos = []
+                self.photo = None
+                self.last_kwargs = {}
+            async def reply_text(self, text, **kwargs):
+                self.last_kwargs = kwargs
+                self.texts.append(text)
+                return self
+            async def reply_photo(self, photo, caption=None, **kwargs):
+                self.last_kwargs = kwargs
+                self.photos.append(caption or "")
+                return self
+            async def delete(self):
+                return None
+
+        class _Query24:
+            def __init__(self, data, msg, uid=1346735843):
+                self.data = data
+                self.message = msg
+                self.from_user = _SN24(id=uid)
+            async def answer(self, *a, **k):
+                return None
+            async def edit_message_text(self, text, **kwargs):
+                self.message.edits.append(text)
+            async def edit_message_caption(self, caption=None, **kwargs):
+                self.message.edits.append(caption or "")
+
+        def _upd24(msg=None, query=None, uid=1346735843):
+            return _SN24(message=msg, callback_query=query,
+                         effective_message=msg,
+                         effective_user=_SN24(id=uid, username="milad_adrapana",
+                                              first_name="Milad"),
+                         effective_chat=_SN24(id=uid))
+
+        _sent24 = []
+
+        class _FakeNotifier24:
+            async def send_telegram(self, chat_id, text, reply_markup=None):
+                _sent24.append(("telegram", chat_id, text)); return True
+            async def send_bale(self, chat_id, text, reply_markup=None):
+                _sent24.append(("bale", chat_id, text)); return True
+
+        _ctx24 = _SN24(bot_data={"platform": "bale",
+                                 "notifier": _FakeNotifier24()},
+                       args=[], user_data={})
+        _ctx24.application = _SN24(bot_data={"platform": "bale"})
+        _mgr_ctx24 = _SN24(bot_data={"platform": "bale",
+                                     "notifier": _FakeNotifier24()},
+                           args=[], user_data={})
+
+        _old_db24 = settings.database_path
+        with _tf24.TemporaryDirectory() as _td24:
+            _dbp24 = os.path.join(_td24, "stock.db")
+            settings.database_path = _dbp24
+            try:
+                await _db24.init_db(_dbp24)
+                # Minimal /start: one button, no manager guide/menu.
+                _m24 = _Msg24("/start")
+                await _menu24.start(_upd24(msg=_m24), _ctx24)
+                assert "اعلام موجودی" in _m24.texts[0]
+                assert "گزارش PDF" not in _m24.texts[0]
+                assert [[b.text for b in r] for r in
+                        _m24.last_kwargs["reply_markup"].keyboard] == \
+                    [["📦 اعلام موجودی"]]
+                # Gate: stock chat stopped outside the stock flow;
+                # managers and strangers pass untouched.
+                for _txt24 in ("/orders", "📦 سفارش‌ها", "/logincode",
+                               "سلام"):
+                    _m24 = _Msg24(_txt24)
+                    try:
+                        await _stock24.stock_gate(_upd24(msg=_m24), _ctx24)
+                        raise AssertionError(f"gate let through {_txt24}")
+                    except _Stop24:
+                        pass
+                    assert "فقط «📦 اعلام موجودی»" in _m24.texts[0]
+                _m24 = _Msg24()
+                try:
+                    await _stock24.stock_gate(
+                        _upd24(query=_Query24("orders:list:0", _m24)), _ctx24)
+                    raise AssertionError("gate let callback through")
+                except _Stop24:
+                    pass
+                await _stock24.stock_gate(_upd24(msg=_Msg24("📦 اعلام موجودی")), _ctx24)
+                await _stock24.stock_gate(
+                    _upd24(query=_Query24("stock:confirm", _Msg24())), _ctx24)
+                await _stock24.stock_gate(
+                    _upd24(msg=_Msg24("/orders"), uid=1549620209), _mgr_ctx24)
+                await _stock24.stock_gate(
+                    _upd24(msg=_Msg24("/orders"), uid=999999), _mgr_ctx24)
+                # Queue seeding criteria.
+                async with _aio24.connect(_dbp24) as _c24:
+                    # init_db seeds the real catalog; isolate fixture.
+                    await _c24.execute("DELETE FROM digikala_catalog")
+                    await _c24.execute("DELETE FROM products_cache")
+                    await _c24.executemany(
+                        "INSERT INTO digikala_catalog(product_key, dkp,"
+                        " title, panel_status, basalam_pid, not_in_panel)"
+                        " VALUES (?, ?, ?, ?, ?, 0)",
+                        [("d101", "101", "دستبند نمونه مدل A1", "approved", 5001),
+                         ("d102", "102", "نگین مرجان مدل PA003", "approved", 5002),
+                         ("d103", "103", "سنگ زینتی زمرد مدل ZB5", "approved", 5003),
+                         ("d104", "104", "دستبند بدون تطبیق", "approved", None),
+                         ("d105", "105", "دستبند دارای تنوع", "approved", 5005),
+                         ("d106", "106", "دستبند نیازمند ویرایش", "needs_edit", 5006),
+                         ("d107", "107", "آویز فروشگاه دیگر", "approved", 5007),
+                         ("d108", "108", "آویز بدون قیمت", "approved", 5008)])
+                    await _c24.execute(
+                        "INSERT INTO products_cache(product_id, dkp, title)"
+                        " VALUES ('9001', '105', 'دستبند دارای تنوع')")
+                    await _c24.commit()
+
+                async def _fetch24(pid):
+                    if pid == 5007:
+                        return {"basalam_pid": pid, "title": "دیگر",
+                                "vendor_id": "someone_else",
+                                "price_toman": 1000,
+                                "primary_price_toman": 1000, "stock": 1,
+                                "is_available": 1, "photo_url": ""}
+                    if pid == 5008:
+                        return None
+                    return {"basalam_pid": pid, "title": "کالای باسلام نمونه",
+                            "vendor_id": "javaheri_masih",
+                            "price_toman": 90000,
+                            "primary_price_toman": 100000, "stock": 5,
+                            "is_available": 1, "photo_url": ""}
+
+                _seed24 = await _sq24.enqueue_stock_confirmations(
+                    _dbp24, fetcher=_fetch24)
+                assert _seed24["enqueued"] == 1, _seed24
+                assert _seed24["gems_excluded"] == 2, _seed24
+                assert _seed24["vendor_rejected"] == 1, _seed24
+                assert _seed24["no_price"] == 1, _seed24
+                _row24 = await _db24.get_stock_confirmation(_dbp24, "101")
+                assert _row24["proposed_price_rial"] == 1700000, _row24
+                assert await _db24.get_stock_confirmation(_dbp24, "102") is None
+                # Two more pending rows for the one-by-one flow.
+                await _db24.enqueue_stock_confirmation(
+                    _dbp24, "201", "دستبند دوم مدل B2", 6001,
+                    "دستبند دوم باسلام", 2000000, 117647)
+                await _db24.enqueue_stock_confirmation(
+                    _dbp24, "202", "دستبند سوم مدل C3", 6002,
+                    "دستبند سوم باسلام", 3000000, 176471)
+                # Card: one product, default 10, Rial+Toman, links.
+                _t0 = _time24.perf_counter()
+                _m24 = _Msg24("📦 اعلام موجودی")
+                await _stock24.stock_command(_upd24(msg=_m24), _ctx24)
+                _ms24 = (_time24.perf_counter() - _t0) * 1000
+                assert _ms24 < 500, f"stock card {_ms24:.0f}ms"
+                _card24 = _m24.texts[-1]
+                assert "محصول ۱ از ۳" in _card24, _card24
+                assert "موجودی انتخاب‌شده: <b>۱۰ تا</b>" in _card24
+                assert "۱,۷۰۰,۰۰۰ ریال" in _card24
+                assert "۱۷۰,۰۰۰ تومان" in _card24
+                assert "digikala.com/product/dkp-101" in _card24
+                assert "basalam.com/p/5001" in _card24
+                from utils import assert_no_html_leak as _leak24
+                from utils import to_bale_markdown as _bale24
+                _leak24(_bale24(_card24))
+                assert "[مشاهده در دیجی‌کالا]" in _bale24(_card24)
+                # Typed number now passes the gate (card open).
+                await _stock24.stock_gate(_upd24(msg=_Msg24("۱۲")), _ctx24)
+                # +/- buttons incl. ±5, edited in place.
+                _m24 = _Msg24()
+                await _stock24.stock_callback(
+                    _upd24(query=_Query24("stock:adj:5", _m24)), _ctx24)
+                assert "۱۵ تا" in _m24.edits[-1], _m24.edits
+                await _stock24.stock_callback(
+                    _upd24(query=_Query24("stock:adj:-1", _m24)), _ctx24)
+                assert "۱۴ تا" in _m24.edits[-1], _m24.edits
+                # Typed stock: Persian, Arabic, English digits.
+                for _typed24, _expect24 in (("۱۲", "۱۲ تا"), ("٧", "۷ تا"),
+                                            ("20", "۲۰ تا")):
+                    _m24 = _Msg24(_typed24)
+                    await _stock24.stock_text(_upd24(msg=_m24), _ctx24)
+                    assert _expect24 in _m24.texts[-1], _m24.texts
+                # Restart persistence: state is in the DB.
+                _flow24 = await _db24.get_stock_flow_state(
+                    _dbp24, "bale", 1346735843)
+                assert _flow24["dkp"] == "101" and _flow24["selected_stock"] == 20
+                _m24 = _Msg24("📦 اعلام موجودی")
+                await _stock24.stock_command(_upd24(msg=_m24), _ctx24)
+                assert "موجودی انتخاب‌شده: <b>۲۰ تا</b>" in _m24.texts[-1]
+                # Price edit: prompt, invalid hint, typed price, cancel.
+                _m24 = _Msg24()
+                await _stock24.stock_callback(
+                    _upd24(query=_Query24("stock:price", _m24)), _ctx24)
+                assert "به <b>ریال</b>" in _m24.texts[-1], _m24.texts
+                _m24 = _Msg24("abc")
+                await _stock24.stock_text(_upd24(msg=_m24), _ctx24)
+                assert "فقط با عدد" in _m24.texts[-1], _m24.texts
+                _m24 = _Msg24("۲٬۰۰۰٬۰۰۰")
+                await _stock24.stock_text(_upd24(msg=_m24), _ctx24)
+                assert "قیمت شد ۲,۰۰۰,۰۰۰ ریال" in _m24.texts[-1], _m24.texts
+                assert "۲۰۰,۰۰۰ تومان" in _m24.texts[-1]
+                # Confirm: decision + announce to exactly 3 managers
+                # + next product immediately.
+                _sent24.clear()
+                _m24 = _Msg24()
+                await _stock24.stock_callback(
+                    _upd24(query=_Query24("stock:confirm", _m24)), _ctx24)
+                _dec24 = await _db24.get_stock_confirmation(_dbp24, "101")
+                assert _dec24["status"] == "confirmed"
+                assert _dec24["confirmed_stock"] == 20
+                assert _dec24["confirmed_price_rial"] == 2000000
+                assert _dec24["decision_seq"] == 1
+                assert {(p, c) for p, c, _ in _sent24} == {
+                    ("telegram", 2031059511), ("bale", 2128791021),
+                    ("bale", 1549620209)}, _sent24
+                assert "اعلام موجودی" in _sent24[0][2]
+                assert "محصول ۱ از ۲" in _m24.texts[-1], _m24.texts
+                assert "دستبند دوم" in _m24.texts[-1]
+                _jsonl24 = Path(_td24) / "stock_decisions.jsonl"
+                assert _jsonl24.is_file() and '"dkp": "101"' in \
+                    _jsonl24.read_text(encoding="utf-8")
+                # Skip requeues to the end; the other product shows.
+                _m24 = _Msg24()
+                await _stock24.stock_callback(
+                    _upd24(query=_Query24("stock:skip", _m24)), _ctx24)
+                assert "دستبند سوم" in _m24.texts[-1], _m24.texts
+                assert "محصول ۱ از ۲" in _m24.texts[-1]
+                # No-stock button, then typed 0 for the last one.
+                _sent24.clear()
+                _m24 = _Msg24()
+                await _stock24.stock_callback(
+                    _upd24(query=_Query24("stock:nostock", _m24)), _ctx24)
+                assert (await _db24.get_stock_confirmation(
+                    _dbp24, "202"))["status"] == "no_stock"
+                assert "دستبند دوم" in _m24.texts[-1], _m24.texts
+                _m24 = _Msg24("۰")
+                await _stock24.stock_text(_upd24(msg=_m24), _ctx24)
+                assert (await _db24.get_stock_confirmation(
+                    _dbp24, "201"))["status"] == "no_stock"
+                assert "همه محصولات اعلام موجودی شدند" in _m24.texts[-1]
+                # Managers/strangers cannot use the stock flow.
+                _m24 = _Msg24("📦 اعلام موجودی")
+                await _stock24.stock_command(
+                    _upd24(msg=_m24, uid=1549620209), _mgr_ctx24)
+                assert "برای شما فعال نیست" in _m24.texts[0]
+                _m24 = _Msg24()
+                await _stock24.stock_callback(
+                    _upd24(query=_Query24("stock:confirm", _m24, uid=999999),
+                           uid=999999), _mgr_ctx24)
+                assert "برای شما فعال نیست" in _m24.texts[0]
+            finally:
+                settings.database_path = _old_db24
+        check("stock-confirmation role v1.8.0", True,
+              "Milad Bale-only one-button role, gate isolation, queue "
+              "seeding (gem/unmapped/variant/vendor/no-price excluded, "
+              "x1.7 price), one-by-one card photo/links/Rial+Toman, "
+              "+/-/±5, typed stock fa/ar/en, price edit+validation, "
+              "confirm/no-stock/typed-0/skip-requeue, restart "
+              "persistence, announce to 3 managers, Bale link, "
+              f"card {_ms24:.0f}ms")
+    except Exception as exc:
+        import traceback as _tb24
+        check("stock-confirmation role v1.8.0", False,
+              " | ".join(_tb24.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

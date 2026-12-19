@@ -2688,6 +2688,21 @@ async def main() -> None:
                for b in r)
     print("SMOKE OK (v1.7.0): daily status text + open-orders PDF + button")
 
+    # v1.8.0: stock-confirmation role (Milad, Bale) — one button,
+    # gate isolation, gem exclusion, x1.7 price, typed digits.
+    from admins import STOCK_USERS as _stock_users_sm
+    from handlers.stock import parse_typed_number as _ptn_sm
+    from handlers.stock import stock_keyboard as _skb_sm
+    from stock_queue import is_single_gem_title as _gem_sm
+    from stock_queue import proposed_price_rial as _ppr_sm
+    assert _stock_users_sm == (("bale", 1346735843),)
+    assert [[b.text for b in r] for r in _skb_sm().keyboard] == [["📦 اعلام موجودی"]]
+    assert _gem_sm("نگین مرجان") and _gem_sm("سنگ زینتی زمرد")
+    assert not _gem_sm("دستبند زینتی آمیتیست")
+    assert _ppr_sm(100000) == 1700000
+    assert _ptn_sm("۱۲") == 12 and _ptn_sm("٧") == 7 and _ptn_sm("20") == 20
+    print("SMOKE OK (v1.8.0): stock role one-button, gem exclusion, x1.7, typed digits")
+
     assert main_menu_keyboard().keyboard  # reply keyboard (v1.1.0 UI)
     for page in (1, 2, 3):
         assert more_menu_keyboard(page).inline_keyboard

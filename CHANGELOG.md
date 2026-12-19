@@ -7,6 +7,60 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.8.1 — 2026-12-19 (stock queue mock guard)
+
+- `enqueue_stock_confirmations` refuses to run in mock mode with
+  the default fetcher: `fetch_product` returns a sample listing
+  there, and a manual seed run without `DIGIKALA_MOCK_MODE=false`
+  queued 36 products at the mock price (caught and re-seeded with
+  live Basalam prices before activation; mock cache rows removed).
+
+## v1.8.0 — 2026-12-19 (restricted stock-confirmation role)
+
+- **User (2026-12-19):** a new user who, after a product is
+  approved on Digikala and before its variant is created, confirms
+  stock one product at a time (default 10, +/- buttons and typed
+  Persian/English digits), may correct the price, sees photo /
+  title / Digikala link / sale price, and whose access is ONLY
+  that one button. The user is Milad (Bale @milad_adrapana,
+  chat 1346735843) — NOT an admin; managers stay exactly two
+  people (Ekhtesasi + Heydar, 3 chats), asserted in preflight.
+- **Role:** `admins.STOCK_USERS = (("bale", 1346735843),)`, disjoint
+  from `ADMIN_CHATS`. `handlers/stock.py` + a group -1 gate in
+  bot.py stop every other update from a stock chat (commands,
+  menus, callbacks, voice, text) with the one-button keyboard;
+  /start and /help are a minimal welcome. Managers keep every
+  feature; strangers unchanged. To change the stock user: they
+  /start once, edit one `STOCK_USERS` line, ship a patch release.
+- **Queue:** `stock_confirmations` filled every 15-min refresh
+  after the catalog sync (`stock_queue.py`): approved + in-panel +
+  Basalam-mapped + no variant + not a single gem/decorative stone
+  (نگین / سنگ زینتی title heuristic); proposed price = Basalam
+  undiscounted x1.7 Rial rounded to 100; unreadable Basalam price
+  or wrong vendor = not queued, retried next round (bounded
+  fetches). New queue entries notify the stock user once per
+  round, batched.
+- **One-by-one card:** photo (Digikala cache), title, DKP,
+  clickable Digikala + Basalam links, price Rial + Toman,
+  progress «محصول N از M», stock default 10 with ➖/➕ (±1, ±5),
+  typed stock (Persian/Arabic/English digits, separators stripped;
+  0 = no-stock decision), «✏️ اصلاح قیمت» typed Rial price with
+  validation, «✅ تایید موجودی» / «❌ موجودی ندارم» / «⏭ بعدی»
+  (skip requeues to the end); next product immediately, empty
+  queue = «🎉 همه محصولات اعلام موجودی شدند». Flow state in
+  `stock_flow_state` (restart-safe).
+- **Decisions:** recorded with monotonic `decision_seq`, appended
+  to `data/stock_decisions.jsonl`, announced to the 3 managers;
+  hook `sangstone-stock-decision-sync` (60s, script in `hooks/`)
+  hands each decision to the main agent to create the variant with
+  the confirmed stock/price under the confirmed rules — the bot
+  itself never writes to Digikala. Queue counts show on the
+  managers' Products home.
+- Preflight check 24 (role isolation incl. Milad-not-admin,
+  seeding criteria, card/buttons/typed input/price edit, skip,
+  persistence, announce recipients, Bale rendering, speed) +
+  smoke assertions.
+
 ## v1.7.0 — 2026-12-19 (daily status report + open-orders PDF)
 
 - **User (2026-12-19):** «می‌خوام دو تا فیچر به ربات اضافه کنی: ۱ در

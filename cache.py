@@ -409,6 +409,22 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 except Exception as exc:
                     logger.warning(
                         "refresh_all: catalog sync failed: %s", exc)
+            # --- stock-confirmation queue (v1.8.0) ---
+            # After the catalog sync: approved + mapped + variant-less
+            # products (single gems excluded) enter the stock user's
+            # one-by-one queue with proposed price Basalam x1.7.
+            # Bounded Basalam fetches; failures never abort the round.
+            if not client.mock_mode:
+                try:
+                    from stock_queue import enqueue_stock_confirmations
+                    _sq = await enqueue_stock_confirmations(
+                        db_path, notifier if notify else None)
+                    counts["stock_queue_new"] = _sq["enqueued"]
+                    if _sq["enqueued"] or _sq["deferred"]:
+                        logger.info("refresh_all: stock queue: %s", _sq)
+                except Exception as exc:
+                    logger.warning(
+                        "refresh_all: stock queue failed: %s", exc)
             # --- Digikala product photos (v1.6.0) ---
             # Image-URL sync from /products/seller at most every 6h
             # (43 paced pages), then a bounded prefetch of unmatched

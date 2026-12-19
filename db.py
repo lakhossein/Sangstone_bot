@@ -235,6 +235,38 @@ CREATE TABLE IF NOT EXISTS product_status_snapshots (
     id INTEGER PRIMARY KEY AUTOINCREMENT, taken_at TEXT NOT NULL,
     counts_json TEXT NOT NULL
 );
+-- v1.8.0 (stock-confirmation queue): approved Digikala products with
+-- no variant yet, waiting for the stock user to confirm stock/price
+-- one by one before the variant is created. status: pending /
+-- confirmed / no_stock / done (variant created by Muse pipeline) /
+-- blocked. decision_seq is a monotonic decision order for the
+-- sangstone-stock-decision-sync hook. queue_order drives the
+-- one-by-one order («⏭ بعدی» moves a row to the end).
+CREATE TABLE IF NOT EXISTS stock_confirmations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, dkp TEXT NOT NULL UNIQUE,
+    title TEXT, basalam_pid INTEGER, basalam_title TEXT,
+    proposed_price_rial INTEGER NOT NULL DEFAULT 0,
+    basalam_primary_toman INTEGER,
+    status TEXT NOT NULL DEFAULT 'pending',
+    confirmed_stock INTEGER, confirmed_price_rial INTEGER,
+    decided_by_platform TEXT, decided_by_chat_id INTEGER,
+    decided_at TEXT, decision_seq INTEGER,
+    queue_order REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_stock_confirmations_status
+    ON stock_confirmations(status, queue_order, id);
+CREATE INDEX IF NOT EXISTS idx_stock_confirmations_decision
+    ON stock_confirmations(decision_seq);
+-- v1.8.0: the stock user's in-progress card (selected stock/price,
+-- price-edit mode), persisted so a restart mid-flow resumes the
+-- same product with the same numbers (like pending_link_flows).
+CREATE TABLE IF NOT EXISTS stock_flow_state (
+    chat_key TEXT PRIMARY KEY, platform TEXT, chat_id INTEGER,
+    dkp TEXT, selected_stock INTEGER NOT NULL DEFAULT 10,
+    selected_price_rial INTEGER, mode TEXT NOT NULL DEFAULT 'card',
+    updated_at TEXT
+);
 """
 
 
@@ -2154,4 +2186,189 @@ async def log_login_code_delivery(path: str, key: str) -> None:
             " ON CONFLICT DO NOTHING",
             (key,),
         )
+        await db.commit()
+
+
+# -- v1.8.0 stock-confirmation queue ----------------------------------
+# Approved + no variant + mapped products wait here for the stock
+# user's one-by-one decision. Variant creation itself stays with the
+# Muse pipeline (hook sangstone-stock-decision-sync), exactly like
+# manual matches: the bot records, announces, and hands off.
+
+async def list_stock_queue_candidates(path: str) -> list[dict]:
+    """Approved, in-panel, mapped, variant-less catalog rows that are
+    not already in the stock queue (any status — a decided product
+    is never re-queued). Gem exclusion is applied by the caller
+    (stock_queue.is_single_gem_title) so it stays unit-testable."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT c.dkp, c.title, c.basalam_pid FROM digikala_catalog c"
+                " WHERE c.panel_status='approved' AND c.not_in_panel=0"
+                " AND c.dkp IS NOT NULL AND c.basalam_pid IS NOT NULL"
+                " AND c.dkp NOT IN (SELECT dkp FROM products_cache"
+                "                   WHERE dkp IS NOT NULL AND dkp != '')"
+                " AND c.dkp NOT IN (SELECT dkp FROM stock_confirmations)"
+                " ORDER BY c.dkp") as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+
+async def count_approved_no_variant(path: str) -> dict:
+    """Exclusion accounting for the queue seed report: approved
+    variant-less rows split into mapped / unmapped."""
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT COUNT(*),"
+                " SUM(CASE WHEN basalam_pid IS NULL THEN 1 ELSE 0 END)"
+                " FROM digikala_catalog WHERE panel_status='approved'"
+                " AND not_in_panel=0 AND dkp IS NOT NULL"
+                " AND dkp NOT IN (SELECT dkp FROM products_cache"
+                "                 WHERE dkp IS NOT NULL AND dkp != '')") as cur:
+            row = await cur.fetchone()
+    total = int(row[0] or 0)
+    unmapped = int(row[1] or 0)
+    return {"total": total, "unmapped": unmapped, "mapped": total - unmapped}
+
+
+async def enqueue_stock_confirmation(path: str, dkp: str, title: str,
+                                     basalam_pid: int,
+                                     basalam_title: str | None,
+                                     proposed_price_rial: int,
+                                     basalam_primary_toman: int | None) -> bool:
+    """Insert one pending queue row. True only when newly inserted
+    (unique dkp — concurrent refresh rounds cannot duplicate)."""
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT COALESCE(MAX(queue_order), 0) + 1"
+                " FROM stock_confirmations") as cur:
+            order = float((await cur.fetchone())[0])
+        cur = await db.execute(
+            "INSERT OR IGNORE INTO stock_confirmations"
+            " (dkp, title, basalam_pid, basalam_title,"
+            "  proposed_price_rial, basalam_primary_toman, queue_order)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (str(dkp), title, int(basalam_pid), basalam_title,
+             int(proposed_price_rial),
+             int(basalam_primary_toman) if basalam_primary_toman else None,
+             order))
+        await db.commit()
+        return cur.rowcount > 0
+
+
+async def list_pending_stock_confirmations(path: str) -> list[dict]:
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT * FROM stock_confirmations WHERE status='pending'"
+                " ORDER BY queue_order, id") as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+
+async def get_stock_confirmation(path: str, dkp: str) -> dict | None:
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT * FROM stock_confirmations WHERE dkp=?",
+                (str(dkp),)) as cur:
+            row = await cur.fetchone()
+            return dict(row) if row else None
+
+
+async def stock_queue_counts(path: str) -> dict:
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT status, COUNT(*) FROM stock_confirmations"
+                " GROUP BY status") as cur:
+            return {r[0]: int(r[1]) for r in await cur.fetchall()}
+
+
+async def skip_stock_confirmation(path: str, dkp: str) -> bool:
+    """«⏭ بعدی»: move a pending row to the end of the queue without
+    a decision — it reappears after the others."""
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+                "SELECT COALESCE(MAX(queue_order), 0) + 1"
+                " FROM stock_confirmations") as cur:
+            order = float((await cur.fetchone())[0])
+        cur = await db.execute(
+            "UPDATE stock_confirmations SET queue_order=?"
+            " WHERE dkp=? AND status='pending'", (order, str(dkp)))
+        await db.commit()
+        return cur.rowcount > 0
+
+
+async def decide_stock_confirmation(path: str, dkp: str, status: str,
+                                    confirmed_stock: int | None,
+                                    confirmed_price_rial: int | None,
+                                    platform: str, chat_id: int) -> dict | None:
+    """Record the stock user's decision (confirmed / no_stock) with
+    a monotonic decision_seq for the sync hook. Only a pending row
+    can be decided; returns the decided row or None."""
+    assert status in ("confirmed", "no_stock")
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        await db.execute("BEGIN IMMEDIATE")
+        async with db.execute(
+                "SELECT COALESCE(MAX(decision_seq), 0) + 1"
+                " FROM stock_confirmations") as cur:
+            seq = int((await cur.fetchone())[0])
+        cur = await db.execute(
+            "UPDATE stock_confirmations SET status=?, confirmed_stock=?,"
+            " confirmed_price_rial=?, decided_by_platform=?,"
+            " decided_by_chat_id=?, decided_at=?, decision_seq=?"
+            " WHERE dkp=? AND status='pending'",
+            (status, confirmed_stock, confirmed_price_rial, platform,
+             int(chat_id), tehran_now_str(), seq, str(dkp)))
+        if cur.rowcount == 0:
+            await db.rollback()
+            return None
+        async with db.execute(
+                "SELECT * FROM stock_confirmations WHERE dkp=?",
+                (str(dkp),)) as cur2:
+            row = await cur2.fetchone()
+        await db.commit()
+        return dict(row) if row else None
+
+
+def stock_flow_chat_key(platform: str, chat_id: int) -> str:
+    return f"{platform}:{int(chat_id)}"
+
+
+async def save_stock_flow_state(path: str, platform: str, chat_id: int,
+                                dkp: str | None, selected_stock: int,
+                                selected_price_rial: int | None,
+                                mode: str = "card") -> None:
+    async with aiosqlite.connect(path) as db:
+        await db.execute(
+            "INSERT INTO stock_flow_state (chat_key, platform, chat_id,"
+            " dkp, selected_stock, selected_price_rial, mode, updated_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+            " ON CONFLICT(chat_key) DO UPDATE SET dkp=excluded.dkp,"
+            " selected_stock=excluded.selected_stock,"
+            " selected_price_rial=excluded.selected_price_rial,"
+            " mode=excluded.mode, updated_at=excluded.updated_at",
+            (stock_flow_chat_key(platform, chat_id), platform, int(chat_id),
+             str(dkp) if dkp else None, int(selected_stock),
+             int(selected_price_rial) if selected_price_rial else None,
+             mode, tehran_now_str()))
+        await db.commit()
+
+
+async def get_stock_flow_state(path: str, platform: str,
+                               chat_id: int) -> dict | None:
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT * FROM stock_flow_state WHERE chat_key=?",
+                (stock_flow_chat_key(platform, chat_id),)) as cur:
+            row = await cur.fetchone()
+            return dict(row) if row else None
+
+
+async def delete_stock_flow_state(path: str, platform: str,
+                                  chat_id: int) -> None:
+    async with aiosqlite.connect(path) as db:
+        await db.execute(
+            "DELETE FROM stock_flow_state WHERE chat_key=?",
+            (stock_flow_chat_key(platform, chat_id),))
         await db.commit()
