@@ -292,21 +292,37 @@ async def main() -> int:
         assert "🎯 هدف فروش" in _main_labels, "main menu still has bare «هدف»"
         assert "🔄 تازه‌کردن" in _main_labels, "main menu still has «به‌روزرسانی»"
         assert not any("به‌روزرسانی" in t for t in _main_labels), "old refresh label left"
-        # v1.2.6: logincode is row 2, full width, one tap from /start.
-        assert "🔐 کد ورود دیجی‌کالا" in _main_labels, "logincode button missing from main keyboard"
-        assert len(_main.keyboard[1]) == 1 \
-            and _main.keyboard[1][0].text == "🔐 کد ورود دیجی‌کالا", \
-            "logincode button is not the full-width row 2"
+        # v1.10.1: manager layout by importance — exact rows,
+        # reply keyboard AND inline home identical.
+        _expected_rows = [
+            ["📦 سفارش‌ها"],
+            ["🗂 محصولات", "🔐 کد ورود دیجی‌کالا"],
+            ["❓ سوال‌های مشتری", "📊 تحلیل‌ها"],
+            ["💡 بررسی قیمت", "💰 تسویه‌ها"],
+            ["🎯 هدف فروش", "🔄 تازه‌کردن"],
+            ["➕ بیشتر"],
+        ]
+        assert [[b.text for b in r] for r in _main.keyboard] == _expected_rows, \
+            [[b.text for b in r] for r in _main.keyboard]
         _home_inline = _menu.home_inline_keyboard()
         assert isinstance(_home_inline, _IKM), "home inline keyboard is not inline"
         _audit_kb(_home_inline, "home_inline")
-        assert sum(len(r) for r in _home_inline.inline_keyboard) == 10  # v1.10.0 reorder removed, "home inline must have 10 actions (reorder removed v1.10.0)"
-        _home_labels = [b.text for r in _home_inline.inline_keyboard for b in r]
-        assert "🔐 کد ورود دیجی‌کالا" in _home_labels, "logincode missing from home inline"
-        for _pg in (1, 2, 3):
-            _audit_kb(_menu.more_menu_keyboard(_pg), f"more p{_pg}")
-        assert "📝 درخواست فیچر" in [b.text for r in _menu.more_menu_keyboard(2).inline_keyboard for b in r]
-        assert "📖 راهنما" in [b.text for r in _menu.more_menu_keyboard(3).inline_keyboard for b in r]
+        assert [[b.text for b in r] for r in _home_inline.inline_keyboard] == _expected_rows
+        # Every home/more callback resolves to a known handler.
+        _known_cbs = {"more:orders", "more:products", "more:logincode",
+                      "more:questions", "more:analytics", "more:suggest",
+                      "more:settlement", "more:goal", "more:feature",
+                      "more:help", "more:home", "more:page:1",
+                      "refresh:now"}
+        _all_cbs = [b.callback_data for r in _home_inline.inline_keyboard for b in r]
+        _all_cbs += [cb for page in _menu.MORE_PAGES for _lbl, cb in page]
+        assert set(_all_cbs) <= _known_cbs, set(_all_cbs) - _known_cbs
+        # «بیشتر»: single page, only extras, no main-menu duplicates.
+        assert len(_menu.MORE_PAGES) == 1, _menu.MORE_PAGES
+        _audit_kb(_menu.more_menu_keyboard(1), "more p1")
+        _more_labels = [lbl for page in _menu.MORE_PAGES for lbl, _cb in page]
+        assert _more_labels == ["📝 درخواست فیچر", "📖 راهنما"], _more_labels
+        assert not (set(_more_labels) & set(_main_labels)), _more_labels
         for _p in range(1, _an.N_PAGES + 1):
             _audit_kb(_an._keyboard(_p), f"analytics p{_p}")
             assert any("فهرست تحلیل‌ها" in b.text for r in _an._keyboard(_p).inline_keyboard for b in r), \
@@ -347,7 +363,7 @@ async def main() -> int:
         # Telegram rejected the edit).
         class _FakeMsg:
             def __init__(self):
-                self.text = "➕ بیشتر — صفحه ۱ از ۳"
+                self.text = "➕ بیشتر"
                 self.photo = None
                 self.chat = SimpleNamespace(id=2031059511)
             async def delete(self):
@@ -2343,10 +2359,15 @@ async def main() -> int:
         from handlers.access import user_keyboard as _user_kb24
         assert [[b.text for b in r] for r in _user_kb24().keyboard] == \
             [["🧾 سفارش‌ها", "❓ راهنما"]]
-        # Manager keyboard/guide unchanged.
+        # Manager keyboard: v1.10.1 importance layout, orders first.
         assert [[b.text for b in r] for r in
-                _menu24.main_menu_keyboard().keyboard][0] == \
-            ["📦 سفارش‌ها", "❓ سوال‌های مشتری"]
+                _menu24.main_menu_keyboard().keyboard] == [
+            ["📦 سفارش‌ها"],
+            ["🗂 محصولات", "🔐 کد ورود دیجی‌کالا"],
+            ["❓ سوال‌های مشتری", "📊 تحلیل‌ها"],
+            ["💡 بررسی قیمت", "💰 تسویه‌ها"],
+            ["🎯 هدف فروش", "🔄 تازه‌کردن"],
+            ["➕ بیشتر"]]
         assert "🗂 <b>محصولات</b>" in _menu24.GUIDE_TEXT
         assert "کد ورود دیجی‌کالا" in _menu24.GUIDE_TEXT
 

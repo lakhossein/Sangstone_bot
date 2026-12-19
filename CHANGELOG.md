@@ -7,6 +7,24 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.10.1 — 2026-12-20 (manager main-menu layout by importance)
+
+- User order: buttons reordered by importance — 1 orders
+  (most important), 2 products, 3 login code, 4 customer
+  questions, 5 analytics.
+- Manager reply keyboard AND inline home menu, identical:
+  row1 [📦 سفارش‌ها] full width; row2 [🗂 محصولات,
+  🔐 کد ورود دیجی‌کالا]; row3 [❓ سوال‌های مشتری, 📊 تحلیل‌ها];
+  row4 [💡 بررسی قیمت, 💰 تسویه‌ها]; row5 [🎯 هدف فروش,
+  🔄 تازه‌کردن]; row6 [➕ بیشتر].
+- «➕ بیشتر» tidied to a single page with only what is not on
+  the main menu (📝 درخواست فیچر, 📖 راهنما) — duplicated main
+  buttons removed, all features still reachable.
+- Manager guide reordered to match. Non-manager keyboard
+  unchanged (🧾 سفارش‌ها + ❓ راهنما; Milad the same).
+- Preflight asserts exact manager rows (reply + inline),
+  more-menu has no main-menu duplicates, callbacks resolve.
+
 ## v1.10.0 — 2026-12-20 (extras cleanup: reorder deleted, price audit, weekly in Saturday digest)
 
 - User approved: «سفارش مجدد حذف، پیشنهاد قیمت و گزارش هفتگی را

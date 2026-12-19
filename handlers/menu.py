@@ -39,16 +39,16 @@ GUIDE_TEXT = (
     "❓ <b>راهنمای ربات</b>\n\n"
     "📦 <b>سفارش‌ها</b> — فهرست و جزئیات سفارش‌ها؛ در جزئیات هر سفارش، دکمه «اطلاعات در باسلام» عکس، عنوان و قیمت همان کالا در باسلام را نشان می‌دهد؛ دکمه «گزارش PDF سفارش‌های باز» همه سفارش‌های باز و اقلامشان را در یک فایل PDF می‌فرستد و در جزئیات هر سفارش، دکمه «📄 PDF این سفارش» فایل PDF همان یک سفارش با تمام اقلامش را می‌دهد: /orders\n"
     "🗂 <b>محصولات</b> — همه کالاهای دیجی‌کالا بر اساس وضعیت؛ در جزئیات هر کالا عکسش در دیجی‌کالا دیده می‌شود؛ بدون‌تطبیق‌ها را فیلتر کن و با فرستادن لینک باسلام همان‌جا تطبیق بده؛ اگر موجودی تنوعی کمتر از ۳ شود هشدار موجودی کم می‌آید: /products\n"
+    "🔐 <b>کد ورود دیجی‌کالا</b> — فقط وقتی خودت بخواهی، جیمیل بررسی می‌شود: /logincode — اگر کسی در ربات درخواست کد بدهد، کد به‌صورت خودکار خوانده و برایش فرستاده می‌شود؛ اگر ارسال خودکار انجام نشد، مدیرها خبر می‌شوند و کد را برایش می‌فرستند"
     "❓ <b>سوال‌های مشتری</b> — سوال‌های بی‌پاسخ + پیش‌نویس پاسخ: /questions\n"
-    "💡 <b>بررسی قیمت</b> — کالاهای مشکل‌دار قیمتی (زیر کف قیمت، حاشیه کم، خیلی بالاتر از باسلام)؛ فقط بررسی است و قیمت هیچ کالایی تغییر نمی‌کند: /priceaudit\n"
     "📊 <b>تحلیل‌ها</b> — فروش، پیش‌بینی، سود و کالاهای ترند: /analytics\n"
-    "🎯 <b>هدف ماهانه</b> — هدف فروش ماه را بگذار و پیشرفت را ببین: /goal\n"
+    "💡 <b>بررسی قیمت</b> — کالاهای مشکل‌دار قیمتی (زیر کف قیمت، حاشیه کم، خیلی بالاتر از باسلام)؛ فقط بررسی است و قیمت هیچ کالایی تغییر نمی‌کند: /priceaudit\n"
     "💰 <b>تسویه‌ها</b> — تسویه بعدی: /settlement\n"
+    "🎯 <b>هدف ماهانه</b> — هدف فروش ماه را بگذار و پیشرفت را ببین: /goal\n"
     "🔄 <b>تازه‌کردن</b> — تازه‌کردن داده‌ها از دیجی‌کالا: /refresh\n"
     "📝 <b>درخواست فیچر</b> — ایده یا قابلیت جدید بخواه: /feature\n"
     "📦 <b>اعلام موجودی</b> — کالای تاییدشدهٔ بدون تنوع اول برای کاربر اعلام موجودی می‌رود تا موجودی و قیمت را تایید کند، بعد تنوعش ثبت می‌شود؛ صف و تصمیم‌ها در صفحه «محصولات» دیده می‌شود\n"
     "📊 <b>گزارش روزانه محصولات</b> — هر روز ساعت ۹ صبح تغییرات وضعیت محصولات (جدیدها، تاییدشده‌ها و …) به‌صورت خودکار می‌آید؛ شنبه‌ها بخش فروش هفتگی هم به همان گزارش اضافه می‌شود\n"
-    "🔐 <b>کد ورود دیجی‌کالا</b> — فقط وقتی خودت بخواهی، جیمیل بررسی می‌شود: /logincode — اگر کسی در ربات درخواست کد بدهد، کد به‌صورت خودکار خوانده و برایش فرستاده می‌شود؛ اگر ارسال خودکار انجام نشد، مدیرها خبر می‌شوند و کد را برایش می‌فرستند"
     # NOTE: no voice-transcription line — transcription is BLOCKED
     # (Muse cannot hear audio files; see handlers/voice.py), so it is
     # not listed as a working capability.
@@ -61,43 +61,27 @@ WELCOME_TEXT = (
 )
 
 MORE_PAGES: list[list[tuple[str, str]]] = [
-    # page 1 — same order as the main menu (v1.1.2, audit P2-11):
-    # orders, questions, price audit, analytics, settlement.
+    # v1.10.1: «بیشتر» holds only what is NOT on the main menu
+    # (feature request + help) — no duplicated main buttons.
     [
-        ("📦 سفارش‌ها", "more:orders"),
-        ("❓ سوال‌های مشتری", "more:questions"),
-        ("💡 بررسی قیمت", "more:suggest"),
-        ("📊 تحلیل‌ها", "more:analytics"),
-        ("💰 تسویه‌ها", "more:settlement"),
-    ],
-    # page 2 — 📝 for feature (v1.1.2: 💡 belongs to suggest only).
-    [
-        ("🎯 هدف فروش ماهانه", "more:goal"),
         ("📝 درخواست فیچر", "more:feature"),
-    ],
-    # page 3 — voice row REMOVED in v1.1.1 (audit M11): transcription is
-    # ON HOLD and the row advertised a broken feature.
-    # 📖 for help (v1.1.2: ❓ belongs to questions only).
-    [
-        ("🔐 کد ورود دیجی‌کالا", "more:logincode"),
         ("📖 راهنما", "more:help"),
     ],
 ]
 
 
 def main_menu_keyboard() -> ReplyKeyboardMarkup:
-    # v1.2.6: «🔐 کد ورود دیجی‌کالا» is row 2, full width, one tap from
-    # /start (was 4 taps: بیشتر → بعدی → بعدی → logincode). Orders stays
-    # row 1 — the orders-first layout is untouched. The label is wired
-    # already (handlers/text_menu.py:35), so no dispatch change.
+    # v1.10.1: manager layout by importance (Ekhtesasi's order):
+    # orders (full width, most important), products + login code,
+    # customer questions + analytics, price audit + settlements,
+    # sales goal + refresh, more. RTL: first in row = rightmost.
     return ReplyKeyboardMarkup(
         [
-            [KeyboardButton("📦 سفارش‌ها"), KeyboardButton("❓ سوال‌های مشتری")],
-            [KeyboardButton("🔐 کد ورود دیجی‌کالا")],
-            [KeyboardButton("🗂 محصولات")],
-            [KeyboardButton("💡 بررسی قیمت"), KeyboardButton("📊 تحلیل‌ها")],
-            [KeyboardButton("🎯 هدف فروش"), KeyboardButton("💰 تسویه‌ها")],
-            [KeyboardButton("🔄 تازه‌کردن")],
+            [KeyboardButton("📦 سفارش‌ها")],
+            [KeyboardButton("🗂 محصولات"), KeyboardButton("🔐 کد ورود دیجی‌کالا")],
+            [KeyboardButton("❓ سوال‌های مشتری"), KeyboardButton("📊 تحلیل‌ها")],
+            [KeyboardButton("💡 بررسی قیمت"), KeyboardButton("💰 تسویه‌ها")],
+            [KeyboardButton("🎯 هدف فروش"), KeyboardButton("🔄 تازه‌کردن")],
             [KeyboardButton("➕ بیشتر")],
         ],
         resize_keyboard=True,
@@ -108,16 +92,15 @@ def main_menu_keyboard() -> ReplyKeyboardMarkup:
 # Inline version of the main menu (v1.1.2, audit P0-1): the inline
 # «🏠 منوی اصلی» button must edit in place, and edit_message_text
 # only accepts an InlineKeyboardMarkup — the old code passed the
-# ReplyKeyboardMarkup here and Telegram rejected the edit. Same 10
-# actions, same order, as inline callbacks. v1.2.6: logincode is row 2
-# here too (same one-tap placement as the reply keyboard).
+# ReplyKeyboardMarkup here and Telegram rejected the edit. Same
+# actions, same order, as inline callbacks. v1.10.1: identical
+# importance layout to the reply keyboard above.
 HOME_INLINE: list[list[tuple[str, str]]] = [
-    [("📦 سفارش‌ها", "more:orders"), ("❓ سوال‌های مشتری", "more:questions")],
-    [("🔐 کد ورود دیجی‌کالا", "more:logincode")],
-    [("🗂 محصولات", "more:products")],
-    [("💡 بررسی قیمت", "more:suggest"), ("📊 تحلیل‌ها", "more:analytics")],
-    [("🎯 هدف فروش", "more:goal"), ("💰 تسویه‌ها", "more:settlement")],
-    [("🔄 تازه‌کردن", "refresh:now")],
+    [("📦 سفارش‌ها", "more:orders")],
+    [("🗂 محصولات", "more:products"), ("🔐 کد ورود دیجی‌کالا", "more:logincode")],
+    [("❓ سوال‌های مشتری", "more:questions"), ("📊 تحلیل‌ها", "more:analytics")],
+    [("💡 بررسی قیمت", "more:suggest"), ("💰 تسویه‌ها", "more:settlement")],
+    [("🎯 هدف فروش", "more:goal"), ("🔄 تازه‌کردن", "refresh:now")],
     [("➕ بیشتر", "more:page:1")],
 ]
 
@@ -130,14 +113,14 @@ def home_inline_keyboard() -> InlineKeyboardMarkup:
 
 def more_menu_keyboard(page: int) -> InlineKeyboardMarkup:
     # v1.1.1: page indicator is plain text in the message (audit M1) —
-    # the middle «صفحه N از ۳» button was a dead noop button.
-    page = max(1, min(3, page))
+    # the middle page-indicator button was a dead noop button.
+    page = max(1, min(len(MORE_PAGES), page))
     rows = [[InlineKeyboardButton(label, callback_data=cb)] for label, cb in MORE_PAGES[page - 1]]
     nav = []
     if page > 1:
         # RTL arrows (v1.1.2): back points right, forward points left.
         nav.append(InlineKeyboardButton("قبلی ▶", callback_data=f"more:page:{page-1}"))
-    if page < 3:
+    if page < len(MORE_PAGES):
         nav.append(InlineKeyboardButton("◀ بعدی", callback_data=f"more:page:{page+1}"))
     if nav:
         rows.append(nav)
@@ -221,7 +204,7 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         return
     if data.startswith("more:page:"):
         page = int(data.rsplit(":", 1)[1])
-        await _say_text(f"➕ بیشتر — صفحه {page} از ۳", more_menu_keyboard(page))
+        await _say_text("➕ بیشتر", more_menu_keyboard(page))
         return
     # Section shortcuts — open the section itself, not just a description.
     from handlers import analytics, buyer_questions, goal, logincode, orders, products, settlement, suggest

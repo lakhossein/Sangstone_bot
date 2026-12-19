@@ -1727,13 +1727,13 @@ async def main() -> None:
         assert _qa_msg.texts and "تسویه" in _qa_msg.texts[0]
         msg = await call_handler(text_menu.text_menu_handler, "سلام")
         assert msg.texts and "متوجه نشدم" in msg.texts[0]
-        # «➕ بیشتر» menus: all 3 pages + help + home.
-        for _pg in (1, 2, 3):
-            assert menu_h.more_menu_keyboard(_pg).inline_keyboard
+        # «➕ بیشتر» menu (v1.10.1: single page, extras only) + help + home.
+        assert menu_h.more_menu_keyboard(1).inline_keyboard
+        assert len(menu_h.MORE_PAGES) == 1
         msg = await call_callback(menu_h.more_callback, "more:help")
         assert msg.edits and "راهنمای ربات" in msg.edits[0]
-        msg = await call_callback(menu_h.more_callback, "more:page:2")
-        assert msg.edits and "صفحه 2 از ۳" in msg.edits[0]
+        msg = await call_callback(menu_h.more_callback, "more:page:1")
+        assert msg.edits and "بیشتر" in msg.edits[0]
         msg = await call_handler(text_menu.text_menu_handler, "➕ بیشتر")
         assert msg.texts and "بیشتر" in msg.texts[0]
         msg = await call_handler(text_menu.text_menu_handler, "🏠 منوی اصلی")
@@ -1791,19 +1791,24 @@ async def main() -> None:
         _main_labels = [b.text for row in _main_kb.keyboard for b in row]
         assert "🎯 هدف فروش" in _main_labels and "🔄 تازه‌کردن" in _main_labels
         assert not any("به‌روزرسانی" in t for t in _main_labels)
-        # v1.2.6: logincode is row 2, full width, one tap from /start.
-        assert "🔐 کد ورود دیجی‌کالا" in _main_labels, "logincode missing from main keyboard"
-        assert len(_main_kb.keyboard[1]) == 1 \
-            and _main_kb.keyboard[1][0].text == "🔐 کد ورود دیجی‌کالا", \
-            "logincode is not the full-width row 2"
+        # v1.10.1: exact manager layout by importance, reply+inline.
+        _expected_rows = [
+            ["📦 سفارش‌ها"],
+            ["🗂 محصولات", "🔐 کد ورود دیجی‌کالا"],
+            ["❓ سوال‌های مشتری", "📊 تحلیل‌ها"],
+            ["💡 بررسی قیمت", "💰 تسویه‌ها"],
+            ["🎯 هدف فروش", "🔄 تازه‌کردن"],
+            ["➕ بیشتر"],
+        ]
+        assert [[b.text for b in r] for r in _main_kb.keyboard] == _expected_rows
         _home_inline = menu_h.home_inline_keyboard()
         assert isinstance(_home_inline, _IKM)
         _audit_kb(_home_inline, "home_inline")
-        assert sum(len(r) for r in _home_inline.inline_keyboard) == 10  # v1.10.0 reorder removed
-        _home_labels = [b.text for r in _home_inline.inline_keyboard for b in r]
-        assert "🔐 کد ورود دیجی‌کالا" in _home_labels, "logincode missing from home inline"
-        for _pg in (1, 2, 3):
-            _audit_kb(menu_h.more_menu_keyboard(_pg), f"more p{_pg}")
+        assert [[b.text for b in r] for r in _home_inline.inline_keyboard] == _expected_rows
+        _audit_kb(menu_h.more_menu_keyboard(1), "more p1")
+        _more_labels = [lbl for page in menu_h.MORE_PAGES for lbl, _cb in page]
+        assert _more_labels == ["📝 درخواست فیچر", "📖 راهنما"], _more_labels
+        assert not (set(_more_labels) & set(_main_labels))
         for _p in range(1, analytics.N_PAGES + 1):
             _audit_kb(analytics._keyboard(_p), f"analytics p{_p}")
         for _p in (1, 2):
@@ -2789,8 +2794,7 @@ async def main() -> None:
     print("SMOKE OK (v1.9.0): role keyboards, gem exclusion, x1.7, typed digits")
 
     assert main_menu_keyboard().keyboard  # reply keyboard (v1.1.0 UI)
-    for page in (1, 2, 3):
-        assert more_menu_keyboard(page).inline_keyboard
+    assert more_menu_keyboard(1).inline_keyboard
 
     import bot as bot_module
     try:
