@@ -1265,7 +1265,7 @@ def apply_matching_updates(bas):
             # Bot-registered matches for catalog-join products: the DKP is
             # absent from the panel snapshot table but verified live in the
             # seller API by the bot sync; entry carries title/status.
-            if change.get("method") == "manual_bot_link" and change.get("title"):
+            if change.get("title"):
                 row = dict(dkp=dkp, draft_id=None, title=change["title"],
                            panel_status=change.get("panel_status", "approved"),
                            basalam_pid=None, match_method=None,
@@ -1279,7 +1279,20 @@ def apply_matching_updates(bas):
         if method not in allowed:
             raise ValueError(f"invalid matching method for {dkp}: {method}")
         if pid not in by_pid:
-            raise ValueError(f"matching update for {dkp} uses unknown Basalam pid {pid}")
+            # Live-verified Basalam product newer than the committed
+            # catalog snapshot: entry carries its live title/price/stock.
+            if not change.get("basalam_title"):
+                raise ValueError(f"matching update for {dkp} uses unknown Basalam pid {pid}")
+            orig = change.get("basalam_original_price_toman")
+            prod = dict(pid=pid, title=change["basalam_title"],
+                        original_price_toman=orig,
+                        purchase_price_rial=(round(orig * 10 * 0.7 / 100) * 100
+                                            if orig else None),
+                        stock=change.get("basalam_stock"),
+                        url=f"https://basalam.com/p/{pid}",
+                        fetched_at=change.get("matched_on"))
+            bas["products"].append(prod)
+            by_pid[pid] = prod
         if dkp in moves and moves[dkp][1] == pid and moves[dkp][0] != dkp:
             continue  # superseded by an explicit move to the keeper DKP
         if row.get("basalam_pid") not in (None, pid):
