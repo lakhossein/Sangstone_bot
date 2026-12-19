@@ -56,4 +56,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO catalog_intake_screening_issues VALUES
 ('dot-catalog',35316995,'PHOTO_CROP','2026-12-19T03:48:00+03:30','فایل اصلی 1321×1321 عکس 296233801 لبه یک آویز فلزی را در مرز چپ بریده نشان می‌دهد؛ حذف زمینه آن بخش را بازنمی‌گرداند.','accounts/dot-catalog/new-intake-2026-12-18.md')
 ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',61321526,'PHOTO_BACKGROUND','2026-12-19T05:48:00+03:30','عکس اصلی 438966408 زمینه خاکستری و سایه دارد؛ سفیدسازی آزمایشی شکل حلقه‌های زنجیر و جزئیات نقش آویز را تغییر داد و برای آپلود تأیید نشد.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
 COMMIT;
