@@ -7,6 +7,22 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.9.5 — 2026-12-19 (open-orders PDF: one order per page start)
+
+- User: «هر سفارش باید شروعش در یک صفحه جدید باشه. عنوان "سفارش
+  (شماره سفارش) ..." رو به صورت فونت بزرگ بنویس که مشخص باشه».
+- PDF layout: page 1 is the summary (counts, grand sale/purchase
+  totals) plus an order index; every order then starts on a NEW
+  page under a large bold Parastoo heading «سفارش <شماره سفارش>»
+  (18pt, body stays 9–10pt) with status/registered/ship-deadline/
+  item-count meta line under it. A long order may flow onto
+  further pages; the next order still starts fresh, so a heading
+  is never orphaned at a page bottom. Item photos, purchase
+  (70% Basalam) + sale prices/totals, per-order subtotals, grand
+  totals at start and end, RTL and Digikala links unchanged.
+  stats now carries the PDF page count; preflight asserts
+  summary+orders pages on a 3-order fixture and heading size.
+
 ## v1.9.4 — 2026-12-19 (open-orders PDF: purchase price = 70% Basalam)
 
 - User: «می‌خوام در فایل pdf، قیمت خرید هم اضافه کنی و جمعش هم در

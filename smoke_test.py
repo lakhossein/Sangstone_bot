@@ -2697,7 +2697,9 @@ async def main() -> None:
     assert _pdf_bytes_sm[:5] == b"%PDF-"
     assert _stats_sm == {"orders": 1, "items": 1, "grand_total": 1000,
                          "photos": 0, "grand_purchase_total": 700,
-                         "purchase_missing": 0}
+                         "purchase_missing": 0,
+                         # v1.9.5: summary page + 1 order page.
+                         "pages": 2}
     assert b"digikala.com/product/dkp-23188873" in _pdf_bytes_sm
     from handlers.orders import _list_keyboard as _lk_sm
     assert any(b.callback_data == "orders:pdf"

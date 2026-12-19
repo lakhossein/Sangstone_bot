@@ -2102,7 +2102,29 @@ async def main() -> int:
         assert _stats23 == {"orders": 1, "items": 2,
                             "grand_total": 12500000, "photos": 1,
                             "grand_purchase_total": 7000000,
-                            "purchase_missing": 1}, _stats23
+                            "purchase_missing": 1,
+                            # v1.9.5: summary page + 1 order page.
+                            "pages": 2}, _stats23
+        # v1.9.5: every order starts on a NEW page under a large
+        # «سفارش <شماره>» heading (user 2026-12-19). 3 small orders
+        # -> summary page + 3 order pages exactly.
+        assert _rep23.ORDER_HEADING_FONT_SIZE >= 16, \
+            _rep23.ORDER_HEADING_FONT_SIZE
+        _orders3_23 = [{
+            "order_id": str(393606500 + _i), "status": "pending",
+            "created_at": "2026-12-18T10:00:00+03:30",
+            "ship_deadline": None, "amount": 1000000,
+            "items": [{"product_title": "دستبند مدل AV01",
+                       "dkp": "23188873",
+                       "product_variant_id": "93409762",
+                       "quantity": 1, "unit_price": 1000000,
+                       "amount": 1000000,
+                       "purchase_price_rial": 700000}]}
+            for _i in range(3)]
+        _pdf3_23, _stats3_23 = _rep23.build_open_orders_pdf(
+            _orders3_23, _now23, _data23)
+        assert _stats3_23["pages"] == 4, _stats3_23
+        assert _stats3_23["orders"] == 3 and _stats3_23["items"] == 3
         # v1.9.4: purchase formula + DB columns + backfill.
         assert _rep23.purchase_price_rial(500000) == 3500000
         assert _rep23.purchase_price_rial(632900) == 4430300
@@ -2171,7 +2193,7 @@ async def main() -> int:
         check("daily status report + open-orders PDF v1.7.0", True,
               f"deltas/new/transitions/zero/first-run text, sync "
               f"events, baseline seed, once-per-day to 3 managers, "
-              f"PDF %PDF stats+purchase(70% Basalam, DB column+backfill)+link+photo+{_font23} font warm {_pdf_ms:.0f}ms (cold warm-up {_cold_ms23:.0f}ms), button both "
+              f"PDF %PDF stats+purchase(70% Basalam, DB column+backfill)+page-per-order(large heading)+link+photo+{_font23} font warm {_pdf_ms:.0f}ms (cold warm-up {_cold_ms23:.0f}ms), button both "
               f"platforms, Bale caption conversion")
     except Exception as exc:
         check("daily status report + open-orders PDF v1.7.0", False,

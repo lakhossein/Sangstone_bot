@@ -1,5 +1,6 @@
 """Daily product-status report + open-orders PDF (v1.7.0, warm-up v1.8.2,
-item photos + Parastoo font v1.8.3, purchase price v1.9.4).
+item photos + Parastoo font v1.8.3, purchase price v1.9.4, one order
+per page start + large order heading v1.9.5).
 
 User 2026-12-19: «۱ در ساعت ۹ صبح هر روز تغییرات استاتوس محصول رو
 گزارش کنه. مثلا ۵ تا به تایید شده ها اضافه شد. ۱۰ تا محصول جدید
@@ -60,6 +61,12 @@ ORDER_STATUS_FA = {
     "pending": "در انتظار",
     "processing": "در حال پردازش",
 }
+
+# v1.9.5 (user 2026-12-19: «هر سفارش باید شروعش در یک صفحه جدید
+# باشه. عنوان "سفارش (شماره سفارش) ..." رو به صورت فونت بزرگ بنویس
+# که مشخص باشه»): every order starts on a fresh page under a large
+# bold heading; body/cell text stays 9-10pt.
+ORDER_HEADING_FONT_SIZE = 18
 
 
 def purchase_price_rial(basalam_primary_price_toman) -> int | None:
@@ -408,8 +415,9 @@ def build_open_orders_pdf(orders: list[dict],
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import mm
-    from reportlab.platypus import (Paragraph, SimpleDocTemplate,
-                                    Spacer, Table, TableStyle)
+    from reportlab.platypus import (PageBreak, Paragraph,
+                                    SimpleDocTemplate, Spacer, Table,
+                                    TableStyle)
     from xml.sax.saxutils import escape as xml_escape
 
     now = now or datetime.now(TEHRAN_TZ)
@@ -445,6 +453,13 @@ def build_open_orders_pdf(orders: list[dict],
     head_style = ParagraphStyle(
         "h", fontName=bold, fontSize=11, leading=17, alignment=TA_RIGHT,
         textColor=colors.HexColor("#1a5276"))
+    order_title_style = ParagraphStyle(
+        "ot", fontName=bold, fontSize=ORDER_HEADING_FONT_SIZE,
+        leading=ORDER_HEADING_FONT_SIZE + 10, alignment=TA_RIGHT,
+        textColor=colors.HexColor("#1a5276"))
+    order_meta_style = ParagraphStyle(
+        "om", fontName=regular, fontSize=10.5, leading=17,
+        alignment=TA_RIGHT, textColor=colors.HexColor("#2e4053"))
     body_style = ParagraphStyle(
         "b", fontName=regular, fontSize=10, leading=16, alignment=TA_RIGHT)
     cell_style = ParagraphStyle(
@@ -462,6 +477,19 @@ def build_open_orders_pdf(orders: list[dict],
              body_style),
         Spacer(1, 6 * mm),
     ]
+    # Summary page doubles as an order index (v1.9.5): each order
+    # then starts on its own fresh page, so the index says what
+    # follows and in which order.
+    if orders:
+        story.append(para("فهرست سفارش‌ها", head_style, bold=True))
+        for _idx, _o in enumerate(orders, 1):
+            _st = ORDER_STATUS_FA.get(_o.get("status") or "",
+                                      _o.get("status") or "—")
+            story.append(para(
+                f"{fa_num(_idx)}. سفارش {_o.get('order_id')} — {_st} — "
+                f"{fa_num(len(_o.get('items') or []))} قلم — "
+                f"جمع فروش: {fmt_rial(_o.get('amount') or 0)}",
+                body_style))
     # RTL table: first column in the list renders leftmost, so the
     # title column goes LAST to sit at the right edge.
     header = [para("جمع خرید", cell_bold, bold=True),
@@ -476,13 +504,23 @@ def build_open_orders_pdf(orders: list[dict],
         "np", fontName=regular, fontSize=8, leading=12,
         alignment=TA_RIGHT, textColor=colors.HexColor("#808b96")))
     for order in orders:
+        # v1.9.5: every order starts on a NEW page (the summary /
+        # index page is page 1; a long order may flow onto further
+        # pages, the next order still starts fresh). The heading is
+        # therefore always at a page top — never orphaned at a
+        # page bottom.
+        story.append(PageBreak())
         status_fa = ORDER_STATUS_FA.get(order.get("status") or "",
                                         order.get("status") or "—")
-        head = (f"سفارش {order.get('order_id')} — {status_fa} — "
+        story.append(para(f"سفارش {order.get('order_id')}",
+                          order_title_style, bold=True))
+        meta = (f"وضعیت: {status_fa} — "
                 f"ثبت: {fmt_jalali(order.get('created_at')) if order.get('created_at') else '—'}")
         if order.get("ship_deadline"):
-            head += f" — مهلت ارسال: {fmt_jalali(order['ship_deadline'])}"
-        story.append(para(head, head_style, bold=True))
+            meta += f" — مهلت ارسال: {fmt_jalali(order['ship_deadline'])}"
+        meta += f" — {fa_num(len(order.get('items') or []))} قلم"
+        story.append(para(meta, order_meta_style))
+        story.append(Spacer(1, 3 * mm))
         rows = [header]
         order_purchase = 0
         order_missing = 0
@@ -547,7 +585,8 @@ def build_open_orders_pdf(orders: list[dict],
             _sub += (f" ({fa_num(order_missing)} قلم بدون قیمت خرید، "
                      f"در جمع خرید نیست)")
         story.append(para(_sub, body_style))
-        story.append(Spacer(1, 5 * mm))
+    if orders:
+        story.append(Spacer(1, 6 * mm))
     story.append(para(
         f"جمع کل فروش: {fmt_rial(grand_total)} — "
         f"{fa_num(len(orders))} سفارش، {fa_num(item_count)} قلم",
@@ -567,4 +606,9 @@ def build_open_orders_pdf(orders: list[dict],
         topMargin=15 * mm, bottomMargin=15 * mm,
         title="Sangestoon open orders", author="Sangstone bot")
     doc.build(story)
-    return buf.getvalue(), stats
+    pdf = buf.getvalue()
+    # Page count for stats/preflight (v1.9.5 page-per-order check):
+    # count /Type /Page objects, excluding the /Type /Pages tree.
+    import re as _re
+    stats["pages"] = len(_re.findall(rb"/Type\s*/Page(?![s\w])", pdf))
+    return pdf, stats
