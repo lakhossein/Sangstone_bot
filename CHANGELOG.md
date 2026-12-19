@@ -7,6 +7,25 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.9.6 — 2026-12-19 (per-order PDF download)
+
+- User: «برای تک تک سفارش ها علاوه بر اینکه گزارش های باز رو پی دی
+  اف میده، بتونم براش فایل پی دی اف بگیرم. که داخلش تمام اقلام
+  سفارش وجود داشته باشد».
+- Order detail gains «📄 PDF این سفارش» below [Back, Refresh]:
+  managers any status, non-managers awaiting-shipment only (same
+  guard as detail; forged callback for another status gets no
+  file). The PDF is that single order with EVERY item — photo,
+  title + Digikala link, DKP/variant, qty, purchase (70% Basalam)
+  + sale prices and line totals, order purchase/sale totals —
+  same layout as its page-set in the all-open-orders PDF, large
+  «سفارش <شماره>» heading opening page 1, no summary/index page.
+  Filename carries the order number; caption has item count +
+  sale/purchase totals. Tap acked instantly, generation in a
+  thread; purchase prices filled/stored exactly like the
+  all-orders PDF. reports.build_order_pdf reuses the one
+  generator (single_order=True).
+
 ## v1.9.5 — 2026-12-19 (open-orders PDF: one order per page start)
 
 - User: «هر سفارش باید شروعش در یک صفحه جدید باشه. عنوان "سفارش

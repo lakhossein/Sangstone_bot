@@ -1,6 +1,6 @@
 """Daily product-status report + open-orders PDF (v1.7.0, warm-up v1.8.2,
 item photos + Parastoo font v1.8.3, purchase price v1.9.4, one order
-per page start + large order heading v1.9.5).
+per page start + large order heading v1.9.5, per-order PDF v1.9.6).
 
 User 2026-12-19: «۱ در ساعت ۹ صبح هر روز تغییرات استاتوس محصول رو
 گزارش کنه. مثلا ۵ تا به تایید شده ها اضافه شد. ۱۰ تا محصول جدید
@@ -399,11 +399,26 @@ def warm_up_pdf() -> float:
     return (_time.perf_counter() - t0) * 1000
 
 
+def build_order_pdf(order: dict, now: datetime | None = None,
+                    data_dir=None) -> tuple[bytes, dict]:
+    """PDF bytes + stats for ONE order with EVERY item (v1.9.6,
+    user 2026-12-19: «برای تک تک سفارش ها علاوه بر اینکه گزارش های
+    باز رو پی دی اف میده، بتونم براش فایل پی دی اف بگیرم. که
+    داخلش تمام اقلام سفارش وجود داشته باشد»). Same layout as one
+    order's page-set in the all-open-orders PDF, minus the
+    summary/index page: the large «سفارش <شماره>» heading opens
+    page 1 and the purchase/sale totals close the document."""
+    return build_open_orders_pdf([order], now, data_dir,
+                                 single_order=True)
+
+
 def build_open_orders_pdf(orders: list[dict],
                           now: datetime | None = None,
-                          data_dir=None) -> tuple[bytes, dict]:
+                          data_dir=None,
+                          single_order: bool = False) -> tuple[bytes, dict]:
     """PDF bytes + stats for ALL open orders with EVERY item and
-    each item's main photo (v1.8.3).
+    each item's main photo (v1.8.3). single_order=True (v1.9.6)
+    renders just orders[0] with no summary/index page.
 
     orders: [{order_id, status, created_at, ship_deadline, amount,
     items: [{product_title, dkp, product_variant_id, quantity,
@@ -467,7 +482,10 @@ def build_open_orders_pdf(orders: list[dict],
     cell_bold = ParagraphStyle(
         "cb", fontName=bold, fontSize=9, leading=14, alignment=TA_RIGHT)
 
-    story = [
+    # v1.9.6: a single-order PDF has no summary/index page — the
+    # order heading itself opens page 1 (report date rides in the
+    # meta line under it).
+    story = [] if single_order else [
         para("گزارش سفارش‌های باز سنگستوون", title_style, bold=True),
         para(f"تاریخ گزارش: {fmt_jalali_dt(now)}", body_style),
         para(f"سفارش‌های باز: {fa_num(len(orders))} سفارش — "
@@ -480,7 +498,7 @@ def build_open_orders_pdf(orders: list[dict],
     # Summary page doubles as an order index (v1.9.5): each order
     # then starts on its own fresh page, so the index says what
     # follows and in which order.
-    if orders:
+    if orders and not single_order:
         story.append(para("فهرست سفارش‌ها", head_style, bold=True))
         for _idx, _o in enumerate(orders, 1):
             _st = ORDER_STATUS_FA.get(_o.get("status") or "",
@@ -508,8 +526,10 @@ def build_open_orders_pdf(orders: list[dict],
         # index page is page 1; a long order may flow onto further
         # pages, the next order still starts fresh). The heading is
         # therefore always at a page top — never orphaned at a
-        # page bottom.
-        story.append(PageBreak())
+        # page bottom. v1.9.6 single-order: no summary page, so no
+        # break before the only order either.
+        if not single_order:
+            story.append(PageBreak())
         status_fa = ORDER_STATUS_FA.get(order.get("status") or "",
                                         order.get("status") or "—")
         story.append(para(f"سفارش {order.get('order_id')}",
@@ -519,6 +539,8 @@ def build_open_orders_pdf(orders: list[dict],
         if order.get("ship_deadline"):
             meta += f" — مهلت ارسال: {fmt_jalali(order['ship_deadline'])}"
         meta += f" — {fa_num(len(order.get('items') or []))} قلم"
+        if single_order:
+            meta += f" — تاریخ گزارش: {fmt_jalali_dt(now)}"
         story.append(para(meta, order_meta_style))
         story.append(Spacer(1, 3 * mm))
         rows = [header]
@@ -589,7 +611,8 @@ def build_open_orders_pdf(orders: list[dict],
         story.append(Spacer(1, 6 * mm))
     story.append(para(
         f"جمع کل فروش: {fmt_rial(grand_total)} — "
-        f"{fa_num(len(orders))} سفارش، {fa_num(item_count)} قلم",
+        + (f"{fa_num(item_count)} قلم" if single_order else
+           f"{fa_num(len(orders))} سفارش، {fa_num(item_count)} قلم"),
         head_style, bold=True))
     story.append(para(
         f"جمع کل خرید (۷۰٪ باسلام): {fmt_rial(grand_purchase)}",
@@ -604,7 +627,10 @@ def build_open_orders_pdf(orders: list[dict],
     doc = SimpleDocTemplate(
         buf, pagesize=A4, rightMargin=15 * mm, leftMargin=15 * mm,
         topMargin=15 * mm, bottomMargin=15 * mm,
-        title="Sangestoon open orders", author="Sangstone bot")
+        title=(f"Sangestoon order {orders[0].get('order_id')}"
+               if single_order and orders
+               else "Sangestoon open orders"),
+        author="Sangstone bot")
     doc.build(story)
     pdf = buf.getvalue()
     # Page count for stats/preflight (v1.9.5 page-per-order check):

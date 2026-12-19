@@ -50,6 +50,11 @@ new user) sees ONLY the «برای ارسال» list + «📄 دانلود PDF»
 open-orders PDF), detail for awaiting-shipment orders only, no
 Basalam button, no other status filter. Managers unchanged.
 
+v1.9.6 (per-order PDF): order detail carries «📄 PDF این سفارش»
+(managers any status; non-managers awaiting-shipment only, same
+guard as detail) — a PDF of that single order with every item,
+same layout as its page-set in the all-open-orders PDF.
+
 Manual order registration (/neworder) was REMOVED in v1.1.0: only real
 Digikala orders are shown. Order status is REPORT-ONLY (seller
 instruction 2026-12-07): the bot never changes an order's status.
@@ -850,6 +855,14 @@ def _detail_keyboard(filter_key: str = "all", page: int = 0,
     else:
         rows = footer_rows(f"orders:f:{_valid_filter(filter_key)}:{max(0, page)}")
     insert_at = 1
+    if order_id:
+        # v1.9.6: per-order PDF, right below [Back, Refresh] —
+        # managers and non-managers alike (the callback re-checks
+        # the awaiting-shipment guard for non-managers).
+        rows.insert(insert_at, [InlineKeyboardButton(
+            "📄 PDF این سفارش",
+            callback_data=f"orders:orderpdf:{order_id}")])
+        insert_at += 1
     if order_id and item_pages > 1:
         nav = []
         if item_page > 0:
@@ -1051,32 +1064,16 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
                               context=context, restricted=restricted)
 
 
-async def _send_open_orders_pdf(update, context, query) -> None:
-    """v1.7.0: PDF of ALL open orders, every item, to whoever
-    tapped (v1.9.0: managers and non-managers alike). The tap was already acked (answer_query, not
-    awaited); generation runs in a thread so the handler path stays
-    under the 500 ms KPI. No open orders -> clear message, no
-    empty file."""
+async def _fill_missing_purchase_prices(orders: list[dict]) -> None:
+    """v1.9.4: items still NULL after update_purchase_prices
+    (mapping known but Basalam price not cached) resolve+fetch
+    bounded, compute 70% Basalam undiscounted and STORE in place
+    + DB. Callers run update_purchase_prices BEFORE listing, so
+    listed items already carry cached values."""
     import asyncio
-    import io
-    from datetime import datetime
 
-    from telegram import InputFile
+    from reports import purchase_price_rial
 
-    from db import list_open_orders_with_items, update_purchase_prices
-    from reports import build_open_orders_pdf, purchase_price_rial
-    from utils import TEHRAN_TZ
-
-    # v1.9.4: PDF reads order_items.purchase_price_rial (70% Basalam
-    # undiscounted, Rial). Refresh it from the Basalam cache first;
-    # items still NULL (mapping known but Basalam price not cached)
-    # resolve+fetch bounded, compute and STORE, then re-list.
-    await update_purchase_prices(settings.database_path)
-    orders = await list_open_orders_with_items(
-        settings.database_path, OPEN_STATUSES)
-    if not orders:
-        await query.message.reply_text("سفارش بازی نیست.")
-        return
     _missing = {}
     for _o in orders:
         for _i in _o.get("items") or []:
@@ -1117,12 +1114,89 @@ async def _send_open_orders_pdf(update, context, query) -> None:
         await asyncio.gather(
             *(_fill(k, v) for k, v in _missing.items()),
             return_exceptions=True)
+
+
+async def _send_open_orders_pdf(update, context, query) -> None:
+    """v1.7.0: PDF of ALL open orders, every item, to whoever
+    tapped (v1.9.0: managers and non-managers alike). The tap was
+    already acked (answer_query, not awaited); generation runs in
+    a thread so the handler path stays under the 500 ms KPI. No
+    open orders -> clear message, no empty file."""
+    import asyncio
+    import io
+    from datetime import datetime
+
+    from telegram import InputFile
+
+    from db import list_open_orders_with_items, update_purchase_prices
+    from reports import build_open_orders_pdf
+    from utils import TEHRAN_TZ
+
+    await update_purchase_prices(settings.database_path)
+    orders = await list_open_orders_with_items(
+        settings.database_path, OPEN_STATUSES)
+    if not orders:
+        await query.message.reply_text("سفارش بازی نیست.")
+        return
+    await _fill_missing_purchase_prices(orders)
     now = datetime.now(TEHRAN_TZ)
     pdf, stats = await asyncio.to_thread(
         build_open_orders_pdf, orders, now, settings.data_dir())
     filename = f"open-orders-{now:%Y%m%d-%H%M}.pdf"
     caption = (f"📄 گزارش سفارش‌های باز — {fa_num(stats['items'])} قلم در "
                f"{fa_num(stats['orders'])} سفارش — "
+               f"جمع فروش: {fmt_rial(stats['grand_total'])} — "
+               f"جمع خرید: {fmt_rial(stats['grand_purchase_total'])}")
+    await query.message.reply_document(
+        document=InputFile(io.BytesIO(pdf), filename=filename),
+        caption=caption, parse_mode="HTML")
+
+
+async def _send_order_pdf(update, context, query, order_id: str,
+                          restricted: bool = False) -> None:
+    """v1.9.6: PDF of ONE order with EVERY item («📄 PDF این سفارش»
+    in order detail). Managers: any status. Non-managers: the
+    same awaiting-shipment guard as the detail view — a forged
+    callback for another status gets no file. Tap already acked;
+    generation in a thread (500 ms KPI)."""
+    import asyncio
+    import io
+    from datetime import datetime
+
+    from telegram import InputFile
+
+    from db import update_purchase_prices
+    from reports import build_order_pdf
+    from utils import TEHRAN_TZ
+
+    stored = await get_order(settings.database_path, order_id)
+    if not stored or not _is_digikala(stored):
+        await query.message.reply_text("سفارش پیدا نشد.")
+        return
+    if restricted and stored.get("status") not in SHIP_STATUSES:
+        await query.message.reply_text(
+            "این سفارش دیگر در فهرست «برای ارسال» نیست.")
+        return
+    await update_purchase_prices(settings.database_path)
+    items = await list_order_items(settings.database_path, order_id)
+    if not items:
+        # Pre-v1.4.2 aggregate row as the single item — never dropped
+        # (same fallback as list_open_orders_with_items).
+        items = [{
+            "product_title": stored.get("product_title"),
+            "product_variant_id": stored.get("product_variant_id"),
+            "quantity": stored.get("quantity") or 1,
+            "unit_price": stored.get("unit_price") or 0,
+            "amount": stored.get("amount") or 0,
+            "dkp": stored.get("dkp"),
+        }]
+    order = {**stored, "items": items}
+    await _fill_missing_purchase_prices([order])
+    now = datetime.now(TEHRAN_TZ)
+    pdf, stats = await asyncio.to_thread(
+        build_order_pdf, order, now, settings.data_dir())
+    filename = f"order-{order_id}-{now:%Y%m%d-%H%M}.pdf"
+    caption = (f"📄 سفارش {order_id} — {fa_num(stats['items'])} قلم — "
                f"جمع فروش: {fmt_rial(stats['grand_total'])} — "
                f"جمع خرید: {fmt_rial(stats['grand_purchase_total'])}")
     await query.message.reply_document(
@@ -1137,6 +1211,11 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     restricted = _restricted(update, context)
     if data == "orders:pdf":
         await _send_open_orders_pdf(update, context, query)
+        return
+    if data.startswith("orders:orderpdf:"):
+        order_id = data.split(":", 2)[2] if len(data.split(":", 2)) > 2 else ""
+        await _send_order_pdf(update, context, query, order_id,
+                              restricted=restricted)
         return
     if data.startswith("orders:f:"):
         parts = data.split(":")

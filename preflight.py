@@ -1344,9 +1344,12 @@ async def main() -> int:
         _dkb18 = _ord18._detail_keyboard("ship", 2, "393606467")
         _rows18 = [[b.text for b in r] for r in _dkb18.inline_keyboard]
         assert _rows18[0] == ["▶ بازگشت", "🔄 تازه‌کردن"], _rows18
-        assert _rows18[1] == ["🛍 اطلاعات در باسلام"], _rows18
-        assert _rows18[2] == ["🏠 منوی اصلی"], _rows18
-        assert _dkb18.inline_keyboard[1][0].callback_data == "orders:basalam:393606467"
+        # v1.9.6: per-order PDF row below [Back, Refresh].
+        assert _rows18[1] == ["📄 PDF این سفارش"], _rows18
+        assert _dkb18.inline_keyboard[1][0].callback_data == "orders:orderpdf:393606467"
+        assert _rows18[2] == ["🛍 اطلاعات در باسلام"], _rows18
+        assert _rows18[3] == ["🏠 منوی اصلی"], _rows18
+        assert _dkb18.inline_keyboard[2][0].callback_data == "orders:basalam:393606467"
         _parsed18 = _parse18({
             "title": "گردنی حرز طلا روس مدل HR01", "price": 4_500_000,
             "primary_price": 5_000_000, "inventory": 7, "is_available": True,
@@ -2125,6 +2128,21 @@ async def main() -> int:
             _orders3_23, _now23, _data23)
         assert _stats3_23["pages"] == 4, _stats3_23
         assert _stats3_23["orders"] == 3 and _stats3_23["items"] == 3
+        # v1.9.6: per-order PDF — same fixture order, no summary
+        # page (1 page), every item, totals arithmetic, photo.
+        _t0 = _time23.perf_counter()
+        _pdf1_23, _stats1_23 = _rep23.build_order_pdf(
+            _orders_fix23[0], _now23, _data23)
+        _pdf1_ms = (_time23.perf_counter() - _t0) * 1000
+        assert _pdf1_23[:5] == b"%PDF-" and len(_pdf1_23) > 5000
+        assert _stats1_23 == {"orders": 1, "items": 2,
+                              "grand_total": 12500000, "photos": 1,
+                              "grand_purchase_total": 7000000,
+                              "purchase_missing": 1,
+                              "pages": 1}, _stats1_23
+        assert b"/Subtype /Image" in _pdf1_23
+        assert b"digikala.com/product/dkp-23188873" in _pdf1_23
+        assert _pdf1_ms < 500, f"single-order PDF {_pdf1_ms:.0f}ms"
         # v1.9.4: purchase formula + DB columns + backfill.
         assert _rep23.purchase_price_rial(500000) == 3500000
         assert _rep23.purchase_price_rial(632900) == 4430300
@@ -2185,6 +2203,21 @@ async def main() -> int:
             _orders23._send_open_orders_pdf)
         assert "سفارش بازی نیست" in _insp23.getsource(
             _orders23._send_open_orders_pdf)
+        # v1.9.6: per-order PDF button in detail (manager +
+        # restricted keyboards) + callback branch.
+        for _restr23 in (False, True):
+            _dkb23 = _orders23._detail_keyboard(
+                "ship" if _restr23 else "all", 0, "393606467",
+                _orders_fix23[0]["items"], restricted=_restr23)
+            assert any(b.text == "📄 PDF این سفارش"
+                       and b.callback_data
+                       == "orders:orderpdf:393606467"
+                       for r in _dkb23.inline_keyboard for b in r), \
+                (_restr23, _dkb23.inline_keyboard)
+        assert "orders:orderpdf:" in _insp23.getsource(
+            _orders23.orders_callback)
+        assert "reply_document" in _insp23.getsource(
+            _orders23._send_order_pdf)
         from bale_bot import BaleBot as _BaleBot23
         _a23, _k23 = _BaleBot23._convert(
             (), {"caption": "<b>گزارش</b>", "parse_mode": "HTML"},
@@ -2193,7 +2226,7 @@ async def main() -> int:
         check("daily status report + open-orders PDF v1.7.0", True,
               f"deltas/new/transitions/zero/first-run text, sync "
               f"events, baseline seed, once-per-day to 3 managers, "
-              f"PDF %PDF stats+purchase(70% Basalam, DB column+backfill)+page-per-order(large heading)+link+photo+{_font23} font warm {_pdf_ms:.0f}ms (cold warm-up {_cold_ms23:.0f}ms), button both "
+              f"PDF %PDF stats+purchase(70% Basalam, DB column+backfill)+page-per-order(large heading)+per-order PDF(1 page, button manager+restricted)+link+photo+{_font23} font warm {_pdf_ms:.0f}ms (cold warm-up {_cold_ms23:.0f}ms), button both "
               f"platforms, Bale caption conversion")
     except Exception as exc:
         check("daily status report + open-orders PDF v1.7.0", False,
@@ -2282,6 +2315,7 @@ async def main() -> int:
             async def reply_document(self, document=None, caption=None,
                                      **kwargs):
                 self.last_kwargs = kwargs
+                self.last_document = document
                 self.documents.append(caption or "")
                 return self
 
@@ -2539,6 +2573,38 @@ async def main() -> int:
                     _upd24(query=_Query24("orders:pdf", _m24, uid=999999),
                            uid=999999), _str_ctx24)
                 assert _m24.documents and "گزارش سفارش‌های باز" in \
+                    _m24.documents[-1], _m24.documents
+                # v1.9.6 per-order PDF: button in the restricted
+                # detail, file for the ship order (filename carries
+                # the order number), denied for a processed order.
+                assert "orders:orderpdf:7001" in _cbs24, _cbs24
+                _m24 = _Msg24()
+                await _orders24.orders_callback(
+                    _upd24(query=_Query24("orders:orderpdf:7001", _m24,
+                                          uid=999999), uid=999999),
+                    _str_ctx24)
+                assert _m24.documents and "سفارش 7001" in \
+                    _m24.documents[-1], _m24.documents
+                assert "7001" in _m24.last_document.filename
+                _m24 = _Msg24()
+                await _orders24.orders_callback(
+                    _upd24(query=_Query24("orders:orderpdf:7002", _m24,
+                                          uid=999999), uid=999999),
+                    _str_ctx24)
+                assert not _m24.documents, _m24.documents
+                assert "برای ارسال" in _m24.texts[-1], _m24.texts
+                # Manager: per-order PDF for ANY status (7002
+                # processed) + button in the manager detail.
+                _mkb24 = _orders24._detail_keyboard(
+                    "all", 0, "7002", [{"product_title": "x"}])
+                assert any(b.callback_data == "orders:orderpdf:7002"
+                           for r in _mkb24.inline_keyboard for b in r)
+                _m24 = _Msg24()
+                await _orders24.orders_callback(
+                    _upd24(query=_Query24("orders:orderpdf:7002", _m24,
+                                          uid=1549620209),
+                           uid=1549620209), _mgr_ctx24)
+                assert _m24.documents and "سفارش 7002" in \
                     _m24.documents[-1], _m24.documents
                 # Milad gets the same restricted orders view.
                 _m24 = _Msg24("🧾 سفارش‌ها")

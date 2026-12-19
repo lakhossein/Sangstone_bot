@@ -800,9 +800,12 @@ async def main() -> None:
         _drows = [[b.text for b in r] for r in _dkb.inline_keyboard]
         _dcb_rows = [[b.callback_data for b in r] for r in _dkb.inline_keyboard]
         assert _drows[0] == ["▶ بازگشت", "🔄 تازه‌کردن"], _drows
-        assert _drows[1] == ["🛍 اطلاعات در باسلام"], _drows
-        assert _drows[2] == ["🏠 منوی اصلی"], _drows
-        assert _dcb_rows[1] == [f"orders:basalam:{_oid}"], _dcb_rows
+        # v1.9.6: per-order PDF row below [Back, Refresh].
+        assert _drows[1] == ["📄 PDF این سفارش"], _drows
+        assert _dcb_rows[1] == [f"orders:orderpdf:{_oid}"], _dcb_rows
+        assert _drows[2] == ["🛍 اطلاعات در باسلام"], _drows
+        assert _drows[3] == ["🏠 منوی اصلی"], _drows
+        assert _dcb_rows[2] == [f"orders:basalam:{_oid}"], _dcb_rows
         import json as _json_bmap
         from pathlib import Path as _PathBmap
         _seed_rows = len(_json_bmap.loads(
