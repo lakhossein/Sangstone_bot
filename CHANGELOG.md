@@ -7,6 +7,21 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.13.1 — 2026-12-20 (procurement colors + button priority)
+
+- User: «در فایل pdf: عنوان سفارش‌های تامین نشده رو قرمز کن. تامین
+  شده رو سبز» and orders buttons reordered: تأمین‌نشده‌ها + its
+  PDF first, تأمین‌شده‌ها + its PDF second, برای ارسال + open
+  PDF third; procurement state beside every order detail button.
+- PDFs: «سفارش‌های تأمین‌نشده» titles red, «سفارش‌های تأمین‌شده»
+  green — open-orders section dividers + summary/index headings,
+  separate PDF titles, section totals; per-order headings tinted
+  lighter red/green inside their section.
+- New «✅ تأمین‌شده‌ها» list (ship scope, ≥1 procured item,
+  progress shown, newest first) for managers + non-managers.
+- Detail buttons: «جزئیات <شماره> — ⏳ تأمین‌نشده / ✅ تأمین‌شده /
+  ◐ ناقص (X از Y)» in every order list.
+
 ## v1.13.0 — 2026-12-20 (readability overhaul)
 
 - User: «نحوهٔ نمایش بخش سؤال‌های مشتری هم خیلی بده. کلا داده‌ها

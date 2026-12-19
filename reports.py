@@ -68,6 +68,15 @@ ORDER_STATUS_FA = {
 # bold heading; body/cell text stays 9-10pt.
 ORDER_HEADING_FONT_SIZE = 18
 
+# v1.13.1 (user: «عنوان سفارش‌های تامین نشده رو قرمز کن. تامین شده
+# رو سبز که تفکیکش مشخص باشه»): procurement section/title colours
+# in every orders PDF — unprocured red, procured green. Per-order
+# headings inside a section use the lighter tint of the same hue.
+UNPROCURED_COLOR = "#c0392b"        # red
+UNPROCURED_ORDER_COLOR = "#e74c3c"  # lighter red
+PROCURED_COLOR = "#1e8449"          # green
+PROCURED_ORDER_COLOR = "#27ae60"    # lighter green
+
 
 def purchase_price_rial(basalam_primary_price_toman) -> int | None:
     """قیمت خرید (v1.9.4, user 2026-12-19: «قیمت خرید که می‌شه در
@@ -772,6 +781,38 @@ def build_open_orders_pdf(orders: list[dict],
         "c", fontName=regular, fontSize=9, leading=14, alignment=TA_RIGHT)
     cell_bold = ParagraphStyle(
         "cb", fontName=bold, fontSize=9, leading=14, alignment=TA_RIGHT)
+    # v1.13.1: red «تأمین‌نشده» / green «تأمین‌شده» title styles.
+    _proc_colors = {"تأمین‌نشده": UNPROCURED_COLOR,
+                    "تأمین‌شده": PROCURED_COLOR}
+    _proc_order_colors = {"تأمین‌نشده": UNPROCURED_ORDER_COLOR,
+                          "تأمین‌شده": PROCURED_ORDER_COLOR}
+    title_styles = {
+        lbl: ParagraphStyle(
+            f"t-{i}", fontName=bold, fontSize=16, leading=24,
+            alignment=TA_RIGHT, textColor=colors.HexColor(c))
+        for i, (lbl, c) in enumerate(_proc_colors.items())}
+    section_styles = {
+        lbl: ParagraphStyle(
+            f"sec-{i}", fontName=bold, fontSize=20, leading=30,
+            alignment=TA_RIGHT, textColor=colors.HexColor(c))
+        for i, (lbl, c) in enumerate(_proc_colors.items())}
+    head_styles = {
+        lbl: ParagraphStyle(
+            f"h-{i}", fontName=bold, fontSize=11, leading=17,
+            alignment=TA_RIGHT, textColor=colors.HexColor(c))
+        for i, (lbl, c) in enumerate(_proc_colors.items())}
+    group_styles = {
+        lbl: ParagraphStyle(
+            f"g-{i}", fontName=bold, fontSize=10, leading=16,
+            alignment=TA_RIGHT, textColor=colors.HexColor(c))
+        for i, (lbl, c) in enumerate(_proc_colors.items())}
+    order_title_styles = {
+        lbl: ParagraphStyle(
+            f"ot-{i}", fontName=bold,
+            fontSize=ORDER_HEADING_FONT_SIZE,
+            leading=ORDER_HEADING_FONT_SIZE + 10,
+            alignment=TA_RIGHT, textColor=colors.HexColor(c))
+        for i, (lbl, c) in enumerate(_proc_order_colors.items())}
 
     def _group_line(label, tot):
         return (f"{label}: {fa_num(tot['orders'])} سفارش — "
@@ -779,8 +820,9 @@ def build_open_orders_pdf(orders: list[dict],
                 f"جمع فروش: {fmt_rial(tot['sale'])} — "
                 f"جمع خرید (۷۰٪ باسلام): {fmt_rial(tot['purchase'])}")
 
-    def _index_lines(group_orders, heading):
-        lines = [para(heading, head_style, bold=True)]
+    def _index_lines(group_orders, heading, label=None):
+        lines = [para(heading,
+                      head_styles.get(label, head_style), bold=True)]
         if not group_orders:
             lines.append(para("موردی نیست.", body_style))
         for idx, o in enumerate(group_orders, 1):
@@ -801,11 +843,13 @@ def build_open_orders_pdf(orders: list[dict],
         tot = proc_tot if procurement else unproc_tot
         group = proc_orders if procurement else unproc_orders
         story = [
-            para(f"گزارش سفارش‌های {label}", title_style, bold=True),
+            para(f"گزارش سفارش‌های {label}", title_styles[label],
+                 bold=True),
             para(f"تاریخ گزارش: {fmt_jalali_dt(now)}", body_style),
-            para(_group_line(f"سفارش‌های {label}", tot), body_style),
+            para(_group_line(f"سفارش‌های {label}", tot),
+                 group_styles[label], bold=True),
             Spacer(1, 6 * mm),
-        ] + _index_lines(group, f"فهرست سفارش‌های {label}")
+        ] + _index_lines(group, f"فهرست سفارش‌های {label}", label)
     else:
         story = [
             para("فهرست تأمین‌شده و نشده", title_style, bold=True),
@@ -818,15 +862,17 @@ def build_open_orders_pdf(orders: list[dict],
                  f"{fmt_rial(grand_purchase)}", body_style),
             Spacer(1, 4 * mm),
             para(_group_line("سفارش‌های تأمین‌نشده", unproc_tot),
-                 body_style),
+                 group_styles["تأمین‌نشده"], bold=True),
             para(_group_line("سفارش‌های تأمین‌شده", proc_tot),
-                 body_style),
+                 group_styles["تأمین‌شده"], bold=True),
             Spacer(1, 6 * mm),
         ]
         story += _index_lines(unproc_orders,
-                              "فهرست سفارش‌های تأمین‌نشده")
+                              "فهرست سفارش‌های تأمین‌نشده",
+                              "تأمین‌نشده")
         story.append(Spacer(1, 4 * mm))
-        story += _index_lines(proc_orders, "فهرست سفارش‌های تأمین‌شده")
+        story += _index_lines(proc_orders, "فهرست سفارش‌های تأمین‌شده",
+                              "تأمین‌شده")
 
     header = [para("تأمین", cell_bold, bold=True),
               para("جمع خرید", cell_bold, bold=True),
@@ -849,8 +895,10 @@ def build_open_orders_pdf(orders: list[dict],
             story.append(PageBreak())
         status_fa = ORDER_STATUS_FA.get(order.get("status") or "",
                                         order.get("status") or "—")
-        story.append(para(f"سفارش {order.get('order_id')}",
-                          order_title_style, bold=True))
+        story.append(para(
+            f"سفارش {order.get('order_id')}",
+            order_title_styles.get(section_label, order_title_style),
+            bold=True))
         meta = (f"وضعیت: {status_fa} — "
                 f"ثبت: {fmt_jalali(order.get('created_at')) if order.get('created_at') else '—'}")
         if order.get("ship_deadline"):
@@ -935,10 +983,10 @@ def build_open_orders_pdf(orders: list[dict],
     def append_section(label, group, tot, divider=True):
         if divider:
             story.append(PageBreak())
-            story.append(para(f"سفارش‌های {label}", section_style,
-                              bold=True))
+            story.append(para(f"سفارش‌های {label}",
+                              section_styles[label], bold=True))
             story.append(para(_group_line(f"سفارش‌های {label}", tot),
-                              body_style))
+                              group_styles[label], bold=True))
             if not group:
                 story.append(Spacer(1, 4 * mm))
                 story.append(para(f"قلم {label}‌ای در سفارش‌های باز نیست.",
@@ -953,7 +1001,7 @@ def build_open_orders_pdf(orders: list[dict],
                 f"{fa_num(tot['items'])} قلم — "
                 f"جمع فروش: {fmt_rial(tot['sale'])} — "
                 f"جمع خرید (۷۰٪ باسلام): {fmt_rial(tot['purchase'])}",
-                head_style, bold=True))
+                head_styles[label], bold=True))
 
     if single_order:
         for order in orders:
@@ -977,7 +1025,7 @@ def build_open_orders_pdf(orders: list[dict],
             f"{fa_num(shown_orders)} سفارش، {fa_num(shown_items)} قلم — "
             f"جمع فروش: {fmt_rial(shown_sale)} — "
             f"جمع خرید (۷۰٪ باسلام): {fmt_rial(shown_purchase)}",
-            head_style, bold=True))
+            head_styles[label], bold=True))
     else:
         story.append(para(
             f"جمع کل فروش: {fmt_rial(grand_total)} — "
@@ -991,12 +1039,12 @@ def build_open_orders_pdf(orders: list[dict],
             f"تأمین‌نشده: {fa_num(unproc_tot['items'])} قلم — "
             f"جمع فروش: {fmt_rial(unproc_tot['sale'])} — "
             f"جمع خرید: {fmt_rial(unproc_tot['purchase'])}",
-            head_style, bold=True))
+            head_styles["تأمین‌نشده"], bold=True))
         story.append(para(
             f"تأمین‌شده: {fa_num(proc_tot['items'])} قلم — "
             f"جمع فروش: {fmt_rial(proc_tot['sale'])} — "
             f"جمع خرید: {fmt_rial(proc_tot['purchase'])}",
-            head_style, bold=True))
+            head_styles["تأمین‌شده"], bold=True))
     if shown_missing:
         story.append(para(
             f"قیمت خرید {fa_num(shown_missing)} قلم مشخص نیست "

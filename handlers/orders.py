@@ -60,6 +60,14 @@ v1.12.0 (procurement-split PDFs): «📄 PDF تأمین‌نشده‌ها» and
 non-manager, same access); the open-orders PDF itself is split
 into unprocured / procured sections.
 
+v1.13.1 (procurement priority): orders home rows are
+[⏳ تأمین‌نشده‌ها | 📄 PDF تأمین‌نشده‌ها],
+[✅ تأمین‌شده‌ها | 📄 PDF تأمین‌شده‌ها],
+[🚚 برای ارسال | 📄 PDF سفارش‌های باز] (manager + non-manager);
+«تأمین‌شده‌ها» lists ship-scope orders holding ≥1 procured item.
+Every order detail button carries its procurement state
+(⏳ تأمین‌نشده / ✅ تأمین‌شده / ◐ ناقص (X از Y)).
+
 Manual order registration (/neworder) was REMOVED in v1.1.0: only real
 Digikala orders are shown. Order status is REPORT-ONLY (seller
 instruction 2026-12-07): the bot never changes an order's status.
@@ -143,6 +151,14 @@ FILTERS: dict[str, dict] = {
         "crumb": "تأمین‌نشده‌ها", "key_noun": "با قلم تأمین‌نشده",
         "empty": "همه اقلام سفارش‌های برای ارسال تأمین شده‌اند. 🎉",
     },
+    "procdone": {
+        # v1.13.1: ship-status orders holding at least one procured
+        # item (key is NOT "proc" — that is the پردازش filter).
+        "label": "✅ تأمین‌شده‌ها",
+        "statuses": ("awaiting_shipment", "awaited_drop_off", "delayed_drop_off"),
+        "crumb": "تأمین‌شده‌ها", "key_noun": "با قلم تأمین‌شده",
+        "empty": "هنوز قلمی از سفارش‌های برای ارسال تأمین نشده است.",
+    },
     "proc": {
         "label": "پردازش",
         "statuses": ("pending", "processing", "processed", "edited"),
@@ -162,8 +178,13 @@ FILTERS: dict[str, dict] = {
         "empty": "سفارش مرجوع‌شده‌ای نیست.",
     },
 }
-# v1.10.2 importance order: ship, (PDF), all, proc, return, cancel.
-FILTER_ORDER = ["ship", "unproc", "all", "proc", "return", "cancel"]
+# v1.13.1 importance order (user): تأمین‌نشده‌ها, تأمین‌شده‌ها,
+# برای ارسال, then همه, پردازش, مرجوع, لغو (PDFs ride beside the
+# first three in _list_keyboard).
+FILTER_ORDER = ["unproc", "procdone", "ship", "all", "proc",
+                "return", "cancel"]
+# Filters a non-manager may open (ship scope + procurement views).
+RESTRICTED_FILTERS = ("ship", "unproc", "procdone")
 
 # Statuses for which a ship deadline is applicable. Closed orders
 # (processed / canceled / returned / rejected) never show deadline
@@ -211,7 +232,7 @@ def _order_line(o: dict, filter_key: str = "all") -> str:
              kv("مبلغ", fmt_rial(o.get('amount') or 0))]
     if int(o.get("item_count") or 1) > 1:
         lines.append(kv("اقلام", f"{fa_num(o['item_count'])} قلم"))
-    if filter_key in ("ship", "unproc"):
+    if filter_key in ("ship", "unproc", "procdone"):
         total = int(o.get("proc_total") or o.get("item_count") or 1)
         done = int(o.get("proc_done") or 0)
         badge = ("✅ کامل" if done >= total else
@@ -781,26 +802,52 @@ def _filter_chip(filter_key: str, active: str, counts: dict | None) -> InlineKey
     return InlineKeyboardButton(text, callback_data=f"orders:f:{filter_key}:0")
 
 
+def _procurement_state_label(o: dict) -> str:
+    """Whole-order procurement state for list buttons (v1.13.1):
+    «⏳ تأمین‌نشده» (none), «✅ تأمین‌شده» (all) or
+    «◐ ناقص (X از Y)» (mixed). Rows without item rows fall back
+    to item_count, all unprocured (same as list_orders)."""
+    total = int(o.get("proc_total") or o.get("item_count") or 1)
+    done = int(o.get("proc_done") or 0)
+    if done >= total:
+        return "✅ تأمین‌شده"
+    if done == 0:
+        return "⏳ تأمین‌نشده"
+    return f"◐ ناقص ({fa_num(done)} از {fa_num(total)})"
+
+
+def _detail_button(o: dict) -> InlineKeyboardButton:
+    """Order detail button carrying the procurement state beside
+    the order number (v1.13.1, user: «کنار دکمه جزئیات (شماره
+    سفارش) هم ذکر بشه که تامین نشده است یا شده»)."""
+    return InlineKeyboardButton(
+        f"جزئیات {o['order_id']} — {_procurement_state_label(o)}",
+        callback_data=f"orders:detail:{o['order_id']}")
+
+
 def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int,
                    filter_key: str = "all", counts: dict | None = None,
                    restricted: bool = False) -> InlineKeyboardMarkup:
+    # v1.13.1 importance order (user): procurement first —
+    # [⏳ تأمین‌نشده‌ها | 📄 PDF تأمین‌نشده‌ها],
+    # [✅ تأمین‌شده‌ها | 📄 PDF تأمین‌شده‌ها],
+    # [🚚 برای ارسال | 📄 PDF سفارش‌های باز]; managers then get
+    # [همه | پردازش] and [مرجوع‌شده | لغوشده].
+    kb_rows: list[list[InlineKeyboardButton]] = [
+        [_filter_chip("unproc", filter_key, counts),
+         InlineKeyboardButton(
+             "📄 PDF تأمین‌نشده‌ها", callback_data="orders:pdf:unproc")],
+        [_filter_chip("procdone", filter_key, counts),
+         InlineKeyboardButton(
+             "📄 PDF تأمین‌شده‌ها", callback_data="orders:pdf:proc")],
+        [_filter_chip("ship", filter_key, counts),
+         InlineKeyboardButton(
+             "📄 PDF سفارش‌های باز", callback_data="orders:pdf")],
+    ]
     if restricted:
-        # v1.9.0 non-manager list: «برای ارسال» only — no other
-        # status chips. v1.10.2 importance order: ship first,
-        # PDF second (same as manager orders home).
-        kb_rows = [[_filter_chip("ship", filter_key, counts)],
-                   [InlineKeyboardButton(
-                       "📄 دانلود PDF", callback_data="orders:pdf")],
-                   [InlineKeyboardButton(
-                       "📄 PDF تأمین‌نشده‌ها",
-                       callback_data="orders:pdf:unproc"),
-                    InlineKeyboardButton(
-                        "📄 PDF تأمین‌شده‌ها",
-                        callback_data="orders:pdf:proc")],
-                   [_filter_chip("unproc", filter_key, counts)]]
-        kb_rows += [[InlineKeyboardButton(
-            f"جزئیات {o['order_id']}",
-            callback_data=f"orders:detail:{o['order_id']}")] for o in rows]
+        # v1.9.0 non-manager list: ship scope + procurement views
+        # + PDFs only — no other status chips.
+        kb_rows += [[_detail_button(o)] for o in rows]
         nav = []
         if page > 0:
             nav.append(InlineKeyboardButton(
@@ -813,22 +860,12 @@ def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int
         kb_rows.append([InlineKeyboardButton(
             "🏠 منوی اصلی", callback_data="user:home")])
         return InlineKeyboardMarkup(kb_rows)
-    # v1.10.2 importance order (user): 1 «برای ارسال» full-width,
-    # 2 PDF full-width, 3 همه, 4 پردازش, 5 مرجوع, 6 لغو.
-    # All chips always show, including zero counts.
-    kb_rows: list[list[InlineKeyboardButton]] = [
-        [_filter_chip("ship", filter_key, counts)],
-        [InlineKeyboardButton(
-            "📄 گزارش PDF سفارش‌های باز", callback_data="orders:pdf")],
-        [InlineKeyboardButton(
-            "📄 PDF تأمین‌نشده‌ها", callback_data="orders:pdf:unproc"),
-         InlineKeyboardButton(
-             "📄 PDF تأمین‌شده‌ها", callback_data="orders:pdf:proc")],
-        [_filter_chip("unproc", filter_key, counts)],
+    # Manager rows 4–5; all chips always show, incl. zero counts.
+    kb_rows += [
         [_filter_chip("all", filter_key, counts), _filter_chip("proc", filter_key, counts)],
         [_filter_chip("return", filter_key, counts), _filter_chip("cancel", filter_key, counts)],
     ]
-    kb_rows += [[InlineKeyboardButton(f"جزئیات {o['order_id']}", callback_data=f"orders:detail:{o['order_id']}")] for o in rows]
+    kb_rows += [[_detail_button(o)] for o in rows]
     nav = []
     if page > 0:
         # RTL arrows (v1.1.2): back points right, forward points left.
@@ -850,7 +887,7 @@ async def _orders_page_text(page: int, filter_key: str = "all",
     # v1.2.0: the same single aggregate also yields the per-filter
     # group counts, and the page query filters by status in SQL.
     if restricted:
-        filter_key = filter_key if filter_key in ("ship", "unproc") else "ship"
+        filter_key = filter_key if filter_key in RESTRICTED_FILTERS else "ship"
     else:
         filter_key = _valid_filter(filter_key)
     summary = await orders_summary(settings.database_path, "digikala")
@@ -864,7 +901,8 @@ async def _orders_page_text(page: int, filter_key: str = "all",
     rows = await list_orders(settings.database_path, limit=PAGE_SIZE,
                              offset=page * PAGE_SIZE, source="digikala",
                              statuses=FILTERS[filter_key]["statuses"],
-                             unprocured_only=(filter_key == "unproc"))
+                             unprocured_only=(filter_key == "unproc"),
+                             procured_only=(filter_key == "procdone"))
     has_next = page < total_pages - 1
     fresh = await freshness_line(settings.database_path, "orders")
     if not rows:
@@ -874,9 +912,11 @@ async def _orders_page_text(page: int, filter_key: str = "all",
                "برای ارسال</b>")
         crumb = breadcrumb("home", "سفارش‌ها", "برای ارسال")
     elif restricted:
-        key = (f"<b>{fa_num(counts['unproc'][0])} قلم تأمین‌نشده در "
+        _word = "تأمین‌شده" if filter_key == "procdone" else "تأمین‌نشده"
+        key = (f"<b>{fa_num(counts[filter_key][0])} قلم {_word} در "
                f"{fa_num(total)} سفارش</b>")
-        crumb = breadcrumb("home", "سفارش‌ها", "تأمین‌نشده‌ها")
+        crumb = breadcrumb("home", "سفارش‌ها",
+                           FILTERS[filter_key]["crumb"])
     elif filter_key == "all":
         key = (f"سفارش‌های باز: <b>{fa_num(summary['open'])} قلم در "
                f"{fa_num(summary['open_orders'])} سفارش</b>"
@@ -949,7 +989,7 @@ def _detail_keyboard(filter_key: str = "all", page: int = 0,
     if restricted:
         # v1.9.0: back to the «برای ارسال» page + user home; the
         # Basalam buttons below are skipped entirely.
-        _back_filter = filter_key if filter_key in ("ship", "unproc") else "ship"
+        _back_filter = filter_key if filter_key in RESTRICTED_FILTERS else "ship"
         rows = [[InlineKeyboardButton(
                     "▶ بازگشت", callback_data=f"orders:f:{_back_filter}:{max(0, page)}")],
                 [InlineKeyboardButton(
@@ -1133,8 +1173,8 @@ async def orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     restricted = _restricted(update, context)
     if not restricted:
         await _maybe_refresh(context)
-    # v1.10.2: everyone lands on «برای ارسال» (most important);
-    # non-managers see only that list.
+    # v1.10.2: everyone lands on «برای ارسال»; v1.13.1 put the
+    # procurement buttons above it in the keyboard.
     remember_view(context, "orders", 0, "ship")
     await _send_orders_page(update.message, 0, "ship",
                             restricted=restricted)
@@ -1395,7 +1435,7 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             page = int(parts[3]) if len(parts) > 3 else 0
         except ValueError:
             page = 0
-        if restricted and filter_key not in ("ship", "unproc"):
+        if restricted and filter_key not in RESTRICTED_FILTERS:
             filter_key = "ship"  # v1.9.0: ship scope only (+unproc v1.11.0)
         remember_view(context, "orders", page, filter_key)
         await _show_orders_list(query, page, filter_key, context,
@@ -1516,7 +1556,7 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                 except ValueError:
                     page = 0
                 item_page = int(view.get("page") or item_page)
-        if restricted and filter_key not in ("ship", "unproc"):
+        if restricted and filter_key not in RESTRICTED_FILTERS:
             filter_key = "ship"
         timeline = await list_status_history(
             settings.database_path, order_id)
@@ -1561,7 +1601,7 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             filter_key, page = _view_filter_page(context)
         timeline = await list_status_history(settings.database_path, order_id)
         fresh = await freshness_line(settings.database_path, "orders")
-        if restricted and filter_key not in ("ship", "unproc"):
+        if restricted and filter_key not in RESTRICTED_FILTERS:
             filter_key = "ship"
         shown_page = await _edit_order_detail(
             query, stored, timeline, fresh, filter_key, page, context,

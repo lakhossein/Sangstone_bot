@@ -355,7 +355,9 @@ async def main() -> None:
         assert any("✓ 🚚 برای ارسال • ۲" in t for t in _flabels), _flabels
         assert any("همه • ۴" in t for t in _flabels), _flabels
         assert any("مرجوع‌شده • ۰" in t for t in _flabels), _flabels
-        assert _fkb.inline_keyboard[0][0].callback_data == "orders:f:ship:0"
+        # v1.13.1: تأمین‌نشده‌ها first, برای ارسال third row.
+        assert _fkb.inline_keyboard[0][0].callback_data == "orders:f:unproc:0"
+        assert _fkb.inline_keyboard[2][0].callback_data == "orders:f:ship:0"
         msg = await call_callback(orders_h.orders_callback, "orders:f:ship:0")
         assert msg.edits and "برای ارسال" in msg.edits[0], msg.edits
         assert "مهلت" in msg.edits[0], msg.edits  # ship list line shows the deadline
@@ -2719,9 +2721,11 @@ async def main() -> None:
                for r in _lk_sm([], 0, False, 1, "all", {}).inline_keyboard
                for b in r]
     assert "orders:pdf" in _cbs_sm
-    # v1.12.0 split PDF buttons after the open-orders PDF.
-    assert _cbs_sm.index("orders:pdf:unproc") == _cbs_sm.index("orders:pdf") + 1
-    assert _cbs_sm.index("orders:pdf:proc") == _cbs_sm.index("orders:pdf") + 2
+    # v1.13.1 priority: تأمین‌نشده‌ها+PDF, تأمین‌شده‌ها+PDF,
+    # برای ارسال+open PDF (split PDFs before the open-orders PDF).
+    assert _cbs_sm[:6] == ["orders:f:unproc:0", "orders:pdf:unproc",
+                           "orders:f:procdone:0", "orders:pdf:proc",
+                           "orders:f:ship:0", "orders:pdf"], _cbs_sm[:6]
     print("SMOKE OK (v1.7.0): daily status text + open-orders PDF + button")
 
     # v1.10.0: reorder deleted, price audit, Saturday weekly section.

@@ -334,31 +334,42 @@ async def main() -> int:
         # v1.2.0: filter chips — all five present, ASCII callbacks,
         # active chip marked ✓, primary ship chip full-width row 1.
         _counts = {"all": (15, 10), "ship": (2, 1), "proc": (3, 2),
-                   "cancel": (9, 6), "return": (1, 1)}
+                   "cancel": (9, 6), "return": (1, 1),
+                   "unproc": (4, 3), "procdone": (5, 2)}
         _fkb = _ord._list_keyboard(_sample_orders, 0, True, 2, "ship", _counts)
         _audit_kb(_fkb, "orders filter list")
         _flabels = [b.text for r in _fkb.inline_keyboard for b in r]
         assert any("✓ 🚚 برای ارسال • ۲ قلم / ۱ سفارش" in t for t in _flabels), f"active ship chip missing: {_flabels}"
         assert any("همه • ۱۵ قلم / ۱۰ سفارش" in t for t in _flabels), "all chip missing"
-        # v1.10.2 exact importance order: ship, PDF, all, proc,
-        # return, cancel (rows: ship / PDF / all+proc / return+cancel).
+        # v1.13.1 exact importance order (user): تأمین‌نشده‌ها +
+        # its PDF, تأمین‌شده‌ها + its PDF, برای ارسال + open PDF,
+        # then همه/پردازش, مرجوع/لغو (manager).
         _fcbs = [[b.callback_data for b in r]
-                 for r in _fkb.inline_keyboard[:6]]
-        assert _fcbs == [["orders:f:ship:0"], ["orders:pdf"],
-                         ["orders:pdf:unproc", "orders:pdf:proc"],
-                         ["orders:f:unproc:0"],
+                 for r in _fkb.inline_keyboard[:5]]
+        assert _fcbs == [["orders:f:unproc:0", "orders:pdf:unproc"],
+                         ["orders:f:procdone:0", "orders:pdf:proc"],
+                         ["orders:f:ship:0", "orders:pdf"],
                          ["orders:f:all:0", "orders:f:proc:0"],
                          ["orders:f:return:0", "orders:f:cancel:0"]], _fcbs
-        # Non-manager: ship first, PDF second, split PDFs third.
+        _flabels5 = [[b.text for b in r]
+                     for r in _fkb.inline_keyboard[:3]]
+        assert "⏳ تأمین‌نشده‌ها" in _flabels5[0][0]
+        assert _flabels5[0][1] == "📄 PDF تأمین‌نشده‌ها"
+        assert "✅ تأمین‌شده‌ها" in _flabels5[1][0]
+        assert _flabels5[1][1] == "📄 PDF تأمین‌شده‌ها"
+        assert "🚚 برای ارسال" in _flabels5[2][0]
+        assert _flabels5[2][1] == "📄 PDF سفارش‌های باز"
+        # Non-manager: same first three rows, no status chips.
         _rkb = _ord._list_keyboard(_sample_orders, 0, True, 2, "ship",
                                    _counts, restricted=True)
         _rcbs = [[b.callback_data for b in r]
-                 for r in _rkb.inline_keyboard[:4]]
-        assert _rcbs == [["orders:f:ship:0"], ["orders:pdf"],
-                         ["orders:pdf:unproc", "orders:pdf:proc"],
-                         ["orders:f:unproc:0"]], _rcbs
-        assert _ord.FILTER_ORDER == ["ship", "unproc", "all", "proc",
-                                     "return", "cancel"]
+                 for r in _rkb.inline_keyboard[:3]]
+        assert _rcbs == [["orders:f:unproc:0", "orders:pdf:unproc"],
+                         ["orders:f:procdone:0", "orders:pdf:proc"],
+                         ["orders:f:ship:0", "orders:pdf"]], _rcbs
+        assert _ord.FILTER_ORDER == ["unproc", "procdone", "ship",
+                                     "all", "proc", "return",
+                                     "cancel"]
         _sample_qs = [{"question_id": "1", "product_title": "دستبند عقیق مدل X",
                        "question": "اصل است؟", "status": "unanswered"},
                       {"question_id": "2", "product_title": "گردنبند یشم",
@@ -2301,7 +2312,7 @@ async def main() -> int:
         # Button in orders list (same keyboard both platforms) +
         # callback branch + Bale document caption conversion.
         _kb23 = _orders23._list_keyboard([], 0, False, 1, "all", {})
-        assert any(b.text == "📄 گزارش PDF سفارش‌های باز"
+        assert any(b.text == "📄 PDF سفارش‌های باز"
                    and b.callback_data == "orders:pdf"
                    for r in _kb23.inline_keyboard for b in r)
         import inspect as _insp23
@@ -2641,9 +2652,9 @@ async def main() -> int:
                 _labels24 = [b.text for r in
                              _m24.last_kwargs["reply_markup"].inline_keyboard
                              for b in r]
-                assert "orders:pdf" in _cbs24 and "📄 دانلود PDF" in _labels24
+                assert "orders:pdf" in _cbs24 and "📄 PDF سفارش‌های باز" in _labels24
                 assert not any(c.startswith("orders:f:all") or
-                               c.startswith("orders:f:proc") or
+                               c.startswith("orders:f:proc:") or
                                c.startswith("orders:f:cancel")
                                for c in _cbs24), _cbs24
                 # Forged filter callback is forced back to ship.
@@ -3404,6 +3415,140 @@ async def main() -> int:
         import traceback as _tb27
         check("readability v1.13.0", False,
               " | ".join(_tb27.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 28. PROCUREMENT COLORS + BUTTON PRIORITY v1.13.1: red
+    # unprocured / green procured PDF titles, تأمین‌شده‌ها filter,
+    # procurement state on every order detail button.
+    try:
+        import tempfile as _tf28
+        import db as _db28
+        from handlers import orders as _ord28
+        import reports as _rep28
+        # Button state labels: none / all / mixed.
+        assert _ord28._procurement_state_label(
+            {"proc_total": 3, "proc_done": 0}) == "⏳ تأمین‌نشده"
+        assert _ord28._procurement_state_label(
+            {"proc_total": 3, "proc_done": 3}) == "✅ تأمین‌شده"
+        assert _ord28._procurement_state_label(
+            {"proc_total": 5, "proc_done": 2}) == "◐ ناقص (۲ از ۵)"
+        _rows28 = [
+            {"order_id": "901", "proc_total": 2, "proc_done": 0},
+            {"order_id": "902", "proc_total": 2, "proc_done": 2},
+            {"order_id": "903", "proc_total": 5, "proc_done": 2}]
+        for _restr28 in (False, True):
+            _kb28 = _ord28._list_keyboard(
+                _rows28, 0, False, 1, "ship",
+                {"unproc": (2, 1), "procdone": (4, 2),
+                 "ship": (9, 3), "all": (9, 3), "proc": (0, 0),
+                 "return": (0, 0), "cancel": (0, 0)},
+                restricted=_restr28)
+            _det28 = [b.text for r in _kb28.inline_keyboard for b in r
+                      if (b.callback_data or "").startswith(
+                          "orders:detail:")]
+            assert _det28 == [
+                "جزئیات 901 — ⏳ تأمین‌نشده",
+                "جزئیات 902 — ✅ تأمین‌شده",
+                "جزئیات 903 — ◐ ناقص (۲ از ۵)"], _det28
+        assert _ord28.RESTRICTED_FILTERS == (
+            "ship", "unproc", "procdone")
+        # تأمین‌شده‌ها filter + summary counts on a fixture DB.
+        with _tf28.TemporaryDirectory() as _td28:
+            _path28 = f"{_td28}/t.db"
+            await _db28.init_db(_path28)
+            for _oid, _created in (("111", "2026-12-17 10:00"),
+                                   ("222", "2026-12-18 10:00"),
+                                   ("333", "2026-12-19 10:00")):
+                await _db28.upsert_order(_path28, {
+                    "order_id": _oid, "status": "awaiting_shipment",
+                    "amount": 3000, "quantity": 2, "item_count": 2,
+                    "order_created_at": _created,
+                    "product_title": "کالا"})
+                await _db28.replace_order_items(_path28, _oid, [
+                    {"order_item_id": f"{_oid}1",
+                     "product_variant_id": "9001",
+                     "product_title": "دستبند عقیق", "quantity": 1,
+                     "unit_price": 1000, "amount": 1000,
+                     "status": "awaiting_shipment"},
+                    {"order_item_id": f"{_oid}2",
+                     "product_variant_id": "9002",
+                     "product_title": "گردنبند یشم", "quantity": 1,
+                     "unit_price": 2000, "amount": 2000,
+                     "status": "awaiting_shipment"}])
+            _it28 = await _db28.list_order_items(_path28, "333")
+            await _db28.set_item_procurement(
+                _path28, "333", _it28[0], True, "bale", 1346735843,
+                "میلاد")
+            await _db28.set_order_procurement(
+                _path28, "222", True, "bale", 1549620209, "حیدر")
+            _pd28 = await _db28.list_orders(
+                _path28, source="digikala",
+                statuses=_ord28.SHIP_STATUSES, procured_only=True)
+            assert [r["order_id"] for r in _pd28] == ["333", "222"], _pd28
+            assert (_pd28[0]["proc_done"], _pd28[0]["proc_total"]) == (1, 2)
+            assert "تأمین: ۱ از ۲ قلم" in _ord28._order_line(
+                _pd28[0], "procdone")
+            _sum28 = await _db28.orders_summary(_path28)
+            assert _sum28["groups"]["procdone"] == 3, _sum28
+            assert _sum28["group_orders"]["procdone"] == 2, _sum28
+            assert _sum28["groups"]["unproc"] == 3, _sum28
+            # PDF title colours: red/green operators in the bytes.
+            _open28 = await _db28.list_open_orders_with_items(
+                _path28, _ord28.SHIP_STATUSES)
+            for _o in _open28:
+                for _i in _o["items"]:
+                    _i["purchase_price_rial"] = 700
+            def _rgb28(hexcolor):
+                h = hexcolor.lstrip("#")
+                return tuple(int(h[i:i + 2], 16) / 255
+                             for i in (0, 2, 4))
+            def _has_color28(pdf, hexcolor):
+                # ReportLab content streams are ASCII85+Flate;
+                # decode them and compare `r g b rg` operators.
+                import base64 as _b64_28
+                import re as _re28
+                import zlib as _z28
+                blob = b""
+                for _m in _re28.finditer(
+                        rb"stream\r?\n(.*?)endstream", pdf, _re28.S):
+                    _raw = _m.group(1).strip()
+                    try:
+                        blob += _z28.decompress(
+                            _b64_28.a85decode(_raw, adobe=True))
+                    except Exception:
+                        try:
+                            blob += _z28.decompress(_raw)
+                        except Exception:
+                            pass
+                want = _rgb28(hexcolor)
+                for _m in _re28.finditer(
+                        rb"([\d.]+) ([\d.]+) ([\d.]+) rg", blob):
+                    got = tuple(float(_m.group(i)) for i in (1, 2, 3))
+                    if all(abs(a - b) < 0.01
+                           for a, b in zip(got, want)):
+                        return True
+                return False
+            _pdf28, _st28 = _rep28.build_open_orders_pdf(_open28)
+            assert _has_color28(_pdf28, _rep28.UNPROCURED_COLOR), \
+                "red unprocured title missing"
+            assert _has_color28(_pdf28, _rep28.PROCURED_COLOR), \
+                "green procured title missing"
+            assert _has_color28(_pdf28,
+                                _rep28.UNPROCURED_ORDER_COLOR)
+            assert _has_color28(_pdf28, _rep28.PROCURED_ORDER_COLOR)
+            _pdfu28, _ = _rep28.build_procurement_pdf(_open28, False)
+            assert _has_color28(_pdfu28, _rep28.UNPROCURED_COLOR)
+            assert not _has_color28(_pdfu28, _rep28.PROCURED_COLOR)
+            _pdfp28, _ = _rep28.build_procurement_pdf(_open28, True)
+            assert _has_color28(_pdfp28, _rep28.PROCURED_COLOR)
+            assert not _has_color28(_pdfp28, _rep28.UNPROCURED_COLOR)
+        check("procurement colors + priority v1.13.1", True,
+              "red/green PDF titles+tints, تأمین‌شده‌ها filter/"
+              "summary, detail-button states none/all/mixed both "
+              "roles, restricted filters")
+    except Exception as exc:
+        import traceback as _tb28
+        check("procurement colors + priority v1.13.1", False,
+              " | ".join(_tb28.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

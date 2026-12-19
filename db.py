@@ -674,7 +674,8 @@ async def get_order(path: str, order_id: str) -> dict | None:
 
 async def list_orders(path: str, limit: int = 50, offset: int = 0, source: str | None = None,
                     statuses: tuple[str, ...] | None = None,
-                    unprocured_only: bool = False) -> list[dict]:
+                    unprocured_only: bool = False,
+                    procured_only: bool = False) -> list[dict]:
     """List orders, SQL-side pagination, NEWEST first (v1.11.0 user
     order: «سفارش‌ها رو به صورت جدیدترین به قدیم‌ترین باشه. الان
     برعکسه» — the old «برای ارسال» deadline-ascending sort put the
@@ -682,7 +683,8 @@ async def list_orders(path: str, limit: int = 50, offset: int = 0, source: str |
     (proc_total / proc_done item counts, v1.11.0); an order with no
     order_items rows yet falls back to item_count, all unprocured.
     unprocured_only keeps orders with at least one unprocured item
-    (the «⏳ تأمین‌نشده‌ها» filter)."""
+    (the «⏳ تأمین‌نشده‌ها» filter); procured_only keeps orders
+    with at least one procured item («✅ تأمین‌شده‌ها», v1.13.1)."""
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row
         await _ensure_procurement_table(db)
@@ -704,6 +706,14 @@ async def list_orders(path: str, limit: int = 50, offset: int = 0, source: str |
                 f"   AND p.item_key = {_ITEM_KEY_SQL}"
                 "  WHERE oi.order_id = orders.order_id"
                 "  AND p.procured_at IS NULL))")
+        if procured_only:
+            where.append(
+                "EXISTS (SELECT 1 FROM order_items oi"
+                " JOIN order_item_procurement p"
+                "   ON p.order_id = oi.order_id"
+                f"  AND p.item_key = {_ITEM_KEY_SQL}"
+                " WHERE oi.order_id = orders.order_id"
+                " AND p.procured_at IS NOT NULL)")
         where_sql = ("WHERE " + " AND ".join(where)) if where else ""
         sql = (
             "SELECT orders.*, "
@@ -801,6 +811,22 @@ async def orders_summary(path: str, source: str = "digikala") -> dict:
                 _u2 = await cur3.fetchone()
             _unproc_items += int(_u2[0] or 0)
             _unproc_orders += int(_u2[1] or 0)
+            # v1.13.1 «✅ تأمین‌شده‌ها»: procured items in ship-status
+            # orders + how many such orders hold at least one.
+            async with db.execute(
+                "SELECT COUNT(*), COUNT(DISTINCT oi.order_id)"
+                " FROM order_items oi JOIN orders o"
+                "   ON o.order_id = oi.order_id"
+                " JOIN order_item_procurement p"
+                "   ON p.order_id = oi.order_id"
+                f"  AND p.item_key = {_ITEM_KEY_SQL}"
+                " WHERE o.source=? AND o.status IN"
+                "  ('awaiting_shipment','awaited_drop_off',"
+                "   'delayed_drop_off')"
+                " AND p.procured_at IS NOT NULL", (source,)) as cur4:
+                _pd = await cur4.fetchone()
+            _procdone_items = int(_pd[0] or 0)
+            _procdone_orders = int(_pd[1] or 0)
             return {
                 "total": total,
                 "total_items": total_items,
@@ -813,6 +839,7 @@ async def orders_summary(path: str, source: str = "digikala") -> dict:
                     "cancel": int(row[8] or 0),
                     "return": int(row[10] or 0),
                     "unproc": _unproc_items,
+                    "procdone": _procdone_items,
                 },
                 "group_orders": {
                     "all": total,
@@ -821,6 +848,7 @@ async def orders_summary(path: str, source: str = "digikala") -> dict:
                     "cancel": int(row[9] or 0),
                     "return": int(row[11] or 0),
                     "unproc": _unproc_orders,
+                    "procdone": _procdone_orders,
                 },
             }
 
