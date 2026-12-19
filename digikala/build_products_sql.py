@@ -1385,6 +1385,15 @@ def main(argv=None):
     apply_muse_thomas_overlays(products, bas["digikala_products"])
     preserve_recorded_pairs(bas)
     apply_matching_updates(bas)
+    # purchase_price_rial on digikala_products: 70% of the matched Basalam
+    # product's undiscounted price (see basalam.purchase_price_rial);
+    # NULL when unmapped or the Basalam price is unknown.
+    purchase_by_pid = {r["pid"]: r.get("purchase_price_rial")
+                       for r in bas["products"]}
+    for row in bas["digikala_products"]:
+        pid = row.get("basalam_pid")
+        row["purchase_price_rial"] = (purchase_by_pid.get(int(pid))
+                                      if pid else None)
 
     batch_numbers = [b["batch_no"] for b in batches]
     expected_products = sum(b["drafts_total"] for b in batches)

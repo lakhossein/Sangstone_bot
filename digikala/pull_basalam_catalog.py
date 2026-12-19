@@ -644,6 +644,15 @@ def _toman(rial):
     return None if rial is None else round(rial / 10)
 
 
+def purchase_price_rial(undiscounted_toman):
+    """Purchase price: 70% of the Basalam UNDISCOUNTED price, in Rial,
+    rounded to the nearest 100 (Ekhtesasi 2026-12-19; same definition as
+    the bot DB column). undiscounted Toman x10 = Rial, x0.7 -> x7."""
+    if not undiscounted_toman:
+        return None
+    return round(undiscounted_toman * 7 / 100) * 100
+
+
 def _category_path(cat) -> str | None:
     titles, node = [], cat
     while isinstance(node, dict) and node.get("title"):
@@ -667,6 +676,7 @@ SHOP_COLS = ["id", "identifier", "name", "active", "status", "created",
              "last_activity", "city", "province", "type", "products_count",
              "shipping_methods", "notice", "summary", "url"]
 PRODUCT_COLS = ["pid", "title", "price_toman", "original_price_toman",
+                "purchase_price_rial",
                 "discount_pct", "discount_ends", "in_stock", "stock",
                 "prep_days", "weight_g", "sales_count", "free_shipping",
                 "free_shipping_over_toman", "rating", "review_count",
@@ -727,6 +737,8 @@ def basalam_rows(snapshot: dict, products: list[dict], catalog: list[dict],
             "pid": pid, "title": d.get("title"), "price_toman": _toman(price),
             "original_price_toman": _toman(primary)
                 if primary and price and primary > price else None,
+            "purchase_price_rial": purchase_price_rial(
+                _toman(primary) if primary else _toman(price)),
             "discount_pct": discount_pct, "discount_ends": disc.get("rollback_at"),
             "in_stock": 1 if d.get("is_available") else 0,
             "stock": d.get("inventory"), "prep_days": d.get("preparation_day"),
@@ -779,7 +791,8 @@ def basalam_rows(snapshot: dict, products: list[dict], catalog: list[dict],
 
 
 DIGIKALA_PRODUCT_COLS = ["dkp", "draft_id", "title", "panel_status",
-                         "basalam_pid", "match_method", "fetched_at"]
+                         "basalam_pid", "match_method", "fetched_at",
+                         "purchase_price_rial"]
 
 
 def digikala_product_rows(snapshot: dict, products: list[dict],
@@ -861,6 +874,7 @@ CREATE TABLE basalam_products (
     title TEXT,
     price_toman INTEGER,
     original_price_toman INTEGER,
+    purchase_price_rial INTEGER,
     discount_pct REAL,
     discount_ends TEXT,
     in_stock INTEGER,
@@ -917,7 +931,8 @@ CREATE TABLE digikala_products (
     panel_status TEXT,
     basalam_pid INTEGER,
     match_method TEXT,
-    fetched_at TEXT
+    fetched_at TEXT,
+    purchase_price_rial INTEGER
 );
 CREATE INDEX idx_digikala_products_dkp ON digikala_products(dkp);
 CREATE INDEX idx_digikala_products_draft ON digikala_products(draft_id);
@@ -989,6 +1004,7 @@ def dictionary_rows() -> list[tuple]:
         ("digikala_products", "basalam_pid", "INTEGER", "Basalam product id of the counterpart; NULL when not identified.", None, "Recorded basalam_pid in products/catalog_joins, else unique title match.", "NULL is the explicit unidentified residual, never a forced guess."),
         ("digikala_products", "match_method", "TEXT", "How the Basalam counterpart was established; NULL when not identified.", "recorded, source_evidence, model_code, title_exact, title_numeric_exact, title_strong, title_near, title_core, title_tokens, title_fuzzy", "Derived at build time.", "Title matches are derived, not recorded fact."),
         ("digikala_products", "fetched_at", "TEXT", "When the panel list was extracted (ISO 8601), where the snapshot records it.", None, "Panel-list snapshot metadata.", None),
+        ("digikala_products", "purchase_price_rial", "INTEGER", "Purchase price in Rial: 70% of the matched Basalam product's UNDISCOUNTED price, rounded to the nearest 100; NULL when unmapped or the Basalam price is unknown.", None, "Derived at build time from basalam_products (original_price_toman, else price_toman) via basalam_pid.", "round(undiscounted_toman * 7 / 100) * 100. Same definition as basalam_products.purchase_price_rial and the bot DB column (Ekhtesasi 2026-12-19)."),
         # basalam_shop columns
         ("basalam_shop", "id", "INTEGER", "Basalam vendor id.", None, "Vendor profile id.", "Primary key."),
         ("basalam_shop", "identifier", "TEXT", "Shop identifier in basalam.com/<identifier>.", None, "Vendor profile identifier.", None),
@@ -1010,6 +1026,7 @@ def dictionary_rows() -> list[tuple]:
         ("basalam_products", "title", "TEXT", "Product title (Persian).", None, "Product detail title.", "Title matching for the Digikala correspondence uses this title."),
         ("basalam_products", "price_toman", "INTEGER", "Current selling price in Toman (API Rial / 10); discounted price when a discount is active.", None, "Product detail price (Rial).", "Basalam UI displays Toman; Digikala price fields are Rial, so multiply by 10 when entering a Digikala price. Never copy this Toman number into a Rial field."),
         ("basalam_products", "original_price_toman", "INTEGER", "Undiscounted pre-discount price in Toman (API Rial / 10); NULL when not discounted.", None, "Product detail primary_price (Rial).", "Set only when primary_price > price. This is the undiscounted base; price_toman is the current, possibly discounted, price."),
+        ("basalam_products", "purchase_price_rial", "INTEGER", "Purchase price in Rial: 70% of the UNDISCOUNTED Basalam price, rounded to the nearest 100; NULL when no price.", None, "Derived at build time from primary_price (else price) in the product detail.", "round(undiscounted_toman * 7 / 100) * 100, where undiscounted_toman is original_price_toman when discounted, else price_toman. Same definition as the bot DB column (Ekhtesasi 2026-12-19)."),
         ("basalam_products", "discount_pct", "REAL", "Discount percentage; NULL when not discounted.", None, "Product detail discount.discount_percent, else derived from prices.", None),
         ("basalam_products", "discount_ends", "TEXT", "Discount end timestamp; NULL when no dated discount.", None, "Product detail discount.rollback_at.", None),
         ("basalam_products", "in_stock", "INTEGER", "1 if available for purchase, else 0.", "0, 1", "Product detail is_available.", None),
