@@ -993,7 +993,8 @@ async def _send_open_orders_pdf(update, context, query) -> None:
         await query.message.reply_text("سفارش بازی نیست.")
         return
     now = datetime.now(TEHRAN_TZ)
-    pdf, stats = await asyncio.to_thread(build_open_orders_pdf, orders, now)
+    pdf, stats = await asyncio.to_thread(
+        build_open_orders_pdf, orders, now, settings.data_dir())
     filename = f"open-orders-{now:%Y%m%d-%H%M}.pdf"
     caption = (f"📄 گزارش سفارش‌های باز — {fa_num(stats['items'])} قلم در "
                f"{fa_num(stats['orders'])} سفارش — "

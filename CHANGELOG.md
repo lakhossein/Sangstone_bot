@@ -7,6 +7,28 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.8.3 — 2026-12-19 (open-orders PDF: item photos + Parastoo font)
+
+- User: «در فایل pdf عکس اصلی هر قلم هم گذاشته بشه تا بررسی کردنش
+  راحت‌تر بشه. همچنین از فونت پرستو در فایل pdf استفاده کنی. یا اگه
+  نشد از وزیر متن.»
+- Each item row now carries its main Digikala photo (~30 mm
+  thumbnail, rightmost RTL column): cached
+  `data/order_images/<variant>.jpg` first, then
+  `data/digikala_images/<dkp>.jpg`, then a bounded download of the
+  item's own `image_url` inside the generation thread (max 12,
+  3 s each, 10 s total, saved back to the cache), else a «بدون عکس»
+  placeholder — a photo problem never breaks the PDF. Stats gain
+  `photos`.
+- PDF font is Parastoo Print (Regular+Bold) from `fonts/`; fallback
+  chain Parastoo -> Vazirmatn -> system Noto -> DejaVu, so a missing
+  font file degrades the look, never the start. Parastoo carries
+  Latin, so model codes render in the same face. Font files are
+  never committed to GitHub (README documents the source).
+- Preflight check 23 extended: fixture cached photo embedded
+  (`/Subtype /Image`, stats photos=1, placeholder for the uncached
+  item), embedded font label Parastoo/Vazirmatn, warm build <500 ms.
+
 ## v1.8.2 — 2026-12-19 (PDF cold-start warm-up)
 
 - The open-orders PDF stack (reportlab + reshaper/bidi imports, 4 TTF

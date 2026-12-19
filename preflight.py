@@ -2059,6 +2059,13 @@ async def main() -> int:
             settings.database_path = _old_db23
         assert len(_sent23) == 3, "baseline day must not send"
         # PDF: fixture orders, bytes, stats, Digikala link, speed.
+        # v1.8.3: item 1 has a cached photo (fixture JPEG in a temp
+        # data dir), item 2 has none -> placeholder, never a break.
+        from PIL import Image as _PILImage23
+        _data23 = _Path23(_tf23.mkdtemp())
+        (_data23 / "order_images").mkdir()
+        _PILImage23.new("RGB", (240, 240), (30, 120, 90)).save(
+            _data23 / "order_images" / "93409762.jpg", quality=90)
         _orders_fix23 = [{
             "order_id": "393606467", "status": "awaiting_shipment",
             "created_at": "2026-12-18T10:00:00+03:30",
@@ -2084,12 +2091,17 @@ async def main() -> int:
             "bot startup must warm the PDF stack"
         _t0 = _time23.perf_counter()
         _pdf23, _stats23 = _rep23.build_open_orders_pdf(
-            _orders_fix23, _now23)
+            _orders_fix23, _now23, _data23)
         _pdf_ms = (_time23.perf_counter() - _t0) * 1000
         assert _pdf23[:5] == b"%PDF-" and len(_pdf23) > 5000
         assert _stats23 == {"orders": 1, "items": 2,
-                            "grand_total": 12500000}, _stats23
+                            "grand_total": 12500000, "photos": 1}, _stats23
         assert b"digikala.com/product/dkp-23188873" in _pdf23
+        assert b"/Subtype /Image" in _pdf23, "item photo not embedded"
+        # v1.8.3: Parastoo (user first choice) or Vazirmatn embedded.
+        _font23 = _rep23.pdf_font_label()
+        assert _font23 in ("Parastoo", "Vazirmatn"), _font23
+        assert _font23.encode() in _pdf23, "font not embedded in PDF"
         assert _pdf_ms < 500, f"PDF generation {_pdf_ms:.0f}ms"
         # Button in orders list (same keyboard both platforms) +
         # callback branch + Bale document caption conversion.
@@ -2111,7 +2123,7 @@ async def main() -> int:
         check("daily status report + open-orders PDF v1.7.0", True,
               f"deltas/new/transitions/zero/first-run text, sync "
               f"events, baseline seed, once-per-day to 3 managers, "
-              f"PDF %PDF stats+link warm {_pdf_ms:.0f}ms (cold warm-up {_cold_ms23:.0f}ms), button both "
+              f"PDF %PDF stats+link+photo+{_font23} font warm {_pdf_ms:.0f}ms (cold warm-up {_cold_ms23:.0f}ms), button both "
               f"platforms, Bale caption conversion")
     except Exception as exc:
         check("daily status report + open-orders PDF v1.7.0", False,

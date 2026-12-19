@@ -1,4 +1,5 @@
-"""Daily product-status report + open-orders PDF (v1.7.0, warm-up v1.8.2).
+"""Daily product-status report + open-orders PDF (v1.7.0, warm-up v1.8.2,
+item photos + Parastoo font v1.8.3).
 
 User 2026-12-19: «۱ در ساعت ۹ صبح هر روز تغییرات استاتوس محصول رو
 گزارش کنه. مثلا ۵ تا به تایید شده ها اضافه شد. ۱۰ تا محصول جدید
@@ -14,8 +15,12 @@ the first 09:00 report after deploy already has real deltas.
 Feature 2 renders every OPEN order (handlers.orders.OPEN_STATUSES —
 awaiting shipment / drop-off / pending / processing; processed,
 canceled and returned are closed) with every item, as a Persian
-RTL PDF. Digikala amounts are Rial. The Persian font is the system
-Noto Sans Arabic (never committed to GitHub); text is reshaped +
+RTL PDF with each item's main photo (v1.8.3, user: «در فایل pdf عکس
+اصلی هر قلم هم گذاشته بشه»). Digikala amounts are Rial. The Persian
+font is Parastoo (user's first choice; Vazirmatn second) from the
+bot's fonts/ dir — font files are NEVER committed to GitHub, see
+README for the re-download source — with a system Noto fallback so a
+missing font file can never block a start. Text is reshaped +
 bidi-ordered for reportlab, which has no complex-text layout.
 """
 from __future__ import annotations
@@ -131,26 +136,57 @@ async def build_daily_report(db_path: str, now: datetime | None = None):
 
 # -- open-orders PDF -------------------------------------------------
 
+_FONTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "fonts")
+
+# (label, regular, bold) — Parastoo first (user 2026-12-19: «از فونت
+# پرستو در فایل pdf استفاده کنی. یا اگه نشد از وزیر متن»), then
+# Vazirmatn, then system fonts so a missing fonts/ file (e.g. after
+# a botched restore) degrades the look, never the start.
 _FONT_CANDIDATES = [
-    ("/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+    ("Parastoo", os.path.join(_FONTS_DIR, "Parastoo-Print.ttf"),
+     os.path.join(_FONTS_DIR, "Parastoo-Print-Bold.ttf")),
+    ("Parastoo", os.path.join(_FONTS_DIR, "Parastoo.ttf"),
+     os.path.join(_FONTS_DIR, "Parastoo-Bold.ttf")),
+    ("Vazirmatn", os.path.join(_FONTS_DIR, "Vazirmatn-Regular.ttf"),
+     os.path.join(_FONTS_DIR, "Vazirmatn-Bold.ttf")),
+    ("Noto", "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
      "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf"),
-    ("/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+    ("Noto", "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
      "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf"),
-    ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    ("DejaVu", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
      "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
 ]
 
+_FONT_LABEL = None
+
+
+def pdf_font_label() -> str | None:
+    """Which Persian font the PDF will embed (registers on first
+    call): 'Parastoo', 'Vazirmatn', 'Noto' or 'DejaVu'."""
+    _register_fonts()
+    return _FONT_LABEL
+
 
 def _register_fonts() -> tuple[str, str]:
+    global _FONT_LABEL
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
-    for regular, bold in _FONT_CANDIDATES:
+    if "FaRegular" in pdfmetrics.getRegisteredFontNames():
+        return "FaRegular", "FaBold"
+    for label, regular, bold in _FONT_CANDIDATES:
         if os.path.exists(regular) and os.path.exists(bold):
-            if "FaRegular" not in pdfmetrics.getRegisteredFontNames():
-                pdfmetrics.registerFont(TTFont("FaRegular", regular))
-                pdfmetrics.registerFont(TTFont("FaBold", bold))
-                # Noto Arabic has no Latin letters (AV01/DKP vanished
-                # in the first render) — Latin runs get DejaVu.
+            pdfmetrics.registerFont(TTFont("FaRegular", regular))
+            pdfmetrics.registerFont(TTFont("FaBold", bold))
+            _FONT_LABEL = label
+            # Parastoo/Vazirmatn carry Latin letters themselves, so
+            # model codes (AV01) render in the same face; Noto Arabic
+            # has no Latin (AV01/DKP vanished in the first render),
+            # so Latin runs then get DejaVu.
+            if label in ("Parastoo", "Vazirmatn"):
+                pdfmetrics.registerFont(TTFont("FaLatin", regular))
+                pdfmetrics.registerFont(TTFont("FaLatinBold", bold))
+            else:
                 latin = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
                 latin_b = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
                 if os.path.exists(latin):
@@ -193,6 +229,117 @@ def _fa_markup(text, bold: bool = False) -> str:
     return "".join(reversed(parts))
 
 
+
+# -- item photos (v1.8.3) --------------------------------------------
+# Cached Digikala main photo per item: order_images/<variant>.jpg
+# (prefetched every refresh), else digikala_images/<dkp>.jpg, else a
+# bounded download of the item's own image_url inside the generation
+# thread (short timeout, capped count + total budget, saved back to
+# the order cache), else a clean «بدون عکس» placeholder. A photo
+# problem must never break the PDF.
+_PHOTO_MAX_DOWNLOADS = 12
+_PHOTO_DOWNLOAD_TIMEOUT = 3.0
+_PHOTO_TOTAL_BUDGET_S = 10.0
+_JPEG_MAGIC = b"\xff\xd8\xff"
+
+
+def _valid_jpeg_file(path) -> bool:
+    try:
+        from pathlib import Path
+        path = Path(path)
+        if not path.is_file() or path.stat().st_size < 1000:
+            return False
+        with path.open("rb") as fh:
+            return fh.read(3) == _JPEG_MAGIC
+    except Exception:
+        return False
+
+
+def _download_item_photo(url: str, dest) -> bool:
+    """One bounded download (generation thread only)."""
+    try:
+        import httpx
+        from order_images import display_image_url
+        resp = httpx.get(display_image_url(url),
+                         timeout=_PHOTO_DOWNLOAD_TIMEOUT,
+                         follow_redirects=True)
+        resp.raise_for_status()
+        data = resp.content
+        if len(data) < 1000 or len(data) > 1_000_000 \
+                or data[:3] != _JPEG_MAGIC:
+            return False
+        if dest is not None:
+            try:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                tmp = dest.with_suffix(".jpg.tmp")
+                tmp.write_bytes(data)
+                tmp.replace(dest)
+            except Exception:
+                pass
+        return dest is not None and _valid_jpeg_file(dest)
+    except Exception:
+        return False
+
+
+def _item_photo_path(item: dict, data_dir, budget: dict):
+    """Local photo file for one item, or None (placeholder)."""
+    from pathlib import Path
+    explicit = item.get("image_path")
+    if explicit and _valid_jpeg_file(explicit):
+        return Path(explicit)
+    if data_dir is None:
+        return None
+    data_dir = Path(data_dir)
+    variant = str(item.get("product_variant_id") or "").strip()
+    dkp = str(item.get("dkp") or "").removeprefix("DKP-").strip()
+    candidates = []
+    if variant:
+        candidates.append(data_dir / "order_images" / f"{variant}.jpg")
+    if dkp.isdigit():
+        candidates.append(data_dir / "digikala_images" / f"{dkp}.jpg")
+    for cand in candidates:
+        if _valid_jpeg_file(cand):
+            return cand
+    url = str(item.get("image_url") or "")
+    if url and variant and budget.get("downloads", 0) < _PHOTO_MAX_DOWNLOADS:
+        import time as _time
+        if _time.monotonic() < budget.get("deadline", 0):
+            budget["downloads"] = budget.get("downloads", 0) + 1
+            dest = data_dir / "order_images" / f"{variant}.jpg"
+            if _download_item_photo(url, dest):
+                return dest
+    return None
+
+
+def _photo_flowable(item: dict, data_dir, budget: dict, placeholder):
+    """~30mm thumbnail flowable (aspect kept), or the placeholder.
+    Returns (flowable, has_photo)."""
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Image as RLImage
+    raw = item.get("image_bytes")
+    path = None if raw else _item_photo_path(item, data_dir, budget)
+    if not raw and path is None:
+        return placeholder, False
+    try:
+        # Downscale to a thumbnail first: embedding the cached
+        # 800x800 originals made a 42-item PDF 2.3 MB.
+        from PIL import Image as PILImage
+        src = PILImage.open(io.BytesIO(raw) if raw else str(path))
+        src = src.convert("RGB")
+        iw, ih = src.size
+        src.thumbnail((260, 260))
+        thumb = io.BytesIO()
+        src.save(thumb, format="JPEG", quality=82)
+        thumb.seek(0)
+        box = 30 * mm
+        scale = min(box / iw, box / ih)
+        img = RLImage(thumb, width=iw * scale, height=ih * scale)
+        img.hAlign = "CENTER"
+        return img, True
+    except Exception:
+        return placeholder, False
+
+
 _PDF_WARMED = False
 
 
@@ -207,23 +354,37 @@ def warm_up_pdf() -> float:
     import time as _time
     t0 = _time.perf_counter()
     if not _PDF_WARMED:
+        import base64 as _b64
+        _tiny_jpeg = _b64.b64decode(
+            "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////"
+            "////////////////////////////////////////////////2wBDAf//"
+            "////////////////////////////////////////////////////////"
+            "////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAA"
+            "AAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAA"
+            "AAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQAC"
+            "EQMRAD8AvwH/2Q==")
         build_open_orders_pdf([{
             "order_id": "warmup", "status": "pending",
             "created_at": None, "ship_deadline": None, "amount": 0,
             "items": [{"product_title": "گرم‌کردن AV01", "dkp": None,
                        "product_variant_id": None, "quantity": 1,
-                       "unit_price": 0, "amount": 0}]}])
+                       "unit_price": 0, "amount": 0,
+                       "image_bytes": _tiny_jpeg}]}])
         _PDF_WARMED = True
     return (_time.perf_counter() - t0) * 1000
 
 
 def build_open_orders_pdf(orders: list[dict],
-                          now: datetime | None = None) -> tuple[bytes, dict]:
-    """PDF bytes + stats for ALL open orders with EVERY item.
+                          now: datetime | None = None,
+                          data_dir=None) -> tuple[bytes, dict]:
+    """PDF bytes + stats for ALL open orders with EVERY item and
+    each item's main photo (v1.8.3).
 
     orders: [{order_id, status, created_at, ship_deadline, amount,
     items: [{product_title, dkp, product_variant_id, quantity,
-    unit_price, amount}]}]. Amounts are Digikala Rial."""
+    unit_price, amount, image_url?}]}]. Amounts are Digikala Rial.
+    data_dir locates the photo caches (order_images/,
+    digikala_images/); None = placeholder for every item."""
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_RIGHT
     from reportlab.lib.pagesizes import A4
@@ -238,7 +399,11 @@ def build_open_orders_pdf(orders: list[dict],
     item_count = sum(len(o.get("items") or []) for o in orders)
     grand_total = sum(int(o.get("amount") or 0) for o in orders)
     stats = {"orders": len(orders), "items": item_count,
-             "grand_total": grand_total}
+             "grand_total": grand_total, "photos": 0}
+    import time as _time
+    _photo_budget = {"downloads": 0,
+                     "deadline": _time.monotonic()
+                     + _PHOTO_TOTAL_BUDGET_S}
 
     def para(text, style, bold=False):
         return Paragraph(_fa_markup(text, bold=bold), style)
@@ -269,7 +434,11 @@ def build_open_orders_pdf(orders: list[dict],
               para("قیمت واحد", cell_bold, bold=True),
               para("تعداد", cell_bold, bold=True),
               para("شناسه کالا", cell_bold, bold=True),
-              para("عنوان کالا", cell_bold, bold=True)]
+              para("عنوان کالا", cell_bold, bold=True),
+              para("عکس", cell_bold, bold=True)]
+    _no_photo = para("بدون عکس", ParagraphStyle(
+        "np", fontName=regular, fontSize=8, leading=12,
+        alignment=TA_RIGHT, textColor=colors.HexColor("#808b96")))
     for order in orders:
         status_fa = ORDER_STATUS_FA.get(order.get("status") or "",
                                         order.get("status") or "—")
@@ -296,15 +465,20 @@ def build_open_orders_pdf(orders: list[dict],
                     cell_style)
             else:
                 title_para = para(title_text, cell_style)
+            photo, has_photo = _photo_flowable(
+                item, data_dir, _photo_budget, _no_photo)
+            if has_photo:
+                stats["photos"] += 1
             rows.append([
                 para(fmt_rial(line_total), cell_style),
                 para(fmt_rial(unit), cell_style),
                 para(fa_num(qty), cell_style),
                 para(ident, cell_style),
                 title_para,
+                photo,
             ])
-        table = Table(rows, colWidths=[30 * mm, 30 * mm, 14 * mm,
-                                       30 * mm, 76 * mm],
+        table = Table(rows, colWidths=[23 * mm, 23 * mm, 12 * mm,
+                                       28 * mm, 62 * mm, 32 * mm],
                       repeatRows=1)
         table.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#d6eaf8")),
