@@ -122,4 +122,13 @@ INSERT INTO catalog_intake_screening_issues VALUES
 ('dot-catalog',59741512,'SOURCE_LOW_STOCK','2026-12-19T14:48:00+03:30','موجودی زنده جواهری مسیح ۳؛ هنوز به حد ثبت نرسیده است.','accounts/dot-catalog/new-intake-2026-12-18.md'),
 ('dot-catalog',59743170,'SOURCE_LOW_STOCK','2026-12-19T14:48:00+03:30','موجودی زنده جواهری مسیح ۳؛ هنوز به حد ثبت نرسیده است.','accounts/dot-catalog/new-intake-2026-12-18.md')
 ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',54838232,'SOURCE_LOW_STOCK','2026-12-19T18:48:00+03:30','عدد ۱ روی کارت با موجودی زنده ۱ در صفحهٔ خود کالا در جواهری مسیح تطبیق دارد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',61323236,'SOURCE_LOW_STOCK','2026-12-19T18:48:00+03:30','عدد ۱ روی کارت با موجودی زنده ۱ در صفحهٔ خود کالا در جواهری مسیح تطبیق دارد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',64337107,'SOURCE_LOW_STOCK','2026-12-19T18:48:00+03:30','عدد ۱ روی کارت با موجودی زنده ۱ در صفحهٔ خود کالا در جواهری مسیح تطبیق دارد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',65176731,'SOURCE_LOW_STOCK','2026-12-19T18:48:00+03:30','عدد ۱ روی کارت با موجودی زنده ۱ در صفحهٔ خود کالا در جواهری مسیح تطبیق دارد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',65454157,'SOURCE_LOW_STOCK','2026-12-19T18:48:00+03:30','عدد ۱ روی کارت با موجودی زنده ۱ در صفحهٔ خود کالا در جواهری مسیح تطبیق دارد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',66577645,'SOURCE_LOW_STOCK','2026-12-19T18:48:00+03:30','عدد ۱ روی کارت با موجودی زنده ۱ در صفحهٔ خود کالا در جواهری مسیح تطبیق دارد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',68584363,'SOURCE_LOW_STOCK','2026-12-19T18:48:00+03:30','عدد ۱ روی کارت با موجودی زنده ۱ در صفحهٔ خود کالا در جواهری مسیح تطبیق دارد.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
 COMMIT;
