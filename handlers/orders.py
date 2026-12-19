@@ -55,6 +55,11 @@ v1.9.6 (per-order PDF): order detail carries «📄 PDF این سفارش»
 guard as detail) — a PDF of that single order with every item,
 same layout as its page-set in the all-open-orders PDF.
 
+v1.12.0 (procurement-split PDFs): «📄 PDF تأمین‌نشده‌ها» and
+«📄 PDF تأمین‌شده‌ها» beside the open-orders PDF (manager +
+non-manager, same access); the open-orders PDF itself is split
+into unprocured / procured sections.
+
 Manual order registration (/neworder) was REMOVED in v1.1.0: only real
 Digikala orders are shown. Order status is REPORT-ONLY (seller
 instruction 2026-12-07): the bot never changes an order's status.
@@ -763,6 +768,12 @@ def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int
         kb_rows = [[_filter_chip("ship", filter_key, counts)],
                    [InlineKeyboardButton(
                        "📄 دانلود PDF", callback_data="orders:pdf")],
+                   [InlineKeyboardButton(
+                       "📄 PDF تأمین‌نشده‌ها",
+                       callback_data="orders:pdf:unproc"),
+                    InlineKeyboardButton(
+                        "📄 PDF تأمین‌شده‌ها",
+                        callback_data="orders:pdf:proc")],
                    [_filter_chip("unproc", filter_key, counts)]]
         kb_rows += [[InlineKeyboardButton(
             f"جزئیات {o['order_id']}",
@@ -786,6 +797,10 @@ def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int
         [_filter_chip("ship", filter_key, counts)],
         [InlineKeyboardButton(
             "📄 گزارش PDF سفارش‌های باز", callback_data="orders:pdf")],
+        [InlineKeyboardButton(
+            "📄 PDF تأمین‌نشده‌ها", callback_data="orders:pdf:unproc"),
+         InlineKeyboardButton(
+             "📄 PDF تأمین‌شده‌ها", callback_data="orders:pdf:proc")],
         [_filter_chip("unproc", filter_key, counts)],
         [_filter_chip("all", filter_key, counts), _filter_chip("proc", filter_key, counts)],
         [_filter_chip("return", filter_key, counts), _filter_chip("cancel", filter_key, counts)],
@@ -1205,12 +1220,16 @@ async def _fill_missing_purchase_prices(orders: list[dict]) -> None:
             return_exceptions=True)
 
 
-async def _send_open_orders_pdf(update, context, query) -> None:
-    """v1.7.0: PDF of ALL open orders, every item, to whoever
-    tapped (v1.9.0: managers and non-managers alike). The tap was
-    already acked (answer_query, not awaited); generation runs in
-    a thread so the handler path stays under the 500 ms KPI. No
-    open orders -> clear message, no empty file."""
+async def _send_open_orders_pdf(update, context, query,
+                                procurement: bool | None = None) -> None:
+    """v1.7.0: PDF of ALL open orders to whoever tapped (v1.9.0:
+    managers and non-managers alike), split into unprocured /
+    procured sections since v1.12.0. procurement=True/False
+    sends only that state's items («📄 PDF تأمین‌شده‌ها» /
+    «📄 PDF تأمین‌نشده‌ها», same access). The tap was already
+    acked; generation runs in a thread so the handler path stays
+    under the 500 ms KPI. Nothing to show -> clear message, no
+    empty file."""
     import asyncio
     import io
     from datetime import datetime
@@ -1218,7 +1237,7 @@ async def _send_open_orders_pdf(update, context, query) -> None:
     from telegram import InputFile
 
     from db import list_open_orders_with_items, update_purchase_prices
-    from reports import build_open_orders_pdf
+    from reports import build_open_orders_pdf, build_procurement_pdf
     from utils import TEHRAN_TZ
 
     await update_purchase_prices(settings.database_path)
@@ -1227,15 +1246,41 @@ async def _send_open_orders_pdf(update, context, query) -> None:
     if not orders:
         await query.message.reply_text("سفارش بازی نیست.")
         return
+    if procurement is not None:
+        has = any(bool(i.get("procured_at")) is procurement
+                  for o in orders for i in o.get("items") or [])
+        if not has:
+            label = "تأمین‌شده" if procurement else "تأمین‌نشده"
+            await query.message.reply_text(
+                f"قلم {label}‌ای در سفارش‌های باز نیست.")
+            return
     await _fill_missing_purchase_prices(orders)
     now = datetime.now(TEHRAN_TZ)
-    pdf, stats = await asyncio.to_thread(
-        build_open_orders_pdf, orders, now, settings.data_dir())
-    filename = f"open-orders-{now:%Y%m%d-%H%M}.pdf"
-    caption = (f"📄 گزارش سفارش‌های باز — {fa_num(stats['items'])} قلم در "
-               f"{fa_num(stats['orders'])} سفارش — "
-               f"جمع فروش: {fmt_rial(stats['grand_total'])} — "
-               f"جمع خرید: {fmt_rial(stats['grand_purchase_total'])}")
+    if procurement is None:
+        pdf, stats = await asyncio.to_thread(
+            build_open_orders_pdf, orders, now, settings.data_dir())
+        filename = f"open-orders-{now:%Y%m%d-%H%M}.pdf"
+        caption = (
+            f"📄 گزارش سفارش‌های باز (فهرست تأمین‌شده و نشده) — "
+            f"{fa_num(stats['items'])} قلم در "
+            f"{fa_num(stats['orders'])} سفارش — "
+            f"تأمین‌نشده: {fa_num(stats['unprocured_items'])} قلم — "
+            f"تأمین‌شده: {fa_num(stats['procured_items'])} قلم — "
+            f"جمع فروش: {fmt_rial(stats['grand_total'])} — "
+            f"جمع خرید: {fmt_rial(stats['grand_purchase_total'])}")
+    else:
+        pdf, stats = await asyncio.to_thread(
+            build_procurement_pdf, orders, procurement, now,
+            settings.data_dir())
+        label = "تأمین‌شده" if procurement else "تأمین‌نشده"
+        kind = "procured" if procurement else "unprocured"
+        filename = f"{kind}-orders-{now:%Y%m%d-%H%M}.pdf"
+        caption = (
+            f"📄 گزارش سفارش‌های {label} — "
+            f"{fa_num(stats['items'])} قلم {label} در "
+            f"{fa_num(stats['orders'])} سفارش — "
+            f"جمع فروش: {fmt_rial(stats['grand_total'])} — "
+            f"جمع خرید: {fmt_rial(stats['grand_purchase_total'])}")
     await query.message.reply_document(
         document=InputFile(io.BytesIO(pdf), filename=filename),
         caption=caption, parse_mode="HTML")
@@ -1312,6 +1357,11 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     restricted = _restricted(update, context)
     if data == "orders:pdf":
         await _send_open_orders_pdf(update, context, query)
+        return
+    if data in ("orders:pdf:unproc", "orders:pdf:proc"):
+        await _send_open_orders_pdf(
+            update, context, query,
+            procurement=(data == "orders:pdf:proc"))
         return
     if data.startswith("orders:orderpdf:"):
         order_id = data.split(":", 2)[2] if len(data.split(":", 2)) > 2 else ""

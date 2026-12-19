@@ -7,6 +7,24 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.12.0 — 2026-12-20 (procurement-split PDFs)
+
+- User: «از سفارش‌های تأمین‌نشده و تأمین‌شده هم بتونیم فایل pdf
+  بگیریم. مثل سفارش‌های باز. با همون قالب و فونت و جزئیات» and
+  the open-orders PDF split into unprocured / procured sections.
+- New buttons «📄 PDF تأمین‌نشده‌ها» / «📄 PDF تأمین‌شده‌ها»
+  after the open-orders PDF button (manager + non-manager, same
+  access): only orders with items in that state, only those
+  items, same Parastoo layout/photos/purchase+sale totals,
+  newest first, empty state message instead of an empty file.
+- Open-orders PDF: page 1 «فهرست تأمین‌شده و نشده» summary/index
+  with per-group counts+totals, then section «سفارش‌های
+  تأمین‌نشده» and section «سفارش‌های تأمین‌شده» with large
+  divider headings; mixed orders appear in both with respective
+  items and shown-item subtotals; grand totals kept.
+- Per-order PDF unchanged (all items + status column).
+  Filenames/captions name the report kind + counts + totals.
+
 ## v1.11.0 — 2026-12-20 (per-item procurement marking + newest-first orders)
 
 - User need: after an order registers, items are procured from the

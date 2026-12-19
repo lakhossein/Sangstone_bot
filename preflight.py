@@ -343,17 +343,19 @@ async def main() -> int:
         # v1.10.2 exact importance order: ship, PDF, all, proc,
         # return, cancel (rows: ship / PDF / all+proc / return+cancel).
         _fcbs = [[b.callback_data for b in r]
-                 for r in _fkb.inline_keyboard[:5]]
+                 for r in _fkb.inline_keyboard[:6]]
         assert _fcbs == [["orders:f:ship:0"], ["orders:pdf"],
+                         ["orders:pdf:unproc", "orders:pdf:proc"],
                          ["orders:f:unproc:0"],
                          ["orders:f:all:0", "orders:f:proc:0"],
                          ["orders:f:return:0", "orders:f:cancel:0"]], _fcbs
-        # Non-manager: ship first, PDF second, no other chips.
+        # Non-manager: ship first, PDF second, split PDFs third.
         _rkb = _ord._list_keyboard(_sample_orders, 0, True, 2, "ship",
                                    _counts, restricted=True)
         _rcbs = [[b.callback_data for b in r]
-                 for r in _rkb.inline_keyboard[:3]]
+                 for r in _rkb.inline_keyboard[:4]]
         assert _rcbs == [["orders:f:ship:0"], ["orders:pdf"],
+                         ["orders:pdf:unproc", "orders:pdf:proc"],
                          ["orders:f:unproc:0"]], _rcbs
         assert _ord.FILTER_ORDER == ["ship", "unproc", "all", "proc",
                                      "return", "cancel"]
@@ -2196,10 +2198,14 @@ async def main() -> int:
                             "grand_purchase_total": 7000000,
                             "purchase_missing": 1,
                             "procured_items": 0, "unprocured_items": 2,
+                            "procured_orders": 0, "unprocured_orders": 1,
+                            "procured_purchase_total": 0,
+                            "procured_sale_total": 0,
                             "unprocured_purchase_total": 7000000,
                             "unprocured_sale_total": 12500000,
-                            # v1.9.5: summary page + 1 order page.
-                            "pages": 2}, _stats23
+                            # v1.12.0: summary + unprocured divider
+                            # + order + procured divider (empty).
+                            "pages": 4}, _stats23
         # v1.9.5: every order starts on a NEW page under a large
         # «سفارش <شماره>» heading (user 2026-12-19). 3 small orders
         # -> summary page + 3 order pages exactly.
@@ -2218,7 +2224,7 @@ async def main() -> int:
             for _i in range(3)]
         _pdf3_23, _stats3_23 = _rep23.build_open_orders_pdf(
             _orders3_23, _now23, _data23)
-        assert _stats3_23["pages"] == 4, _stats3_23
+        assert _stats3_23["pages"] == 6, _stats3_23  # summary+divider+3 orders+divider
         assert _stats3_23["orders"] == 3 and _stats3_23["items"] == 3
         # v1.9.6: per-order PDF — same fixture order, no summary
         # page (1 page), every item, totals arithmetic, photo.
@@ -2233,6 +2239,10 @@ async def main() -> int:
                               "purchase_missing": 1,
                               "procured_items": 0,
                               "unprocured_items": 2,
+                              "procured_orders": 0,
+                              "unprocured_orders": 1,
+                              "procured_purchase_total": 0,
+                              "procured_sale_total": 0,
                               "unprocured_purchase_total": 7000000,
                               "unprocured_sale_total": 12500000,
                               "pages": 1}, _stats1_23
@@ -3238,6 +3248,39 @@ async def main() -> int:
             assert _stats26["unprocured_items"] == 5, _stats26
             assert _stats26["unprocured_purchase_total"] == 3500
             assert _stats26["unprocured_sale_total"] == 8000, _stats26
+            # v1.12.0 split: mixed order 333 in both sections with
+            # only that state's items; separate PDFs likewise.
+            _un_o, _pr_o = _rep26.split_orders_by_procurement(_open26)
+            assert [o["order_id"] for o in _un_o] == ["333", "222", "111"]
+            assert [o["order_id"] for o in _pr_o] == ["333"]
+            assert len(_un_o[0]["items"]) == 1
+            assert not _un_o[0]["items"][0].get("procured_at")
+            assert len(_pr_o[0]["items"]) == 1
+            assert _pr_o[0]["items"][0].get("procured_at")
+            assert _un_o[0]["amount"] == 2000 and _pr_o[0]["amount"] == 1000
+            _pdfu, _statsu = _rep26.build_procurement_pdf(_open26, False)
+            assert _pdfu[:4] == b"%PDF"
+            assert (_statsu["orders"], _statsu["items"]) == (3, 5), _statsu
+            assert _statsu["grand_total"] == 8000, _statsu
+            assert _statsu["grand_purchase_total"] == 3500, _statsu
+            assert _statsu["pages"] == 4, _statsu  # summary+3 orders
+            _pdfp, _statsp = _rep26.build_procurement_pdf(_open26, True)
+            assert (_statsp["orders"], _statsp["items"]) == (1, 1), _statsp
+            assert _statsp["grand_total"] == 1000, _statsp
+            assert _statsp["grand_purchase_total"] == 700, _statsp
+            assert _statsp["pages"] == 2, _statsp  # summary+1 order
+            # Open PDF pages: summary + divider + 3 unproc orders
+            # + divider + 1 proc order.
+            assert _stats26["pages"] == 7, _stats26
+            assert _stats26["procured_orders"] == 1
+            assert _stats26["unprocured_orders"] == 3
+            # Buttons + callbacks + empty-state text.
+            import inspect as _insp26
+            _src26 = _insp26.getsource(_ord26.orders_callback)
+            assert "orders:pdf:unproc" in _src26
+            assert "orders:pdf:proc" in _src26
+            assert "در سفارش‌های باز نیست" in _insp26.getsource(
+                _ord26._send_open_orders_pdf)
         # Role guard: managers + Milad mark; stranger cannot.
         def _upd26(chat_id):
             return _NS26(effective_chat=_NS26(id=chat_id),
@@ -3271,13 +3314,15 @@ async def main() -> int:
         assert not any((b.callback_data or "").startswith(
             ("orders:proc:", "orders:procall:"))
             for r in _kb26b.inline_keyboard for b in r)
-        check("procurement + newest-first v1.11.0", True,
+        check("procurement + newest-first v1.11.0/v1.12.0 split PDFs", True,
               "per-item/whole-order marks survive refresh, role "
               "guard Milad+managers, progress/filter/summary, PDF "
-              "status+unprocured totals, newest->oldest lists+PDF")
+              "status+unprocured totals, newest->oldest lists+PDF, "
+              "v1.12.0 mixed order in both sections, separate "
+              "procured/unprocured PDFs subset totals/pages, buttons")
     except Exception as exc:
         import traceback as _tb26
-        check("procurement + newest-first v1.11.0", False,
+        check("procurement + newest-first v1.11.0/v1.12.0 split PDFs", False,
               " | ".join(_tb26.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]

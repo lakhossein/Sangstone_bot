@@ -2705,15 +2705,23 @@ async def main() -> None:
                          "purchase_missing": 0,
                          # v1.11.0 procurement stats (unmarked item).
                          "procured_items": 0, "unprocured_items": 1,
+                         "procured_orders": 0, "unprocured_orders": 1,
+                         "procured_purchase_total": 0,
+                         "procured_sale_total": 0,
                          "unprocured_purchase_total": 700,
                          "unprocured_sale_total": 1000,
-                         # v1.9.5: summary page + 1 order page.
-                         "pages": 2}
+                         # v1.12.0: summary + unprocured divider +
+                         # order + procured divider (empty).
+                         "pages": 4}
     assert b"digikala.com/product/dkp-23188873" in _pdf_bytes_sm
     from handlers.orders import _list_keyboard as _lk_sm
-    assert any(b.callback_data == "orders:pdf"
+    _cbs_sm = [b.callback_data
                for r in _lk_sm([], 0, False, 1, "all", {}).inline_keyboard
-               for b in r)
+               for b in r]
+    assert "orders:pdf" in _cbs_sm
+    # v1.12.0 split PDF buttons after the open-orders PDF.
+    assert _cbs_sm.index("orders:pdf:unproc") == _cbs_sm.index("orders:pdf") + 1
+    assert _cbs_sm.index("orders:pdf:proc") == _cbs_sm.index("orders:pdf") + 2
     print("SMOKE OK (v1.7.0): daily status text + open-orders PDF + button")
 
     # v1.10.0: reorder deleted, price audit, Saturday weekly section.

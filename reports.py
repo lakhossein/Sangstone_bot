@@ -553,6 +553,63 @@ def warm_up_pdf() -> float:
     return (_time.perf_counter() - t0) * 1000
 
 
+def _item_sale_total(item: dict) -> int:
+    qty = int(item.get("quantity") or 1)
+    return int(item.get("amount") or 0) or int(
+        item.get("unit_price") or 0) * qty
+
+
+def _item_purchase_unit(item: dict) -> int | None:
+    value = (item.get("purchase_unit_price")
+              or item.get("purchase_price_rial"))
+    return int(value) if value else None
+
+
+def _split_orders(orders: list[dict], procured: bool) -> list[dict]:
+    """Copies of orders keeping ONLY items in one procurement
+    state (v1.12.0). amount becomes the shown items' sale total;
+    original counts ride along for the order meta line. Input
+    order (newest first) is preserved."""
+    out = []
+    for order in orders:
+        items = order.get("items") or []
+        shown = [i for i in items
+                 if bool(i.get("procured_at")) is procured]
+        if not shown:
+            continue
+        copy = dict(order)
+        copy["items"] = shown
+        copy["amount"] = sum(_item_sale_total(i) for i in shown)
+        copy["_orig_items"] = len(items)
+        copy["_orig_procured"] = sum(
+            1 for i in items if i.get("procured_at"))
+        out.append(copy)
+    return out
+
+
+def split_orders_by_procurement(orders: list[dict]):
+    """(unprocured_orders, procured_orders) — a mixed order appears
+    in BOTH, each time with only that state's items (v1.12.0,
+    user: «سفارش‌های تأمین نشده (و اقلام تأمین‌نشده اون سفارش) /
+    سفارش‌های تأمین شده (و اقلام تأمین شده)»)."""
+    return _split_orders(orders, False), _split_orders(orders, True)
+
+
+def _subset_totals(orders: list[dict]) -> dict:
+    sale = purchase = missing = items = 0
+    for order in orders:
+        for item in order.get("items") or []:
+            items += 1
+            sale += _item_sale_total(item)
+            unit = _item_purchase_unit(item)
+            if unit:
+                purchase += unit * int(item.get("quantity") or 1)
+            else:
+                missing += 1
+    return {"orders": len(orders), "items": items, "sale": sale,
+            "purchase": purchase, "purchase_missing": missing}
+
+
 def build_order_pdf(order: dict, now: datetime | None = None,
                     data_dir=None) -> tuple[bytes, dict]:
     """PDF bytes + stats for ONE order with EVERY item (v1.9.6,
@@ -561,24 +618,51 @@ def build_order_pdf(order: dict, now: datetime | None = None,
     داخلش تمام اقلام سفارش وجود داشته باشد»). Same layout as one
     order's page-set in the all-open-orders PDF, minus the
     summary/index page: the large «سفارش <شماره>» heading opens
-    page 1 and the purchase/sale totals close the document."""
+    page 1 and the purchase/sale totals close the document.
+    Unchanged by v1.12.0 (all items + status column)."""
     return build_open_orders_pdf([order], now, data_dir,
                                  single_order=True)
+
+
+def build_procurement_pdf(orders: list[dict], procured: bool,
+                          now: datetime | None = None,
+                          data_dir=None) -> tuple[bytes, dict]:
+    """PDF of ONLY the procured (procured=True) or ONLY the
+    unprocured items of the open orders (v1.12.0, user: «از
+    سفارش‌های تأمین‌نشده و تأمین‌شده هم بتونیم فایل pdf بگیریم.
+    مثل سفارش‌های باز. با همون قالب و فونت و جزئیات»). Same
+    format/font/details as the open-orders PDF; an order appears
+    only if it has items in that state, showing only those."""
+    return build_open_orders_pdf(orders, now, data_dir,
+                                 procurement=procured)
 
 
 def build_open_orders_pdf(orders: list[dict],
                           now: datetime | None = None,
                           data_dir=None,
-                          single_order: bool = False) -> tuple[bytes, dict]:
-    """PDF bytes + stats for ALL open orders with EVERY item and
-    each item's main photo (v1.8.3). single_order=True (v1.9.6)
-    renders just orders[0] with no summary/index page.
+                          single_order: bool = False,
+                          procurement: bool | None = None,
+                          ) -> tuple[bytes, dict]:
+    """PDF bytes + stats for ALL open orders (v1.7.0) with every
+    item's main photo (v1.8.3), purchase price (v1.9.4), each
+    order starting on a new page under a large heading (v1.9.5).
+
+    v1.12.0 procurement split (user 2026-12-20): the open report
+    is «فهرست تأمین‌شده و نشده» — summary/index page with both
+    groups' counts+totals, then section «سفارش‌های تأمین‌نشده»
+    (only unprocured items), then «سفارش‌های تأمین‌شده» (only
+    procured items); a mixed order appears in both sections with
+    the respective items and shown-item subtotals. With
+    procurement=True/False only that state's items are rendered
+    (separate «PDF تأمین‌شده‌ها» / «PDF تأمین‌نشده‌ها»).
+    single_order=True (v1.9.6) renders just orders[0], all items,
+    no summary page.
 
     orders: [{order_id, status, created_at, ship_deadline, amount,
     items: [{product_title, dkp, product_variant_id, quantity,
-    unit_price, amount, image_url?}]}]. Amounts are Digikala Rial.
-    data_dir locates the photo caches (order_images/,
-    digikala_images/); None = placeholder for every item."""
+    unit_price, amount, procured_at?, image_url?}]}] newest first.
+    Amounts are Digikala Rial. data_dir locates the photo caches
+    (order_images/, digikala_images/); None = placeholder."""
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_RIGHT
     from reportlab.lib.pagesizes import A4
@@ -587,49 +671,38 @@ def build_open_orders_pdf(orders: list[dict],
     from reportlab.platypus import (PageBreak, Paragraph,
                                     SimpleDocTemplate, Spacer, Table,
                                     TableStyle)
-    from xml.sax.saxutils import escape as xml_escape
 
     now = now or datetime.now(TEHRAN_TZ)
     regular, bold = _register_fonts()
+    unproc_orders, proc_orders = split_orders_by_procurement(orders)
+    unproc_tot = _subset_totals(unproc_orders)
+    proc_tot = _subset_totals(proc_orders)
     item_count = sum(len(o.get("items") or []) for o in orders)
     grand_total = sum(int(o.get("amount") or 0) for o in orders)
-    # v1.9.4: purchase totals from item purchase_unit_price (Rial,
-    # 70% Basalam undiscounted; None = unmapped/unknown, excluded
-    # and counted for the footer note).
-    grand_purchase = 0
-    purchase_missing = 0
-    for _o in orders:
-        for _i in _o.get("items") or []:
-            _p = _i.get("purchase_unit_price") or _i.get("purchase_price_rial")
-            if _p:
-                grand_purchase += int(_p) * int(_i.get("quantity") or 1)
-            else:
-                purchase_missing += 1
-    # v1.11.0 procurement: per-item status + unprocured totals.
-    _procured_items = 0
-    _unproc_purchase = 0
-    _unproc_sale = 0
-    for _o in orders:
-        for _i in _o.get("items") or []:
-            if _i.get("procured_at"):
-                _procured_items += 1
-            else:
-                _p = (_i.get("purchase_unit_price")
-                      or _i.get("purchase_price_rial"))
-                if _p:
-                    _unproc_purchase += int(_p) * int(
-                        _i.get("quantity") or 1)
-                _unproc_sale += int(_i.get("amount") or 0) or (
-                    int(_i.get("unit_price") or 0)
-                    * int(_i.get("quantity") or 1))
-    stats = {"orders": len(orders), "items": item_count,
-             "grand_total": grand_total, "photos": 0,
-             "grand_purchase_total": grand_purchase,
-             "purchase_missing": purchase_missing,
-             "procured_items": _procured_items,
-             "unprocured_items": item_count - _procured_items,
-             "unprocured_purchase_total": _unproc_purchase,
-             "unprocured_sale_total": _unproc_sale}
+    grand_purchase = proc_tot["purchase"] + unproc_tot["purchase"]
+    purchase_missing = (proc_tot["purchase_missing"]
+                        + unproc_tot["purchase_missing"])
+    if procurement is None:
+        shown_orders, shown_items = len(orders), item_count
+        shown_sale, shown_purchase = grand_total, grand_purchase
+        shown_missing = purchase_missing
+    else:
+        _t = proc_tot if procurement else unproc_tot
+        shown_orders, shown_items = _t["orders"], _t["items"]
+        shown_sale, shown_purchase = _t["sale"], _t["purchase"]
+        shown_missing = _t["purchase_missing"]
+    stats = {"orders": shown_orders, "items": shown_items,
+             "grand_total": shown_sale, "photos": 0,
+             "grand_purchase_total": shown_purchase,
+             "purchase_missing": shown_missing,
+             "procured_items": proc_tot["items"],
+             "unprocured_items": unproc_tot["items"],
+             "procured_orders": proc_tot["orders"],
+             "unprocured_orders": unproc_tot["orders"],
+             "procured_purchase_total": proc_tot["purchase"],
+             "procured_sale_total": proc_tot["sale"],
+             "unprocured_purchase_total": unproc_tot["purchase"],
+             "unprocured_sale_total": unproc_tot["sale"]}
     import time as _time
     _photo_budget = {"downloads": 0,
                      "deadline": _time.monotonic()
@@ -640,6 +713,9 @@ def build_open_orders_pdf(orders: list[dict],
 
     title_style = ParagraphStyle(
         "t", fontName=bold, fontSize=16, leading=24, alignment=TA_RIGHT)
+    section_style = ParagraphStyle(
+        "sec", fontName=bold, fontSize=20, leading=30,
+        alignment=TA_RIGHT, textColor=colors.HexColor("#1a5276"))
     head_style = ParagraphStyle(
         "h", fontName=bold, fontSize=11, leading=17, alignment=TA_RIGHT,
         textColor=colors.HexColor("#1a5276"))
@@ -657,41 +733,61 @@ def build_open_orders_pdf(orders: list[dict],
     cell_bold = ParagraphStyle(
         "cb", fontName=bold, fontSize=9, leading=14, alignment=TA_RIGHT)
 
-    # v1.9.6: a single-order PDF has no summary/index page — the
-    # order heading itself opens page 1 (report date rides in the
-    # meta line under it).
-    story = [] if single_order else [
-        para("گزارش سفارش‌های باز سنگستوون", title_style, bold=True),
-        para(f"تاریخ گزارش: {fmt_jalali_dt(now)}", body_style),
-        para(f"سفارش‌های باز: {fa_num(len(orders))} سفارش — "
-             f"{fa_num(item_count)} قلم", body_style),
-        para(f"جمع کل فروش: {fmt_rial(grand_total)}", body_style),
-        para(f"جمع کل خرید (۷۰٪ باسلام): {fmt_rial(grand_purchase)}",
-             body_style),
-        para(f"تأمین‌شده: {fa_num(stats['procured_items'])} قلم — "
-             f"تأمین‌نشده: {fa_num(stats['unprocured_items'])} قلم",
-             body_style),
-        para(f"جمع خرید تأمین‌نشده‌ها: "
-             f"{fmt_rial(stats['unprocured_purchase_total'])} — "
-             f"جمع فروش تأمین‌نشده‌ها: "
-             f"{fmt_rial(stats['unprocured_sale_total'])}", body_style),
-        Spacer(1, 6 * mm),
-    ]
-    # Summary page doubles as an order index (v1.9.5): each order
-    # then starts on its own fresh page, so the index says what
-    # follows and in which order.
-    if orders and not single_order:
-        story.append(para("فهرست سفارش‌ها", head_style, bold=True))
-        for _idx, _o in enumerate(orders, 1):
-            _st = ORDER_STATUS_FA.get(_o.get("status") or "",
-                                      _o.get("status") or "—")
-            story.append(para(
-                f"{fa_num(_idx)}. سفارش {_o.get('order_id')} — {_st} — "
-                f"{fa_num(len(_o.get('items') or []))} قلم — "
-                f"جمع فروش: {fmt_rial(_o.get('amount') or 0)}",
+    def _group_line(label, tot):
+        return (f"{label}: {fa_num(tot['orders'])} سفارش — "
+                f"{fa_num(tot['items'])} قلم — "
+                f"جمع فروش: {fmt_rial(tot['sale'])} — "
+                f"جمع خرید (۷۰٪ باسلام): {fmt_rial(tot['purchase'])}")
+
+    def _index_lines(group_orders, heading):
+        lines = [para(heading, head_style, bold=True)]
+        if not group_orders:
+            lines.append(para("موردی نیست.", body_style))
+        for idx, o in enumerate(group_orders, 1):
+            status = ORDER_STATUS_FA.get(o.get("status") or "",
+                                         o.get("status") or "—")
+            lines.append(para(
+                f"{fa_num(idx)}. سفارش {o.get('order_id')} — {status} — "
+                f"{fa_num(len(o.get('items') or []))} قلم — "
+                f"جمع فروش: {fmt_rial(o.get('amount') or 0)}",
                 body_style))
-    # RTL table: first column in the list renders leftmost, so the
-    # title column goes LAST to sit at the right edge.
+        return lines
+
+    story = []
+    if single_order:
+        pass  # order heading opens page 1 (v1.9.6)
+    elif procurement is not None:
+        label = "تأمین‌شده" if procurement else "تأمین‌نشده"
+        tot = proc_tot if procurement else unproc_tot
+        group = proc_orders if procurement else unproc_orders
+        story = [
+            para(f"گزارش سفارش‌های {label}", title_style, bold=True),
+            para(f"تاریخ گزارش: {fmt_jalali_dt(now)}", body_style),
+            para(_group_line(f"سفارش‌های {label}", tot), body_style),
+            Spacer(1, 6 * mm),
+        ] + _index_lines(group, f"فهرست سفارش‌های {label}")
+    else:
+        story = [
+            para("فهرست تأمین‌شده و نشده", title_style, bold=True),
+            para("گزارش سفارش‌های باز سنگستوون", head_style, bold=True),
+            para(f"تاریخ گزارش: {fmt_jalali_dt(now)}", body_style),
+            para(f"سفارش‌های باز: {fa_num(len(orders))} سفارش — "
+                 f"{fa_num(item_count)} قلم", body_style),
+            para(f"جمع کل فروش: {fmt_rial(grand_total)}", body_style),
+            para(f"جمع کل خرید (۷۰٪ باسلام): "
+                 f"{fmt_rial(grand_purchase)}", body_style),
+            Spacer(1, 4 * mm),
+            para(_group_line("سفارش‌های تأمین‌نشده", unproc_tot),
+                 body_style),
+            para(_group_line("سفارش‌های تأمین‌شده", proc_tot),
+                 body_style),
+            Spacer(1, 6 * mm),
+        ]
+        story += _index_lines(unproc_orders,
+                              "فهرست سفارش‌های تأمین‌نشده")
+        story.append(Spacer(1, 4 * mm))
+        story += _index_lines(proc_orders, "فهرست سفارش‌های تأمین‌شده")
+
     header = [para("تأمین", cell_bold, bold=True),
               para("جمع خرید", cell_bold, bold=True),
               para("قیمت خرید (۷۰٪ باسلام)", cell_bold, bold=True),
@@ -704,13 +800,11 @@ def build_open_orders_pdf(orders: list[dict],
     _no_photo = para("بدون عکس", ParagraphStyle(
         "np", fontName=regular, fontSize=8, leading=12,
         alignment=TA_RIGHT, textColor=colors.HexColor("#808b96")))
-    for order in orders:
-        # v1.9.5: every order starts on a NEW page (the summary /
-        # index page is page 1; a long order may flow onto further
-        # pages, the next order still starts fresh). The heading is
-        # therefore always at a page top — never orphaned at a
-        # page bottom. v1.9.6 single-order: no summary page, so no
-        # break before the only order either.
+
+    def append_order(order, section_label=None):
+        # Every order starts on a NEW page under the large heading
+        # (v1.9.5); single-order PDF has no summary page to break
+        # from, so its only order opens page 1.
         if not single_order:
             story.append(PageBreak())
         status_fa = ORDER_STATUS_FA.get(order.get("status") or "",
@@ -721,10 +815,14 @@ def build_open_orders_pdf(orders: list[dict],
                 f"ثبت: {fmt_jalali(order.get('created_at')) if order.get('created_at') else '—'}")
         if order.get("ship_deadline"):
             meta += f" — مهلت ارسال: {fmt_jalali(order['ship_deadline'])}"
-        _oi = order.get('items') or []
-        _od = sum(1 for _i in _oi if _i.get("procured_at"))
-        meta += (f" — {fa_num(len(_oi))} قلم — تأمین: "
-                 f"{fa_num(_od)} از {fa_num(len(_oi))} قلم")
+        shown = order.get("items") or []
+        if section_label:
+            meta += (f" — {fa_num(len(shown))} قلم {section_label} "
+                     f"از مجموع {fa_num(order.get('_orig_items', len(shown)))} قلم")
+        else:
+            done = sum(1 for i in shown if i.get("procured_at"))
+            meta += (f" — {fa_num(len(shown))} قلم — تأمین: "
+                     f"{fa_num(done)} از {fa_num(len(shown))} قلم")
         if single_order:
             meta += f" — تاریخ گزارش: {fmt_jalali_dt(now)}"
         story.append(para(meta, order_meta_style))
@@ -732,17 +830,16 @@ def build_open_orders_pdf(orders: list[dict],
         rows = [header]
         order_purchase = 0
         order_missing = 0
-        for item in order.get("items") or []:
+        for item in shown:
             qty = int(item.get("quantity") or 1)
             unit = int(item.get("unit_price") or 0)
-            line_total = int(item.get("amount") or 0) or unit * qty
+            line_total = _item_sale_total(item)
             dkp = str(item.get("dkp") or "").removeprefix("DKP-").strip()
             ident = f"DKP-{dkp}" if dkp.isdigit() else (
                 f"تنوع {item.get('product_variant_id')}"
                 if item.get("product_variant_id") else "—")
             title_text = str(item.get("product_title") or "—")
             if dkp.isdigit():
-                # Clickable Digikala link on the title itself.
                 title_para = Paragraph(
                     f'<a href="https://www.digikala.com/product/dkp-{dkp}/" '
                     f'color="#1a5276">{_fa_markup(title_text)}</a>',
@@ -753,10 +850,8 @@ def build_open_orders_pdf(orders: list[dict],
                 item, data_dir, _photo_budget, _no_photo)
             if has_photo:
                 stats["photos"] += 1
-            purchase_unit = (item.get("purchase_unit_price")
-                             or item.get("purchase_price_rial"))
+            purchase_unit = _item_purchase_unit(item)
             if purchase_unit:
-                purchase_unit = int(purchase_unit)
                 purchase_total = purchase_unit * qty
                 order_purchase += purchase_total
                 purchase_unit_text = fmt_rial(purchase_unit)
@@ -766,8 +861,8 @@ def build_open_orders_pdf(orders: list[dict],
                 purchase_unit_text = "—"
                 purchase_total_text = "—"
             rows.append([
-                para("✅ تأمین‌شده" if item.get("procured_at")
-                     else "⏳ تأمین‌نشده", cell_style),
+                para("تأمین‌شده" if item.get("procured_at")
+                     else "تأمین‌نشده", cell_style),
                 para(purchase_total_text, cell_style),
                 para(purchase_unit_text, cell_style),
                 para(fmt_rial(line_total), cell_style),
@@ -789,48 +884,100 @@ def build_open_orders_pdf(orders: list[dict],
             ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
         ]))
         story.append(table)
-        _sub = (f"جمع فروش سفارش: {fmt_rial(order.get('amount') or 0)}"
-                f" — جمع خرید سفارش: {fmt_rial(order_purchase)}")
+        scope = f"اقلام {section_label} سفارش" if section_label else "سفارش"
+        sub = (f"جمع فروش {scope}: {fmt_rial(order.get('amount') or 0)}"
+               f" — جمع خرید {scope}: {fmt_rial(order_purchase)}")
         if order_missing:
-            _sub += (f" ({fa_num(order_missing)} قلم بدون قیمت خرید، "
-                     f"در جمع خرید نیست)")
-        story.append(para(_sub, body_style))
+            sub += (f" ({fa_num(order_missing)} قلم بدون قیمت خرید، "
+                    f"در جمع خرید نیست)")
+        story.append(para(sub, body_style))
+
+    def append_section(label, group, tot, divider=True):
+        if divider:
+            story.append(PageBreak())
+            story.append(para(f"سفارش‌های {label}", section_style,
+                              bold=True))
+            story.append(para(_group_line(f"سفارش‌های {label}", tot),
+                              body_style))
+            if not group:
+                story.append(Spacer(1, 4 * mm))
+                story.append(para(f"قلم {label}‌ای در سفارش‌های باز نیست.",
+                                  body_style))
+        for order in group:
+            append_order(order, section_label=label)
+        if group:
+            story.append(Spacer(1, 6 * mm))
+            story.append(para(
+                f"جمع بخش سفارش‌های {label}: "
+                f"{fa_num(tot['orders'])} سفارش، "
+                f"{fa_num(tot['items'])} قلم — "
+                f"جمع فروش: {fmt_rial(tot['sale'])} — "
+                f"جمع خرید (۷۰٪ باسلام): {fmt_rial(tot['purchase'])}",
+                head_style, bold=True))
+
+    if single_order:
+        for order in orders:
+            append_order(order)
+    elif procurement is not None:
+        label = "تأمین‌شده" if procurement else "تأمین‌نشده"
+        append_section(label,
+                       proc_orders if procurement else unproc_orders,
+                       proc_tot if procurement else unproc_tot,
+                       divider=False)
+    else:
+        append_section("تأمین‌نشده", unproc_orders, unproc_tot)
+        append_section("تأمین‌شده", proc_orders, proc_tot)
+
     if orders:
         story.append(Spacer(1, 6 * mm))
-    story.append(para(
-        f"جمع کل فروش: {fmt_rial(grand_total)} — "
-        + (f"{fa_num(item_count)} قلم" if single_order else
-           f"{fa_num(len(orders))} سفارش، {fa_num(item_count)} قلم"),
-        head_style, bold=True))
-    story.append(para(
-        f"جمع کل خرید (۷۰٪ باسلام): {fmt_rial(grand_purchase)}",
-        head_style, bold=True))
-    story.append(para(
-        f"تأمین‌شده: {fa_num(stats['procured_items'])} قلم — "
-        f"تأمین‌نشده: {fa_num(stats['unprocured_items'])} قلم — "
-        f"جمع خرید تأمین‌نشده‌ها: "
-        f"{fmt_rial(stats['unprocured_purchase_total'])} — "
-        f"جمع فروش تأمین‌نشده‌ها: "
-        f"{fmt_rial(stats['unprocured_sale_total'])}",
-        head_style, bold=True))
-    if purchase_missing:
+    if procurement is not None:
+        label = "تأمین‌شده" if procurement else "تأمین‌نشده"
         story.append(para(
-            f"قیمت خرید {fa_num(purchase_missing)} قلم مشخص نیست "
+            f"جمع کل سفارش‌های {label}: "
+            f"{fa_num(shown_orders)} سفارش، {fa_num(shown_items)} قلم — "
+            f"جمع فروش: {fmt_rial(shown_sale)} — "
+            f"جمع خرید (۷۰٪ باسلام): {fmt_rial(shown_purchase)}",
+            head_style, bold=True))
+    else:
+        story.append(para(
+            f"جمع کل فروش: {fmt_rial(grand_total)} — "
+            + (f"{fa_num(item_count)} قلم" if single_order else
+               f"{fa_num(len(orders))} سفارش، {fa_num(item_count)} قلم"),
+            head_style, bold=True))
+        story.append(para(
+            f"جمع کل خرید (۷۰٪ باسلام): {fmt_rial(grand_purchase)}",
+            head_style, bold=True))
+        story.append(para(
+            f"تأمین‌نشده: {fa_num(unproc_tot['items'])} قلم — "
+            f"جمع فروش: {fmt_rial(unproc_tot['sale'])} — "
+            f"جمع خرید: {fmt_rial(unproc_tot['purchase'])}",
+            head_style, bold=True))
+        story.append(para(
+            f"تأمین‌شده: {fa_num(proc_tot['items'])} قلم — "
+            f"جمع فروش: {fmt_rial(proc_tot['sale'])} — "
+            f"جمع خرید: {fmt_rial(proc_tot['purchase'])}",
+            head_style, bold=True))
+    if shown_missing:
+        story.append(para(
+            f"قیمت خرید {fa_num(shown_missing)} قلم مشخص نیست "
             f"(بدون تطبیق باسلام) و در جمع خرید حساب نشده است.",
             body_style))
 
     buf = io.BytesIO()
+    if single_order and orders:
+        doc_title = f"Sangestoon order {orders[0].get('order_id')}"
+    elif procurement is True:
+        doc_title = "Sangestoon procured orders"
+    elif procurement is False:
+        doc_title = "Sangestoon unprocured orders"
+    else:
+        doc_title = "Sangestoon open orders"
     doc = SimpleDocTemplate(
         buf, pagesize=A4, rightMargin=15 * mm, leftMargin=15 * mm,
         topMargin=15 * mm, bottomMargin=15 * mm,
-        title=(f"Sangestoon order {orders[0].get('order_id')}"
-               if single_order and orders
-               else "Sangestoon open orders"),
-        author="Sangstone bot")
+        title=doc_title, author="Sangstone bot")
     doc.build(story)
     pdf = buf.getvalue()
-    # Page count for stats/preflight (v1.9.5 page-per-order check):
-    # count /Type /Page objects, excluding the /Type /Pages tree.
     import re as _re
     stats["pages"] = len(_re.findall(rb"/Type\s*/Page(?![s\w])", pdf))
     return pdf, stats
