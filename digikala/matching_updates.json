@@ -6382,5 +6382,15 @@
   "batch": "matching-round-2026-12-20-rerun",
   "title": "تسبیح گارنت مدل TST288",
   "panel_status": "approved"
+ },
+ "DKP-23578751": {
+  "basalam_pid": 64000786,
+  "method": "recorded",
+  "evidence": "seller-confirmed counterpart KR19276 (claims prose 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-round-2026-12-20-rerun",
+  "title": "آویز تسبیح مدل KR19276",
+  "panel_status": "approved"
  }
 }

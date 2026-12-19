@@ -4,16 +4,16 @@
  "round": "matching-round-2026-12-20-rerun",
  "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (embedded pid, exact/near title, model-code conflict, holder identity); never auto-match from this file.",
  "examined_unmatched": 676,
- "new_certain_matches": 3,
- "remaining_unmatched": 674,
+ "new_certain_matches": 4,
+ "remaining_unmatched": 672,
  "remaining_by_reason": {
-  "weak_generic_title": 502,
-  "pid_held_by_catalog_join": 12,
-  "equally_strong_candidates": 34,
-  "pid_held_by_other_identity": 42,
+  "weak_generic_title": 501,
   "duplicate_pid_held": 23,
+  "pid_held_by_other_identity": 42,
+  "equally_strong_candidates": 34,
   "strong_but_not_certain": 36,
-  "no_candidate": 4,
+  "pid_held_by_catalog_join": 12,
+  "no_candidate": 3,
   "embedded_pid_held_by_other_identity": 18,
   "duplicate_claimant": 3
  },
@@ -46172,12 +46172,6 @@
     }
    ]
   },
-  "DKP-23578751": {
-   "title": "آویز تسبیح مدل KR19276",
-   "panel_status": "approved",
-   "reason": "no_candidate",
-   "candidates": []
-  },
   "DKP-23578773": {
    "title": "آویز گوی هائولیت بدون زنجیر مدل AV19211",
    "panel_status": "needs_edit",
@@ -51912,73 +51906,6 @@
      "price_toman": 1227499,
      "original_price_toman": 1348900,
      "stock": 7,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23190149": {
-   "title": "نیم‌ست گردنبند و دستبند سنگ چشم ببر و اونیکس و هفت سنگ طبیعی مدل AM01",
-   "panel_status": "deleted",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 25257542,
-     "title": "دستبند هفت سنگ چشم ببر طبیعی و معدنی ",
-     "probability": 0.49,
-     "score": 0.5,
-     "price_toman": 724087,
-     "original_price_toman": 795700,
-     "stock": 85,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22329749,
-     "title": "نیم ست گردنبند و گوشواره هفت سنگ طبیعی ",
-     "probability": 0.49,
-     "score": 0.5,
-     "price_toman": 342160,
-     "original_price_toman": 376000,
-     "stock": 94,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 18094777,
-     "title": "نیم ست چشم ببر + هفت سنگ طبیعی ",
-     "probability": 0.49,
-     "score": 0.5,
-     "price_toman": 708708,
-     "original_price_toman": 778800,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21837886,
-     "title": " ست گردنبند دستبند هفت سنگ طبیعی ومعدنی ",
-     "probability": 0.429,
-     "score": 0.429,
-     "price_toman": 909272,
-     "original_price_toman": 999200,
-     "stock": 70,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 20579000,
-     "title": "نیم ست دستبند و گردنبند هفت سنگ مجمع الخواص 55 نوع سنگ",
-     "probability": 0.412,
-     "score": 0.412,
-     "price_toman": 2023021,
-     "original_price_toman": 2223100,
-     "stock": 72,
      "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
