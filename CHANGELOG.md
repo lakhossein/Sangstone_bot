@@ -7,6 +7,16 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.9.3 — 2026-12-19 (strict /variants fetch: sequential paced pages)
+
+- Parallel page bursts reliably 429 on /variants; under v1.9.2
+  strict mode that would keep products_cache stale (and the stock
+  queue safely skipped) forever. Strict fetches now page
+  sequentially with 0.8s pacing and 25s backoff retry on 429
+  (max 3 attempts/page), still raising on any other failure.
+  products_cache was healed live to the complete 353 variants;
+  seq 67-73 also resolved done_existing, nothing duplicated.
+
 ## v1.9.2 — 2026-12-19 (auto-queue dedupe: never enqueue variant-having products)
 
 - Root cause (2026-12-19 16:39): a 429 on /variants page 7 made

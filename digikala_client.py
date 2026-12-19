@@ -361,6 +361,35 @@ class DigikalaClient:
         total_pages = min(pager_pages, 10)
         if total_pages <= 1 or not items:
             return items
+        if strict:
+            # v1.9.3: strict pages are fetched SEQUENTIALLY with
+            # pacing + 429 backoff. Parallel page bursts reliably
+            # 429 on /variants (2026-12-19 evening: every parallel
+            # attempt failed a page), which under strict mode would
+            # keep the variants cache stale forever; sequential
+            # paced pages succeed.
+            for p in range(2, total_pages + 1):
+                await _asyncio.sleep(0.8)
+                for attempt in range(3):
+                    try:
+                        body = await self._get(
+                            path, {**(params or {}), "page": p})
+                        break
+                    except Exception as exc:
+                        code = getattr(
+                            getattr(exc, "response", None),
+                            "status_code", 0)
+                        if code == 429 and attempt < 2:
+                            logger.warning(
+                                "Digikala %s page %d 429; backing "
+                                "off 25s (attempt %d/3)",
+                                path, p, attempt + 1)
+                            await _asyncio.sleep(25)
+                            continue
+                        raise
+                items.extend(
+                    (body.get("data") or {}).get("items") or [])
+            return items
         bodies = await _asyncio.gather(
             *(self._get(path, {**(params or {}), "page": p}) for p in range(2, total_pages + 1)),
             return_exceptions=True,

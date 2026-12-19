@@ -2785,7 +2785,7 @@ async def main() -> int:
             finally:
                 _admins24.STOCK_CONFIRMATION_ENABLED = False
                 settings.database_path = _old_db24
-        check("roles stock+non-manager+auto v1.9.2", True,
+        check("roles stock+non-manager+auto v1.9.3", True,
               "manager keyboard/guide unchanged, Milad stock+orders+"
               "help, stranger orders+help only, gate denies stock/"
               "manager callbacks, ship-only list/detail no-Basalam, "
@@ -2798,7 +2798,7 @@ async def main() -> int:
               f"card {_ms24:.0f}ms")
     except Exception as exc:
         import traceback as _tb24
-        check("roles stock+non-manager+auto v1.9.2", False,
+        check("roles stock+non-manager+auto v1.9.3", False,
               " | ".join(_tb24.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
