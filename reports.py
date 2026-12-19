@@ -1,5 +1,5 @@
 """Daily product-status report + open-orders PDF (v1.7.0, warm-up v1.8.2,
-item photos + Parastoo font v1.8.3).
+item photos + Parastoo font v1.8.3, purchase price v1.9.4).
 
 User 2026-12-19: «۱ در ساعت ۹ صبح هر روز تغییرات استاتوس محصول رو
 گزارش کنه. مثلا ۵ تا به تایید شده ها اضافه شد. ۱۰ تا محصول جدید
@@ -60,6 +60,24 @@ ORDER_STATUS_FA = {
     "pending": "در انتظار",
     "processing": "در حال پردازش",
 }
+
+
+def purchase_price_rial(basalam_primary_price_toman) -> int | None:
+    """قیمت خرید (v1.9.4, user 2026-12-19: «قیمت خرید که می‌شه در
+    واقع ۷۰ درصد قیمت باسلام»): 70% of the Basalam UNDISCOUNTED
+    price (primary_price; = original base −30%, the standing
+    purchase rule). Input is the cached primary_price_toman
+    (Basalam API primary_price Rial / 10); output Rial exact:
+    toman × 10 × 0.7 = toman × 7, rounded to the nearest 100 Rial
+    like every other bot price. None when unknown/unmapped —
+    never derived from the Digikala sale price."""
+    try:
+        toman = int(basalam_primary_price_toman or 0)
+    except (TypeError, ValueError):
+        return None
+    if toman <= 0:
+        return None
+    return int(round(toman * 7 / 100.0)) * 100
 
 
 def _status_fa(status: str | None) -> str:
@@ -331,7 +349,7 @@ def _photo_flowable(item: dict, data_dir, budget: dict, placeholder):
         thumb = io.BytesIO()
         src.save(thumb, format="JPEG", quality=82)
         thumb.seek(0)
-        box = 30 * mm
+        box = 26 * mm
         scale = min(box / iw, box / ih)
         img = RLImage(thumb, width=iw * scale, height=ih * scale)
         img.hAlign = "CENTER"
@@ -398,8 +416,22 @@ def build_open_orders_pdf(orders: list[dict],
     regular, bold = _register_fonts()
     item_count = sum(len(o.get("items") or []) for o in orders)
     grand_total = sum(int(o.get("amount") or 0) for o in orders)
+    # v1.9.4: purchase totals from item purchase_unit_price (Rial,
+    # 70% Basalam undiscounted; None = unmapped/unknown, excluded
+    # and counted for the footer note).
+    grand_purchase = 0
+    purchase_missing = 0
+    for _o in orders:
+        for _i in _o.get("items") or []:
+            _p = _i.get("purchase_unit_price") or _i.get("purchase_price_rial")
+            if _p:
+                grand_purchase += int(_p) * int(_i.get("quantity") or 1)
+            else:
+                purchase_missing += 1
     stats = {"orders": len(orders), "items": item_count,
-             "grand_total": grand_total, "photos": 0}
+             "grand_total": grand_total, "photos": 0,
+             "grand_purchase_total": grand_purchase,
+             "purchase_missing": purchase_missing}
     import time as _time
     _photo_budget = {"downloads": 0,
                      "deadline": _time.monotonic()
@@ -425,13 +457,17 @@ def build_open_orders_pdf(orders: list[dict],
         para(f"تاریخ گزارش: {fmt_jalali_dt(now)}", body_style),
         para(f"سفارش‌های باز: {fa_num(len(orders))} سفارش — "
              f"{fa_num(item_count)} قلم", body_style),
-        para(f"مبلغ کل سفارش‌های باز: {fmt_rial(grand_total)}", body_style),
+        para(f"جمع کل فروش: {fmt_rial(grand_total)}", body_style),
+        para(f"جمع کل خرید (۷۰٪ باسلام): {fmt_rial(grand_purchase)}",
+             body_style),
         Spacer(1, 6 * mm),
     ]
     # RTL table: first column in the list renders leftmost, so the
     # title column goes LAST to sit at the right edge.
-    header = [para("جمع قلم", cell_bold, bold=True),
-              para("قیمت واحد", cell_bold, bold=True),
+    header = [para("جمع خرید", cell_bold, bold=True),
+              para("قیمت خرید (۷۰٪ باسلام)", cell_bold, bold=True),
+              para("جمع فروش", cell_bold, bold=True),
+              para("قیمت فروش", cell_bold, bold=True),
               para("تعداد", cell_bold, bold=True),
               para("شناسه کالا", cell_bold, bold=True),
               para("عنوان کالا", cell_bold, bold=True),
@@ -448,6 +484,8 @@ def build_open_orders_pdf(orders: list[dict],
             head += f" — مهلت ارسال: {fmt_jalali(order['ship_deadline'])}"
         story.append(para(head, head_style, bold=True))
         rows = [header]
+        order_purchase = 0
+        order_missing = 0
         for item in order.get("items") or []:
             qty = int(item.get("quantity") or 1)
             unit = int(item.get("unit_price") or 0)
@@ -469,7 +507,21 @@ def build_open_orders_pdf(orders: list[dict],
                 item, data_dir, _photo_budget, _no_photo)
             if has_photo:
                 stats["photos"] += 1
+            purchase_unit = (item.get("purchase_unit_price")
+                             or item.get("purchase_price_rial"))
+            if purchase_unit:
+                purchase_unit = int(purchase_unit)
+                purchase_total = purchase_unit * qty
+                order_purchase += purchase_total
+                purchase_unit_text = fmt_rial(purchase_unit)
+                purchase_total_text = fmt_rial(purchase_total)
+            else:
+                order_missing += 1
+                purchase_unit_text = "—"
+                purchase_total_text = "—"
             rows.append([
+                para(purchase_total_text, cell_style),
+                para(purchase_unit_text, cell_style),
                 para(fmt_rial(line_total), cell_style),
                 para(fmt_rial(unit), cell_style),
                 para(fa_num(qty), cell_style),
@@ -477,8 +529,9 @@ def build_open_orders_pdf(orders: list[dict],
                 title_para,
                 photo,
             ])
-        table = Table(rows, colWidths=[23 * mm, 23 * mm, 12 * mm,
-                                       28 * mm, 62 * mm, 32 * mm],
+        table = Table(rows, colWidths=[20 * mm, 20 * mm, 20 * mm,
+                                       20 * mm, 10 * mm, 24 * mm,
+                                       38 * mm, 28 * mm],
                       repeatRows=1)
         table.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#d6eaf8")),
@@ -488,12 +541,25 @@ def build_open_orders_pdf(orders: list[dict],
             ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
         ]))
         story.append(table)
-        story.append(para(
-            f"جمع سفارش: {fmt_rial(order.get('amount') or 0)}", body_style))
+        _sub = (f"جمع فروش سفارش: {fmt_rial(order.get('amount') or 0)}"
+                f" — جمع خرید سفارش: {fmt_rial(order_purchase)}")
+        if order_missing:
+            _sub += (f" ({fa_num(order_missing)} قلم بدون قیمت خرید، "
+                     f"در جمع خرید نیست)")
+        story.append(para(_sub, body_style))
         story.append(Spacer(1, 5 * mm))
     story.append(para(
-        f"جمع کل: {fmt_rial(grand_total)} — {fa_num(len(orders))} سفارش، "
-        f"{fa_num(item_count)} قلم", head_style, bold=True))
+        f"جمع کل فروش: {fmt_rial(grand_total)} — "
+        f"{fa_num(len(orders))} سفارش، {fa_num(item_count)} قلم",
+        head_style, bold=True))
+    story.append(para(
+        f"جمع کل خرید (۷۰٪ باسلام): {fmt_rial(grand_purchase)}",
+        head_style, bold=True))
+    if purchase_missing:
+        story.append(para(
+            f"قیمت خرید {fa_num(purchase_missing)} قلم مشخص نیست "
+            f"(بدون تطبیق باسلام) و در جمع خرید حساب نشده است.",
+            body_style))
 
     buf = io.BytesIO()
     doc = SimpleDocTemplate(

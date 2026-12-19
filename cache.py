@@ -393,6 +393,16 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                     logger.info("refresh_all: basalam prefetch: %s", _bas)
                 except Exception as exc:
                     logger.warning("refresh_all: basalam prefetch failed: %s", exc)
+            # v1.9.4: purchase_price_rial (70% Basalam undiscounted)
+            # recomputed from the fresh Basalam cache every round, so
+            # a Basalam price/mapping change flows into the PDF.
+            try:
+                from db import update_purchase_prices
+                _pp = await update_purchase_prices(db_path)
+                counts["purchase_prices"] = _pp["items"]
+                logger.info("refresh_all: purchase prices: %s", _pp)
+            except Exception as exc:
+                logger.warning("refresh_all: purchase prices failed: %s", exc)
             # --- catalog freshness sync with the panel (v1.6.3) ---
             # EVERY round: titles/statuses/presence from
             # /products/seller (paced pages); rows absent from a

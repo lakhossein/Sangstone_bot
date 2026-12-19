@@ -71,7 +71,13 @@ CREATE TABLE IF NOT EXISTS order_items (
     order_item_id TEXT, product_variant_id TEXT, product_title TEXT,
     quantity INTEGER NOT NULL DEFAULT 1,
     unit_price INTEGER NOT NULL DEFAULT 0, amount INTEGER NOT NULL DEFAULT 0,
-    status TEXT, image_url TEXT
+    status TEXT, image_url TEXT,
+    -- v1.9.4: قیمت خرید per item, Rial = 70% of Basalam undiscounted
+    -- price (user: «این رو در دیتابیس اگه نیست، ستون جدید اضافه کن
+    -- که بمونه»). Canonical variant-level value also on
+    -- products_cache.purchase_price_rial; this is the order snapshot
+    -- the PDF reads. NULL = unmapped/unknown, never guessed.
+    purchase_price_rial INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
 CREATE TABLE IF NOT EXISTS order_status_history (
@@ -117,6 +123,9 @@ CREATE TABLE IF NOT EXISTS products_cache (
     product_id TEXT PRIMARY KEY, dkp TEXT, title TEXT, price INTEGER NOT NULL DEFAULT 0,
     stock INTEGER NOT NULL DEFAULT 0, buybox_price INTEGER, sales_per_day REAL NOT NULL DEFAULT 0,
     cost INTEGER NOT NULL DEFAULT 0, commission_rate REAL NOT NULL DEFAULT 0.25,
+    -- v1.9.4: canonical per-variant purchase price, Rial = 70% of
+    -- Basalam undiscounted (primary_price) price, rounded to 100.
+    purchase_price_rial INTEGER,
     active INTEGER NOT NULL DEFAULT 1,
     updated_at TEXT
 );
@@ -350,6 +359,15 @@ async def init_db(path: str) -> None:
             if _have_sc and _col not in _have_sc:
                 await db.execute(
                     f"ALTER TABLE stock_confirmations ADD COLUMN {_col} TEXT")
+        # v1.9.4: purchase_price_rial (Rial, 70% Basalam undiscounted)
+        # on order_items (PDF snapshot) + products_cache (canonical
+        # per-variant). Idempotent add-if-missing.
+        for _tbl in ("order_items", "products_cache"):
+            async with db.execute(f"PRAGMA table_info({_tbl})") as cur:
+                _have_tbl = {row[1] for row in await cur.fetchall()}
+            if _have_tbl and "purchase_price_rial" not in _have_tbl:
+                await db.execute(
+                    f"ALTER TABLE {_tbl} ADD COLUMN purchase_price_rial INTEGER")
         await db.commit()
     # v1.3.0: seed/refresh the DKP -> Basalam mapping from the shipped
     # seed file. Idempotent; reseeds only when the file hash changes.
@@ -406,6 +424,39 @@ async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
         return (row is None, prev)
 
 
+_PURCHASE_SQL = (
+    "CAST(round(bc.primary_price_toman * 7 / 100.0) * 100 AS INTEGER)")
+
+
+async def update_purchase_prices(path: str) -> dict:
+    """v1.9.4: (re)compute purchase_price_rial everywhere from the
+    Basalam cache: 70% of undiscounted primary_price. Cached
+    primary_price_toman is Rial/10, so Rial purchase =
+    toman * 10 * 0.7 = toman * 7, rounded to nearest 100 Rial
+    (reports.purchase_price_rial is the same formula in Python).
+    Variant -> dkp (products_cache) -> basalam_map -> basalam_cache.
+    Unmapped/unknown stays NULL. Called every refresh round after
+    the Basalam prefetch and before PDF generation."""
+    async with aiosqlite.connect(path) as db:
+        cur = await db.execute(
+            "UPDATE products_cache SET purchase_price_rial = ("
+            f" SELECT {_PURCHASE_SQL} FROM basalam_map bm"
+            " JOIN basalam_cache bc ON bc.basalam_pid = bm.basalam_pid"
+            " WHERE bm.dkp = products_cache.dkp"
+            " AND bc.primary_price_toman > 0)"
+            " WHERE dkp IS NOT NULL AND dkp <> ''")
+        variants = cur.rowcount
+        cur = await db.execute(
+            "UPDATE order_items SET purchase_price_rial = ("
+            " SELECT pc.purchase_price_rial FROM products_cache pc"
+            " WHERE pc.product_id = order_items.product_variant_id)"
+            " WHERE product_variant_id IS NOT NULL"
+            " AND product_variant_id <> ''")
+        items = cur.rowcount
+        await db.commit()
+    return {"variants": variants, "items": items}
+
+
 async def replace_order_items(path: str, order_id: str, items: list[dict]) -> None:
     """v1.4.2: store the individual Digikala items of one order
     (replace-all per refresh round — items can be canceled/removed
@@ -424,6 +475,13 @@ async def replace_order_items(path: str, order_id: str, items: list[dict]) -> No
               it.get("status") or it.get("order_status") or "",
               it.get("image_url") or "") for it in items],
         )
+        # v1.9.4: refill purchase_price_rial snapshot from the
+        # canonical per-variant value (replace-all must not lose it).
+        await db.execute(
+            "UPDATE order_items SET purchase_price_rial = ("
+            " SELECT pc.purchase_price_rial FROM products_cache pc"
+            " WHERE pc.product_id = order_items.product_variant_id)"
+            " WHERE order_id=?", (str(order_id),))
         await db.commit()
 
 

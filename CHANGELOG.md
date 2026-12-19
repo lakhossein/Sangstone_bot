@@ -7,6 +7,25 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.9.4 — 2026-12-19 (open-orders PDF: purchase price = 70% Basalam)
+
+- User: «می‌خوام در فایل pdf، قیمت خرید هم اضافه کنی و جمعش هم در
+  انتها بذاری» + «قیمت خرید که می‌شه در واقع ۷۰ درصد قیمت باسلام»
+  + «این رو در دیتابیس اگه نیست، ستون جدید اضافه کن که بمونه».
+- PDF: per item «قیمت خرید (۷۰٪ باسلام)» + «جمع خرید» beside
+  «قیمت فروش»/«جمع فروش» (all Rial), per-order purchase/sale
+  subtotals, grand purchase + grand sale totals at top and end.
+  Unmapped items show «—», excluded from purchase total with a
+  footer count. Parastoo font, item photos, RTL, links unchanged.
+- DB: new `purchase_price_rial` column (INTEGER, Rial) on
+  `products_cache` (canonical per-variant) and `order_items`
+  (order snapshot the PDF reads); idempotent migration in init_db.
+  Value = 70% of Basalam UNDISCOUNTED price (primary_price):
+  primary_price_toman × 7, rounded to nearest 100 Rial. Recomputed
+  every refresh round after the Basalam prefetch
+  (db.update_purchase_prices); PDF handler fills+stores any NULL
+  whose mapping resolves. Never derived from the sale price.
+
 ## v1.9.3 — 2026-12-19 (strict /variants fetch: sequential paced pages)
 
 - Parallel page bursts reliably 429 on /variants; under v1.9.2

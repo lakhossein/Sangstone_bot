@@ -2077,7 +2077,10 @@ async def main() -> int:
                 {"product_title": "دستبند آونتورین مدل AV01",
                  "dkp": "23188873", "product_variant_id": "93409762",
                  "quantity": 2, "unit_price": 5000000,
-                 "amount": 10000000},
+                 "amount": 10000000,
+                 # v1.9.4: stored purchase price (70% Basalam
+                 # undiscounted 500,000 Toman -> 3,500,000 Rial).
+                 "purchase_price_rial": 3500000},
                 {"product_title": "مهره چشم ببر مدل TE32", "dkp": None,
                  "product_variant_id": "93709339", "quantity": 1,
                  "unit_price": 2500000, "amount": 2500000}]}]
@@ -2097,7 +2100,50 @@ async def main() -> int:
         _pdf_ms = (_time23.perf_counter() - _t0) * 1000
         assert _pdf23[:5] == b"%PDF-" and len(_pdf23) > 5000
         assert _stats23 == {"orders": 1, "items": 2,
-                            "grand_total": 12500000, "photos": 1}, _stats23
+                            "grand_total": 12500000, "photos": 1,
+                            "grand_purchase_total": 7000000,
+                            "purchase_missing": 1}, _stats23
+        # v1.9.4: purchase formula + DB columns + backfill.
+        assert _rep23.purchase_price_rial(500000) == 3500000
+        assert _rep23.purchase_price_rial(632900) == 4430300
+        assert _rep23.purchase_price_rial(0) is None
+        assert _rep23.purchase_price_rial(None) is None
+        _tmp23c = _Path23(_tf23.mkdtemp()) / "t.db"
+        await _db23.init_db(str(_tmp23c))
+        import aiosqlite as _aiosqlite23
+        async with _aiosqlite23.connect(str(_tmp23c)) as _c23:
+            for _tbl23 in ("order_items", "products_cache"):
+                async with _c23.execute(
+                        f"PRAGMA table_info({_tbl23})") as _cur23:
+                    _cols23 = {r[1] for r in await _cur23.fetchall()}
+                assert "purchase_price_rial" in _cols23, (_tbl23, _cols23)
+            await _c23.execute(
+                "INSERT OR REPLACE INTO basalam_map(dkp, basalam_pid, title)"
+                " VALUES('23188873', 17552721, 'x')")
+            await _c23.execute(
+                "INSERT OR REPLACE INTO basalam_cache(basalam_pid, title,"
+                " price_toman, primary_price_toman, stock,"
+                " is_available, photo_url, fetched_at) VALUES"
+                " (17552721, 'x', 575939, 632900, 5, 1, '',"
+                " '2026-12-19 10:00')")
+            await _c23.execute(
+                "INSERT OR REPLACE INTO products_cache(product_id, dkp, title)"
+                " VALUES('93409762', '23188873', 'x')")
+            await _c23.execute(
+                "INSERT INTO order_items(order_id,"
+                " product_variant_id, product_title, quantity,"
+                " unit_price, amount) VALUES('1', '93409762',"
+                " 'x', 2, 5000000, 10000000)")
+            await _c23.commit()
+        await _db23.update_purchase_prices(str(_tmp23c))
+        async with _aiosqlite23.connect(str(_tmp23c)) as _c23:
+            async with _c23.execute(
+                    "SELECT purchase_price_rial FROM order_items") as _cur23:
+                assert (await _cur23.fetchone())[0] == 4430300
+            async with _c23.execute(
+                    "SELECT purchase_price_rial FROM products_cache"
+                    " WHERE product_id='93409762'") as _cur23:
+                assert (await _cur23.fetchone())[0] == 4430300
         assert b"digikala.com/product/dkp-23188873" in _pdf23
         assert b"/Subtype /Image" in _pdf23, "item photo not embedded"
         # v1.8.3: Parastoo (user first choice) or Vazirmatn embedded.
@@ -2125,7 +2171,7 @@ async def main() -> int:
         check("daily status report + open-orders PDF v1.7.0", True,
               f"deltas/new/transitions/zero/first-run text, sync "
               f"events, baseline seed, once-per-day to 3 managers, "
-              f"PDF %PDF stats+link+photo+{_font23} font warm {_pdf_ms:.0f}ms (cold warm-up {_cold_ms23:.0f}ms), button both "
+              f"PDF %PDF stats+purchase(70% Basalam, DB column+backfill)+link+photo+{_font23} font warm {_pdf_ms:.0f}ms (cold warm-up {_cold_ms23:.0f}ms), button both "
               f"platforms, Bale caption conversion")
     except Exception as exc:
         check("daily status report + open-orders PDF v1.7.0", False,
@@ -2494,7 +2540,7 @@ async def main() -> int:
                          ("d107", "107", "آویز فروشگاه دیگر", "approved", 5007),
                          ("d108", "108", "آویز بدون قیمت", "approved", 5008)])
                     await _c24.execute(
-                        "INSERT INTO products_cache(product_id, dkp, title)"
+                        "INSERT OR REPLACE INTO products_cache(product_id, dkp, title)"
                         " VALUES ('9001', '105', 'دستبند دارای تنوع')")
                     await _c24.commit()
                 # v1.9.2: enqueue trusts only a fresh, complete

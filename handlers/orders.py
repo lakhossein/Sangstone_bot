@@ -1063,22 +1063,68 @@ async def _send_open_orders_pdf(update, context, query) -> None:
 
     from telegram import InputFile
 
-    from db import list_open_orders_with_items
-    from reports import build_open_orders_pdf
+    from db import list_open_orders_with_items, update_purchase_prices
+    from reports import build_open_orders_pdf, purchase_price_rial
     from utils import TEHRAN_TZ
 
+    # v1.9.4: PDF reads order_items.purchase_price_rial (70% Basalam
+    # undiscounted, Rial). Refresh it from the Basalam cache first;
+    # items still NULL (mapping known but Basalam price not cached)
+    # resolve+fetch bounded, compute and STORE, then re-list.
+    await update_purchase_prices(settings.database_path)
     orders = await list_open_orders_with_items(
         settings.database_path, OPEN_STATUSES)
     if not orders:
         await query.message.reply_text("سفارش بازی نیست.")
         return
+    _missing = {}
+    for _o in orders:
+        for _i in _o.get("items") or []:
+            if not _i.get("purchase_price_rial"):
+                _key = (str(_i.get("product_variant_id") or ""),
+                        str(_i.get("product_title") or ""))
+                _missing.setdefault(_key, []).append(_i)
+    if _missing:
+        import aiosqlite as _aiosqlite
+        _sem = asyncio.Semaphore(5)
+
+        async def _fill(_key, _items):
+            async with _sem:
+                _pid = await resolve_basalam_pid(
+                    settings.database_path, _key[0] or None,
+                    _key[1] or None)
+                if not _pid:
+                    return
+                _info = await get_or_fetch_basalam_info(
+                    settings.database_path, settings.data_dir(), _pid)
+                _price = purchase_price_rial(
+                    (_info or {}).get("primary_price_toman"))
+                if not _price:
+                    return
+                for _i in _items:
+                    _i["purchase_price_rial"] = _price
+                async with _aiosqlite.connect(
+                        settings.database_path) as _db:
+                    await _db.execute(
+                        "UPDATE order_items SET purchase_price_rial=?"
+                        " WHERE product_variant_id=?",
+                        (_price, _key[0]))
+                    await _db.execute(
+                        "UPDATE products_cache SET purchase_price_rial=?"
+                        " WHERE product_id=?", (_price, _key[0]))
+                    await _db.commit()
+
+        await asyncio.gather(
+            *(_fill(k, v) for k, v in _missing.items()),
+            return_exceptions=True)
     now = datetime.now(TEHRAN_TZ)
     pdf, stats = await asyncio.to_thread(
         build_open_orders_pdf, orders, now, settings.data_dir())
     filename = f"open-orders-{now:%Y%m%d-%H%M}.pdf"
     caption = (f"📄 گزارش سفارش‌های باز — {fa_num(stats['items'])} قلم در "
                f"{fa_num(stats['orders'])} سفارش — "
-               f"جمع کل: {fmt_rial(stats['grand_total'])}")
+               f"جمع فروش: {fmt_rial(stats['grand_total'])} — "
+               f"جمع خرید: {fmt_rial(stats['grand_purchase_total'])}")
     await query.message.reply_document(
         document=InputFile(io.BytesIO(pdf), filename=filename),
         caption=caption, parse_mode="HTML")

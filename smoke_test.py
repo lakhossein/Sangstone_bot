@@ -2692,9 +2692,12 @@ async def main() -> None:
         "ship_deadline": None, "amount": 1000,
         "items": [{"product_title": "دستبند مدل AV01", "dkp": "23188873",
                    "product_variant_id": "9", "quantity": 1,
-                   "unit_price": 1000, "amount": 1000}]}], _now_sm)
+                   "unit_price": 1000, "amount": 1000,
+                   "purchase_price_rial": 700}]}], _now_sm)
     assert _pdf_bytes_sm[:5] == b"%PDF-"
-    assert _stats_sm == {"orders": 1, "items": 1, "grand_total": 1000, "photos": 0}
+    assert _stats_sm == {"orders": 1, "items": 1, "grand_total": 1000,
+                         "photos": 0, "grand_purchase_total": 700,
+                         "purchase_missing": 0}
     assert b"digikala.com/product/dkp-23188873" in _pdf_bytes_sm
     from handlers.orders import _list_keyboard as _lk_sm
     assert any(b.callback_data == "orders:pdf"
