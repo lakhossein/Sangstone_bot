@@ -332,18 +332,33 @@ class DigikalaClient:
                 await _asyncio.sleep(2)
         raise last_exc  # type: ignore[misc]
 
-    async def _get_items(self, path: str, params: dict | None = None) -> list[dict]:
+    async def _get_items(self, path: str, params: dict | None = None,
+                         strict: bool = False) -> list[dict]:
         """GET a list endpoint, following pager pages (max 10).
 
         v1.1.3: pages after the first are fetched IN PARALLEL instead
         of one by one — a 10-page list used to cost 10 sequential
-        (slow) Digikala round-trips."""
+        (slow) Digikala round-trips.
+
+        v1.9.2: strict=True raises on ANY page failure (or a pager
+        beyond the 10-page cap) instead of returning a partial
+        list. A partial /variants list used to be upserted with
+        prune, truncating products_cache (2026-12-19 16:39: page 7
+        429 -> cache 341->303), and the stock auto-queue then
+        enqueued 35 products that already had variants. Callers
+        that prune/replace a cache from the result MUST use strict
+        so a failed page keeps the previous complete cache."""
         import asyncio as _asyncio
         first = await self._get(path, {**(params or {}), "page": 1})
         data = first.get("data") or {}
         items = list(data.get("items") or [])
         pager = data.get("pager") or {}
-        total_pages = min(int(pager.get("total_pages") or 1), 10)
+        pager_pages = int(pager.get("total_pages") or 1)
+        if strict and pager_pages > 10:
+            raise RuntimeError(
+                f"Digikala {path}: {pager_pages} pages exceeds the "
+                "10-page fetch cap; refusing a partial list")
+        total_pages = min(pager_pages, 10)
         if total_pages <= 1 or not items:
             return items
         bodies = await _asyncio.gather(
@@ -352,6 +367,8 @@ class DigikalaClient:
         )
         for body in bodies:
             if isinstance(body, Exception):
+                if strict:
+                    raise body
                 logger.warning("Digikala %s page fetch failed (kept page 1): %s", path, body)
                 continue
             items.extend((body.get("data") or {}).get("items") or [])
@@ -374,7 +391,9 @@ class DigikalaClient:
             return out
         self._live()
         products = []
-        for item in await self._get_items("/variants"):
+        # strict: products_cache is pruned to this list and the
+        # stock queue reads it as "has variant" truth (v1.9.2).
+        for item in await self._get_items("/variants", strict=True):
             price = item.get("price_sale") or item.get("cash_selling_price") or 0
             products.append(Product(
                 product_id=str(item.get("product_variant_id")),

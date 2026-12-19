@@ -2497,6 +2497,9 @@ async def main() -> int:
                         "INSERT INTO products_cache(product_id, dkp, title)"
                         " VALUES ('9001', '105', 'دستبند دارای تنوع')")
                     await _c24.commit()
+                # v1.9.2: enqueue trusts only a fresh, complete
+                # variants cache (cache_meta row_count == cache).
+                await _db24.set_cache_meta(_dbp24, "products", 1, "live")
 
                 async def _fetch24(pid):
                     if pid == 5007:
@@ -2644,7 +2647,28 @@ async def main() -> int:
                          ("a303", "303", "دستبند عقیق مدل A303", 7003),
                          ("a304", "304", "دستبند عقیق مدل A304", 7004),
                          ("a305", "305", "دستبند عقیق مدل A305", 7005),
-                         ("a306", "306", "مهره عقیق مدل A306", 7006)])
+                         ("a306", "306", "مهره عقیق مدل A306", 7006),
+                         # v1.9.2 dedupe: approved WITH a variant
+                         # (active 307 / inactive 308) and approved
+                         # with a prior decision row (309) must
+                         # never be enqueued.
+                         ("a307", "307", "دستبند عقیق مدل A307", 7007),
+                         ("a308", "308", "دستبند عقیق مدل A308", 7008),
+                         ("a309", "309", "دستبند عقیق مدل A309", 7009)])
+                    await _c24.executemany(
+                        "INSERT INTO products_cache(product_id, dkp,"
+                        " title, active) VALUES (?, ?, ?, ?)",
+                        [("9307", "307", "دستبند عقیق مدل A307", 1),
+                         ("9308", "308", "دستبند عقیق مدل A308", 0)])
+                    await _c24.commit()
+                await _db24.set_cache_meta(_dbp24, "products", 2, "live")
+                await _db24.enqueue_stock_confirmation(
+                    _dbp24, "309", "دستبند عقیق مدل A309", 7009,
+                    "دستبند عقیق باسلام", 1700000, 100000)
+                async with _aio24.connect(_dbp24) as _c24:
+                    await _c24.execute(
+                        "UPDATE stock_confirmations SET status='done',"
+                        " variant_id='9309' WHERE dkp='309'")
                     await _c24.commit()
                 _auto_stock24 = {7001: 9, 7002: 50, 7003: 5,
                                  7004: 9, 7005: 9, 7006: 50}
@@ -2668,6 +2692,14 @@ async def main() -> int:
                 assert _auto24["gems_excluded"] == 1, _auto24  # bead
                 assert await _db24.get_stock_confirmation(
                     _dbp24, "306") is None
+                # v1.9.2: variant-having (active/inactive) and
+                # prior-decision DKPs were never enqueued.
+                assert await _db24.get_stock_confirmation(
+                    _dbp24, "307") is None
+                assert await _db24.get_stock_confirmation(
+                    _dbp24, "308") is None
+                assert (await _db24.get_stock_confirmation(
+                    _dbp24, "309"))["status"] == "done"
                 _r301 = await _db24.get_stock_confirmation(_dbp24, "301")
                 assert _r301["status"] == "pending_creation"
                 assert _r301["source"] == "auto"
@@ -2690,6 +2722,35 @@ async def main() -> int:
                     _dbp24, fetcher=_fetch_auto24)
                 assert _auto24["candidates"] == 1, _auto24  # bead only, excluded
                 assert _auto24["auto_queued"] == 0, _auto24
+                # v1.9.2: stale/inconsistent variants cache -> the
+                # whole enqueue round is skipped, nothing queued.
+                async with _aio24.connect(_dbp24) as _c24:
+                    await _c24.execute(
+                        "UPDATE cache_meta SET"
+                        " last_updated_at='2026-12-19 00:00'"
+                        " WHERE dataset='products'")
+                    await _c24.commit()
+                _auto24 = await _sq24.enqueue_stock_confirmations(
+                    _dbp24, fetcher=_fetch_auto24)
+                assert _auto24["skipped_stale_cache"] == 1, _auto24
+                assert _auto24["enqueued"] == 0, _auto24
+                await _db24.set_cache_meta(_dbp24, "products", 2, "live")
+                # v1.9.2: strict paged fetch raises on a failed page
+                # (partial /variants must never prune the cache).
+                from digikala_client import DigikalaClient as _DC24
+                _dc24 = _DC24(mock_mode=True)
+                async def _fake_get24(path, params=None):
+                    if (params or {}).get("page") == 2:
+                        raise RuntimeError("429 page 2")
+                    return {"data": {"items": [{"x": 1}],
+                                     "pager": {"total_pages": 2}}}
+                _dc24._get = _fake_get24
+                try:
+                    await _dc24._get_items("/variants", strict=True)
+                    raise AssertionError("strict fetch did not raise")
+                except RuntimeError:
+                    pass
+                assert len(await _dc24._get_items("/variants")) == 1
                 # Conversion of a leftover pending row + forced
                 # DKP-23170291 block.
                 await _db24.enqueue_stock_confirmation(
@@ -2724,7 +2785,7 @@ async def main() -> int:
             finally:
                 _admins24.STOCK_CONFIRMATION_ENABLED = False
                 settings.database_path = _old_db24
-        check("roles stock+non-manager+auto v1.9.1", True,
+        check("roles stock+non-manager+auto v1.9.2", True,
               "manager keyboard/guide unchanged, Milad stock+orders+"
               "help, stranger orders+help only, gate denies stock/"
               "manager callbacks, ship-only list/detail no-Basalam, "
@@ -2737,7 +2798,7 @@ async def main() -> int:
               f"card {_ms24:.0f}ms")
     except Exception as exc:
         import traceback as _tb24
-        check("roles stock+non-manager+auto v1.9.1", False,
+        check("roles stock+non-manager+auto v1.9.2", False,
               " | ".join(_tb24.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]

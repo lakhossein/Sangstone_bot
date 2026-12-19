@@ -29,6 +29,17 @@ beads get no variant at all and are excluded like gems) and a clear title contra
 blocked_title_mismatch — both recorded only, never handed off.
 Already-decided DKPs are never re-queued (candidates exclude every
 row already in stock_confirmations, any status).
+
+v1.9.2 dedupe hardening: on 2026-12-19 a 429 on /variants page 7
+returned a partial variant list, products_cache was pruned
+341->303, and this queue enqueued 35 approved products that
+already HAD variants (seq 32-66, incl. AV01 and reference-price
+cases; all resolved live, none duplicated). Two guards now: the
+/variants fetch is strict (any page failure keeps the previous
+complete cache — digikala_client), and enqueueing is skipped
+entirely when the variants cache is missing, stale (>30 min), or
+its row count disagrees with cache_meta — uncertain variant
+state means no enqueue, retry next round.
 """
 from __future__ import annotations
 
@@ -118,6 +129,39 @@ def default_stock_for_title(title: str | None) -> int:
     return 20 if str(title or "").strip().startswith("مهره") else 10
 
 
+async def _variants_cache_trusted(db_path: str,
+                                  max_age_minutes: int = 30) -> bool:
+    """True only when products_cache is a fresh, complete variants
+    snapshot: cache_meta 'products' exists, is at most
+    max_age_minutes old (Tehran), and its row_count equals the
+    actual products_cache count. Anything else = uncertain
+    variant state; the queue must not enqueue (v1.9.2)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    import aiosqlite
+
+    from db import get_cache_meta
+    meta = await get_cache_meta(db_path, "products")
+    if not meta or not meta.get("last_updated_at"):
+        return False
+    try:
+        updated = datetime.strptime(
+            str(meta["last_updated_at"]), "%Y-%m-%d %H:%M").replace(
+                tzinfo=ZoneInfo("Asia/Tehran"))
+    except ValueError:
+        return False
+    age_min = (datetime.now(ZoneInfo("Asia/Tehran"))
+               - updated).total_seconds() / 60.0
+    if age_min > max_age_minutes:
+        return False
+    async with aiosqlite.connect(db_path) as db:
+        async with db.execute(
+                "SELECT COUNT(*) FROM products_cache") as cur:
+            count = int((await cur.fetchone())[0])
+    return count == int(meta.get("row_count") or -1)
+
+
 async def enqueue_stock_confirmations(db_path: str, notifier=None,
                                       fetch_limit: int = FETCH_LIMIT_PER_ROUND,
                                       fetcher=None) -> dict:
@@ -147,7 +191,16 @@ async def enqueue_stock_confirmations(db_path: str, notifier=None,
     result = {"candidates": 0, "gems_excluded": 0, "enqueued": 0,
               "no_price": 0, "vendor_rejected": 0, "deferred": 0,
               "auto_queued": 0, "blocked_no_variant": 0,
-              "blocked_title_mismatch": 0}
+              "blocked_title_mismatch": 0, "skipped_stale_cache": 0}
+    # v1.9.2: never enqueue from an uncertain variants cache. The
+    # candidate query trusts products_cache as "has variant" truth;
+    # if that cache is missing/stale/truncated, approved products
+    # WITH variants look variant-less (2026-12-19 seq 32-66).
+    if not await _variants_cache_trusted(db_path):
+        logger.warning("stock queue: variants cache missing/stale/"
+                       "inconsistent; skipping enqueue this round")
+        result["skipped_stale_cache"] = 1
+        return result
     candidates = await list_stock_queue_candidates(db_path)
     result["candidates"] = len(candidates)
     eligible = []

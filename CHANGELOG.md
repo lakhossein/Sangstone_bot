@@ -7,6 +7,27 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.9.2 — 2026-12-19 (auto-queue dedupe: never enqueue variant-having products)
+
+- Root cause (2026-12-19 16:39): a 429 on /variants page 7 made
+  _get_items return a partial list; products_cache was upserted
+  with prune (341->303 rows), so the stock auto-queue saw 35
+  approved products that already had variants as variant-less
+  and enqueued them (seq 32-66, incl. AV01 and reference-price
+  cases). All 35 were verified live and resolved with no
+  duplicate created/activated (29 done_existing, 4
+  blocked_existing_inactive, AV01 blocked_reference_price_pending,
+  onakit blocked_reference_price_rejected).
+- Fix: _get_items(strict=True) for /variants — any page failure
+  (or pager beyond the 10-page cap) raises, keeping the previous
+  complete products_cache; enqueue_stock_confirmations skips the
+  whole round when the variants cache is missing, stale
+  (>30 min), or its count disagrees with cache_meta. Candidate
+  query already excluded variant DKPs and any prior decision row.
+- Preflight check 24: approved+active-variant,
+  approved+inactive-variant and prior-decision fixtures are never
+  enqueued; stale cache skips enqueue; strict fetch raises.
+
 ## v1.9.1 — 2026-12-19 (Milad confirmation step disabled, auto variant queue)
 
 - User: «اینکه کاربر میلاد بیاد تایید کنه رو فعلا در فلو غیرفعال
