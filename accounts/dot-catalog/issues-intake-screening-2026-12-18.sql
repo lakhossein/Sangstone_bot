@@ -59,4 +59,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO catalog_intake_screening_issues VALUES
 ('dot-catalog',61321526,'PHOTO_BACKGROUND','2026-12-19T05:48:00+03:30','عکس اصلی 438966408 زمینه خاکستری و سایه دارد؛ سفیدسازی آزمایشی شکل حلقه‌های زنجیر و جزئیات نقش آویز را تغییر داد و برای آپلود تأیید نشد.','accounts/dot-catalog/new-intake-2026-12-18.md')
 ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',17257806,'DUPLICATE_PRODUCT','2026-12-19T06:48:00+03:30','تطبیق صریح PID، عنوان و بسته ۱۰عددی با DKP-23178851 در digikala/claims/muse-thomas-batch67-need-edit.md و تطبیق دوم در digikala/claims/muse-main-batch25.md؛ با وجود نبود شناسه در ردیف باسلام SQL، ثبت تازه تکراری است.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
 COMMIT;
