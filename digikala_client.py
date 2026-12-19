@@ -448,11 +448,18 @@ class DigikalaClient:
             if item.get("answer_count"):
                 continue
             product = item.get("product") or {}
+            _dkp = (product.get("id") or product.get("product_id")
+                    or item.get("product_id") or "")
             out.append({
                 "question_id": str(item.get("id")),
                 "product_title": product.get("title") or "",
                 "question": item.get("body") or "",
                 "status": "unanswered",
+                # v1.13.0: DKP + date when the API carries them, for
+                # the readable question detail (link + Shamsi date).
+                "dkp": str(_dkp) if str(_dkp).isdigit() else "",
+                "created_at": (item.get("created_at")
+                               or item.get("date") or ""),
             })
         return out
 

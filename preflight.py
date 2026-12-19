@@ -1999,7 +1999,8 @@ async def main() -> int:
               "failure/no-URL/draft notes; prefetch priority+bound; "
               "URL sync staleness guard; guide updated")
     except Exception as exc:
-        check("digikala photo detail v1.6.2", False, str(exc)[:200])
+        check("digikala photo detail v1.6.2", False,
+              " | ".join(__import__("traceback").format_exc().strip().splitlines()[-3:])[:300])
 
     # 23. Daily status report + open-orders PDF (v1.7.0)
     try:
@@ -2053,9 +2054,9 @@ async def main() -> int:
                  "status": "blocked_ring_size"}],
             pending_queue=2)
         assert "محصول جدید ثبت شد: ۱۰ کالا" in _txt23, _txt23
-        assert "کالای تازه 0 — DKP-1000" in _txt23, _txt23
+        assert "کالای تازه 0" in _txt23 and "DKP-1000" in _txt23, _txt23
         assert "✅ تایید شد: ۱ کالا" in _txt23, _txt23
-        assert "دستبند تاییدشده — DKP-3001" in _txt23, _txt23
+        assert "دستبند تاییدشده" in _txt23 and "DKP-3001" in _txt23, _txt23
         assert "رفت توی بررسی: ۱۲ کالا" in _txt23, _txt23
         assert "نیاز به ویرایش شد: ۱ کالا" in _txt23, _txt23
         assert "حذف/تکراری/خارج از پنل شد: ۱ کالا" in _txt23, _txt23
@@ -2335,8 +2336,9 @@ async def main() -> int:
               f"PDF %PDF stats+purchase(70% Basalam, DB column+backfill)+page-per-order(large heading)+per-order PDF(1 page, button manager+restricted)+link+photo+{_font23} font warm {_pdf_ms:.0f}ms (cold warm-up {_cold_ms23:.0f}ms), button both "
               f"platforms, Bale caption conversion")
     except Exception as exc:
+        import traceback as _tb23
         check("daily status report + open-orders PDF v1.7.0", False,
-              str(exc)[:200])
+              " | ".join(_tb23.format_exc().strip().splitlines()[-3:])[:300])
 
 
     # 24. Roles: stock-confirmation (v1.8.0) + non-manager (v1.9.0)
@@ -3324,6 +3326,84 @@ async def main() -> int:
         import traceback as _tb26
         check("procurement + newest-first v1.11.0/v1.12.0 split PDFs", False,
               " | ".join(_tb26.format_exc().strip().splitlines()[-3:])[:300])
+
+
+    # 27. READABILITY v1.13.0: buyer questions redesign + long-text
+    # rules everywhere (blocks, word-boundary truncation, counts
+    # over ALL, bidi isolates, message-length guard).
+    try:
+        from handlers import buyer_questions as _bq27
+        from handlers.format import (DIVIDER as _DIV27,
+                                     MAX_MESSAGE_CHARS as _MAX27,
+                                     page_text as _pt27,
+                                     truncate_words as _tw27)
+        from utils import to_bale_markdown as _bale27
+        _long_title = ("دستبند زنانه و مردانه سنگ آونتورین سنگستوون "
+                       "مدل AV01 بسته سه عددی")
+        _long_q = ("سلام این دستبند اصل هست؟ سایزش چقدره و رنگش ثابت "
+                   "می‌مونه یا نه؟ برای مچ هفده سانتی مناسبه؟")
+        _rows27 = [{"question_id": str(i),
+                    "product_title": _long_title,
+                    "question": _long_q,
+                    "status": "unanswered" if i % 2 else "answered",
+                    "dkp": "23188873",
+                    "created_at": "2026-12-19 10:00"}
+                   for i in range(1, 13)]
+        _sorted27 = _bq27._sorted(_rows27)
+        assert _sorted27[0]["status"] == "unanswered"
+        assert _sorted27[0]["question_id"] == "11", _sorted27[0]
+        _list27 = _bq27._list_text(_sorted27[:5], 0, 3, "تازه",
+                                   total_all=12, unanswered_all=6)
+        assert "۶ سوال بی‌پاسخ" in _list27 and "از ۱۲ سوال" in _list27
+        assert _long_title.split("مدل")[0].strip() in _list27
+        assert "\n\n" in _list27  # blank-line block separators
+        assert "صفحه ۱ از ۳ — مجموع ۱۲" in _list27
+        assert "\u2066AV01\u2069" in _list27  # bidi isolate
+        assert "\u2066AV01\u2069" in _bale27(_list27)  # survives Bale
+        assert len(_list27) < _MAX27
+        _kb27 = _bq27._list_keyboard(_sorted27[:5], 0, True)
+        _labels27 = [b.text for r in _kb27.inline_keyboard for b in r]
+        assert _labels27[0].startswith("❓ سوال ۱ — "), _labels27[0]
+        assert _long_q[:20] not in _labels27[0]  # no crammed question
+        _detail27 = _bq27._detail_text(_sorted27[0], "تازه")
+        for _sec in ("🛍 کالا", "💬 متن سوال", "📌 وضعیت و تاریخ",
+                     "✍️ پیش‌نویس‌های پاسخ", _DIV27,
+                     "مشاهده در دیجی‌کالا", "DKP-23188873"):
+            assert _sec in _detail27, _sec
+        assert _long_q in _detail27  # full question, no 300-char cut
+        assert len(_detail27) < _MAX27
+        # Word-boundary truncation: never ends mid-word.
+        _tr27 = _tw27(_long_title, 20)
+        assert _tr27.endswith("…") and _long_title.startswith(
+            _tr27[:-1]) and _long_title[len(_tr27) - 1] == " ", _tr27
+        assert _pt27(2, 10, 47) == "صفحه ۲ از ۱۰ — مجموع ۴۷"
+        # Orders/products/analytics/digest blocks + length guard.
+        from handlers import orders as _ord27
+        _oline27 = _ord27._order_line(
+            {"order_id": "123", "amount": 1000000, "item_count": 3,
+             "proc_total": 3, "proc_done": 1,
+             "ship_deadline": "2026-12-22"}, "ship")
+        assert _oline27.count("\n") >= 3 and "• مبلغ:" in _oline27
+        from reports import daily_report_text as _digest27
+        from datetime import datetime as _dt27
+        from utils import TEHRAN_TZ as _tz27
+        _ev27 = [{"old_status": None, "new_status": "in_review",
+                  "title": _long_title, "dkp": str(1000 + i)}
+                 for i in range(60)]
+        _txt27 = _digest27(
+            counts={"approved": 320, "in_review": 340},
+            baseline={"approved": 316, "in_review": 283},
+            events=_ev27, now=_dt27.now(_tz27))
+        assert len(_txt27) <= _MAX27, len(_txt27)
+        assert _DIV27 in _txt27 and "\u2066AV01\u2069" in _txt27
+        check("readability v1.13.0", True,
+              "questions blocks/counts/buttons/detail sections, "
+              "word-boundary truncation, bidi isolates survive Bale, "
+              "order blocks, digest divider+length guard")
+    except Exception as exc:
+        import traceback as _tb27
+        check("readability v1.13.0", False,
+              " | ".join(_tb27.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

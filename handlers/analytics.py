@@ -30,7 +30,7 @@ from config import settings
 from handlers.format import (
     answer_query,
     PAGE_SIZE, breadcrumb, card, fmt_jalali, fmt_jalali_month,
-    home_row, kv, page_text, remember_view,
+    home_row, join_blocks, kv, page_text, remember_view, rich,
 )
 from db import (
     freshness_line,
@@ -92,7 +92,7 @@ def _list_keyboard(page: int) -> InlineKeyboardMarkup:
 
 def _list_text(page: int) -> str:
     return card("📊", "فهرست تحلیل‌ها",
-                lines=[page_text(page, 2)],
+                lines=[page_text(page, 2, N_PAGES)],
                 crumb=breadcrumb("home", "تحلیل‌ها"))
 
 
@@ -140,12 +140,13 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
         return (text, chart)
     if page == 3:
         top = sorted(products, key=lambda p: p.get("sales_per_day") or 0, reverse=True)[:PAGE_SIZE]
-        lines = []
-        for p in top:
-            lines.append(f"• <b>{escape((p['title'] or '')[:24])}</b>")
-            lines.append(f"  {kv('فروش روزانه', fa_num(round(float(p.get('sales_per_day') or 0), 1)))}")
-            lines.append(f"  {kv('موجودی', fa_num(p.get('stock') or 0))}")
-        lines.append(page_line)
+        blocks = []
+        for i, p in enumerate(top, start=1):
+            blocks.append("\n".join([
+                f"<b>{fa_num(i)}. {rich(p['title'] or '—')}</b>",
+                kv('فروش روزانه', fa_num(round(float(p.get('sales_per_day') or 0), 1))),
+                kv('موجودی', fa_num(p.get('stock') or 0))]))
+        lines = join_blocks(blocks) + ["", page_line]
         return (card("📊", ANALYSIS_TITLES[2], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 4:
         lines = [
@@ -168,35 +169,47 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
         return (card("🔮", ANALYSIS_TITLES[4], lines=lines, fresh=fresh, crumb=crumb), chart)
     if page == 6:
         rows = sorted(products, key=lambda p: profit_after_commission(p["price"], p.get("cost") or 0, p.get("commission_rate") or 0.25), reverse=True)[:PAGE_SIZE]
-        lines = []
-        for p in rows:
+        blocks = []
+        for i, p in enumerate(rows, start=1):
             profit = profit_after_commission(p["price"], p.get("cost") or 0, p.get("commission_rate") or 0.25)
-            lines.append(f"• <b>{escape((p['title'] or '')[:24])}</b>")
-            lines.append(f"  {kv('قیمت', fmt_rial(p['price']))}")
-            lines.append(f"  {kv('سود پس از کمیسیون', fmt_rial(profit))}")
-        lines.append(page_line)
+            blocks.append("\n".join([
+                f"<b>{fa_num(i)}. {rich(p['title'] or '—')}</b>",
+                kv('قیمت', fmt_rial(p['price'])),
+                kv('سود پس از کمیسیون', fmt_rial(profit))]))
+        lines = join_blocks(blocks) + ["", page_line]
         return (card("💹", ANALYSIS_TITLES[5], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 7:
         trending = sorted(products, key=lambda p: p.get("sales_per_day") or 0, reverse=True)[:3]
-        lines = [f"• {escape(p['title'])} — {fa_num(round(float(p.get('sales_per_day') or 0), 1))} در روز" for p in trending]
-        lines.append(page_line)
+        blocks = ["\n".join([
+            f"<b>{fa_num(i)}. {rich(p['title'] or '—')}</b>",
+            kv('فروش روزانه', fa_num(round(float(p.get('sales_per_day') or 0), 1)))])
+            for i, p in enumerate(trending, start=1)]
+        lines = join_blocks(blocks) + ["", page_line]
         return (card("💎", ANALYSIS_TITLES[6], lines=lines, fresh=fresh, crumb=crumb), None)
     if page == 8:
         top = sorted(products, key=lambda p: p.get("stock") or 0)[:PAGE_SIZE]
-        lines = []
-        for p in top:
+        blocks = []
+        for i, p in enumerate(top, start=1):
             stock = p.get("stock") or 0
             need = "⚠️ نیاز به شارژ" if stock <= STOCK_LOW_THRESHOLD else "✅ کافی"
-            lines.append(f"• <b>{escape((p['title'] or '')[:24])}</b> — موجودی: {fa_num(stock)} ({need})")
-        lines.append(f"آستانه شارژ: موجودی {fa_num(STOCK_LOW_THRESHOLD)} یا کمتر")
-        lines.append(page_line)
+            blocks.append("\n".join([
+                f"<b>{fa_num(i)}. {rich(p['title'] or '—')}</b>",
+                kv('موجودی', fa_num(stock)),
+                kv('وضعیت شارژ', need)]))
+        lines = join_blocks(blocks) + [
+            "", f"آستانه شارژ: موجودی {fa_num(STOCK_LOW_THRESHOLD)} یا کمتر",
+            page_line]
         return (card("📦", ANALYSIS_TITLES[7], lines=lines, fresh=await _fresh("products"), crumb=crumb), None)
     if page == 9:
         settlements = await list_settlements_cache(db_path)
-        lines = [f"• {fmt_jalali(s['due_date'])}: {fmt_rial(s['amount'])}" for s in settlements]
-        if not lines:
-            lines = ["تسویه‌ای ثبت نشده است."]
-        lines.append(page_line)
+        blocks = ["\n".join([
+            f"<b>{fa_num(i)}. تسویه {fmt_jalali(s['due_date'])}</b>",
+            kv('مبلغ', fmt_rial(s['amount']))])
+            for i, s in enumerate(settlements[:PAGE_SIZE], start=1)]
+        lines = join_blocks(blocks) if blocks else ["تسویه‌ای ثبت نشده است."]
+        if len(settlements) > PAGE_SIZE:
+            lines += ["", f"و {fa_num(len(settlements) - PAGE_SIZE)} تسویه دیگر"]
+        lines += ["", page_line]
         return (card("💰", ANALYSIS_TITLES[8], lines=lines, fresh=await _fresh("settlements"), crumb=crumb), None)
     # page 10
     month = month_key_today()

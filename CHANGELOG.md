@@ -7,6 +7,29 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.13.0 — 2026-12-20 (readability overhaul)
+
+- User: «نحوهٔ نمایش بخش سؤال‌های مشتری هم خیلی بده. کلا داده‌ها
+  تو هم تو هم رفته و اصلا خوانایی نداره. می‌خوام کلا روی خوانایی
+  در متون زیاد (سفارشات زیاد، محصولات زیاد و ...) کار کنی».
+- Buyer questions redesigned: one block per question (number +
+  status, full product title own line, question own line,
+  Shamsi date), blank-line separators, unanswered/newest first,
+  header counts over ALL questions, short buttons
+  «❓ سوال ۱ — <محصول>», detail in headed sections
+  (کالا/متن سوال/وضعیت و تاریخ/پیش‌نویس‌ها) with Digikala link
+  when DKP known (new dkp/created_at cache columns).
+- Shared readability rules (handlers/format.py): item blocks +
+  blank separators, label:value per line, section headings +
+  divider, word-boundary truncation only (no mid-word cuts),
+  page counts with grand total, bidi isolates around Latin model
+  codes/ids (survive Bale conversion), caption line-boundary trim,
+  digest message-length guard (<3500 chars).
+- Applied to orders list/detail, products home/low-stock/status/
+  detail, analytics, settlements, goal, price audit, daily
+  digest (+Saturday weekly section) and both help guides.
+  Features/buttons/order/access unchanged.
+
 ## v1.12.0 — 2026-12-20 (procurement-split PDFs)
 
 - User: «از سفارش‌های تأمین‌نشده و تأمین‌شده هم بتونیم فایل pdf

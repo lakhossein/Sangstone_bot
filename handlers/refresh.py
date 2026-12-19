@@ -139,10 +139,15 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             # v1.1.2 (audit P0-2): current message may be a chart photo.
             await analytics._edit_text_or_caption(query, text, analytics._keyboard(page))
     elif kind == "questions":
-        rows, has_next, total_pages = await buyer_questions._page_rows(page)
+        rows, has_next, total_pages, total, unans, start = \
+            await buyer_questions._page_rows_full(page)
         fresh = await buyer_questions._fresh()
-        await query.edit_message_text(buyer_questions._list_text(rows, page, total_pages, fresh),
-                                      reply_markup=buyer_questions._list_keyboard(rows, page, has_next), parse_mode="HTML")
+        await query.edit_message_text(
+            buyer_questions._list_text(rows, page, total_pages, fresh,
+                                       total_all=total,
+                                       unanswered_all=unans, start=start),
+            reply_markup=buyer_questions._list_keyboard(
+                rows, page, has_next, start=start), parse_mode="HTML")
     elif kind == "question_detail" and arg:
         from db import get_question_cache
         q = await get_question_cache(settings.database_path, arg)

@@ -23,7 +23,8 @@ from config import settings
 from db import freshness_line, list_price_audit_rows
 from handlers.format import (
     PAGE_SIZE, answer_query, breadcrumb, card, empty_state,
-    footer_rows, home_row, kv, page_text, remember_view,
+    footer_rows, home_row, join_blocks, kv, page_text, remember_view,
+    rich, section,
 )
 from pricing import AUDIT_GROUP_FA, AUDIT_GROUPS, audit_prices
 from utils import fa_num, fmt_rial, fmt_toman
@@ -39,17 +40,19 @@ async def _audit() -> tuple[dict, str]:
 
 def _overview_text(audit: dict, fresh: str) -> str:
     lines = [
+        section("🔎 پوشش بررسی"),
         kv("تنوع فعال بررسی‌شده", fa_num(audit["checked"])),
         kv("بدون تطبیق باسلام", fa_num(audit["unmapped"])),
     ]
     if audit["mapped_uncached"]:
         lines.append(kv("تطبیق دارد، قیمت باسلام هنوز کش نشده",
                         fa_num(audit["mapped_uncached"])))
+    lines += ["", section("⚠️ گروه‌های مشکل‌دار")]
     for group in AUDIT_GROUPS:
         lines.append(kv(f"{GROUP_EMOJI[group]} {AUDIT_GROUP_FA[group]}",
                         f"{fa_num(len(audit['groups'][group]))} کالا"))
-    lines.append("حاشیه نسبت به قیمت خرید (۷۰٪ باسلام) حساب می‌شود؛ "
-                 "کمیسیون واقعی هر کالا در داده‌ها نیست.")
+    lines += ["", "حاشیه نسبت به قیمت خرید (۷۰٪ باسلام) حساب می‌شود؛ "
+              "کمیسیون واقعی هر کالا در داده‌ها نیست."]
     if audit["problem_total"] == 0:
         key = "✅ قیمت مشکل‌داری نیست."
     else:
@@ -71,19 +74,21 @@ def _overview_keyboard(audit: dict) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(rows)
 
 
-def _item_lines(item: dict) -> list[str]:
-    title = " ".join(str(item.get("title") or "").split())[:60]
+def _item_lines(item: dict, index: int = 1) -> list[str]:
+    title = " ".join(str(item.get("title") or "—").split())
     dkp = str(item.get("dkp") or "").strip()
-    lines = [f"• <b>{escape(title)}</b>" + (f" — DKP-{escape(dkp)}" if dkp else "")]
-    lines.append("  " + kv("قیمت فعلی دیجی‌کالا", fmt_rial(item["current_rial"])))
-    lines.append("  " + kv("قیمت خرید (۷۰٪ باسلام)", fmt_rial(item["purchase_rial"])))
-    lines.append("  " + kv("کف قیمت (باسلام ×۱٫۴)", fmt_rial(item["floor_rial"])))
+    lines = [f"<b>{fa_num(index)}. {rich(title)}</b>"]
+    if dkp:
+        lines.append(kv("شناسه", f"DKP-{dkp}"))
+    lines.append(kv("قیمت فعلی دیجی‌کالا", fmt_rial(item["current_rial"])))
+    lines.append(kv("قیمت خرید (۷۰٪ باسلام)", fmt_rial(item["purchase_rial"])))
+    lines.append(kv("کف قیمت (باسلام ×۱٫۴)", fmt_rial(item["floor_rial"])))
     basalam = fmt_toman(item.get("basalam_price_toman") or 0)
     if (item.get("basalam_primary_toman") or 0) != (item.get("basalam_price_toman") or 0):
         basalam += f" (بدون تخفیف {fmt_toman(item['basalam_primary_toman'])})"
-    lines.append("  " + kv("قیمت باسلام", basalam))
-    lines.append("  " + kv("حاشیه نسبت به خرید",
-                           f"{fa_num(round(item['margin_vs_purchase_pct'], 1))}٪"))
+    lines.append(kv("قیمت باسلام", basalam))
+    lines.append(kv("حاشیه نسبت به خرید",
+                    f"{fa_num(round(item['margin_vs_purchase_pct'], 1))}٪"))
     return lines
 
 
@@ -92,14 +97,16 @@ def _group_view(audit: dict, group: str, page: int, fresh: str):
     total_pages = max(1, (len(items) + PAGE_SIZE - 1) // PAGE_SIZE)
     page = max(0, min(page, total_pages - 1))
     rows = items[page * PAGE_SIZE:(page + 1) * PAGE_SIZE]
-    lines: list[str] = []
-    for item in rows:
-        lines.extend(_item_lines(item))
+    blocks = ["\n".join(_item_lines(item, page * PAGE_SIZE + i))
+              for i, item in enumerate(rows, start=1)]
+    lines = join_blocks(blocks)
     if not rows:
         lines = ["در این گروه کالایی نیست."]
+    else:
+        lines += ["", page_text(page + 1, total_pages, len(items))]
     text = card(
         "💡", f"بررسی قیمت — {AUDIT_GROUP_FA[group]}",
-        key=f"{fa_num(len(items))} کالا — {page_text(page + 1, total_pages)}",
+        key=f"<b>{fa_num(len(items))} کالا</b> در این گروه",
         lines=lines, fresh=fresh,
         crumb=breadcrumb("home", "بررسی قیمت", AUDIT_GROUP_FA[group]))
     nav = []

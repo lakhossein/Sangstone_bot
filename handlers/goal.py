@@ -32,10 +32,16 @@ async def _progress_text(update, context, month: str, month_fa: str) -> tuple[st
     target = goal["target_amount"]
     pct = (total / target * 100) if target else 0
     status = "🎉 به هدف رسیدی!" if total >= target else ("⚠️ از هدف عقبی." if pct < 50 else "در مسیر هدف هستی.")
+    remaining = max(0, target - total)
     return card(
         "🎯", f"هدف {month_fa}",
-        key=f"فروش تا امروز: <b>{fmt_rial(total)}</b> از {fmt_rial(target)} — {fa_num(round(pct, 1))}٪",
-        lines=[kv("وضعیت", status)],
+        key=f"پیشرفت: <b>{fa_num(round(pct, 1))}٪</b>",
+        lines=[
+            kv("فروش تا امروز", fmt_rial(total)),
+            kv("هدف ماه", fmt_rial(target)),
+            kv("مانده تا هدف", fmt_rial(remaining)),
+            kv("وضعیت", status),
+        ],
         fresh=fresh, crumb=breadcrumb("home", "هدف"),
     ), True
 

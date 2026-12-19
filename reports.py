@@ -104,24 +104,34 @@ _BLOCK_FA = {
 
 
 def _event_label(e: dict) -> str:
-    from html import escape as _esc
+    # v1.13.0: title on its own line (full, wraps), DKP isolated on
+    # the next line — never crammed «عنوان — DKP-…» on one line.
+    from handlers.format import rich as _rich
     title = " ".join(str(e.get("title") or "").split())
     dkp = str(e.get("dkp") or "").strip()
-    label = _esc(title) if title else "بدون عنوان"
+    label = _rich(title) if title else "بدون عنوان"
     if dkp:
-        label += f" — DKP-{dkp}"
+        label += f"\n• شناسه: {_rich('DKP-' + dkp)}"
     return label
 
 
 def _list_section(lines: list, heading: str, rows: list,
-                  label_fn, limit: int = 20) -> None:
+                  label_fn, limit: int = 10) -> None:
+    # v1.13.0: headed section + divider, numbered blocks separated
+    # by blank lines; default cap 10/section keeps the whole digest
+    # under the message limit (guard below trims further if needed).
+    from handlers.format import DIVIDER, join_blocks
     if not rows:
         return
+    lines.append("")
     lines.append(f"<b>{heading}: {fa_num(len(rows))} کالا</b>")
-    for row in rows[:limit]:
-        lines.append(f"• {label_fn(row)}")
+    lines.append(DIVIDER)
+    blocks = [f"<b>{fa_num(i)}.</b> {label_fn(row)}"
+              for i, row in enumerate(rows[:limit], start=1)]
+    lines.extend(join_blocks(blocks))
     if len(rows) > limit:
-        lines.append(f"• و {fa_num(len(rows) - limit)} کالای دیگر")
+        lines.append("")
+        lines.append(f"و {fa_num(len(rows) - limit)} کالای دیگر")
 
 
 def weekly_sales_lines(weekly: dict | None) -> list[str]:
@@ -131,22 +141,30 @@ def weekly_sales_lines(weekly: dict | None) -> list[str]:
     if not weekly:
         return []
     from utils import fmt_jalali_short
-    lines = ["", "<b>📅 فروش هفتگی</b> — "
-             f"{fmt_jalali_short(weekly['start'])} تا "
+    from handlers.format import DIVIDER
+    lines = ["", "<b>📅 فروش هفتگی</b>", DIVIDER,
+             f"• بازه: {fmt_jalali_short(weekly['start'])} تا "
              f"{fmt_jalali_short(weekly['end'])}",
-             f"• فروش ۷ روز گذشته: <b>{fmt_rial(weekly['amount'])}</b>"
-             f" ({fa_num(weekly['quantity'])} قلم)"]
+             f"• فروش ۷ روز گذشته: <b>{fmt_rial(weekly['amount'])}</b>",
+             f"• تعداد اقلام: {fa_num(weekly['quantity'])} قلم"]
     if weekly.get("prev_amount"):
         diff = weekly["amount"] - weekly["prev_amount"]
         arrow = "▲" if diff >= 0 else "▼"
         lines.append(f"• هفته قبل: {fmt_rial(weekly['prev_amount'])}"
                      f" ({arrow} {fmt_rial(abs(diff))})")
-    for row in weekly.get("top") or []:
-        title = " ".join(str(row.get("product_title") or "").split())
-        if title:
-            from html import escape as _esc
-            lines.append(f"• {_esc(title)}: {fa_num(row['quantity'])} قلم"
-                         f" — {fmt_rial(row['amount'])}")
+    top = [r for r in (weekly.get("top") or [])
+           if " ".join(str(r.get("product_title") or "").split())]
+    if top:
+        from handlers.format import join_blocks, rich as _rich
+        lines += ["", "<b>پرفروش‌ترین‌های هفته:</b>"]
+        blocks = []
+        for i, row in enumerate(top, start=1):
+            title = " ".join(str(row.get("product_title") or "").split())
+            blocks.append(
+                f"<b>{fa_num(i)}. {_rich(title)}</b>\n"
+                f"• تعداد: {fa_num(row['quantity'])} قلم\n"
+                f"• مبلغ: {fmt_rial(row['amount'])}")
+        lines.extend(join_blocks(blocks))
     return lines
 
 
@@ -203,7 +221,8 @@ def daily_report_text(*, counts: dict, baseline: dict | None,
     elif not has_activity:
         lines.append("در ۲۴ ساعت گذشته تغییری در وضعیت محصولات نبود.")
     if has_activity and baseline is not None:
-        lines.append("تغییرات ۲۴ ساعت گذشته:")
+        from handlers.format import DIVIDER as _DIV
+        lines += ["", "<b>تغییرات ۲۴ ساعت گذشته</b>", _DIV]
     _list_section(
         lines, "🆕 محصول جدید ثبت شد", new_rows,
         lambda e: _event_label(e)
@@ -216,24 +235,27 @@ def daily_report_text(*, counts: dict, baseline: dict | None,
     _list_section(lines, "🗑 حذف/تکراری/خارج از پنل شد", gone_rows,
                   lambda e: _event_label(e)
                   + f" ({_status_fa(e.get('new_status'))})")
-    for (old, new), n in other.most_common(8):
-        lines.append(f"• از «{_status_fa(old)}» به «{_status_fa(new)}»: "
-                     f"{fa_num(n)} کالا")
+    if other:
+        lines += ["", "<b>جابه‌جایی‌های دیگر:</b>"]
+        for (old, new), n in other.most_common(8):
+            lines.append(f"• از «{_status_fa(old)}» به «{_status_fa(new)}»: "
+                         f"{fa_num(n)} کالا")
     if deltas:
-        lines.append("<b>تغییر شمارش وضعیت‌ها:</b>")
+        from handlers.format import DIVIDER as _DIV2
+        lines += ["", "<b>تغییر شمارش وضعیت‌ها</b>", _DIV2]
         lines.extend(deltas)
     if variant_created or variant_blocked or pending_queue:
-        lines.append("")
-        lines.append("<b>📦 تنوع‌ها:</b>")
+        from handlers.format import DIVIDER as _DIV3
+        lines += ["", "<b>📦 تنوع‌ها</b>", _DIV3]
         _list_section(
             lines, "تنوع ثبت شد", variant_created,
-            lambda r: _event_label(r) + " — "
+            lambda r: _event_label(r) + "\n• قیمت: "
             + fmt_rial(r.get("confirmed_price_rial")
                        or r.get("proposed_price_rial") or 0))
         if variant_blocked:
-            lines.append(
-                f"<b>تنوع ثبت نشد (مسدود): "
-                f"{fa_num(len(variant_blocked))} کالا</b>")
+            lines += ["",
+                      f"<b>تنوع ثبت نشد (مسدود): "
+                      f"{fa_num(len(variant_blocked))} کالا</b>"]
             groups: dict[str, list] = {}
             for r in variant_blocked:
                 label = _BLOCK_FA.get(str(r.get("status") or ""),
@@ -241,22 +263,24 @@ def daily_report_text(*, counts: dict, baseline: dict | None,
                 groups.setdefault(label, []).append(r)
             shown = 0
             for label, rows in groups.items():
-                lines.append(f"• {_esc(label)}: {fa_num(len(rows))} کالا")
+                lines += ["", f"<b>{_esc(label)}: "
+                          f"{fa_num(len(rows))} کالا</b>"]
                 for r in rows:
-                    if shown >= 20:
+                    if shown >= 10:
                         break
-                    lines.append(f"  – {_event_label(r)}")
+                    lines.append(f"{fa_num(shown + 1)}. {_event_label(r)}")
+                    lines.append("")
                     shown += 1
             if len(variant_blocked) > shown:
                 lines.append(
-                    f"  – و {fa_num(len(variant_blocked) - shown)} "
+                    f"و {fa_num(len(variant_blocked) - shown)} "
                     "کالای دیگر")
         if pending_queue:
             lines.append(
                 f"• در صف ثبت تنوع: {fa_num(pending_queue)} کالا")
     if procurement:
-        lines.append("")
-        lines.append("<b>🧺 تأمین اقلام سفارش‌ها:</b>")
+        from handlers.format import DIVIDER as _DIV4
+        lines += ["", "<b>🧺 تأمین اقلام سفارش‌ها</b>", _DIV4]
         lines.append(
             f"• در ۲۴ ساعت گذشته تأمین شد: "
             f"{fa_num(procurement.get('marked_24h', 0))} قلم")
@@ -264,8 +288,8 @@ def daily_report_text(*, counts: dict, baseline: dict | None,
             f"• تأمین‌نشدهٔ سفارش‌های باز: "
             f"{fa_num(procurement.get('unprocured_items', 0))} قلم در "
             f"{fa_num(procurement.get('unprocured_orders', 0))} سفارش")
-    lines.append("")
-    lines.append("<b>وضعیت فعلی محصولات:</b>")
+    from handlers.format import DIVIDER as _DIV5
+    lines += ["", "<b>وضعیت فعلی محصولات</b>", _DIV5]
     total = 0
     for status in STATUS_ORDER:
         n = int(counts.get(status, 0))
@@ -274,7 +298,23 @@ def daily_report_text(*, counts: dict, baseline: dict | None,
             lines.append(f"• {_status_fa(status)}: {fa_num(n)}")
     lines.append(f"• مجموع: {fa_num(total)} کالا")
     lines.extend(weekly_sales_lines(weekly))
-    return "\n".join(lines)
+    text = "\n".join(lines)
+    # v1.13.0 message-length guard: never one giant message over
+    # the Telegram/Bale limit — drop trailing item blocks (keeping
+    # headings/counts above them) and say so.
+    from handlers.format import MAX_MESSAGE_CHARS
+    if len(text) > MAX_MESSAGE_CHARS:
+        kept = []
+        size = 0
+        for line in lines:
+            if size + len(line) + 1 > MAX_MESSAGE_CHARS - 80:
+                break
+            kept.append(line)
+            size += len(line) + 1
+        kept += ["", "… ادامه فهرست به‌خاطر طولانی‌شدن پیام حذف شد؛ "
+                 "شمارش‌های هر بخش در عنوان آن آمده است."]
+        text = "\n".join(kept)
+    return text
 
 
 async def build_daily_report(db_path: str, now: datetime | None = None):

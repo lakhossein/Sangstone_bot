@@ -80,8 +80,9 @@ from digikala_images import (
 )
 from handlers.format import (
     PAGE_SIZE, answer_query, breadcrumb, card, delete_message_quietly,
-    footer_rows, home_row, is_photo_message, kv, kv_html, page_text,
-    remember_view,
+    footer_rows, home_row, is_photo_message, join_blocks, kv, kv_html,
+    page_text, remember_view, rich, section, short_label, trim_caption,
+    truncate_words,
 )
 from utils import fa_num, fmt_jalali_dt, fmt_rial, fmt_toman
 
@@ -250,8 +251,8 @@ def _product_id_label(product: dict) -> str:
 
 
 def _short(text: str, limit: int) -> str:
-    text = " ".join(str(text or "").split())
-    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+    # v1.13.0: word-boundary truncation only — never mid-word.
+    return truncate_words(text, limit)
 
 
 # -- views ---------------------------------------------------------------
@@ -302,8 +303,9 @@ async def _home_view() -> tuple[str, InlineKeyboardMarkup]:
             + fmt_jalali_dt(_sync_meta["last_updated_at"]))
     text = card(
         "🗂", "محصولات",
-        key=(f"کل کالاهای ثبت‌شده: <b>{fa_num(total)}</b> — "
-             f"دارای تطبیق {fa_num(matched)}، بدون تطبیق {fa_num(unmatched)}"),
+        key=(f"کل کالاهای ثبت‌شده: <b>{fa_num(total)}</b>\n"
+             f"دارای تطبیق: {fa_num(matched)} — "
+             f"بدون تطبیق: {fa_num(unmatched)}"),
         lines=home_lines,
         crumb=breadcrumb("home", "محصولات"),
     )
@@ -323,20 +325,22 @@ async def _low_stock_view(page: int = 0) -> tuple[str, InlineKeyboardMarkup]:
                     crumb=breadcrumb("home", "محصولات", "موجودی کم"))
         kb_rows.extend(footer_rows("products:home"))
         return text, InlineKeyboardMarkup(kb_rows)
-    lines = []
+    blocks = []
     for i, v in enumerate(rows, start=page * PAGE_SIZE + 1):
         dkp = f"DKP-{v['dkp']}" if v.get("dkp") else f"تنوع {v['variant_id']}"
-        line = (f"{fa_num(i)}. {_short(v.get('title'), 52)} — {dkp}\n"
-                f"   موجودی دیجی‌کالا: <b>{fa_num(v.get('stock') or 0)}</b>"
-                f" • {fmt_rial(v.get('price') or 0)}")
+        block = [f"<b>{fa_num(i)}. {rich(v.get('title') or '—')}</b>",
+                 kv("شناسه", dkp),
+                 kv("موجودی دیجی‌کالا", fa_num(v.get('stock') or 0)),
+                 kv("قیمت", fmt_rial(v.get('price') or 0))]
         if v.get("basalam_stock") is not None:
-            line += f" • موجودی باسلام: {fa_num(v['basalam_stock'])}"
-        lines.append(line)
+            block.append(kv("موجودی باسلام", fa_num(v['basalam_stock'])))
+        blocks.append("\n".join(block))
         if v.get("product_key"):
             status = v.get("panel_status") or "approved"
             kb_rows.append([InlineKeyboardButton(
                 _short(f"⚠️ {v.get('title') or ''} • {dkp}", 44),
                 callback_data=f"products:detail:{status}:all:0:{v['product_key']}")])
+    lines = join_blocks(blocks)
     nav = []
     if page > 0:
         nav.append(InlineKeyboardButton(
@@ -350,7 +354,7 @@ async def _low_stock_view(page: int = 0) -> tuple[str, InlineKeyboardMarkup]:
     text = card(
         "⚠️", "موجودی کم",
         key=f"<b>{fa_num(len(variants))} تنوع فعال</b> موجودی کمتر از ۳ دارد",
-        lines=lines + [page_text(page + 1, total_pages)],
+        lines=lines + ["", page_text(page + 1, total_pages, len(variants))],
         crumb=breadcrumb("home", "محصولات", "موجودی کم"))
     return text, InlineKeyboardMarkup(kb_rows)
 
@@ -400,19 +404,22 @@ async def _status_view(status: str, page: int,
                     crumb=breadcrumb("home", "محصولات", label))
         kb_rows.extend(footer_rows("products:home"))
         return text, InlineKeyboardMarkup(kb_rows)
-    lines = []
+    blocks = []
     for i, prod in enumerate(rows, start=page * PAGE_SIZE + 1):
         marker = "🔗" if prod.get("basalam_pid") else "⚠️"
-        # v1.6.3: not-in-panel rows are hidden entirely (db layer);
-        # no «در پنل نیست» marking exists in lists any more.
-        lines.append(f"{fa_num(i)}. {marker} {_short(prod.get('title'), 56)}"
-                     f" — {_product_id_label(prod)}")
+        match_fa = "دارای تطبیق باسلام" if prod.get("basalam_pid") \
+            else "بدون تطبیق باسلام"
+        blocks.append(
+            f"<b>{fa_num(i)}. {marker} {rich(prod.get('title') or '—')}</b>\n"
+            + kv("شناسه", _product_id_label(prod)) + "\n"
+            + kv("تطبیق", match_fa))
         btn = _short(f"{marker} {prod.get('title') or ''} • "
                      f"{_product_id_label(prod)}", 44)
         kb_rows.append([InlineKeyboardButton(
             btn,
             callback_data=(f"products:detail:{status}:{match_filter}:{page}"
                            f":{prod['product_key']}"))])
+    lines = join_blocks(blocks)
     nav = []
     if page > 0:
         nav.append(InlineKeyboardButton(
@@ -425,9 +432,9 @@ async def _status_view(status: str, page: int,
     kb_rows.extend(footer_rows("products:home"))
     text = card(
         "🗂", f"محصولات — {label}",
-        key=(f"<b>{fa_num(shown)} کالا</b> — از {fa_num(c['total'])} کالای "
-             f"این وضعیت ({fa_num(c['unmatched'])} بدون تطبیق)"),
-        lines=lines + [page_text(page + 1, total_pages)],
+        key=(f"<b>{fa_num(shown)} کالا</b> از {fa_num(c['total'])} کالای "
+             f"این وضعیت\nبدون تطبیق: {fa_num(c['unmatched'])} کالا"),
+        lines=lines + ["", page_text(page + 1, total_pages, shown)],
         crumb=breadcrumb("home", "محصولات", label))
     return text, InlineKeyboardMarkup(kb_rows)
 
@@ -436,8 +443,11 @@ async def _detail_view(product: dict, status: str, page: int,
                        match_filter: str = "all") -> tuple[str, InlineKeyboardMarkup]:
     label = STATUS_FA.get(product.get("panel_status"), product.get("panel_status") or "—")
     lines = [
-        kv("عنوان", _short(product.get("title"), 200) or "—"),
+        section("🛍 کالا"),
+        rich(product.get("title") or "—"),
         kv("شناسه", _product_id_label(product)),
+        "",
+        section("📌 وضعیت"),
         kv("وضعیت در دیجی‌کالا", label),
     ]
     # v1.6.1 (user 2026-12-18 22:16): Digikala product link in the
@@ -468,10 +478,11 @@ async def _detail_view(product: dict, status: str, page: int,
             "🌐 مشاهده در دیجی‌کالا", url=digikala_url)])
     pid = product.get("basalam_pid")
     if pid:
-        lines.append(kv("تطبیق باسلام", f"🔗 https://basalam.com/p/{pid}"))
+        lines += ["", section("🔗 تطبیق باسلام"),
+                  kv("لینک باسلام", f"https://basalam.com/p/{pid}")]
         cached = await get_basalam_cache(settings.database_path, int(pid))
         if cached and cached.get("title"):
-            lines.append(kv("عنوان در باسلام", _short(cached["title"], 140)))
+            lines.append(kv("عنوان در باسلام", cached["title"]))
             if cached.get("price_toman"):
                 lines.append(kv("قیمت در باسلام",
                                 fmt_toman(int(cached["price_toman"]))))
@@ -483,7 +494,8 @@ async def _detail_view(product: dict, status: str, page: int,
             callback_data=(f"products:link:{status}:{match_filter}:{page}"
                            f":{product['product_key']}"))])
     else:
-        lines.append(kv("تطبیق باسلام", "⚠️ ندارد"))
+        lines += ["", section("🔗 تطبیق باسلام"),
+                  kv("وضعیت تطبیق", "⚠️ ندارد")]
         # v1.6.3 (user 2026-12-18 23:23): register-link button
         # stays on ghost products too — matching them by Basalam
         # link is the admin's call; only the wrong Digikala
@@ -500,7 +512,7 @@ async def _detail_view(product: dict, status: str, page: int,
 
 def _basalam_info_caption(info: dict, pid: int) -> str:
     title_text = _short(info.get("title") or "کالای باسلام", 300)
-    lines = [f"<b>🛍 {escape(title_text)}</b>", ""]
+    lines = [f"<b>🛍 {rich(title_text)}</b>", ""]
     price = int(info.get("price_toman") or 0)
     primary = int(info.get("primary_price_toman") or 0)
     if price:
@@ -514,7 +526,7 @@ def _basalam_info_caption(info: dict, pid: int) -> str:
         lines.append("• موجودی در باسلام: ناموجود")
     lines.append("")
     lines.append(f"https://basalam.com/p/{int(pid)}")
-    return "\n".join(lines)[:900].rstrip()
+    return trim_caption("\n".join(lines))
 
 
 async def _edit_or_send(query, text: str, kb: InlineKeyboardMarkup) -> None:
@@ -536,7 +548,7 @@ async def _send_photo_detail(message, photo_path, text: str,
                              kb: InlineKeyboardMarkup) -> bool:
     try:
         await message.reply_photo(
-            photo=Path(photo_path).read_bytes(), caption=text[:900].rstrip(),
+            photo=Path(photo_path).read_bytes(), caption=trim_caption(text),
             reply_markup=kb, parse_mode="HTML")
         return True
     except Exception:
@@ -820,7 +832,7 @@ def _confirm_caption(product: dict, info: dict, conflict: dict | None) -> str:
     if conflict:
         lines.append("")
         lines.append("با جابه‌جایی، تطبیق کالای قبلی برداشته و به این کالا داده می‌شود.")
-    return "\n".join(lines)[:900].rstrip()
+    return trim_caption("\n".join(lines))
 
 
 async def products_link_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:

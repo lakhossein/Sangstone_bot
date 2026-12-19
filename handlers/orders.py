@@ -94,8 +94,9 @@ from db import (
 from handlers.format import (
     answer_query,
     PAGE_SIZE, breadcrumb, card, delete_message_quietly, edit_text_or_caption,
-    empty_state, footer_rows, home_row, is_photo_message, kv,
-    last_view, page_text, remember_view, title,
+    empty_state, footer_rows, home_row, is_photo_message, join_blocks,
+    kv, last_view, page_text, remember_view, rich, section, short_label,
+    title, truncate_words,
 )
 from order_images import resolve_item_image_paths, resolve_order_image_path
 from utils import (
@@ -202,48 +203,49 @@ def _is_digikala(o: dict) -> bool:
 
 
 def _order_line(o: dict, filter_key: str = "all") -> str:
-    """One line per order (Design C): id isolated, amount + one
-    trailing field that varies by view — status in «همه» (redundant
-    inside a single-status view), ship deadline in «برای ارسال»,
-    registration date in the other filtered views."""
-    base = (f"• سفارش <code>{escape(str(o['order_id']))}</code> — "
-            f"{fmt_rial(o.get('amount') or 0)}")
-    # v1.4.2: multi-item orders say so — the panel counts items.
+    """One BLOCK per order (v1.13.0 readability): bold order id on
+    its own line, then label:value lines — amount/items, then the
+    view-specific field (procurement + deadline in «برای ارسال»,
+    registration date in filtered views, status in «همه»)."""
+    lines = [f"<b>📦 سفارش {rich(o['order_id'])}</b>",
+             kv("مبلغ", fmt_rial(o.get('amount') or 0))]
     if int(o.get("item_count") or 1) > 1:
-        base += f" — {fa_num(o['item_count'])} قلم"
+        lines.append(kv("اقلام", f"{fa_num(o['item_count'])} قلم"))
     if filter_key in ("ship", "unproc"):
-        # v1.11.0 procurement progress + badge.
         total = int(o.get("proc_total") or o.get("item_count") or 1)
         done = int(o.get("proc_done") or 0)
         badge = ("✅ کامل" if done >= total else
                  "🆕 تازه" if done == 0 else "⏳ ناقص")
-        base += (f" — تأمین: {fa_num(done)} از {fa_num(total)} قلم"
-                 f" ({badge})")
-        if o.get("ship_deadline"):
-            return base + f" — مهلت {fmt_jalali_short(o['ship_deadline'])}"
-        return base + " — مهلت ثبت نشده"
-    if filter_key != "all":
+        lines.append(kv("تأمین",
+                        f"{fa_num(done)} از {fa_num(total)} قلم ({badge})"))
+        lines.append(kv("مهلت ارسال",
+                        fmt_jalali_short(o['ship_deadline'])
+                        if o.get("ship_deadline") else "ثبت نشده"))
+    elif filter_key != "all":
         if o.get("created_at"):
-            return base + f" — ثبت {fmt_jalali_short(o['created_at'])}"
-        return base
-    return base + f" — {_status_fa(o.get('status'))}"
+            lines.append(kv("ثبت سفارش",
+                            fmt_jalali_short(o['created_at'])))
+    else:
+        lines.append(kv("وضعیت", _status_fa(o.get('status'))))
+    return "\n".join(lines)
 
 
-def _digikala_link(dkp) -> str:
+def _digikala_link(dkp, short: bool = False) -> str:
     """HTML link to the item's Digikala product page (v1.5.1), or
     "" when the DKP is unknown/non-numeric — never fabricated.
     Bale conversion turns <a href> into [text](url) Markdown."""
     num = str(dkp or "").removeprefix("DKP-").strip()
     if not num.isdigit():
         return ""
+    label = "🔗" if short else "🔗 دیجی‌کالا"
     return (f'<a href="https://www.digikala.com/product/dkp-{num}/">'
-            "🔗 دیجی‌کالا</a>")
+            f"{label}</a>")
 
 
 def _trim_title(title: str, limit: int | None) -> str:
-    title = str(title or "—")
+    title = " ".join(str(title or "—").split())
     if limit and len(title) > limit:
-        return title[:max(1, limit - 1)].rstrip() + "…"
+        return truncate_words(title, limit)
     return title
 
 
@@ -270,14 +272,15 @@ def _procurement_label(item: dict, plain: bool = False) -> str:
         return "⏳ تأمین‌نشده"
     when = fmt_jalali_short(item["procured_at"])
     who = str(item.get("procured_by_name") or "").strip()
-    return "✅ تأمین‌شده" + (f" ({when}" + (f"، {escape(who)}" if who else "") + ")")
+    who_text = who if plain else escape(who)
+    return "✅ تأمین‌شده" + (f" ({when}" + (f"، {who_text}" if who else "") + ")")
 
 
 def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
                  items_total: int | None = None,
                  title_limit: int | None = None,
                  item_page: int = 0, item_pages: int = 1,
-                 item_start: int = 0) -> str:
+                 item_start: int = 0, compact: bool = False) -> str:
     # v1.4.2: multi-item order — list every item (title, qty, amount)
     # instead of pretending the order is its first item. Single-item
     # and pre-v1.4.2 rows (no order_items yet) keep the old layout.
@@ -292,24 +295,40 @@ def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
                       f"{fa_num(item_start + len(items or []))}:</b>")
         else:
             header = f"<b>🧺 اقلام سفارش ({fa_num(total_items)} قلم):</b>"
-        lines = [
-            kv("وضعیت", _status_fa(o.get("status"))),
-            kv("نوع ارسال", o.get("shipping_type") or "—"),
-            "",
-            header,
-        ]
-        for it in items:
+        lines = [kv("وضعیت", _status_fa(o.get("status")))]
+        if not compact:
+            lines.append(kv("نوع ارسال", o.get("shipping_type") or "—"))
+        lines += ["", header]
+        blocks = []
+        for idx, it in enumerate(items, start=item_start + 1):
             qty = int(it.get("quantity") or 1)
-            link = _digikala_link(it.get("dkp"))
-            lines.append(
-                f"• {escape(_trim_title(it.get('product_title'), title_limit))}"
-                + (f" ×{fa_num(qty)}" if qty > 1 else "")
-                + f" — {fmt_rial(it.get('amount') or 0)}"
-                + f" — {_procurement_label(it)}"
-                + (f" — {link}" if link else ""))
+            link = _digikala_link(it.get("dkp"), short=compact)
+            if compact:
+                # Photo-caption fallback (900-char cap): title line +
+                # one meta line; links/procurement never dropped.
+                meta = (f"• {fa_num(qty)} عدد — "
+                        f"{fmt_rial(it.get('amount') or 0)} — "
+                        f"{_procurement_label(it, plain=True)}")
+                if link:
+                    meta += f" — {link}"
+                blocks.append(
+                    f"<b>{fa_num(idx)}. "
+                    f"{rich(_trim_title(it.get('product_title'), title_limit))}</b>\n"
+                    + meta)
+                continue
+            block = [f"<b>{fa_num(idx)}. "
+                     f"{rich(_trim_title(it.get('product_title'), title_limit))}</b>",
+                     kv("تعداد و مبلغ",
+                        f"{fa_num(qty)} عدد — {fmt_rial(it.get('amount') or 0)}"),
+                     kv("تأمین", _procurement_label(it, plain=True))]
+            if link:
+                block.append(f"• لینک دیجی‌کالا: {link}")
+            blocks.append("\n".join(block))
+        lines += (blocks if compact else join_blocks(blocks))
         if item_pages > 1:
-            lines.append(f"• صفحه اقلام: {fa_num(item_page + 1)} از {fa_num(item_pages)}")
-        lines.append(kv("تعداد کل", fa_num(o.get("quantity") or 1)))
+            lines += [page_text(item_page + 1, item_pages, total_items)]
+        if not compact:
+            lines.append(kv("تعداد کل اقلام", fa_num(o.get("quantity") or 1)))
     else:
         lines = [
             kv("کالا", _trim_title(o.get("product_title"), title_limit)),
@@ -326,8 +345,7 @@ def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
         link = _digikala_link(single_dkp)
         if link:
             lines.insert(1, f"• لینک دیجی‌کالا: {link}")
-    if o.get("created_at"):
-        # v1.2.0: registration with weekday («شنبه ۱۴ آذر ۱۴۰۵، ساعت ۰۷:۱۱»).
+    if o.get("created_at") and not compact:
         lines.append(kv("ثبت", fmt_jalali_dt_weekday(o.get("created_at"))))
     if not multi and o.get("product_variant_id"):
         lines.append(kv("شناسه تنوع", str(o["product_variant_id"])))
@@ -341,10 +359,12 @@ def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
         if o.get("ship_deadline"):
             lines.append(kv("مهلت ارسال", fmt_jalali_weekday_date(o.get("ship_deadline"))))
             remaining = fmt_time_remaining(o.get("ship_deadline"))
-            if remaining:
+            if remaining and not compact:
                 lines.append(kv("زمان باقی‌مانده", remaining))
         else:
-            lines.append(kv("مهلت ارسال", "مهلت ارسال در دیجی‌کالا ثبت نشده است"))
+            lines.append(kv("مهلت ارسال",
+                            "ثبت نشده" if compact else
+                            "مهلت ارسال در دیجی‌کالا ثبت نشده است"))
     # Closed orders (processed / canceled / returned / rejected) show
     # no deadline lines at all — not applicable, and history rows
     # carry no deadline in the API.
@@ -385,12 +405,12 @@ def _detail_caption(o: dict, timeline: list[dict], fresh: str,
     items = list(items or [])
     fresh_suffix = f"\n\n<i>{_escape(fresh)}</i>" if fresh else ""
 
-    def _build(timeline_, title_limit=None) -> str:
+    def _build(timeline_, title_limit=None, compact=False) -> str:
         text = _detail_text(o, timeline_, items,
                             items_total=items_total if items_total is not None else len(items),
                             title_limit=title_limit,
                             item_page=item_page, item_pages=item_pages,
-                            item_start=item_start)
+                            item_start=item_start, compact=compact)
         if note:
             text += f"\n\n<i>{_escape(note)}</i>"
         return text + fresh_suffix
@@ -401,8 +421,11 @@ def _detail_caption(o: dict, timeline: list[dict], fresh: str,
         timeline = timeline[1:]
         caption = _build(timeline)
     if len(caption) > CAPTION_MAX_CHARS:
+        # v1.13.0: compact item blocks before shortening any title.
+        caption = _build(timeline, compact=True)
+    if len(caption) > CAPTION_MAX_CHARS:
         for limit in [80, 60, 45, 32, 24, 16, 10]:
-            caption = _build(timeline, limit)
+            caption = _build(timeline, limit, compact=True)
             if len(caption) <= CAPTION_MAX_CHARS:
                 break
     if len(caption) > CAPTION_MAX_CHARS:
@@ -867,7 +890,8 @@ async def _orders_page_text(page: int, filter_key: str = "all",
     text = card(
         "🧾" if restricted else "📦", "سفارش‌ها",
         key=key,
-        lines=[_order_line(o, filter_key) for o in rows] + [page_text(page + 1, total_pages)],
+        lines=join_blocks([_order_line(o, filter_key) for o in rows])
+        + ["", page_text(page + 1, total_pages, total)],
         fresh=fresh,
         crumb=crumb,
     )
@@ -955,9 +979,7 @@ def _detail_keyboard(filter_key: str = "all", page: int = 0,
                 callback_data=f"orders:procall:{order_id}:1")])
         insert_at += 1
         for idx, it in enumerate(items or []):
-            label = str(it.get("product_title") or "کالا").strip()
-            if len(label) > 34:
-                label = label[:33].rstrip() + "…"
+            label = short_label(it.get("product_title") or "کالا", 34)
             if it.get("procured_at"):
                 text = f"↩️ تأمین نشده: {label}"
             else:
@@ -983,9 +1005,7 @@ def _detail_keyboard(filter_key: str = "all", page: int = 0,
         pass  # no «🛍 اطلاعات در باسلام» for non-managers
     elif order_id and items and (len(items) > 1 or item_pages > 1):
         for idx, it in enumerate(items):
-            label = str(it.get("product_title") or "کالا").strip()
-            if len(label) > 38:
-                label = label[:37].rstrip() + "…"
+            label = short_label(it.get("product_title") or "کالا", 38)
             rows.insert(insert_at + idx, [InlineKeyboardButton(
                 f"🛍 باسلام: {label}",
                 callback_data=f"orders:basalam:{order_id}:{item_start + idx}")])

@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS sales_history (
 );
 CREATE TABLE IF NOT EXISTS buyer_questions (
     question_id TEXT PRIMARY KEY, product_title TEXT, question TEXT,
-    status TEXT NOT NULL DEFAULT 'unanswered'
+    status TEXT NOT NULL DEFAULT 'unanswered', dkp TEXT, created_at TEXT
 );
 CREATE TABLE IF NOT EXISTS orders (
     order_id TEXT PRIMARY KEY, order_item_id TEXT, product_variant_id TEXT,
@@ -387,6 +387,14 @@ async def init_db(path: str) -> None:
             if _have_tbl and "purchase_price_rial" not in _have_tbl:
                 await db.execute(
                     f"ALTER TABLE {_tbl} ADD COLUMN purchase_price_rial INTEGER")
+        # v1.13.0: buyer-question DKP + date for the readable detail
+        # screen (link + Shamsi date); NULL when the API omits them.
+        async with db.execute("PRAGMA table_info(buyer_questions)") as cur:
+            _have_bq = {row[1] for row in await cur.fetchall()}
+        for _col in ("dkp", "created_at"):
+            if _have_bq and _col not in _have_bq:
+                await db.execute(
+                    f"ALTER TABLE buyer_questions ADD COLUMN {_col} TEXT")
         await db.commit()
     # v1.3.0: seed/refresh the DKP -> Basalam mapping from the shipped
     # seed file. Idempotent; reseeds only when the file hash changes.
@@ -1318,11 +1326,15 @@ async def upsert_questions_cache(path: str, questions: list[dict]) -> int:
     async with aiosqlite.connect(path) as db:
         for q in questions:
             await db.execute(
-                "INSERT INTO buyer_questions(question_id, product_title, question, status)"
-                " VALUES(?,?,?,?) ON CONFLICT(question_id) DO UPDATE SET"
-                " product_title=excluded.product_title, question=excluded.question, status=excluded.status",
+                "INSERT INTO buyer_questions(question_id, product_title, question, status, dkp, created_at)"
+                " VALUES(?,?,?,?,?,?) ON CONFLICT(question_id) DO UPDATE SET"
+                " product_title=excluded.product_title, question=excluded.question, status=excluded.status,"
+                " dkp=COALESCE(excluded.dkp, buyer_questions.dkp),"
+                " created_at=COALESCE(excluded.created_at, buyer_questions.created_at)",
                 (str(q.get("question_id") or q.get("id") or ""), q.get("product_title") or "",
-                 q.get("question") or "", q.get("status") or "unanswered"),
+                 q.get("question") or "", q.get("status") or "unanswered",
+                 str(q["dkp"]) if q.get("dkp") else None,
+                 q.get("created_at") or None),
             )
         # v1.1.3: the Digikala fetch returns ONLY unanswered questions,
         # so an answered question disappears from the fetch — prune it

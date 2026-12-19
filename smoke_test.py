@@ -709,7 +709,7 @@ async def main() -> None:
                                        "orders:detail:999000777", _shared_ctx)
         assert len(_m.media_groups) == 1 and len(_m.media_groups[0]) == 5, _m.media_groups
         _cap0 = _m.media_groups[0][0].caption
-        assert "قلم‌های ۱ تا ۵" in _cap0 and "صفحه اقلام: ۱ از ۵" in _cap0, _cap0
+        assert "قلم‌های ۱ تا ۵" in _cap0 and "صفحه ۱ از ۵ — مجموع ۲۳" in _cap0, _cap0
         assert len(_cap0) < 900 and "قلم دیگر" not in _cap0, _cap0
         _cbs0 = [b.callback_data for r in _m.last_kwargs["reply_markup"].inline_keyboard for b in r]
         assert "orders:items:999000777:1" in _cbs0, _cbs0
@@ -730,7 +730,7 @@ async def main() -> None:
         _cap1 = _btn.media_groups[0][0].caption
         assert "قلم‌های ۶ تا ۱۰" in _cap1 and "dkp-23600005/" in _cap1, _cap1
         _bale1 = to_bale_markdown(_cap1)
-        assert "[🔗 دیجی‌کالا](https://www.digikala.com/product/dkp-23600005/)" in _bale1
+        assert "[🔗](https://www.digikala.com/product/dkp-23600005/)" in _bale1
         assert_no_html_leak(_bale1)
         _cbs1 = [b.callback_data for r in _btn.last_kwargs["reply_markup"].inline_keyboard for b in r]
         assert "orders:items:999000777:0" in _cbs1 and "orders:items:999000777:2" in _cbs1, _cbs1

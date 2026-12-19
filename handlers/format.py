@@ -25,6 +25,7 @@ Internal storage and the Digikala API stay ISO Gregorian.
 from __future__ import annotations
 
 import asyncio
+import re
 from html import escape
 
 from telegram import InlineKeyboardButton
@@ -37,6 +38,8 @@ __all__ = [
     "kv", "kv_html", "card", "empty_state", "page_text", "breadcrumb",
     "remember_view", "last_view", "PAGE_SIZE", "answer_query",
     "edit_text_or_caption", "delete_message_quietly", "is_photo_message",
+    "DIVIDER", "section", "join_blocks", "truncate_words", "short_label",
+    "rich", "isolate_latin", "MAX_MESSAGE_CHARS", "trim_caption",
 ]
 
 
@@ -104,6 +107,91 @@ def answer_query(query, text: str | None = None) -> None:
 
 answer_query._tasks: set = set()
 
+# --- Readability overhaul (v1.13.0) -----------------------------------
+# User 2026-12-20: «داده‌ها تو هم تو هم رفته و اصلا خوانایی نداره.
+# می‌خوام کلا روی خوانایی در متون زیاد کار کنی». Shared rules for
+# every long screen: one item per block with a blank-line separator,
+# label:value each on its own line, titles wrap (never hard-cut
+# mid-word in body text), section headings with a divider, page
+# counts with the total, and Latin/number runs bidi-isolated so an
+# RTL line cannot scramble a model code or an id.
+DIVIDER = "─" * 18
+MAX_MESSAGE_CHARS = 3500  # safely under Telegram/Bale limits
+_LRI = "\u2066"  # LEFT-TO-RIGHT ISOLATE
+_PDI = "\u2069"  # POP DIRECTIONAL ISOLATE
+_LATIN_RUN = re.compile(r"[A-Za-z][A-Za-z0-9_\-]*")
+_DIGIT_RUN = re.compile(r"\d[\d\-]*\d|\d")
+
+
+_URL_RUN = re.compile(r"https?://[^\s<]+")
+
+
+def isolate_latin(escaped_text: str) -> str:
+    """Wrap Latin runs (model codes AV01, DKP-123) in bidi isolates.
+    Input must already be HTML-escaped; isolates are plain unicode
+    and survive Bale Markdown conversion untouched. URLs are left
+    whole (isolating their parts would break the link)."""
+    text = str(escaped_text)
+    out, pos = [], 0
+    for m in _URL_RUN.finditer(text):
+        out.append(_LATIN_RUN.sub(
+            lambda x: f"{_LRI}{x.group()}{_PDI}", text[pos:m.start()]))
+        out.append(f"{_LRI}{m.group()}{_PDI}")
+        pos = m.end()
+    out.append(_LATIN_RUN.sub(
+        lambda x: f"{_LRI}{x.group()}{_PDI}", text[pos:]))
+    return "".join(out)
+
+
+def rich(text) -> str:
+    """Escape + bidi-isolate: the safe way to put a title/id in a
+    body line."""
+    return isolate_latin(escape(str(text if text is not None else "")))
+
+
+def truncate_words(text, limit: int) -> str:
+    """Truncate at a WORD boundary with «…» — never mid-word
+    (v1.13.0; the old [:22] cuts sliced Persian words in half)."""
+    clean = " ".join(str(text or "").split())
+    if len(clean) <= limit:
+        return clean
+    cut = clean[:limit].rsplit(" ", 1)[0].rstrip(" ،؛:.-")
+    return (cut or clean[:limit].rstrip()) + "…"
+
+
+def short_label(text, limit: int = 40) -> str:
+    """Button label: word-boundary truncation (buttons may shorten,
+    body text may not)."""
+    return truncate_words(text, limit)
+
+
+def section(heading: str) -> str:
+    """Section heading block: bold heading + divider line."""
+    return f"<b>{escape(heading)}</b>\n{DIVIDER}"
+
+
+def trim_caption(text: str, limit: int = 900) -> str:
+    """Caption guard: cut at a LINE boundary (never mid-word/tag)
+    with «…» when over the photo-caption limit."""
+    text = str(text or "")
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 1].rsplit("\n", 1)[0].rstrip()
+    return (cut or text[:limit - 1].rstrip()) + "\n…"
+
+
+def join_blocks(blocks: list[str]) -> list[str]:
+    """Flatten item blocks with a blank line between items."""
+    out: list[str] = []
+    for block in blocks:
+        if not block:
+            continue
+        if out:
+            out.append("")
+        out.extend(str(block).split("\n"))
+    return out
+
+
 PAGE_SIZE = 5  # Design C cap: max 5 items per page/list, everywhere.
 
 
@@ -144,7 +232,7 @@ def footer_rows(back_cb: str | None = None) -> list[list[InlineKeyboardButton]]:
 
 def kv(label: str, value: str) -> str:
     """One «• برچسب: مقدار» line (Design D). Value is HTML-escaped."""
-    return f"• {escape(str(label))}: {escape(str(value))}"
+    return f"• {escape(str(label))}: {rich(value)}"
 
 
 def kv_html(label: str, html_value: str) -> str:
@@ -163,10 +251,15 @@ def breadcrumb(*parts: str) -> str:
     return " › ".join("خانه" if p == "home" else p for p in parts)
 
 
-def page_text(page: int, total: int) -> str:
-    """Page indicator as PLAIN TEXT — never a noop button (audit M1)."""
+def page_text(page: int, total: int, total_items: int | None = None) -> str:
+    """Page indicator as PLAIN TEXT — never a noop button (audit M1).
+    v1.13.0: carries the grand total too («صفحه ۲ از ۱۰ — مجموع ۴۷»)
+    so a long list never hides how much there is."""
     from utils import fa_num
-    return f"صفحه {fa_num(page)} از {fa_num(total)}"
+    text = f"صفحه {fa_num(page)} از {fa_num(total)}"
+    if total_items is not None:
+        text += f" — مجموع {fa_num(total_items)}"
+    return text
 
 
 def card(emoji: str, title_text: str, key: str | None = None,
@@ -181,6 +274,7 @@ def card(emoji: str, title_text: str, key: str | None = None,
     parts.append(title(emoji, title_text))
     if key:
         parts.append(key)
+        parts.append("")
     if lines:
         parts.extend(lines)
     if fresh:
