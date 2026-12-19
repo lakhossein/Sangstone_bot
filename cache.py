@@ -430,6 +430,21 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 except Exception as exc:
                     logger.warning(
                         "refresh_all: catalog sync failed: %s", exc)
+            # --- guided ambiguous matching (v1.14.0) ---
+            # After the catalog sync: seed the Basalam snapshot if
+            # it changed and recompute match candidates for every
+            # unmatched product, so «💡 پیشنهادهای تطبیق» taps only
+            # read the DB. Failures never abort the round.
+            try:
+                from match_suggest import (refresh_match_candidates,
+                                           seed_basalam_catalog)
+                await seed_basalam_catalog(db_path)
+                _mc = await refresh_match_candidates(db_path)
+                counts["match_candidates"] = _mc["candidates"]
+                logger.info("refresh_all: match candidates: %s", _mc)
+            except Exception as exc:
+                logger.warning(
+                    "refresh_all: match candidates failed: %s", exc)
             # --- stock-confirmation queue (v1.8.0) ---
             # After the catalog sync: approved + mapped + variant-less
             # products (single gems excluded) enter the stock user's

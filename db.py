@@ -227,6 +227,29 @@ CREATE TABLE IF NOT EXISTS pending_link_flows (
 CREATE TABLE IF NOT EXISTS digikala_image_urls (
     dkp TEXT PRIMARY KEY, image_url TEXT, fetched_at TEXT
 );
+-- v1.14.0 (guided ambiguous matching): Basalam catalog snapshot
+-- seeded from basalam_catalog.json (repository database export),
+-- precomputed top candidates per unmatched Digikala product
+-- (recomputed every 15-minute refresh; taps only read), and the
+-- managers' persistent skip marks for the «🔀 مبهم‌ها» queue.
+-- Suggestions only — a match is registered solely through the
+-- existing manual-match confirmation flow.
+CREATE TABLE IF NOT EXISTS basalam_catalog (
+    pid INTEGER PRIMARY KEY, title TEXT,
+    price_toman INTEGER NOT NULL DEFAULT 0,
+    original_price_toman INTEGER NOT NULL DEFAULT 0,
+    stock INTEGER NOT NULL DEFAULT 0, photo_url TEXT
+);
+CREATE TABLE IF NOT EXISTS match_candidates (
+    product_key TEXT NOT NULL, basalam_pid INTEGER NOT NULL,
+    score REAL NOT NULL DEFAULT 0, rank INTEGER NOT NULL DEFAULT 1,
+    computed_at TEXT, PRIMARY KEY (product_key, basalam_pid)
+);
+CREATE INDEX IF NOT EXISTS idx_match_candidates_product
+    ON match_candidates(product_key, rank);
+CREATE TABLE IF NOT EXISTS match_skips (
+    product_key TEXT PRIMARY KEY, skipped_at TEXT, skipped_by TEXT
+);
 CREATE TABLE IF NOT EXISTS packages_cache (
     package_id TEXT PRIMARY KEY, package_number TEXT, status TEXT, status_title TEXT,
     delivery_type TEXT, warehouse TEXT, created_at TEXT, is_shippable_by_dk INTEGER,
@@ -404,6 +427,10 @@ async def init_db(path: str) -> None:
     # match made in the bot before it reached the repo overlay).
     await seed_digikala_catalog(path)
     await apply_manual_matches(path)
+    # v1.14.0: Basalam catalog snapshot for match suggestions
+    # (hash-idempotent; candidates recompute in the refresh round).
+    from match_suggest import seed_basalam_catalog
+    await seed_basalam_catalog(path)
     # v1.6.3: verified not-in-panel rows are hidden from the UI
     # from the first screen, before the first catalog sync runs.
     await flag_ghost_products_hidden(path)

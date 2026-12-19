@@ -3550,6 +3550,273 @@ async def main() -> int:
         check("procurement colors + priority v1.13.1", False,
               " | ".join(_tb28.format_exc().strip().splitlines()[-3:])[:300])
 
+    # 29. GUIDED AMBIGUOUS MATCHING (v1.14.0): suggestions for
+    # unmatched products, «🔀 مبهم‌ها» queue one at a time with
+    # persistent skip, pick -> existing confirm flow (vendor
+    # guard + explicit conflict move), managers only.
+    try:
+        import tempfile as _tf29
+        import time as _time29
+        from types import SimpleNamespace as _SN29
+        import aiosqlite as _aio29
+        from db import init_db as _init29
+        from handlers import menu as _menu29
+        from handlers import products as _prod29
+        from match_suggest import (
+            CandidateIndex as _Idx29, ambiguous_counts as _amb29,
+            candidate_reason as _reason29,
+            get_match_candidates as _cands29,
+            next_ambiguous_product as _next29,
+            refresh_match_candidates as _refresh29,
+            reset_ambiguous_skips as _reset29,
+            seed_basalam_catalog as _seed29,
+            skip_ambiguous_product as _skip29,
+        )
+        assert "مبهم‌ها" in _menu29.GUIDE_TEXT
+        assert "پیشنهادهای تطبیق" in _menu29.GUIDE_TEXT
+        # Pure scoring fixtures: similar titles rank first, a
+        # glued model code matches, unrelated titles get nothing.
+        _fix29 = [
+            {"pid": 11, "title": "دستبند مرجان سرخ دفرمه کشی"},
+            {"pid": 12, "title": "دستبند مرجان سرخ دفرمه کشویی"},
+            {"pid": 13, "title": "نگین یاقوت سرخ کدya12"},
+            {"pid": 14, "title": "تسبیح شاه مقصود اصل"},
+        ]
+        _idx29 = _Idx29(_fix29)
+        _s29 = _idx29.suggest("دستبند مرجان سرخ دفرمه مدل MD094")
+        assert [c["pid"] for c in _s29][:2] == [11, 12], _s29
+        assert _idx29.suggest("نگین یاقوت مصنوعی مدل ya12")[0]["pid"] == 13
+        assert _idx29.suggest("گواشا سنگی ماساژ صورت") == []
+        assert "هم‌قدرت" in _reason29(
+            {"holder_key": None},
+            [{"score": 0.60}, {"score": 0.58}])
+        assert "جابه‌جایی" in _reason29(
+            {"holder_key": "d1"}, [{"score": 0.60}])
+        # Probability display: monotonic, conservative, capped.
+        from match_suggest import match_probability as _prob29
+        assert _prob29(0.35) == 30 and _prob29(0.7) == 59
+        assert _prob29(1.0) == 85 and _prob29(1.5) == 95
+        assert _prob29(0.4) < _prob29(0.6) < _prob29(0.9)
+        _old_db29 = settings.database_path
+        with _tf29.TemporaryDirectory() as _td29:
+            _db29 = os.path.join(_td29, "ambig.db")
+            settings.database_path = _db29
+            try:
+                await _init29(_db29)
+                assert await _seed29(_db29) == 6518
+                async with _aio29.connect(_db29) as _c29:
+                    await _c29.execute("DELETE FROM digikala_catalog")
+                    await _c29.executemany(
+                        "INSERT INTO digikala_catalog(product_key, dkp,"
+                        " title, panel_status, basalam_pid, not_in_panel)"
+                        " VALUES(?,?,?,?,?,0)",
+                        [("d1001", "1001",
+                          "دستبند مرجان سرخ دفرمه مدل MD094",
+                          "approved", None),
+                         ("d1002", "1002", "گواشا سنگی ماساژ صورت",
+                          "approved", None),
+                         ("d1003", "1003", "دستبند مرجان سرخ دفرمه",
+                          "approved", 11)])
+                    await _c29.execute("DELETE FROM basalam_catalog")
+                    await _c29.executemany(
+                        "INSERT INTO basalam_catalog(pid, title,"
+                        " price_toman, original_price_toman, stock,"
+                        " photo_url) VALUES(?,?,?,?,?,?)",
+                        [(11, "دستبند مرجان سرخ دفرمه کشی", 100000,
+                          120000, 5, "https://example.invalid/11.jpg"),
+                         (12, "دستبند مرجان سرخ دفرمه کشویی", 90000,
+                          90000, 0, "")])
+                    await _c29.commit()
+                _res29 = await _refresh29(_db29)
+                assert _res29["unmatched"] == 2, _res29
+                assert _res29["with_candidates"] == 1, _res29
+                _counts29 = await _amb29(_db29)
+                assert _counts29 == {"unmatched": 2,
+                                     "with_candidates": 1,
+                                     "remaining": 1, "skipped": 0,
+                                     "without_candidates": 1}, _counts29
+                _cands_d1001 = await _cands29(_db29, "d1001")
+                assert [c["pid"] for c in _cands_d1001] == [11, 12]
+                # pid 11 is held by d1003 — reason must say so.
+                assert _cands_d1001[0]["holder_key"] == "d1003"
+                assert "جابه‌جایی" in _reason29(
+                    _cands_d1001[0], _cands_d1001)
+                assert await _cands29(_db29, "d1002") == []
+                # Queue order = best candidate probability desc:
+                # d1004's best score is weaker, so d1001 is first
+                # even though both are approved/unmatched.
+                async with _aio29.connect(_db29) as _c29:
+                    await _c29.execute(
+                        "INSERT INTO digikala_catalog(product_key, dkp,"
+                        " title, panel_status, basalam_pid, not_in_panel)"
+                        " VALUES('d1004','1004','دستبند مرجان کشی',"
+                        " 'approved', NULL, 0)")
+                    # Direct low-score candidate row: queue order
+                    # must follow best score, not insertion order.
+                    await _c29.execute(
+                        "INSERT INTO match_candidates(product_key,"
+                        " basalam_pid, score, rank, computed_at)"
+                        " VALUES('d1004', 12, 0.36, 1, 'test')")
+                    await _c29.commit()
+                _weak29 = await _cands29(_db29, "d1004")
+                assert _weak29 and _weak29[0]["score"] < \
+                    _cands_d1001[0]["score"], (_weak29, _cands_d1001)
+                # Candidates inside a product: score descending.
+                _scores29 = [c["score"] for c in _cands_d1001]
+                assert _scores29 == sorted(_scores29, reverse=True)
+                # Queue: one at a time, skip persists, reset returns.
+                _next_p29 = await _next29(_db29)
+                assert _next_p29["product_key"] == "d1001"
+                await _skip29(_db29, "d1001", "test")
+                assert (await _next29(_db29))["product_key"] == "d1004"
+                assert (await _amb29(_db29))["skipped"] == 1
+                assert await _reset29(_db29) == 1
+                assert (await _next29(_db29))["product_key"] == "d1001"
+                # Views: full titles, Toman, stock, link, reason;
+                # no-candidate product says so plainly.
+                _t0_29 = _time29.perf_counter()
+                _text29, _kb29, _ = await _prod29._suggest_view(
+                    _next_p29, queue=True, progress=(1, 1))
+                _ms29 = (_time29.perf_counter() - _t0_29) * 1000
+                assert _ms29 < 500, _ms29
+                for _frag29 in ("مورد", "۱ از ۱", "دستبند مرجان سرخ دفرمه کشی",
+                                "تومان", "مشاهده در باسلام", "چرا مبهم است",
+                                "فقط پیشنهادند", "احتمال تطبیق", "٪"):
+                    assert _frag29 in _text29, _frag29
+                _cbs29 = [b.callback_data or "" for r in _kb29.inline_keyboard
+                          for b in r]
+                assert "products:pick:d1001:11" in _cbs29, _cbs29
+                assert "products:ambskip:d1001" in _cbs29, _cbs29
+                _none29 = {"product_key": "d1002", "dkp": "1002",
+                           "title": "گواشا سنگی ماساژ صورت",
+                           "panel_status": "approved",
+                           "basalam_pid": None}
+                _text29b, _kb29b, _ = await _prod29._suggest_view(_none29)
+                assert "گزینه قابل اعتمادی" in _text29b, _text29b
+                _cbs29b = [b.callback_data or ""
+                           for r in _kb29b.inline_keyboard for b in r]
+                assert any(c.startswith("products:link:")
+                           for c in _cbs29b), _cbs29b
+                # Home carries the queue entry with counts.
+                _home29, _home_kb29 = await _prod29._home_view()
+                _hcbs29 = [b.callback_data or ""
+                           for r in _home_kb29.inline_keyboard for b in r]
+                assert "products:ambig" in _hcbs29, _hcbs29
+                # Detail of an unmatched product offers suggestions.
+                _det29, _det_kb29 = await _prod29._detail_view(
+                    _next_p29, "approved", 0, "unmatched")
+                _dcbs29 = [b.callback_data or ""
+                           for r in _det_kb29.inline_keyboard for b in r]
+                assert "products:suggest:d1001" in _dcbs29, _dcbs29
+
+                class _Msg29:
+                    def __init__(self):
+                        self.texts = []
+                        self.edits = []
+                        self.photos = []
+                        self.photo = None
+                        self.text = ""
+                        self.chat = _SN29(id=2031059511)
+                    async def reply_text(self, text, **kwargs):
+                        self.texts.append(text)
+                    async def reply_photo(self, photo, caption=None, **kwargs):
+                        self.photos.append(caption or "")
+                    async def reply_media_group(self, media, **kwargs):
+                        self.photos.append("media-group")
+                    async def edit_message_text(self, text, **kwargs):
+                        self.edits.append(text)
+                    async def delete(self):
+                        return None
+
+                class _Query29:
+                    def __init__(self, data, msg, uid=2031059511):
+                        self.data = data
+                        self.message = msg
+                        self.from_user = _SN29(id=uid)
+                    async def answer(self, *a, **k):
+                        return None
+                    async def edit_message_text(self, text, **kwargs):
+                        self.message.edits.append(text)
+
+                def _upd29(msg=None, query=None, uid=2031059511):
+                    return _SN29(message=msg, callback_query=query,
+                                 effective_user=_SN29(id=uid),
+                                 effective_chat=_SN29(id=uid))
+
+                _ctx29 = _SN29(bot_data={"platform": "telegram"},
+                               args=[], user_data={})
+                # Non-manager (incl. Milad's Bale chat): refused.
+                for _uid29, _plat29 in ((999999, "telegram"),
+                                        (1346735843, "bale")):
+                    _m29 = _Msg29()
+                    _q29 = _Query29("products:ambig", _m29, uid=_uid29)
+                    await _prod29.products_callback(
+                        _upd29(query=_q29, uid=_uid29),
+                        _SN29(bot_data={"platform": _plat29},
+                              args=[], user_data={}))
+                    assert _m29.texts and "برای شما فعال نیست" in _m29.texts[0], \
+                        _m29.texts
+                # Pick with a foreign shop: vendor guard, no match.
+                _orig_fetch29 = _prod29.fetch_product
+                async def _other29(pid):
+                    return {"basalam_pid": pid, "title": "کالای دیگر",
+                            "vendor_id": "someone_else",
+                            "vendor_name": "دیگر", "price_toman": 1000,
+                            "primary_price_toman": 1000, "stock": 1,
+                            "is_available": 1, "photo_url": ""}
+                _prod29.fetch_product = _other29
+                try:
+                    _m29 = _Msg29()
+                    _q29 = _Query29("products:pick:d1001:12", _m29)
+                    _ret29 = await _prod29.products_pick_entry(
+                        _upd29(query=_q29), _ctx29)
+                finally:
+                    _prod29.fetch_product = _orig_fetch29
+                assert _ret29 == _prod29.ConversationHandler.END
+                assert any("نه جواهری مسیح" in t for t in _m29.texts), _m29.texts
+                # Pick the held pid: conflict card, move only on
+                # the explicit tap; nothing registered before it.
+                async def _good29(pid):
+                    return {"basalam_pid": pid,
+                            "title": "دستبند مرجان سرخ دفرمه کشی",
+                            "vendor_id": "javaheri_masih",
+                            "vendor_name": "جواهری مسیح",
+                            "price_toman": 100000,
+                            "primary_price_toman": 120000, "stock": 5,
+                            "is_available": 1, "photo_url": ""}
+                _prod29.fetch_product = _good29
+                try:
+                    _m29 = _Msg29()
+                    _q29 = _Query29("products:pick:d1001:11", _m29)
+                    _ret29 = await _prod29.products_pick_entry(
+                        _upd29(query=_q29), _ctx29)
+                finally:
+                    _prod29.fetch_product = _orig_fetch29
+                assert _ret29 == _prod29.WAIT_CONFIRM, _m29.texts
+                assert any("قبلاً تطبیق دارد" in t for t in _m29.texts), _m29.texts
+                from db import get_catalog_product as _get29
+                assert (await _get29(_db29, "d1001"))["basalam_pid"] is None
+                assert (await _get29(_db29, "d1003"))["basalam_pid"] == 11
+                _m29 = _Msg29()
+                _q29 = _Query29("products:move:11", _m29)
+                _ret29 = await _prod29.products_move(
+                    _upd29(query=_q29), _ctx29)
+                assert _ret29 == _prod29.ConversationHandler.END
+                assert (await _get29(_db29, "d1001"))["basalam_pid"] == 11
+                assert (await _get29(_db29, "d1003"))["basalam_pid"] is None
+            finally:
+                settings.database_path = _old_db29
+        check("guided ambiguous matching v1.14.0", True,
+              "candidates from Basalam snapshot (similar titles, "
+              "model code, no-candidate plain), holder/close-score "
+              "reasons, queue one-at-a-time + skip persists + reset, "
+              "pick via existing confirm (vendor guard, explicit "
+              "move), non-manager/Milad refused, view <500ms")
+    except Exception as exc:
+        import traceback as _tb29
+        check("guided ambiguous matching v1.14.0", False,
+              " | ".join(_tb29.format_exc().strip().splitlines()[-3:])[:300])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

@@ -7,6 +7,33 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.14.0 — 2026-12-20 (guided ambiguous matching)
+
+- User: «مورد مبهم داشتی در ربات، وقتی کاربر دستی تطبیق‌ها رو ثبت
+  می‌کنه، موارد مبهمی که بینش موندی رو پیشنهاد بده تا کاربر
+  راهنمایی بشه و راحت‌تر بتونه تطبیق‌ها رو انجام بده.»
+- «🔀 مبهم‌ها» in Products: unmatched products that have Basalam
+  candidates, one at a time (approved first), Digikala
+  photo/title/status/link + top-3 candidates with photo, full
+  title, Toman price, stock, Basalam link and why each is only a
+  suggestion (held by another product / equally strong options /
+  similar title). «⏭ رد کن / بعدی» persists per product;
+  «↩️ بازگردانی ردشده‌ها» brings them back; progress X از Y.
+  Queue and candidates are ordered by match probability
+  descending (seller: «به ترتیب بیشترین احتمال تطبیق»), each
+  candidate showing «احتمال تطبیق: N٪» from title similarity,
+  capped at 95% — never presented as certain.
+- «💡 پیشنهادهای تطبیق» on every unmatched product detail; no
+  candidate says so plainly and keeps manual link entry.
+- Picking a candidate enters the existing confirmation flow
+  unchanged (live vendor guard, explicit-tap conflict move,
+  announce, repo sync, variant creation). Nothing is registered
+  by a suggestion itself.
+- Candidates precomputed every 15-minute refresh from the shipped
+  Basalam catalog snapshot (basalam_catalog.json, 6,518 products
+  from the repository database); taps only read the DB.
+  Managers only (access gate + handler check).
+
 ## v1.13.1 — 2026-12-20 (procurement colors + button priority)
 
 - User: «در فایل pdf: عنوان سفارش‌های تامین نشده رو قرمز کن. تامین

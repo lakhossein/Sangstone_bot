@@ -2809,6 +2809,26 @@ async def main() -> None:
     assert _ptn_sm("۱۲") == 12 and _ptn_sm("٧") == 7 and _ptn_sm("20") == 20
     print("SMOKE OK (v1.9.0): role keyboards, gem exclusion, x1.7, typed digits")
 
+    # v1.14.0 guided ambiguous matching: scoring fixtures +
+    # manager-only entry points in help.
+    from match_suggest import CandidateIndex as _IdxSm
+    _idx_sm = _IdxSm([
+        {"pid": 11, "title": "دستبند مرجان سرخ دفرمه کشی"},
+        {"pid": 12, "title": "دستبند مرجان سرخ دفرمه کشویی"},
+        {"pid": 13, "title": "تسبیح شاه مقصود اصل"},
+    ])
+    assert [c["pid"] for c in _idx_sm.suggest(
+        "دستبند مرجان سرخ دفرمه مدل MD094")][:2] == [11, 12]
+    assert _idx_sm.suggest("گواشا سنگی ماساژ صورت") == []
+    from match_suggest import match_probability as _prob_sm
+    assert _prob_sm(0.35) == 30 and _prob_sm(1.5) == 95
+    assert _prob_sm(0.4) < _prob_sm(0.9)
+    from handlers.menu import GUIDE_TEXT as _guide_sm
+    assert "مبهم‌ها" in _guide_sm and "پیشنهادهای تطبیق" in _guide_sm
+    from handlers.access import USER_GUIDE_TEXT as _uguide_sm
+    assert "مبهم‌ها" not in _uguide_sm
+    print("SMOKE OK (v1.14.0): ambiguous-match suggestions, manager-only help")
+
     assert main_menu_keyboard().keyboard  # reply keyboard (v1.1.0 UI)
     assert more_menu_keyboard(1).inline_keyboard
 
