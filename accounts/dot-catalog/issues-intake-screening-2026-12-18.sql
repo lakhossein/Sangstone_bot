@@ -103,4 +103,16 @@ INSERT INTO catalog_intake_screening_issues VALUES
 ('dot-catalog',58864347,'SOURCE_LOW_STOCK','2026-12-19T12:48:00+03:30','موجودی اسنپ‌شات ۳؛ موجودی زنده جواهری مسیح 3، هنوز زیر حد ثبت. کاری در پنل انجام نشد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
 ('dot-catalog',52114957,'SOURCE_LOW_STOCK','2026-12-19T12:48:00+03:30','موجودی اسنپ‌شات ۳؛ موجودی زنده جواهری مسیح 3، هنوز زیر حد ثبت. کاری در پنل انجام نشد.','accounts/dot-catalog/new-intake-2026-12-18.md')
 ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',15588537,'SOURCE_LOW_STOCK','2026-12-19T13:48:00+03:30','موجودی زنده جواهری مسیح ۳؛ هنوز به حد ثبت نرسیده است.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',16401947,'SOURCE_LOW_STOCK','2026-12-19T13:48:00+03:30','موجودی زنده جواهری مسیح ۳؛ هنوز به حد ثبت نرسیده است.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',16519263,'SOURCE_LOW_STOCK','2026-12-19T13:48:00+03:30','موجودی زنده جواهری مسیح ۳؛ هنوز به حد ثبت نرسیده است.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',19476369,'SOURCE_LOW_STOCK','2026-12-19T13:48:00+03:30','موجودی زنده جواهری مسیح ۳؛ هنوز به حد ثبت نرسیده است.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',23419642,'SOURCE_LOW_STOCK','2026-12-19T13:48:00+03:30','موجودی زنده جواهری مسیح ۳؛ هنوز به حد ثبت نرسیده است.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',23419667,'SOURCE_LOW_STOCK','2026-12-19T13:48:00+03:30','موجودی زنده جواهری مسیح ۳؛ هنوز به حد ثبت نرسیده است.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',30363461,'SOURCE_LOW_STOCK','2026-12-19T13:48:00+03:30','موجودی زنده جواهری مسیح ۳؛ هنوز به حد ثبت نرسیده است.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',47824502,'SOURCE_LOW_STOCK','2026-12-19T13:48:00+03:30','موجودی زنده جواهری مسیح ۳؛ هنوز به حد ثبت نرسیده است.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',52109858,'SOURCE_LOW_STOCK','2026-12-19T13:48:00+03:30','موجودی زنده جواهری مسیح ۳؛ هنوز به حد ثبت نرسیده است.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',15365600,'PHOTO_BACKGROUND','2026-12-19T13:48:00+03:30','عکس اصلی 523950543 نزدیک سفید و دارای سایه است؛ سفیدسازی آزمایشی رشته‌های کرکوش و اتصال را بازسازی کرد و برای بارگذاری رد شد.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
 COMMIT;
