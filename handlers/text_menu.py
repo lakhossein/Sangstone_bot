@@ -26,6 +26,8 @@ from handlers import (
 
 _SIMPLE = {
     "📦 سفارش‌ها": orders.orders_command,
+    "🧾 سفارش‌ها": orders.orders_command,
+    "❓ راهنما": menu.help_command,
     "🗂 محصولات": products.products_command,
     "❓ سوال‌های مشتری": buyer_questions.questions_command,
     "💡 پیشنهاد قیمت": suggest.suggest_command,

@@ -7,6 +7,35 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.9.0 — 2026-12-19 (non-manager orders + help)
+
+- User: «می‌خوام دکمه‌های زیر رو به میلاد و کلا کاربران جدید ربات
+  اضافه کنی. یعنی غیر مدیرها بقیه این‌ها رو ببینن: از دکمه
+  سفارش‌ها، برای ارسال و دانلود pdf. دکمه راهنما. البته راهنمای
+  مدیر و عادی باید فرق کنه.»
+- Access model: managers (Ekhtesasi TG+Bale, Heydar Bale — exactly
+  two people) unchanged, full guide. Milad keeps «📦 اعلام موجودی»
+  (stock-only, unchanged flow) and gains «🧾 سفارش‌ها» +
+  «❓ راهنما». Every other non-manager user gets «🧾 سفارش‌ها» +
+  «❓ راهنما» only.
+- Non-manager orders = «برای ارسال» list only (item/order counts,
+  pagination, no status chips), detail for awaiting-shipment
+  orders only (all items, photos, Rial prices, Digikala links,
+  one-tap back, NO Basalam button; a status change out of
+  awaiting-shipment denies politely), «📄 دانلود PDF» = same
+  open-orders PDF (photos, Parastoo), instant ack + thread build.
+- handlers/access.py access_gate (group -1) replaces the stock
+  gate: manager sections/alerts/login-code/products/matching/
+  low-stock/daily-report stay managers-only; stock callbacks stay
+  Milad-only; orders callbacks re-validated in the handler.
+- Guides differ: manager GUIDE_TEXT unchanged; normal guide
+  covers only orders-for-shipment + PDF + help (stock section
+  added for Milad). /start and /help are role-aware.
+- Preflight check 24 extended: keyboards per role, manager
+  unchanged, stranger stock/manager callbacks denied, ship-only
+  list/detail without Basalam, PDF for non-manager fixture,
+  guides differ, admins exactly 2 people, Milad not admin.
+
 ## v1.8.3 — 2026-12-19 (open-orders PDF: item photos + Parastoo font)
 
 - User: «در فایل pdf عکس اصلی هر قلم هم گذاشته بشه تا بررسی کردنش

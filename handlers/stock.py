@@ -7,10 +7,12 @@ time (photo, title, Digikala link, sale price), sets the stock
 (default 10, ➖/➕ buttons incl. ±5, or typing the number with a
 Persian/Arabic/English keyboard), may correct the price, then
 confirms or says «موجودی ندارم»; the next product appears at once.
-He sees exactly one button («📦 اعلام موجودی») and nothing else:
-stock_gate (handler group -1) stops every other update from a
-stock chat before any other handler runs. Managers keep every
-feature; strangers are unchanged.
+v1.9.0: he also gets the non-manager buttons («🧾 سفارش‌ها»
+limited to «برای ارسال» + PDF download, «❓ راهنما» normal guide),
+like every other non-manager user; «📦 اعلام موجودی» stays his
+alone. access_gate (handlers/access.py, group -1) stops every
+other non-manager update before any other handler runs. Managers
+keep every feature.
 
 Decisions are recorded in stock_confirmations + appended to
 data/stock_decisions.jsonl, announced to the 3 managers, and handed
@@ -27,11 +29,8 @@ import logging
 from html import escape
 from pathlib import Path
 
-from telegram import (
-    InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton,
-    ReplyKeyboardMarkup, Update,
-)
-from telegram.ext import ApplicationHandlerStop, ContextTypes
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.ext import ContextTypes
 
 from admins import is_stock_chat, notify_admins
 from config import settings
@@ -42,26 +41,21 @@ from db import (
     skip_stock_confirmation,
 )
 from digikala_images import cached_digikala_image_path
+from handlers.access import (
+    HELP_BUTTON, ORDERS_BUTTON, STOCK_BUTTON, STOCK_WELCOME_TEXT,
+    access_gate, stock_keyboard,
+)
 from handlers.format import answer_query, delete_message_quietly, is_photo_message
 from utils import fa_num, fmt_rial, fmt_toman, tehran_now_jalali
 
 logger = logging.getLogger(__name__)
 
-STOCK_BUTTON = "📦 اعلام موجودی"
 DEFAULT_STOCK = 10
 MAX_STOCK = 100_000
 MIN_PRICE_RIAL = 10_000
 MAX_PRICE_RIAL = 10**12
 
-STOCK_WELCOME = (
-    "سلام! 👋\n"
-    "دسترسی شما در این ربات فقط «📦 اعلام موجودی» است.\n"
-    "هر کالایی که در دیجی‌کالا تایید شود و هنوز تنوع نداشته باشد، "
-    "اینجا دانه‌دانه برایتان می‌آید تا موجودی‌اش را اعلام کنید. "
-    "موجودی پیش‌فرض ۱۰ تاست؛ با دکمه‌های کم‌وزیاد یا نوشتن عدد "
-    "(فارسی یا انگلیسی) می‌توانید تغییرش بدهید و قیمت فروش را هم "
-    "اگر اشتباه بود اصلاح کنید."
-)
+STOCK_WELCOME = STOCK_WELCOME_TEXT
 
 _DIGIT_MAP = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 
@@ -76,13 +70,6 @@ def parse_typed_number(text: str | None) -> int | None:
     if not cleaned.isdigit():
         return None
     return int(cleaned)
-
-
-def stock_keyboard() -> ReplyKeyboardMarkup:
-    """The stock user's whole menu: exactly one button."""
-    return ReplyKeyboardMarkup(
-        [[KeyboardButton(STOCK_BUTTON)]],
-        resize_keyboard=True, is_persistent=True)
 
 
 def _platform(context) -> str:
@@ -109,41 +96,8 @@ def is_stock_user(update, context) -> bool:
     return is_stock_chat(_platform(context), _chat_id(update))
 
 
-async def stock_gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Group -1 gate: a stock chat may ONLY /start, /help, /cancel,
-    tap «📦 اعلام موجودی», use stock: callbacks, and type a number /
-    «لغو» while a card is open. Everything else is stopped here with
-    the one-button keyboard — no other section, menu or alert ever
-    reaches the stock user. Managers/strangers pass untouched."""
-    if not is_stock_user(update, context):
-        return
-    query = getattr(update, "callback_query", None)
-    if query is not None:
-        if (query.data or "").startswith("stock:"):
-            return
-        answer_query(query, "دسترسی شما فقط «📦 اعلام موجودی» است.")
-        raise ApplicationHandlerStop
-    message = getattr(update, "effective_message", None)
-    text = (getattr(message, "text", None) or "").strip()
-    if text.startswith("/"):
-        command = text.split()[0].split("@")[0].lower()
-        if command in ("/start", "/help", "/cancel"):
-            return
-    elif text == STOCK_BUTTON:
-        return
-    elif text:
-        flow = await get_stock_flow_state(
-            settings.database_path, _platform(context), _chat_id(update) or 0)
-        if flow and flow.get("dkp"):
-            return  # typed stock/price or «لغو» — stock text handler
-    if message is not None:
-        try:
-            await message.reply_text(
-                "دسترسی شما فقط «📦 اعلام موجودی» است.",
-                reply_markup=stock_keyboard())
-        except Exception:
-            pass
-    raise ApplicationHandlerStop
+# v1.9.0: the gate lives in handlers/access.py (all roles).
+stock_gate = access_gate
 
 
 # -- card rendering ---------------------------------------------------
@@ -328,7 +282,7 @@ async def _record_decision(update, context, row: dict, status: str,
 # -- entry points -------------------------------------------------------
 
 async def stock_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Minimal /start for the stock user: welcome + the one button."""
+    """Stock /start: welcome + normal guide + his three buttons."""
     await update.message.reply_text(
         STOCK_WELCOME, reply_markup=stock_keyboard(), parse_mode="HTML")
 
@@ -430,6 +384,15 @@ async def stock_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     the flow stays open. Non-stock chats fall through to the normal
     text menu (this handler is registered before it)."""
     text = (update.message.text or "").strip()
+    if text == ORDERS_BUTTON:
+        from handlers.orders import orders_command
+        context.args = []
+        await orders_command(update, context)
+        return
+    if text == HELP_BUTTON:
+        from handlers.menu import help_command
+        await help_command(update, context)
+        return
     if text == STOCK_BUTTON:
         await stock_command(update, context)
         return

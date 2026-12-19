@@ -150,18 +150,25 @@ def more_menu_keyboard(page: int) -> InlineKeyboardMarkup:
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Every /start (not only the first) sends a welcome + the full
-    capability guide, then shows the main menu keyboard. The v1.8.0
-    stock user gets a minimal welcome + their ONE button instead —
-    never the manager guide or menu."""
+    """Every /start (not only the first) sends a welcome + the
+    capability guide for the chat's role (v1.9.0): managers the
+    full guide + main menu, the stock user the normal guide with
+    the stock section + his buttons, other users the normal guide
+    + «🧾 سفارش‌ها»/«❓ راهنما»."""
     user = update.effective_user
     if user:
         from db import upsert_user
-        platform = context.application.bot_data.get("platform", "telegram")
+        from handlers.access import platform_of
+        platform = platform_of(context)
         await upsert_user(settings.database_path, user.id, platform, user.username, user.first_name)
-    from handlers.stock import is_stock_user, stock_start
-    if is_stock_user(update, context):
-        await stock_start(update, context)
+    from handlers.access import keyboard_for_role, role_of, welcome_for_role
+    role = role_of(update, context)
+    if role != "manager":
+        # v1.9.0: non-managers get the normal welcome/guide and
+        # only their own buttons — never the manager guide/menu.
+        await update.message.reply_text(
+            welcome_for_role(role), reply_markup=keyboard_for_role(role),
+            parse_mode="HTML")
         return
     await update.message.reply_text(WELCOME_TEXT, reply_markup=main_menu_keyboard(), parse_mode="HTML")
 
@@ -199,6 +206,14 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         else:
             await query.edit_message_text(text, reply_markup=markup, parse_mode="HTML")
 
+    from handlers.access import guide_for_role, keyboard_for_role, role_of
+    _role = role_of(update, context)
+    if _role != "manager" and data in ("more:home", "more:help"):
+        await query.message.reply_text(
+            guide_for_role(_role) if data == "more:help"
+            else "منوی اصلی — یک گزینه را انتخاب کن.",
+            reply_markup=keyboard_for_role(_role), parse_mode="HTML")
+        return
     if data == "more:home":
         # v1.1.2 (audit P0-1): edit in place with an INLINE keyboard —
         # the old code passed main_menu_keyboard() (ReplyKeyboardMarkup)
@@ -277,18 +292,45 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """v1.1.1 (audit H6): /help used to get no reply at all.
-    v1.8.0: the stock user sees only their minimal welcome."""
-    from handlers.stock import is_stock_user, stock_start
-    if is_stock_user(update, context):
-        await stock_start(update, context)
+    v1.9.0: manager guide and normal guide differ — each role
+    gets its own text and keyboard."""
+    from handlers.access import guide_for_role, keyboard_for_role, role_of
+    role = role_of(update, context)
+    if role != "manager":
+        await update.message.reply_text(
+            guide_for_role(role), reply_markup=keyboard_for_role(role),
+            parse_mode="HTML")
         return
     await update.message.reply_text(GUIDE_TEXT, reply_markup=main_menu_keyboard(), parse_mode="HTML")
 
 
 async def unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """v1.1.1 (audit H6): unknown commands used to get no reply at all.
-    (Stock chats never reach here — stock_gate stops them first.)"""
+    (Non-manager chats never reach here — access_gate stops them.)"""
     await update.message.reply_text(
         "این دستور را نمی‌شناسم. از منوی اصلی یک گزینه را انتخاب کن، یا /help را بزن.",
         reply_markup=main_menu_keyboard(),
     )
+
+
+async def user_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """v1.9.0 inline home/help for non-manager screens: sends the
+    role's reply keyboard (an inline edit cannot carry one)."""
+    from handlers.access import guide_for_role, keyboard_for_role, role_of
+    from handlers.format import answer_query as _answer
+    query = update.callback_query
+    _answer(query)
+    role = role_of(update, context)
+    if role == "manager":
+        await query.message.reply_text(
+            "منوی اصلی سنگستوون — یک گزینه را انتخاب کن.",
+            reply_markup=main_menu_keyboard())
+        return
+    if (query.data or "") == "user:help":
+        await query.message.reply_text(
+            guide_for_role(role), reply_markup=keyboard_for_role(role),
+            parse_mode="HTML")
+        return
+    await query.message.reply_text(
+        "منوی اصلی — یک گزینه را انتخاب کن.",
+        reply_markup=keyboard_for_role(role))

@@ -32,8 +32,9 @@ def is_admin_chat(platform: str | None, chat_id: int | None) -> bool:
 # v1.8.0: restricted stock-confirmation role. Ekhtesasi 2026-12-19:
 # a new user who, after a product is approved on Digikala and before
 # its variant is created, confirms stock (and may correct the price)
-# one product at a time. Their access is ONLY that: one button
-# «📦 اعلام موجودی», no other section, alert or release note.
+# one product at a time. v1.9.0: like every non-manager he also
+# sees «🧾 سفارش‌ها» (برای ارسال + PDF) and «❓ راهنما»; the stock
+# button itself stays his alone. No alert or release note.
 # The stock user is Milad (Bale @milad_adrapana, identified by
 # Ekhtesasi 2026-12-19; he had already /start-ed the bot, so his
 # chat id is known). To change/add a stock user: they /start the

@@ -53,7 +53,8 @@ are consumed — getMe only):
     build"): polling and sends use distinct HTTPX pools (2/8) —
     see check 6.
 
-24. Stock-confirmation role (v1.8.0): Milad (Bale) one-button
+24. Roles (v1.8.0 stock + v1.9.0 non-manager): Milad stock +
+    orders-for-shipment/PDF/help, strangers orders/help only,
     isolation gate, queue seeding criteria, one-by-one card,
     typed fa/ar/en stock + price edit, decisions announced to the
     3 managers, restart persistence, speed gate.
@@ -343,7 +344,7 @@ async def main() -> int:
             def __init__(self):
                 self.text = "➕ بیشتر — صفحه ۱ از ۳"
                 self.photo = None
-                self.chat = SimpleNamespace(id=1)
+                self.chat = SimpleNamespace(id=2031059511)
             async def delete(self):
                 return None
 
@@ -351,7 +352,7 @@ async def main() -> int:
             def __init__(self, data, msg):
                 self.data = data
                 self.message = msg
-                self.from_user = SimpleNamespace(id=1)
+                self.from_user = SimpleNamespace(id=2031059511)
                 self.kwargs = {}
                 self.caption = None
             async def answer(self, *a, **k):
@@ -366,8 +367,8 @@ async def main() -> int:
 
         _fm = _FakeMsg()
         _fq = _FakeQuery("more:home", _fm)
-        _upd = SimpleNamespace(callback_query=_fq, effective_user=SimpleNamespace(id=1),
-                               effective_chat=SimpleNamespace(id=1))
+        _upd = SimpleNamespace(callback_query=_fq, effective_user=SimpleNamespace(id=2031059511),
+                               effective_chat=SimpleNamespace(id=2031059511))
         _ctx = SimpleNamespace(bot_data={}, args=[])
         await _menu.more_callback(_upd, _ctx)
         assert isinstance(_fq.kwargs.get("reply_markup"), _IKM), \
@@ -378,8 +379,8 @@ async def main() -> int:
         _fm2 = _FakeMsg()
         _fm2.photo = [object()]
         _fq2 = _FakeQuery("analytics:1", _fm2)
-        _upd2 = SimpleNamespace(callback_query=_fq2, effective_user=SimpleNamespace(id=1),
-                                effective_chat=SimpleNamespace(id=1))
+        _upd2 = SimpleNamespace(callback_query=_fq2, effective_user=SimpleNamespace(id=2031059511),
+                                effective_chat=SimpleNamespace(id=2031059511))
         await _an.analytics_callback(_upd2, _ctx)
         assert _fq2.caption is not None, "chart→text navigation did not edit the caption (P0-2)"
 
@@ -1390,7 +1391,7 @@ async def main() -> int:
                 def __init__(self, msg):
                     self.data = "orders:basalam:393606467"
                     self.message = msg
-                    self.from_user = _SN18(id=1)
+                    self.from_user = _SN18(id=2031059511)
                     self.kwargs = {}
                 async def answer(self, *a, **k):
                     return None
@@ -1400,8 +1401,8 @@ async def main() -> int:
             try:
                 _msg18 = _Msg18()
                 _upd18 = _SN18(callback_query=_Query18(_msg18),
-                               effective_user=_SN18(id=1),
-                               effective_chat=_SN18(id=1))
+                               effective_user=_SN18(id=2031059511),
+                               effective_chat=_SN18(id=2031059511))
                 _ctx18 = _SN18(bot_data={}, args=[], user_data={})
                 await _ord18.orders_callback(_upd18, _ctx18)
             finally:
@@ -2130,7 +2131,7 @@ async def main() -> int:
               str(exc)[:200])
 
 
-    # 24. Stock-confirmation role (v1.8.0)
+    # 24. Roles: stock-confirmation (v1.8.0) + non-manager (v1.9.0)
     try:
         import tempfile as _tf24
         import time as _time24
@@ -2166,7 +2167,17 @@ async def main() -> int:
         assert _stock24.parse_typed_number("۲٬۰۰۰٬۰۰۰") == 2000000
         assert _stock24.parse_typed_number("abc") is None
         _kb24 = _stock24.stock_keyboard()
-        assert [[b.text for b in r] for r in _kb24.keyboard] == [["📦 اعلام موجودی"]]
+        assert [[b.text for b in r] for r in _kb24.keyboard] == \
+            [["📦 اعلام موجودی"], ["🧾 سفارش‌ها", "❓ راهنما"]], _kb24.keyboard
+        from handlers.access import user_keyboard as _user_kb24
+        assert [[b.text for b in r] for r in _user_kb24().keyboard] == \
+            [["🧾 سفارش‌ها", "❓ راهنما"]]
+        # Manager keyboard/guide unchanged.
+        assert [[b.text for b in r] for r in
+                _menu24.main_menu_keyboard().keyboard][0] == \
+            ["📦 سفارش‌ها", "❓ سوال‌های مشتری"]
+        assert "🗂 <b>محصولات</b>" in _menu24.GUIDE_TEXT
+        assert "کد ورود دیجی‌کالا" in _menu24.GUIDE_TEXT
 
         class _Msg24:
             def __init__(self, text=""):
@@ -2174,6 +2185,7 @@ async def main() -> int:
                 self.texts = []
                 self.edits = []
                 self.photos = []
+                self.documents = []
                 self.photo = None
                 self.last_kwargs = {}
             async def reply_text(self, text, **kwargs):
@@ -2186,6 +2198,11 @@ async def main() -> int:
                 return self
             async def delete(self):
                 return None
+            async def reply_document(self, document=None, caption=None,
+                                     **kwargs):
+                self.last_kwargs = kwargs
+                self.documents.append(caption or "")
+                return self
 
         class _Query24:
             def __init__(self, data, msg, uid=1346735843):
@@ -2195,8 +2212,10 @@ async def main() -> int:
             async def answer(self, *a, **k):
                 return None
             async def edit_message_text(self, text, **kwargs):
+                self.message.last_kwargs = kwargs
                 self.message.edits.append(text)
             async def edit_message_caption(self, caption=None, **kwargs):
+                self.message.last_kwargs = kwargs
                 self.message.edits.append(caption or "")
 
         def _upd24(msg=None, query=None, uid=1346735843):
@@ -2228,39 +2247,184 @@ async def main() -> int:
             settings.database_path = _dbp24
             try:
                 await _db24.init_db(_dbp24)
-                # Minimal /start: one button, no manager guide/menu.
+                # Stock /start: normal guide + stock section, his
+                # three buttons, no manager guide/menu.
                 _m24 = _Msg24("/start")
                 await _menu24.start(_upd24(msg=_m24), _ctx24)
                 assert "اعلام موجودی" in _m24.texts[0]
-                assert "گزارش PDF" not in _m24.texts[0]
+                assert "دانلود PDF" in _m24.texts[0]
+                assert "🗂 <b>محصولات</b>" not in _m24.texts[0]
+                assert "کد ورود" not in _m24.texts[0]
                 assert [[b.text for b in r] for r in
                         _m24.last_kwargs["reply_markup"].keyboard] == \
-                    [["📦 اعلام موجودی"]]
-                # Gate: stock chat stopped outside the stock flow;
-                # managers and strangers pass untouched.
-                for _txt24 in ("/orders", "📦 سفارش‌ها", "/logincode",
-                               "سلام"):
+                    [["📦 اعلام موجودی"], ["🧾 سفارش‌ها", "❓ راهنما"]]
+                # Stranger /start + /help: orders+help only, normal
+                # guide without the stock section; manager /help
+                # keeps the full guide. Guides must differ.
+                _m24 = _Msg24("/start")
+                await _menu24.start(_upd24(msg=_m24, uid=999999), _mgr_ctx24)
+                assert "برای ارسال" in _m24.texts[0]
+                assert "📦 <b>اعلام موجودی</b>" not in _m24.texts[0]
+                assert [[b.text for b in r] for r in
+                        _m24.last_kwargs["reply_markup"].keyboard] == \
+                    [["🧾 سفارش‌ها", "❓ راهنما"]]
+                _m24 = _Msg24("/help")
+                await _menu24.help_command(
+                    _upd24(msg=_m24, uid=999999), _mgr_ctx24)
+                _user_guide24 = _m24.texts[0]
+                _m24 = _Msg24("/help")
+                await _menu24.help_command(
+                    _upd24(msg=_m24, uid=1549620209), _mgr_ctx24)
+                assert _m24.texts[0] == _menu24.GUIDE_TEXT
+                assert _user_guide24 != _m24.texts[0]
+                # Gate: non-managers stopped outside orders/help
+                # (+ stock flow for Milad); managers pass untouched.
+                for _txt24 in ("📦 سفارش‌ها", "/logincode", "/products",
+                               "🗂 محصولات", "سلام"):
                     _m24 = _Msg24(_txt24)
                     try:
                         await _stock24.stock_gate(_upd24(msg=_m24), _ctx24)
                         raise AssertionError(f"gate let through {_txt24}")
                     except _Stop24:
                         pass
-                    assert "فقط «📦 اعلام موجودی»" in _m24.texts[0]
-                _m24 = _Msg24()
-                try:
-                    await _stock24.stock_gate(
-                        _upd24(query=_Query24("orders:list:0", _m24)), _ctx24)
-                    raise AssertionError("gate let callback through")
-                except _Stop24:
-                    pass
+                    assert "این بخش برای شما فعال نیست" in _m24.texts[0]
+                for _cb24 in ("products:list:0", "more:products",
+                              "logincode:retry", "refresh:now"):
+                    _m24 = _Msg24()
+                    try:
+                        await _stock24.stock_gate(
+                            _upd24(query=_Query24(_cb24, _m24)), _ctx24)
+                        raise AssertionError(f"gate let {_cb24} through")
+                    except _Stop24:
+                        pass
                 await _stock24.stock_gate(_upd24(msg=_Msg24("📦 اعلام موجودی")), _ctx24)
+                await _stock24.stock_gate(_upd24(msg=_Msg24("🧾 سفارش‌ها")), _ctx24)
+                await _stock24.stock_gate(_upd24(msg=_Msg24("❓ راهنما")), _ctx24)
+                await _stock24.stock_gate(_upd24(msg=_Msg24("/orders")), _ctx24)
                 await _stock24.stock_gate(
                     _upd24(query=_Query24("stock:confirm", _Msg24())), _ctx24)
                 await _stock24.stock_gate(
-                    _upd24(msg=_Msg24("/orders"), uid=1549620209), _mgr_ctx24)
+                    _upd24(query=_Query24("orders:pdf", _Msg24())), _ctx24)
+                await _stock24.stock_gate(
+                    _upd24(msg=_Msg24("/products"), uid=1549620209), _mgr_ctx24)
+                # Stranger: orders/help pass, stock + manager denied.
                 await _stock24.stock_gate(
                     _upd24(msg=_Msg24("/orders"), uid=999999), _mgr_ctx24)
+                await _stock24.stock_gate(
+                    _upd24(msg=_Msg24("🧾 سفارش‌ها"), uid=999999), _mgr_ctx24)
+                for _txt24 in ("📦 اعلام موجودی", "/products", "/logincode"):
+                    _m24 = _Msg24(_txt24)
+                    try:
+                        await _stock24.stock_gate(
+                            _upd24(msg=_m24, uid=999999), _mgr_ctx24)
+                        raise AssertionError(f"stranger gate {_txt24}")
+                    except _Stop24:
+                        pass
+                _m24 = _Msg24()
+                try:
+                    await _stock24.stock_gate(
+                        _upd24(query=_Query24("stock:confirm", _m24,
+                                              uid=999999), uid=999999),
+                        _mgr_ctx24)
+                    raise AssertionError("stranger stock callback through")
+                except _Stop24:
+                    pass
+                # v1.9.0 non-manager orders: «برای ارسال» only, PDF,
+                # detail without Basalam, other statuses denied.
+                from handlers import orders as _orders24
+                async with _aio24.connect(_dbp24) as _c24:
+                    await _c24.execute("DELETE FROM order_items")
+                    await _c24.execute("DELETE FROM orders")
+                    await _c24.executemany(
+                        "INSERT INTO orders(order_id, product_variant_id,"
+                        " product_title, quantity, unit_price, amount,"
+                        " ship_deadline, created_at, status, source,"
+                        " item_count) VALUES (?,?,?,?,?,?,?,?,?,'digikala',?)",
+                        [("7001", "9101", "دستبند نمونه مدل A1", 2,
+                          5000000, 10000000, "2026-12-21T00:00:00+03:30",
+                          "2026-12-19T10:00:00+03:30",
+                          "awaiting_shipment", 1),
+                         ("7002", "9102", "سفارش پردازش‌شده", 1,
+                          1000000, 1000000, None,
+                          "2026-12-18T10:00:00+03:30", "processed", 1),
+                         ("7003", "9103", "سفارش لغوشده", 1,
+                          2000000, 2000000, None,
+                          "2026-12-18T11:00:00+03:30", "canceled", 1)])
+                    await _c24.execute(
+                        "INSERT INTO order_items(order_id, order_item_id,"
+                        " product_variant_id, product_title, quantity,"
+                        " unit_price, amount, status) VALUES"
+                        " ('7001','i1','9101','دستبند نمونه مدل A1',2,"
+                        " 5000000,10000000,'awaiting_shipment')")
+                    await _c24.commit()
+                _str_ctx24 = _SN24(bot_data={"platform": "bale",
+                                             "notifier": _FakeNotifier24()},
+                                   args=[], user_data={})
+                _str_ctx24.application = _SN24(bot_data={"platform": "bale"})
+                # Stranger list: ship order only, PDF button, no chips.
+                _m24 = _Msg24("🧾 سفارش‌ها")
+                await _orders24.orders_command(
+                    _upd24(msg=_m24, uid=999999), _str_ctx24)
+                assert "7001" in _m24.texts[0], _m24.texts
+                assert "7002" not in _m24.texts[0]
+                assert "7003" not in _m24.texts[0]
+                assert "برای ارسال" in _m24.texts[0]
+                _cbs24 = [b.callback_data for r in
+                          _m24.last_kwargs["reply_markup"].inline_keyboard
+                          for b in r]
+                _labels24 = [b.text for r in
+                             _m24.last_kwargs["reply_markup"].inline_keyboard
+                             for b in r]
+                assert "orders:pdf" in _cbs24 and "📄 دانلود PDF" in _labels24
+                assert not any(c.startswith("orders:f:all") or
+                               c.startswith("orders:f:proc") or
+                               c.startswith("orders:f:cancel")
+                               for c in _cbs24), _cbs24
+                # Forged filter callback is forced back to ship.
+                _m24 = _Msg24()
+                await _orders24.orders_callback(
+                    _upd24(query=_Query24("orders:f:all:0", _m24,
+                                          uid=999999), uid=999999),
+                    _str_ctx24)
+                assert "7001" in _m24.edits[-1] and "7002" not in _m24.edits[-1]
+                # Detail: items/prices, NO Basalam button.
+                _m24 = _Msg24()
+                await _orders24.orders_callback(
+                    _upd24(query=_Query24("orders:detail:7001", _m24,
+                                          uid=999999), uid=999999),
+                    _str_ctx24)
+                _detail24 = _m24.edits[-1] if _m24.edits else _m24.texts[-1]
+                assert "دستبند نمونه" in _detail24, _detail24
+                assert "۱۰,۰۰۰,۰۰۰ ریال" in _detail24
+                _cbs24 = [b.callback_data for r in
+                          _m24.last_kwargs["reply_markup"].inline_keyboard
+                          for b in r]
+                assert not any("basalam" in c for c in _cbs24), _cbs24
+                assert "orders:f:ship:0" in _cbs24
+                # Basalam callback + non-ship detail denied politely.
+                _m24 = _Msg24()
+                await _orders24.orders_callback(
+                    _upd24(query=_Query24("orders:basalam:7001", _m24,
+                                          uid=999999), uid=999999),
+                    _str_ctx24)
+                assert "فعال نیست" in _m24.texts[-1]
+                _m24 = _Msg24()
+                await _orders24.orders_callback(
+                    _upd24(query=_Query24("orders:detail:7002", _m24,
+                                          uid=999999), uid=999999),
+                    _str_ctx24)
+                assert "برای ارسال" in _m24.edits[-1], _m24.edits
+                # PDF download works for the non-manager fixture.
+                _m24 = _Msg24()
+                await _orders24.orders_callback(
+                    _upd24(query=_Query24("orders:pdf", _m24, uid=999999),
+                           uid=999999), _str_ctx24)
+                assert _m24.documents and "گزارش سفارش‌های باز" in \
+                    _m24.documents[-1], _m24.documents
+                # Milad gets the same restricted orders view.
+                _m24 = _Msg24("🧾 سفارش‌ها")
+                await _orders24.orders_command(_upd24(msg=_m24), _ctx24)
+                assert "7001" in _m24.texts[0] and "7002" not in _m24.texts[0]
                 # Queue seeding criteria.
                 async with _aio24.connect(_dbp24) as _c24:
                     # init_db seeds the real catalog; isolate fixture.
@@ -2417,8 +2581,11 @@ async def main() -> int:
                 assert "برای شما فعال نیست" in _m24.texts[0]
             finally:
                 settings.database_path = _old_db24
-        check("stock-confirmation role v1.8.0", True,
-              "Milad Bale-only one-button role, gate isolation, queue "
+        check("roles stock+non-manager v1.9.0", True,
+              "manager keyboard/guide unchanged, Milad stock+orders+"
+              "help, stranger orders+help only, gate denies stock/"
+              "manager callbacks, ship-only list/detail no-Basalam, "
+              "PDF for non-manager, guides differ, queue "
               "seeding (gem/unmapped/variant/vendor/no-price excluded, "
               "x1.7 price), one-by-one card photo/links/Rial+Toman, "
               "+/-/±5, typed stock fa/ar/en, price edit+validation, "
@@ -2427,7 +2594,7 @@ async def main() -> int:
               f"card {_ms24:.0f}ms")
     except Exception as exc:
         import traceback as _tb24
-        check("stock-confirmation role v1.8.0", False,
+        check("roles stock+non-manager v1.9.0", False,
               " | ".join(_tb24.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]

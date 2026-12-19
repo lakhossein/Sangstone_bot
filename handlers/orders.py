@@ -45,6 +45,11 @@ v1.5.2 (item pagination): many-item orders show 5 items per page
 (album + caption + per-item Basalam buttons for that page only),
 with item-page navigation; no item/photo/link is dropped to fit.
 
+v1.9.0 (non-manager orders): every non-manager user (Milad and any
+new user) sees ONLY the «برای ارسال» list + «📄 دانلود PDF» (same
+open-orders PDF), detail for awaiting-shipment orders only, no
+Basalam button, no other status filter. Managers unchanged.
+
 Manual order registration (/neworder) was REMOVED in v1.1.0: only real
 Digikala orders are shown. Order status is REPORT-ONLY (seller
 instruction 2026-12-07): the bot never changes an order's status.
@@ -57,6 +62,7 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto
 from telegram.ext import ContextTypes
 
 from config import settings
+from handlers.access import role_of
 from basalam_live import (
     cache_is_fresh, cached_basalam_image_path, get_or_fetch_basalam_info,
 )
@@ -149,6 +155,13 @@ OPEN_STATUSES = (
 
 def _valid_filter(value: str | None) -> str:
     return value if value in FILTERS else "all"
+
+
+SHIP_STATUSES = FILTERS["ship"]["statuses"]
+
+
+def _restricted(update, context) -> bool:
+    return role_of(update, context) != "manager"
 
 
 def _status_fa(status: str | None) -> str:
@@ -563,14 +576,15 @@ async def _detail_items(order: dict) -> list[dict]:
 
 async def _reply_order_detail(message, order: dict, timeline: list[dict],
                               fresh: str, filter_key: str = "all", page: int = 0,
-                              context=None, item_page: int = 0) -> None:
+                              context=None, item_page: int = 0,
+                              restricted: bool = False) -> None:
     """Send order detail as a NEW message (/order command): this
     item page's photos (album when ≥2 cached) + caption, else text."""
     items = await _detail_items(order)
     page_items, item_page, item_pages, item_start = _item_pagination(items, item_page)
     kb = _detail_keyboard(filter_key, page, order.get("order_id"), page_items,
                           item_page=item_page, item_pages=item_pages,
-                          item_start=item_start)
+                          item_start=item_start, restricted=restricted)
     if await _send_detail_photos(message, order, timeline, fresh, page_items, kb,
                                  context, items_total=len(items),
                                  item_page=item_page, item_pages=item_pages,
@@ -591,7 +605,8 @@ async def _reply_order_detail(message, order: dict, timeline: list[dict],
 
 async def _edit_order_detail(query, order: dict, timeline: list[dict],
                              fresh: str, filter_key: str = "all", page: int = 0,
-                             context=None, item_page: int = 0) -> None:
+                             context=None, item_page: int = 0,
+                             restricted: bool = False) -> None:
     """Show order detail on the CURRENT message (callback / refresh
     reopen / item-page nav). An album cannot be edited into an
     existing message, so a multi-photo page always deletes the
@@ -602,7 +617,7 @@ async def _edit_order_detail(query, order: dict, timeline: list[dict],
     page_items, item_page, item_pages, item_start = _item_pagination(items, item_page)
     kb = _detail_keyboard(filter_key, page, order.get("order_id"), page_items,
                           item_page=item_page, item_pages=item_pages,
-                          item_start=item_start)
+                          item_start=item_start, restricted=restricted)
     photos, missing, overflow = _detail_photos(order, page_items, len(items))
     msg = query.message
     if len(photos) >= 2:
@@ -645,18 +660,27 @@ async def _edit_order_detail(query, order: dict, timeline: list[dict],
     return item_page
 
 
-async def _edit_order_not_found(query, filter_key: str = "all", page: int = 0) -> None:
+async def _edit_order_not_found(query, filter_key: str = "all", page: int = 0,
+                                restricted: bool = False,
+                                text: str = "سفارش پیدا نشد.") -> None:
     """'Order not found' on the current message — photo-aware
     (v1.1.2 P1-4: error edits used to strip all buttons)."""
-    kb = InlineKeyboardMarkup([
-        [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
-        home_row(),
-    ])
+    if restricted:
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton("🧾 سفارش‌های برای ارسال",
+                                  callback_data="orders:f:ship:0")],
+            [InlineKeyboardButton("🏠 منوی اصلی", callback_data="user:home")],
+        ])
+    else:
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
+            home_row(),
+        ])
     if is_photo_message(query.message):
         await delete_message_quietly(query.message)
-        await query.message.reply_text("سفارش پیدا نشد.", reply_markup=kb)
+        await query.message.reply_text(text, reply_markup=kb)
         return
-    await query.edit_message_text("سفارش پیدا نشد.", reply_markup=kb)
+    await query.edit_message_text(text, reply_markup=kb)
 
 
 async def _maybe_refresh(context) -> None:
@@ -679,7 +703,28 @@ def _filter_chip(filter_key: str, active: str, counts: dict | None) -> InlineKey
 
 
 def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int,
-                   filter_key: str = "all", counts: dict | None = None) -> InlineKeyboardMarkup:
+                   filter_key: str = "all", counts: dict | None = None,
+                   restricted: bool = False) -> InlineKeyboardMarkup:
+    if restricted:
+        # v1.9.0 non-manager list: «برای ارسال» only — no status
+        # chips, PDF download, detail buttons, pagination, home.
+        kb_rows = [[InlineKeyboardButton(
+            "📄 دانلود PDF", callback_data="orders:pdf")]]
+        kb_rows += [[InlineKeyboardButton(
+            f"جزئیات {o['order_id']}",
+            callback_data=f"orders:detail:{o['order_id']}")] for o in rows]
+        nav = []
+        if page > 0:
+            nav.append(InlineKeyboardButton(
+                "قبلی ▶", callback_data=f"orders:f:ship:{page - 1}"))
+        if has_next:
+            nav.append(InlineKeyboardButton(
+                "◀ بعدی", callback_data=f"orders:f:ship:{page + 1}"))
+        if nav:
+            kb_rows.append(nav)
+        kb_rows.append([InlineKeyboardButton(
+            "🏠 منوی اصلی", callback_data="user:home")])
+        return InlineKeyboardMarkup(kb_rows)
     # v1.2.0 filter chips (Design B + button Design B): primary
     # «برای ارسال» full-width on row 1, the rest 2 per row. All five
     # chips always show, including • ۰ — stable layout, and a zero
@@ -704,14 +749,15 @@ def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int
     return InlineKeyboardMarkup(kb_rows)
 
 
-async def _orders_page_text(page: int, filter_key: str = "all") -> tuple[str, list[dict], bool, int, dict]:
+async def _orders_page_text(page: int, filter_key: str = "all",
+                            restricted: bool = False) -> tuple[str, list[dict], bool, int, dict]:
     # v1.1.3 (performance): SQL-side pagination — the old code fetched
     # 1000 rows and filtered/sliced in Python on every page click
     # (SCAN + TEMP B-TREE; 15 ms at 10k rows, growing linearly).
     # The header counts come from one SQL aggregate instead.
     # v1.2.0: the same single aggregate also yields the per-filter
     # group counts, and the page query filters by status in SQL.
-    filter_key = _valid_filter(filter_key)
+    filter_key = "ship" if restricted else _valid_filter(filter_key)
     summary = await orders_summary(settings.database_path, "digikala")
     counts = summary["groups"]  # v1.4.2: ITEM counts, like the panel
     total = summary["group_orders"][filter_key]  # pagination counts orders
@@ -725,7 +771,11 @@ async def _orders_page_text(page: int, filter_key: str = "all") -> tuple[str, li
     fresh = await freshness_line(settings.database_path, "orders")
     if not rows:
         return empty_state("📦", "سفارش‌ها", FILTERS[filter_key]["empty"], fresh), rows, has_next, total_pages, counts
-    if filter_key == "all":
+    if restricted:
+        key = (f"<b>{fa_num(counts['ship'])} قلم در {fa_num(total)} سفارش "
+               "برای ارسال</b>")
+        crumb = breadcrumb("home", "سفارش‌ها", "برای ارسال")
+    elif filter_key == "all":
         key = (f"سفارش‌های باز: <b>{fa_num(summary['open'])} قلم در "
                f"{fa_num(summary['open_orders'])} سفارش</b>"
                f" — از {fa_num(summary['total'])} سفارش")
@@ -736,7 +786,7 @@ async def _orders_page_text(page: int, filter_key: str = "all") -> tuple[str, li
                f" — از {fa_num(summary['total'])} سفارش")
         crumb = breadcrumb("home", "سفارش‌ها", FILTERS[filter_key]["crumb"])
     text = card(
-        "📦", "سفارش‌ها",
+        "🧾" if restricted else "📦", "سفارش‌ها",
         key=key,
         lines=[_order_line(o, filter_key) for o in rows] + [page_text(page + 1, total_pages)],
         fresh=fresh,
@@ -745,13 +795,18 @@ async def _orders_page_text(page: int, filter_key: str = "all") -> tuple[str, li
     return text, rows, has_next, total_pages, counts
 
 
-async def _send_orders_page(message, page: int, filter_key: str = "all") -> None:
-    text, rows, has_next, total_pages, counts = await _orders_page_text(page, filter_key)
-    await message.reply_text(text, reply_markup=_list_keyboard(rows, page, has_next, total_pages, filter_key, counts), parse_mode="HTML")
+async def _send_orders_page(message, page: int, filter_key: str = "all",
+                            restricted: bool = False) -> None:
+    text, rows, has_next, total_pages, counts = await _orders_page_text(
+        page, filter_key, restricted=restricted)
+    await message.reply_text(
+        text, reply_markup=_list_keyboard(
+            rows, page, has_next, total_pages, filter_key, counts,
+            restricted=restricted), parse_mode="HTML")
 
 
 async def _show_orders_list(query, page: int, filter_key: str = "all",
-                            context=None) -> None:
+                            context=None, restricted: bool = False) -> None:
     """Render the list on the tapped message — photo-aware (v1.5.1).
 
     Back from a single-photo detail: the photo message cannot be
@@ -760,8 +815,10 @@ async def _show_orders_list(query, page: int, filter_key: str = "all",
     an album detail: delete the tracked album messages first, then
     the buttons message becomes the list — one tap, visibly back.
     Text list/filter taps edit in place as before."""
-    text, rows, has_next, total_pages, counts = await _orders_page_text(page, filter_key)
-    kb = _list_keyboard(rows, page, has_next, total_pages, filter_key, counts)
+    text, rows, has_next, total_pages, counts = await _orders_page_text(
+        page, filter_key, restricted=restricted)
+    kb = _list_keyboard(rows, page, has_next, total_pages, filter_key,
+                        counts, restricted=restricted)
     await _delete_detail_album(context, query)
     if is_photo_message(query.message):
         await delete_message_quietly(query.message)
@@ -774,7 +831,8 @@ def _detail_keyboard(filter_key: str = "all", page: int = 0,
                      order_id: str | None = None,
                      items: list[dict] | None = None,
                      item_page: int = 0, item_pages: int = 1,
-                     item_start: int = 0) -> InlineKeyboardMarkup:
+                     item_start: int = 0,
+                     restricted: bool = False) -> InlineKeyboardMarkup:
     """Detail footer: Back returns to the exact filtered page the user
     came from (v1.2.0). «🛍 اطلاعات در باسلام» below [Back, Refresh],
     above [Home] (v1.3.0); a multi-item order gets one Basalam
@@ -782,7 +840,15 @@ def _detail_keyboard(filter_key: str = "all", page: int = 0,
     (v1.4.2/v1.5.2). Item-page nav (RTL arrows, v1.1.2 convention:
     قبلی ▶ / ◀ بعدی) shows only when the order has >1 item page,
     each direction hidden at its end."""
-    rows = footer_rows(f"orders:f:{_valid_filter(filter_key)}:{max(0, page)}")
+    if restricted:
+        # v1.9.0: back to the «برای ارسال» page + user home; the
+        # Basalam buttons below are skipped entirely.
+        rows = [[InlineKeyboardButton(
+                    "▶ بازگشت", callback_data=f"orders:f:ship:{max(0, page)}")],
+                [InlineKeyboardButton(
+                    "🏠 منوی اصلی", callback_data="user:home")]]
+    else:
+        rows = footer_rows(f"orders:f:{_valid_filter(filter_key)}:{max(0, page)}")
     insert_at = 1
     if order_id and item_pages > 1:
         nav = []
@@ -797,7 +863,9 @@ def _detail_keyboard(filter_key: str = "all", page: int = 0,
         if nav:
             rows.insert(insert_at, nav)
             insert_at += 1
-    if order_id and items and (len(items) > 1 or item_pages > 1):
+    if restricted:
+        pass  # no «🛍 اطلاعات در باسلام» for non-managers
+    elif order_id and items and (len(items) > 1 or item_pages > 1):
         for idx, it in enumerate(items):
             label = str(it.get("product_title") or "کالا").strip()
             if len(label) > 38:
@@ -926,20 +994,29 @@ async def orders_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     if args:
         await order_command(update, context)
         return
-    await _maybe_refresh(context)
-    remember_view(context, "orders", 0, "all")
-    await _send_orders_page(update.message, 0, "all")
+    restricted = _restricted(update, context)
+    if not restricted:
+        await _maybe_refresh(context)
+    # v1.9.0: non-managers land on «برای ارسال» only.
+    remember_view(context, "orders", 0, "ship" if restricted else "all")
+    await _send_orders_page(update.message, 0,
+                            "ship" if restricted else "all",
+                            restricted=restricted)
 
 
 async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    restricted = _restricted(update, context)
     args = context.args or []
     if not args:
         # v1.1.2 (audit P2-14): no-arg reply now has buttons, not bare text.
         await update.message.reply_text(
             "شناسه سفارش را بفرست: /order <شناسه>\nمثال: /order 393606467",
             reply_markup=InlineKeyboardMarkup([
-                [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
-                home_row(),
+                [InlineKeyboardButton(
+                    "🧾 سفارش‌های برای ارسال" if restricted else "📦 فهرست سفارش‌ها",
+                    callback_data="orders:f:ship:0" if restricted else "orders:f:all:0")],
+                [InlineKeyboardButton("🏠 منوی اصلی", callback_data="user:home")]
+                if restricted else home_row(),
             ]))
         return
     order_id = str(args[0]).strip()
@@ -947,26 +1024,36 @@ async def order_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     if not stored or not _is_digikala(stored):
         hits = [h for h in await search_orders_db(settings.database_path, order_id) if _is_digikala(h)]
         stored = hits[0] if hits else None
-    if not stored:
+    if not stored or (restricted and stored.get("status") not in SHIP_STATUSES):
+        # v1.9.0: a non-manager only ever sees awaiting-shipment
+        # orders; anything else is politely not available.
         await update.message.reply_text(
-            f"سفارش {order_id} پیدا نشد.\nفهرست سفارش‌ها: /orders",
+            (f"سفارش {order_id} در فهرست «برای ارسال» نیست."
+             if stored and restricted else
+             f"سفارش {order_id} پیدا نشد.\nفهرست سفارش‌ها: /orders"),
             reply_markup=InlineKeyboardMarkup([
-                [InlineKeyboardButton("📦 فهرست سفارش‌ها", callback_data="orders:f:all:0")],
-                home_row(),
+                [InlineKeyboardButton(
+                    "🧾 سفارش‌های برای ارسال" if restricted else "📦 فهرست سفارش‌ها",
+                    callback_data="orders:f:ship:0" if restricted else "orders:f:all:0")],
+                [InlineKeyboardButton("🏠 منوی اصلی", callback_data="user:home")]
+                if restricted else home_row(),
             ]))
         return
-    await _maybe_refresh(context)
+    if not restricted:
+        await _maybe_refresh(context)
     remember_view(context, "order_detail", 0, order_id)
     timeline = await list_status_history(settings.database_path, order_id)
     fresh = await freshness_line(settings.database_path, "orders")
     # v1.2.2: photo + caption when a cached product image exists,
     # else the text detail exactly as before.
-    await _reply_order_detail(update.message, stored, timeline, fresh, context=context)
+    await _reply_order_detail(update.message, stored, timeline, fresh,
+                              filter_key="ship" if restricted else "all",
+                              context=context, restricted=restricted)
 
 
 async def _send_open_orders_pdf(update, context, query) -> None:
-    """v1.7.0: PDF of ALL open orders, every item, to the manager
-    who tapped. The tap was already acked (answer_query, not
+    """v1.7.0: PDF of ALL open orders, every item, to whoever
+    tapped (v1.9.0: managers and non-managers alike). The tap was already acked (answer_query, not
     awaited); generation runs in a thread so the handler path stays
     under the 500 ms KPI. No open orders -> clear message, no
     empty file."""
@@ -976,17 +1063,10 @@ async def _send_open_orders_pdf(update, context, query) -> None:
 
     from telegram import InputFile
 
-    from admins import is_admin_chat
     from db import list_open_orders_with_items
     from reports import build_open_orders_pdf
     from utils import TEHRAN_TZ
 
-    platform = (context.bot_data or {}).get("platform") if context else None
-    chat_id = getattr(getattr(query.message, "chat", None), "id", None)
-    if platform is not None and not is_admin_chat(platform, chat_id):
-        await query.message.reply_text(
-            "گزارش PDF سفارش‌های باز فقط برای مدیرهای ربات است.")
-        return
     orders = await list_open_orders_with_items(
         settings.database_path, OPEN_STATUSES)
     if not orders:
@@ -1008,6 +1088,7 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     query = update.callback_query
     answer_query(query)
     data = query.data or ""
+    restricted = _restricted(update, context)
     if data == "orders:pdf":
         await _send_open_orders_pdf(update, context, query)
         return
@@ -1018,8 +1099,11 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             page = int(parts[3]) if len(parts) > 3 else 0
         except ValueError:
             page = 0
+        if restricted:
+            filter_key = "ship"  # v1.9.0: no other status filter
         remember_view(context, "orders", page, filter_key)
-        await _show_orders_list(query, page, filter_key, context)
+        await _show_orders_list(query, page, filter_key, context,
+                                restricted=restricted)
         return
     if data.startswith("orders:page:"):
         # Legacy callback (old messages, preflight/smoke): same as «همه».
@@ -1027,10 +1111,17 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             page = int(data.rsplit(":", 1)[1])
         except ValueError:
             page = 0
-        remember_view(context, "orders", page, "all")
-        await _show_orders_list(query, page, "all", context)
+        remember_view(context, "orders", page,
+                      "ship" if restricted else "all")
+        await _show_orders_list(query, page,
+                                "ship" if restricted else "all", context,
+                                restricted=restricted)
         return
     if data.startswith("orders:basalam:"):
+        if restricted:
+            await query.message.reply_text(
+                "اطلاعات باسلام برای شما فعال نیست.")
+            return
         parts = data.split(":")
         order_id = parts[2] if len(parts) > 2 else ""
         stored = await get_order(settings.database_path, order_id)
@@ -1060,7 +1151,12 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             item_page = 0
         stored = await get_order(settings.database_path, order_id)
         if not stored or not _is_digikala(stored):
-            await _edit_order_not_found(query)
+            await _edit_order_not_found(query, restricted=restricted)
+            return
+        if restricted and stored.get("status") not in SHIP_STATUSES:
+            await _edit_order_not_found(
+                query, restricted=True,
+                text="این سفارش دیگر در فهرست «برای ارسال» نیست.")
             return
         # Back context: from the list view, or from the remembered
         # detail view when paging items / returning from Basalam.
@@ -1080,9 +1176,11 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             filter_key, page = _view_filter_page(context)
         timeline = await list_status_history(settings.database_path, order_id)
         fresh = await freshness_line(settings.database_path, "orders")
+        if restricted:
+            filter_key = "ship"
         shown_page = await _edit_order_detail(
             query, stored, timeline, fresh, filter_key, page, context,
-            item_page=item_page)
+            item_page=item_page, restricted=restricted)
         # arg carries "order_id|filter:page"; view page = item page,
         # so refresh-reopen keeps the current item page (v1.5.2).
         remember_view(context, "order_detail", shown_page or 0,
