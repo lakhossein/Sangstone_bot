@@ -25,7 +25,7 @@ from config import settings
 
 MAIN_TEXT = (
     "سلام! ربات «پیام‌های دیجی‌کالا» — فروشگاه سنگستوون 👋\n"
-    "از اینجا پیام‌های دیجی‌کالا، سوال مشتری‌ها، پیشنهاد قیمت، تسویه و تحلیل فروش را دنبال کن.\n"
+    "از اینجا پیام‌های دیجی‌کالا، سوال مشتری‌ها، بررسی قیمت، تسویه و تحلیل فروش را دنبال کن.\n"
     "پاسخ‌ها از دیتابیس خوانده می‌شوند؛ یعنی لحظه‌ای و بدون انتظار."
 )
 
@@ -40,16 +40,14 @@ GUIDE_TEXT = (
     "📦 <b>سفارش‌ها</b> — فهرست و جزئیات سفارش‌ها؛ در جزئیات هر سفارش، دکمه «اطلاعات در باسلام» عکس، عنوان و قیمت همان کالا در باسلام را نشان می‌دهد؛ دکمه «گزارش PDF سفارش‌های باز» همه سفارش‌های باز و اقلامشان را در یک فایل PDF می‌فرستد و در جزئیات هر سفارش، دکمه «📄 PDF این سفارش» فایل PDF همان یک سفارش با تمام اقلامش را می‌دهد: /orders\n"
     "🗂 <b>محصولات</b> — همه کالاهای دیجی‌کالا بر اساس وضعیت؛ در جزئیات هر کالا عکسش در دیجی‌کالا دیده می‌شود؛ بدون‌تطبیق‌ها را فیلتر کن و با فرستادن لینک باسلام همان‌جا تطبیق بده؛ اگر موجودی تنوعی کمتر از ۳ شود هشدار موجودی کم می‌آید: /products\n"
     "❓ <b>سوال‌های مشتری</b> — سوال‌های بی‌پاسخ + پیش‌نویس پاسخ: /questions\n"
-    "💡 <b>پیشنهاد قیمت</b> — فقط پیشنهاد است؛ قیمت هیچ کالایی تغییر نمی‌کند: /suggest\n"
+    "💡 <b>بررسی قیمت</b> — کالاهای مشکل‌دار قیمتی (زیر کف قیمت، حاشیه کم، خیلی بالاتر از باسلام)؛ فقط بررسی است و قیمت هیچ کالایی تغییر نمی‌کند: /priceaudit\n"
     "📊 <b>تحلیل‌ها</b> — فروش، پیش‌بینی، سود و کالاهای ترند: /analytics\n"
     "🎯 <b>هدف ماهانه</b> — هدف فروش ماه را بگذار و پیشرفت را ببین: /goal\n"
     "💰 <b>تسویه‌ها</b> — تسویه بعدی: /settlement\n"
-    "🛒 <b>سفارش مجدد</b> — پیشنهاد شارژ کالا بر اساس فروش و موجودی: /reorder\n"
     "🔄 <b>تازه‌کردن</b> — تازه‌کردن داده‌ها از دیجی‌کالا: /refresh\n"
     "📝 <b>درخواست فیچر</b> — ایده یا قابلیت جدید بخواه: /feature\n"
-    "📅 <b>گزارش هفتگی</b> — هر شنبه ساعت ۹ صبح به‌صورت خودکار می‌آید\n"
     "📦 <b>اعلام موجودی</b> — کالای تاییدشدهٔ بدون تنوع اول برای کاربر اعلام موجودی می‌رود تا موجودی و قیمت را تایید کند، بعد تنوعش ثبت می‌شود؛ صف و تصمیم‌ها در صفحه «محصولات» دیده می‌شود\n"
-    "📊 <b>گزارش روزانه محصولات</b> — هر روز ساعت ۹ صبح تغییرات وضعیت محصولات (جدیدها، تاییدشده‌ها و …) به‌صورت خودکار می‌آید\n"
+    "📊 <b>گزارش روزانه محصولات</b> — هر روز ساعت ۹ صبح تغییرات وضعیت محصولات (جدیدها، تاییدشده‌ها و …) به‌صورت خودکار می‌آید؛ شنبه‌ها بخش فروش هفتگی هم به همان گزارش اضافه می‌شود\n"
     "🔐 <b>کد ورود دیجی‌کالا</b> — فقط وقتی خودت بخواهی، جیمیل بررسی می‌شود: /logincode — اگر کسی در ربات درخواست کد بدهد، کد به‌صورت خودکار خوانده و برایش فرستاده می‌شود؛ اگر ارسال خودکار انجام نشد، مدیرها خبر می‌شوند و کد را برایش می‌فرستند"
     # NOTE: no voice-transcription line — transcription is BLOCKED
     # (Muse cannot hear audio files; see handlers/voice.py), so it is
@@ -64,20 +62,18 @@ WELCOME_TEXT = (
 
 MORE_PAGES: list[list[tuple[str, str]]] = [
     # page 1 — same order as the main menu (v1.1.2, audit P2-11):
-    # orders, questions, suggest, analytics, settlement.
+    # orders, questions, price audit, analytics, settlement.
     [
         ("📦 سفارش‌ها", "more:orders"),
         ("❓ سوال‌های مشتری", "more:questions"),
-        ("💡 پیشنهاد قیمت", "more:suggest"),
+        ("💡 بررسی قیمت", "more:suggest"),
         ("📊 تحلیل‌ها", "more:analytics"),
         ("💰 تسویه‌ها", "more:settlement"),
     ],
     # page 2 — 📝 for feature (v1.1.2: 💡 belongs to suggest only).
     [
-        ("🛒 سفارش مجدد", "more:reorder"),
         ("🎯 هدف فروش ماهانه", "more:goal"),
         ("📝 درخواست فیچر", "more:feature"),
-        ("📅 گزارش هفتگی", "more:weekly"),
     ],
     # page 3 — voice row REMOVED in v1.1.1 (audit M11): transcription is
     # ON HOLD and the row advertised a broken feature.
@@ -99,9 +95,9 @@ def main_menu_keyboard() -> ReplyKeyboardMarkup:
             [KeyboardButton("📦 سفارش‌ها"), KeyboardButton("❓ سوال‌های مشتری")],
             [KeyboardButton("🔐 کد ورود دیجی‌کالا")],
             [KeyboardButton("🗂 محصولات")],
-            [KeyboardButton("💡 پیشنهاد قیمت"), KeyboardButton("📊 تحلیل‌ها")],
+            [KeyboardButton("💡 بررسی قیمت"), KeyboardButton("📊 تحلیل‌ها")],
             [KeyboardButton("🎯 هدف فروش"), KeyboardButton("💰 تسویه‌ها")],
-            [KeyboardButton("🛒 سفارش مجدد"), KeyboardButton("🔄 تازه‌کردن")],
+            [KeyboardButton("🔄 تازه‌کردن")],
             [KeyboardButton("➕ بیشتر")],
         ],
         resize_keyboard=True,
@@ -119,9 +115,9 @@ HOME_INLINE: list[list[tuple[str, str]]] = [
     [("📦 سفارش‌ها", "more:orders"), ("❓ سوال‌های مشتری", "more:questions")],
     [("🔐 کد ورود دیجی‌کالا", "more:logincode")],
     [("🗂 محصولات", "more:products")],
-    [("💡 پیشنهاد قیمت", "more:suggest"), ("📊 تحلیل‌ها", "more:analytics")],
+    [("💡 بررسی قیمت", "more:suggest"), ("📊 تحلیل‌ها", "more:analytics")],
     [("🎯 هدف فروش", "more:goal"), ("💰 تسویه‌ها", "more:settlement")],
-    [("🛒 سفارش مجدد", "more:reorder"), ("🔄 تازه‌کردن", "refresh:now")],
+    [("🔄 تازه‌کردن", "refresh:now")],
     [("➕ بیشتر", "more:page:1")],
 ]
 
@@ -228,13 +224,12 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await _say_text(f"➕ بیشتر — صفحه {page} از ۳", more_menu_keyboard(page))
         return
     # Section shortcuts — open the section itself, not just a description.
-    from handlers import analytics, buyer_questions, goal, logincode, orders, products, reorder, settlement, suggest
+    from handlers import analytics, buyer_questions, goal, logincode, orders, products, settlement, suggest
     sections = {
         "more:orders": orders.orders_command,
         "more:products": products.products_command,
         "more:questions": buyer_questions.questions_command,
         "more:settlement": settlement.settlement_command,
-        "more:reorder": reorder.reorder_command,
         "more:goal": goal.goal_command,
         "more:analytics": analytics.analytics_command,
         "more:suggest": suggest.suggest_command,
@@ -272,9 +267,11 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
                 InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]]),
         )
         return
-    if data == "more:weekly":
+    if data in ("more:weekly", "more:reorder"):
+        # v1.10.0: removed features — old buttons in chat history
+        # answer politely instead of dying silently.
         await _say_text(
-            "📅 <b>گزارش هفتگی</b>\nهر شنبه ساعت ۹ صبح (به وقت تهران) به‌صورت خودکار ارسال می‌شود.",
+            "این بخش حذف شده است. گزارش فروش هفتگی شنبه‌ها در گزارش روزانه ساعت ۹ صبح می‌آید.",
             InlineKeyboardMarkup([[
                 InlineKeyboardButton("🏠 منوی اصلی", callback_data="more:home")]]),
         )

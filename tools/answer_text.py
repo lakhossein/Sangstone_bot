@@ -33,7 +33,7 @@ async def answer_for_text(text: str, db_path: str) -> str | None:
         return (f"💰 <b>تسویه بعدی: {fmt_jalali(s['due_date'])}</b>\n"
                 f"مبلغ: {fmt_rial(s['amount'])} — وضعیت: {s['status']}\n\n{fresh}")
     if "سفارش" in t and ("دوباره" in t or "چی" in t):
-        return "برای پیشنهاد سفارش مجدد، /reorder را بزن — بر اساس فروش و موجودی باسلام محاسبه می‌شود."
+        return "بخش سفارش مجدد حذف شده است."
     return None
 
 

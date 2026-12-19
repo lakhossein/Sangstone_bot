@@ -14,7 +14,8 @@ Jobs:
   with the panel)
 - shipping_reminders (30 min): 24h / 6h deadlines, from stored orders
 - settlements_reminder (daily 08:00): tomorrow/today + amount mismatch, from DB
-- weekly_report (Sat 09:00): 7-day sales from DB sales_history
+- (v1.10.0: no standalone weekly_report — Saturday's daily
+  digest carries the weekly sales section)
 - daily_status_report (daily 09:00 Tehran, v1.7.0, digest
   v1.9.7): ALL product status changes + variant created/blocked/
   queue of the last 24h in ONE message to all managers (no
@@ -146,29 +147,6 @@ async def settlements_reminder(client: DigikalaClient, notifier: DualNotifier) -
                                      _alert_keyboard(("💰 تسویه‌ها", "more:settlement")))
 
 
-async def weekly_report(client: DigikalaClient, notifier: DualNotifier) -> None:
-    from db import list_sales_history_db
-    history = await list_sales_history_db(settings.database_path, 7)
-    total = sum(h["amount"] for h in history)
-    prev = await list_sales_history_db(settings.database_path, 14)
-    prev_total = sum(h["amount"] for h in prev[7:]) if len(prev) > 7 else 0
-    if history:
-        span = f"{fmt_jalali_short(history[0]['day'])} تا {fmt_jalali_short(history[-1]['day'])}"
-    else:
-        span = tehran_now_jalali()
-    lines = [f"<b>📅 گزارش هفتگی سنگستوون</b> — {span}",
-             f"فروش ۷ روز گذشته: <b>{fmt_rial(total)}</b>"]
-    if prev_total:
-        diff = total - prev_total
-        arrow = "▲" if diff >= 0 else "▼"
-        lines.append(f"هفته قبل: {fmt_rial(prev_total)} ({arrow} {fmt_rial(abs(diff))})")
-    for h in history:
-        lines.append(f"• {fmt_jalali_short(h['day'])}: {fmt_rial(h['amount'])}")
-    lines.append("جزئیات کامل: /analytics")
-    await _notify_admins(notifier, "\n".join(lines),
-                         _alert_keyboard(("📊 تحلیل‌ها", "more:analytics")))
-
-
 async def login_code_watch(notifier: DualNotifier) -> None:
     """Check Gmail for a NEW Digikala login-code email and alert the
     admin chats (sender + time only — the code digits are redacted by
@@ -277,7 +255,6 @@ def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOSc
     # login_code_watcher.send_arrival_alert (v1.2.7).
     sched.add_job(shipping_reminders, "interval", minutes=30, args=[client, notifier], id="shipping_reminders")
     sched.add_job(settlements_reminder, CronTrigger(hour=8, minute=0), args=[client, notifier], id="settlements")
-    sched.add_job(weekly_report, CronTrigger(day_of_week="sat", hour=9, minute=0), args=[client, notifier], id="weekly_report")
     sched.add_job(daily_goal_check, CronTrigger(hour=20, minute=0), args=[client, notifier], id="daily_goal")
     # v1.7.0: daily 09:00 product-status report + 15-min catch-up
     # tick (same-day send if the bot was down at 09:00; the DB

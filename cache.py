@@ -393,6 +393,17 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                     logger.info("refresh_all: basalam prefetch: %s", _bas)
                 except Exception as exc:
                     logger.warning("refresh_all: basalam prefetch failed: %s", exc)
+            # v1.10.0: price-audit Basalam prefetch — active mapped
+            # variants, stalest first, bounded 30/round, so «بررسی
+            # قیمت» coverage fills in over a few rounds.
+            if not client.mock_mode:
+                try:
+                    from basalam_live import prefetch_basalam_for_price_audit
+                    _pa = await prefetch_basalam_for_price_audit(db_path)
+                    counts["price_audit_basalam"] = _pa["fetched"]
+                    logger.info("refresh_all: price-audit prefetch: %s", _pa)
+                except Exception as exc:
+                    logger.warning("refresh_all: price-audit prefetch failed: %s", exc)
             # v1.9.4: purchase_price_rial (70% Basalam undiscounted)
             # recomputed from the fresh Basalam cache every round, so
             # a Basalam price/mapping change flows into the PDF.

@@ -7,6 +7,28 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.10.0 — 2026-12-20 (extras cleanup: reorder deleted, price audit, weekly in Saturday digest)
+
+- User approved: «سفارش مجدد حذف، پیشنهاد قیمت و گزارش هفتگی را
+  طبق پیشنهاد اصلاح کن».
+- «🛒 سفارش مجدد» deleted entirely: keyboards, /reorder,
+  handlers/reorder.py, basalam_client.py, qa/refresh/text-menu
+  wiring, help. Old buttons/labels/callbacks answer politely.
+- «💡 پیشنهاد قیمت» → «💡 بررسی قیمت» (/priceaudit; /suggest
+  alias): real audit of active mapped variants, problem items
+  only, grouped below_floor (current < current Basalam x1.4),
+  low_margin (current < purchase x1.2), too_high (current >
+  Basalam undiscounted x2.2), paginated 5/page, counts per group,
+  unmapped/mapped-uncached counted separately, margin vs
+  purchase only (cached commission is a default, not real data).
+  No price writes. Refresh prefetches active mapped Basalam
+  prices bounded 30/round, stalest first.
+- Weekly report: button + standalone Saturday 09:00 job removed;
+  Saturday daily digest carries the weekly sales section (7-day
+  total Rial, items, vs previous 7 days, top sellers when titled
+  rows exist). Other days unchanged.
+- Preflight check 25 added (25 checks).
+
 ## v1.9.7 — 2026-12-19 (daily digest instead of frequent messages)
 
 - User: «آره حذفش کن. ولی نمی‌خواد تند به تند پیام بدی. یه بار در

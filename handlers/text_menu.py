@@ -19,7 +19,6 @@ from handlers import (
     orders,
     products,
     refresh,
-    reorder,
     settlement,
     suggest,
 )
@@ -30,11 +29,11 @@ _SIMPLE = {
     "❓ راهنما": menu.help_command,
     "🗂 محصولات": products.products_command,
     "❓ سوال‌های مشتری": buyer_questions.questions_command,
-    "💡 پیشنهاد قیمت": suggest.suggest_command,
+    "💡 بررسی قیمت": suggest.price_audit_command,
+    "💡 پیشنهاد قیمت": suggest.price_audit_command,  # old keyboard label
     "📊 تحلیل‌ها": analytics.analytics_command,
     "🎯 هدف فروش": goal.goal_command,
     "💰 تسویه‌ها": settlement.settlement_command,
-    "🛒 سفارش مجدد": reorder.reorder_command,
     "🔄 تازه‌کردن": refresh.refresh_command,
     "🔐 کد ورود دیجی‌کالا": logincode.logincode_command,
 }
@@ -48,6 +47,12 @@ async def text_menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     if text in ("🏠 منوی اصلی",):
         await update.message.reply_text("منوی اصلی سنگستوون — یک گزینه را انتخاب کن.",
                                         reply_markup=menu.main_menu_keyboard())
+        return
+    if text == "🛒 سفارش مجدد":
+        # v1.10.0: removed feature — old reply keyboard label.
+        await update.message.reply_text(
+            "بخش سفارش مجدد حذف شده است.",
+            reply_markup=menu.main_menu_keyboard())
         return
     fn = _SIMPLE.get(text)
     if fn is not None:

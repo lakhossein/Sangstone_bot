@@ -124,11 +124,38 @@ def _list_section(lines: list, heading: str, rows: list,
         lines.append(f"• و {fa_num(len(rows) - limit)} کالای دیگر")
 
 
+def weekly_sales_lines(weekly: dict | None) -> list[str]:
+    """Saturday weekly-sales section (v1.10.0: the standalone
+    Saturday 09:00 weekly report merged into the daily digest —
+    one message, not two at the same hour)."""
+    if not weekly:
+        return []
+    from utils import fmt_jalali_short
+    lines = ["", "<b>📅 فروش هفتگی</b> — "
+             f"{fmt_jalali_short(weekly['start'])} تا "
+             f"{fmt_jalali_short(weekly['end'])}",
+             f"• فروش ۷ روز گذشته: <b>{fmt_rial(weekly['amount'])}</b>"
+             f" ({fa_num(weekly['quantity'])} قلم)"]
+    if weekly.get("prev_amount"):
+        diff = weekly["amount"] - weekly["prev_amount"]
+        arrow = "▲" if diff >= 0 else "▼"
+        lines.append(f"• هفته قبل: {fmt_rial(weekly['prev_amount'])}"
+                     f" ({arrow} {fmt_rial(abs(diff))})")
+    for row in weekly.get("top") or []:
+        title = " ".join(str(row.get("product_title") or "").split())
+        if title:
+            from html import escape as _esc
+            lines.append(f"• {_esc(title)}: {fa_num(row['quantity'])} قلم"
+                         f" — {fmt_rial(row['amount'])}")
+    return lines
+
+
 def daily_report_text(*, counts: dict, baseline: dict | None,
                       events: list[dict], now: datetime,
                       variant_created: list[dict] | None = None,
                       variant_blocked: list[dict] | None = None,
-                      pending_queue: int = 0) -> str:
+                      pending_queue: int = 0,
+                      weekly: dict | None = None) -> str:
     """Persian daily digest (pure; fixture-testable), v1.9.7.
 
     ONE report a day (user 2026-12-19: «نمی‌خواد تند به تند پیام
@@ -234,6 +261,7 @@ def daily_report_text(*, counts: dict, baseline: dict | None,
         if n:
             lines.append(f"• {_status_fa(status)}: {fa_num(n)}")
     lines.append(f"• مجموع: {fa_num(total)} کالا")
+    lines.extend(weekly_sales_lines(weekly))
     return "\n".join(lines)
 
 
@@ -243,7 +271,8 @@ async def build_daily_report(db_path: str, now: datetime | None = None):
     report snapshot, or the deploy-day seed). Variant activity
     window = last 24h (Tehran 'YYYY-MM-DD HH:MM')."""
     from db import (catalog_counts_dict, latest_status_snapshot,
-                    status_events_since, variant_digest_since)
+                    status_events_since, variant_digest_since,
+                    weekly_sales_summary)
     now = now or datetime.now(TEHRAN_TZ)
     counts = await catalog_counts_dict(db_path)
     day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -254,11 +283,17 @@ async def build_daily_report(db_path: str, now: datetime | None = None):
     events = await status_events_since(db_path, since_dt.isoformat())
     digest = await variant_digest_since(
         db_path, since_dt.strftime("%Y-%m-%d %H:%M"))
+    # v1.10.0: Saturday digest carries the weekly sales section
+    # (the old standalone Saturday weekly_report job is gone).
+    weekly = None
+    if now.weekday() == 5:  # Saturday
+        weekly = await weekly_sales_summary(
+            db_path, now.date().isoformat())
     text = daily_report_text(
         counts=counts, baseline=baseline, events=events, now=now,
         variant_created=digest["created"],
         variant_blocked=digest["blocked"],
-        pending_queue=digest["pending_queue"])
+        pending_queue=digest["pending_queue"], weekly=weekly)
     return text, counts, baseline is not None
 
 

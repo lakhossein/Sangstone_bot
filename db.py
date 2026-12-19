@@ -896,6 +896,86 @@ async def list_products_cache(path: str) -> list[dict]:
             return [dict(r) for r in await cur.fetchall()]
 
 
+async def list_price_audit_rows(path: str) -> list[dict]:
+    """v1.10.0 price audit input: every ACTIVE variant with its
+    Basalam counterpart prices from cache (LEFT JOINs — unmapped
+    and mapped-but-uncached rows come back with NULLs and are
+    counted, never guessed). Digikala price/purchase are Rial;
+    Basalam cache prices are Toman."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT pc.product_id, pc.dkp, pc.title, pc.price,"
+                " pc.purchase_price_rial, bm.basalam_pid,"
+                " bc.price_toman AS basalam_price_toman,"
+                " bc.primary_price_toman AS basalam_primary_toman"
+                " FROM products_cache pc"
+                " LEFT JOIN basalam_map bm ON bm.dkp = pc.dkp"
+                " LEFT JOIN basalam_cache bc"
+                "   ON bc.basalam_pid = bm.basalam_pid"
+                " WHERE pc.active = 1"
+                " ORDER BY pc.title") as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+
+async def list_active_mapped_basalam_targets(path: str,
+                                             limit: int = 30) -> list[dict]:
+    """Distinct Basalam pids of active mapped variants, stalest
+    cache first (never-fetched first) — drives the bounded price-
+    audit Basalam prefetch in each refresh round (v1.10.0)."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+                "SELECT bm.basalam_pid, bc.fetched_at"
+                " FROM products_cache pc"
+                " JOIN basalam_map bm ON bm.dkp = pc.dkp"
+                " LEFT JOIN basalam_cache bc"
+                "   ON bc.basalam_pid = bm.basalam_pid"
+                " WHERE pc.active = 1"
+                " GROUP BY bm.basalam_pid"
+                " ORDER BY (bc.fetched_at IS NOT NULL), bc.fetched_at"
+                " LIMIT ?", (int(limit),)) as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+
+async def weekly_sales_summary(path: str, end_day: str) -> dict:
+    """v1.10.0 Saturday digest section: sales of the 7 days ending
+    end_day (YYYY-MM-DD, Tehran) vs the previous 7 days, from
+    sales_history daily aggregates. Top sellers only when rows
+    carry product titles (current feed is daily totals only)."""
+    from datetime import date, timedelta
+    end = date.fromisoformat(end_day)
+    start = end - timedelta(days=6)
+    prev_end = start - timedelta(days=1)
+    prev_start = prev_end - timedelta(days=6)
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        async def _window(a, b):
+            async with db.execute(
+                    "SELECT COALESCE(SUM(amount),0) AS amount,"
+                    " COALESCE(SUM(quantity),0) AS quantity,"
+                    " COUNT(DISTINCT day) AS days FROM sales_history"
+                    " WHERE day BETWEEN ? AND ?",
+                    (a.isoformat(), b.isoformat())) as cur:
+                return dict(await cur.fetchone())
+        cur_w = await _window(start, end)
+        prev_w = await _window(prev_start, prev_end)
+        async with db.execute(
+                "SELECT product_title, SUM(quantity) AS quantity,"
+                " SUM(amount) AS amount FROM sales_history"
+                " WHERE day BETWEEN ? AND ?"
+                " AND product_title IS NOT NULL AND product_title <> ''"
+                " GROUP BY product_title ORDER BY amount DESC LIMIT 5",
+                (start.isoformat(), end.isoformat())) as cur:
+            top = [dict(r) for r in await cur.fetchall()]
+    return {"start": start.isoformat(), "end": end.isoformat(),
+            "amount": int(cur_w["amount"]), "quantity": int(cur_w["quantity"]),
+            "days": int(cur_w["days"]),
+            "prev_amount": int(prev_w["amount"]),
+            "prev_quantity": int(prev_w["quantity"]),
+            "prev_days": int(prev_w["days"]), "top": top}
+
+
 async def get_product_cache(path: str, product_id: str) -> dict | None:
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row

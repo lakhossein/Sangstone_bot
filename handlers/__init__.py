@@ -11,7 +11,6 @@ from . import (
     products,
     qa,
     refresh,
-    reorder,
     settlement,
     suggest,
     text_menu,
@@ -20,6 +19,6 @@ from . import (
 
 __all__ = [
     "analytics", "buyer_questions", "feature_request", "format", "goal",
-    "logincode", "menu", "orders", "products", "qa", "refresh", "reorder", "settlement",
+    "logincode", "menu", "orders", "products", "qa", "refresh", "settlement",
     "suggest", "text_menu", "voice",
 ]

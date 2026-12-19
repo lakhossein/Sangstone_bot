@@ -272,3 +272,38 @@ async def prefetch_basalam_for_open_orders(db_path: str, data_dir: str | Path,
             logger.warning("Basalam prefetch failed for pid %s: %s",
                            target.get("basalam_pid"), exc)
     return result
+
+
+async def prefetch_basalam_for_price_audit(db_path: str,
+                                           limit: int = 30) -> dict[str, int]:
+    """Background-refresh prefetch for the price audit (v1.10.0):
+    active mapped variants' Basalam prices, stalest first, bounded
+    per round, prices only (no photo download). Only stale/missing
+    entries touch the network; failures are ignored — the audit
+    counts mapped-but-uncached rows instead of guessing."""
+    from db import (get_basalam_cache, list_active_mapped_basalam_targets,
+                    upsert_basalam_cache)
+
+    result = {"targets": 0, "fetched": 0, "fresh": 0}
+    try:
+        targets = await list_active_mapped_basalam_targets(db_path, limit)
+    except Exception as exc:
+        logger.warning("price-audit prefetch target query failed: %s", exc)
+        return result
+    result["targets"] = len(targets)
+    for target in targets:
+        pid = int(target["basalam_pid"])
+        try:
+            cached = await get_basalam_cache(db_path, pid)
+            if cached and cache_is_fresh(cached):
+                result["fresh"] += 1
+                continue
+            info = await fetch_product(pid)
+            if info:
+                await upsert_basalam_cache(db_path, info)
+                result["fetched"] += 1
+                await asyncio.sleep(0.2)
+        except Exception as exc:
+            logger.warning("price-audit prefetch failed for pid %s: %s",
+                           pid, exc)
+    return result

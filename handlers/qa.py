@@ -1,4 +1,4 @@
-"""Free-text Q&A (v1.1.0): «تسویه بعدی کیه؟» «چی رو دوباره سفارش بدم؟»
+"""Free-text Q&A (v1.1.0): «تسویه بعدی کیه؟» (reorder removed v1.10.0)
 — DB-first: answered from the SQLite cache, never from a live
 Digikala call on a click.
 
@@ -6,7 +6,7 @@ The «مرجوعی دارم؟» and «سطحم چیه؟» questions were removed
 with /returns and /level (no API routes for either).
 
 Design B, v1.1.1 (audit M16): the fallback is no longer a dead end —
-it offers tappable buttons for the two answerable questions.
+it offers a tappable button for the answerable question.
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ async def qa_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool
         return True
     if "سفارش" in text and ("دوباره" in text or "چی" in text):
         await update.message.reply_text(
-            "برای پیشنهاد سفارش مجدد، /reorder را بزن — بر اساس فروش و موجودی باسلام محاسبه می‌شود.",
+            "بخش سفارش مجدد حذف شده است.",
             reply_markup=InlineKeyboardMarkup([home_row()]))
         return True
     return False
@@ -54,14 +54,13 @@ async def qa_fallback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         reply_markup=InlineKeyboardMarkup([
             # v1.1.2: question-form labels → verb/noun form (glossary).
             [InlineKeyboardButton("💰 تسویه بعدی", callback_data="qa:settlement")],
-            [InlineKeyboardButton("🛒 سفارش مجدد", callback_data="qa:reorder")],
             home_row(),
         ]),
     )
 
 
 async def qa_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Button form of the two answerable questions (fallback buttons)."""
+    """Button form of the answerable question (fallback button)."""
     query = update.callback_query
     answer_query(query)
     data = query.data or ""
@@ -77,17 +76,8 @@ async def qa_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup([home_row()]), parse_mode="HTML")
         return
     if data == "qa:reorder":
-        from handlers.reorder import reorder_command
-        from types import SimpleNamespace
-        upd = SimpleNamespace(message=query.message, effective_user=query.from_user,
-                              effective_chat=query.message.chat if hasattr(query.message, "chat") else None)
-        context.args = []
-        await reorder_command(upd, context)
-        # v1.1.2: the fallback message's buttons stay live after the
-        # reorder reply — remove its keyboard so a repeat tap cannot
-        # re-send the same answer.
-        try:
-            await query.edit_message_reply_markup(reply_markup=None)
-        except Exception:
-            pass
+        # v1.10.0: removed feature — old button answers politely.
+        await query.edit_message_text(
+            "بخش سفارش مجدد حذف شده است.",
+            reply_markup=InlineKeyboardMarkup([home_row()]))
         return

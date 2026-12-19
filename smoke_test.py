@@ -3,7 +3,7 @@
 Run:  .venv/bin/python smoke_test.py
 Checks: config loads, DB init + goal/price-queue round-trip, pricing,
 forecast, charts (PNG bytes), mock Digikala client (all reads + price
-change + discount code), Basalam reorder suggestion, notifier with no
+change + discount code), price audit, notifier with no
 tokens (returns False, does not crash), menu keyboards build, and
 bot.build_application() raises SystemExit without a Telegram token
 (then builds handlers when a dummy token is set, without polling).
@@ -41,11 +41,10 @@ async def main() -> None:
         upsert_order,
     )
     from digikala_client import DigikalaClient
-    from basalam_client import BasalamClient
     from forecast import forecast
     from handlers.menu import main_menu_keyboard, more_menu_keyboard
     from notifier import DualNotifier
-    from pricing import profit_after_commission, smart_price_suggestion
+    from pricing import audit_prices, profit_after_commission
     from utils import fa_num, fmt_rial, parse_price
 
     assert fa_num(1234567) == "۱,۲۳۴,۵۶۷", fa_num(1234567)
@@ -55,8 +54,15 @@ async def main() -> None:
     assert "تومان" not in fmt_rial(1_000_000), "Toman label leaked into fmt_rial"
     assert parse_price("abc") is None
     assert profit_after_commission(1_000_000, 500_000, 0.25) == 250_000
-    s = smart_price_suggestion(500_000, 460_000, 0.2)
-    assert s.suggested_price > 0 and s.reason
+    _audit0 = audit_prices([
+        {"title": "زیر کف", "dkp": "1", "price": 1_000_000,
+         "purchase_price_rial": 700_000, "basalam_pid": 11,
+         "basalam_price_toman": 100_000, "basalam_primary_toman": 100_000},
+        {"title": "بدون تطبیق", "dkp": "2", "price": 1_000_000,
+         "purchase_price_rial": None, "basalam_pid": None,
+         "basalam_price_toman": None, "basalam_primary_toman": None}])
+    assert len(_audit0["groups"]["below_floor"]) == 1, _audit0
+    assert _audit0["unmapped"] == 1 and _audit0["checked"] == 1
     f = forecast([100.0, 200.0, 300.0])
     assert f["total_7d"] > 0 and f["total_30d"] > f["total_7d"]
     assert sales_chart(["d1", "d2"], [1.0, 2.0])[:8] == b"\x89PNG\r\n\x1a\n"
@@ -119,12 +125,6 @@ async def main() -> None:
     assert len(await client.get_search_ads()) == 1
     assert (await client.change_price("DKP-23242884", 470_000))["status"] == "applied"
     assert (await client.create_discount_code("SANG10", 10))["status"] == "created"
-
-    basalam = BasalamClient(mock_mode=True)
-    sugg = await basalam.suggest_reorder([
-        {"product_id": "DKP-23242884", "title": "تست", "sales_per_day": 1.0, "stock": 2},
-    ])
-    assert sugg and sugg[0]["suggested_qty"] > 0
 
     notifier = DualNotifier("", "")
     assert await notifier.notify_all(1, 1, "test") == {"telegram": False, "bale": False}
@@ -309,7 +309,7 @@ async def main() -> None:
         msg = await call_handler(buyer_questions.questions_command)
         assert msg.texts and "آخرین به‌روزرسانی" in msg.texts[0]
         msg = await call_handler(suggest_h.suggest_command)
-        assert msg.texts and "فقط پیشنهاد است" in msg.texts[0] and "آخرین به‌روزرسانی" in msg.texts[0]
+        assert msg.texts and "بررسی قیمت" in msg.texts[0] and "آخرین به‌روزرسانی" in msg.texts[0]
         msg = await call_handler(analytics.analytics_command)
         assert msg.texts or msg.photos
         msg = await call_handler(text_menu.text_menu_handler, "📦 سفارش‌ها")
@@ -320,7 +320,7 @@ async def main() -> None:
         # removals, DB-first proof, scheduler, config. Any failure here
         # must fail the deploy (preflight.py runs the same checks live
         # before the service starts). ----
-        from handlers import goal as goal_h, settlement as settlement_h, reorder as reorder_h
+        from handlers import goal as goal_h, settlement as settlement_h
         from handlers import refresh as refresh_h, feature_request as feature_h, menu as menu_h
         from handlers import qa as qa_h, logincode as _lc  # noqa: F401 (logincode covered below)
         from handlers import voice as _voice_h  # noqa: F401 (voice queue covered below)
@@ -1708,12 +1708,10 @@ async def main() -> None:
         msg = await call_handler(goal_h.goal_command)
         assert msg.texts and "آذر" in msg.texts[0] and "آخرین به‌روزرسانی" in msg.texts[0]
         _matrix["goal"] = msg.texts[0]
-        # Settlement + reorder.
+        # Settlement. (Reorder removed in v1.10.0.)
         msg = await call_handler(settlement_h.settlement_command)
         assert msg.texts and "تسویه" in msg.texts[0]
         _matrix["settlement"] = msg.texts[0]
-        msg = await call_handler(reorder_h.reorder_command)
-        assert msg.texts and "آخرین به‌روزرسانی" in msg.texts[0]
         # Refresh (rate-limited reply, no live call awaited).
         msg = await call_handler(refresh_h.refresh_command)
         assert msg.texts and "تازه‌کردن" in msg.texts[0]
@@ -1745,9 +1743,9 @@ async def main() -> None:
         assert msg.texts and "راهنمای ربات" in msg.texts[0], msg.texts
         msg = await call_handler(menu_h.unknown_command)
         assert msg.texts and "نمی‌شناسم" in msg.texts[0], msg.texts
-        # v1.1.1 Design B: suggest capped at top 5, no <pre> table.
-        msg = await call_handler(suggest_h.suggest_command)
-        assert "<pre>" not in msg.texts[0] and "پرفروش‌ترین" in msg.texts[0], msg.texts
+        # v1.10.0: price audit overview, no <pre> table.
+        msg = await call_handler(suggest_h.price_audit_command)
+        assert "<pre>" not in msg.texts[0] and "بررسی قیمت" in msg.texts[0], msg.texts
         # v1.1.1: no analytics page mentions returns; 30-day page chart.
         assert "مرجوعی" not in _all_pages, "returns page still present"
         _t5, _c5 = await analytics._page_text(5, SimpleNamespace(bot_data={}))
@@ -1801,7 +1799,7 @@ async def main() -> None:
         _home_inline = menu_h.home_inline_keyboard()
         assert isinstance(_home_inline, _IKM)
         _audit_kb(_home_inline, "home_inline")
-        assert sum(len(r) for r in _home_inline.inline_keyboard) == 11
+        assert sum(len(r) for r in _home_inline.inline_keyboard) == 10  # v1.10.0 reorder removed
         _home_labels = [b.text for r in _home_inline.inline_keyboard for b in r]
         assert "🔐 کد ورود دیجی‌کالا" in _home_labels, "logincode missing from home inline"
         for _pg in (1, 2, 3):
@@ -1837,9 +1835,9 @@ async def main() -> None:
         # Feature cancel button (P1-5).
         msg = await call_callback(feature_h.feature_cancel_callback, "feature:cancel")
         assert msg.edits and "لغو شد" in msg.edits[0]
-        # Q&A reorder removes the fallback keyboard after answering (P2-14).
+        # Q&A old reorder button answers politely (removed v1.10.0).
         msg = await call_callback(qa_h.qa_callback, "qa:reorder")
-        assert msg.markup_removed, "qa fallback keyboard must be removed after reorder"
+        assert msg.edits and "حذف شده" in msg.edits[0], msg.edits
         # Goal invalid amount + order not found now have buttons (text
         # asserted here; keyboards are attached via reply_markup).
         msg = await call_handler(goal_h.goal_command, args=["abc"])
@@ -1868,13 +1866,12 @@ async def main() -> None:
             # v1.3.0: Basalam tap on a fresh cache + cached photo.
             ("order_basalam_cached", lambda: call_callback(orders_h.orders_callback, f"orders:basalam:{_oid}"), None),
             ("questions", lambda: call_handler(buyer_questions.questions_command), None),
-            ("suggest", lambda: call_handler(suggest_h.suggest_command), None),
+            ("price_audit", lambda: call_handler(suggest_h.price_audit_command), None),
             ("analytics_p1", lambda: call_handler(analytics.analytics_command), None),
             ("analytics_p2", lambda: call_callback(analytics.analytics_callback, "analytics:2"), None),
             ("analytics_p5", lambda: call_callback(analytics.analytics_callback, "analytics:5"), None),
             ("goal", lambda: call_handler(goal_h.goal_command), None),
             ("settlement", lambda: call_handler(settlement_h.settlement_command), None),
-            ("reorder", lambda: call_handler(reorder_h.reorder_command), None),
         ):
             _t0 = _time.perf_counter()
             await _fn()
@@ -1993,21 +1990,21 @@ async def main() -> None:
             msg = await call_handler(orders_h.orders_command)
             assert msg.texts and "سفارش‌ها" in msg.texts[0]
             msg = await call_handler(suggest_h.suggest_command)
-            assert msg.texts and "فقط پیشنهاد است" in msg.texts[0]
+            assert msg.texts and "بررسی قیمت" in msg.texts[0]
         finally:
             client.get_orders = _orig_get_orders
             client.get_products = _orig_get_products
         print("SMOKE OK (db-first proof): handlers reply from cache with live client broken")
 
-        # Scheduler: 7 jobs, data_refresh 15 min, daily status
+        # Scheduler: 6 jobs, data_refresh 15 min, daily status
     # report 09:00 + catch-up (v1.7.0), NO login-code poll.
         from scheduler import build_scheduler as _build_sched
         _sched = _build_sched(client, notifier)
         _job_ids = {j.id for j in _sched.get_jobs()}
-        assert _job_ids == {"data_refresh", "shipping_reminders", "settlements", "weekly_report", "daily_goal", "daily_status_report", "daily_status_catchup"}, _job_ids
+        assert _job_ids == {"data_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup"}, _job_ids
         _dr = _sched.get_job("data_refresh")
         assert _dr.trigger.interval == __import__("datetime").timedelta(minutes=15), _dr.trigger
-        print("SMOKE OK (scheduler): 7 jobs, data_refresh 15min, daily status 09:00, no login_code_watch")
+        print("SMOKE OK (scheduler): 6 jobs, data_refresh 15min, daily status 09:00, no weekly_report/login_code_watch")
 
         # Config: Digikala tokens file present + structured (values never printed).
         import json as _json
@@ -2709,6 +2706,68 @@ async def main() -> None:
                for r in _lk_sm([], 0, False, 1, "all", {}).inline_keyboard
                for b in r)
     print("SMOKE OK (v1.7.0): daily status text + open-orders PDF + button")
+
+    # v1.10.0: reorder deleted, price audit, Saturday weekly section.
+    from handlers.menu import GUIDE_TEXT as _guide110, HOME_INLINE as _home110
+    from handlers.menu import MORE_PAGES as _more110
+    _labels110 = [b.text for r in main_menu_keyboard().keyboard for b in r]
+    _labels110 += [label for page in _more110 for label, _cb in page]
+    _labels110 += [label for row in _home110 for label, _cb in row]
+    assert not any("سفارش مجدد" in x or "گزارش هفتگی" in x
+                   or "پیشنهاد قیمت" in x for x in _labels110), _labels110
+    assert any("بررسی قیمت" in x for x in _labels110)
+    assert "سفارش مجدد" not in _guide110 and "بررسی قیمت" in _guide110
+    assert "فروش هفتگی" in _guide110
+    _weekly110 = {"start": "2026-12-12", "end": "2026-12-19",
+                  "amount": 7000, "quantity": 7, "days": 7,
+                  "prev_amount": 5000, "prev_quantity": 5,
+                  "prev_days": 7, "top": []}
+    _sat110 = _daily_sm(counts={"approved": 1},
+                        baseline={"approved": 1}, events=[],
+                        now=_now_sm, weekly=_weekly110)
+    assert "فروش هفتگی" in _sat110 and "۷,۰۰۰ ریال" in _sat110, _sat110
+    assert "فروش هفتگی" not in _daily_sm(
+        counts={"approved": 1}, baseline={"approved": 1}, events=[],
+        now=_now_sm)
+    from pricing import audit_prices as _audit110
+    _rows110 = []
+    for _i in range(7):  # below floor + low margin
+        _rows110.append({"title": f"زیر کف {_i}", "dkp": str(100 + _i),
+                         "price": 1_000_000, "purchase_price_rial": 900_000,
+                         "basalam_pid": 1000 + _i,
+                         "basalam_price_toman": 100_000,
+                         "basalam_primary_toman": 100_000})
+    _rows110.append({"title": "گران", "dkp": "200", "price": 3_000_000,
+                     "purchase_price_rial": 700_000, "basalam_pid": 2000,
+                     "basalam_price_toman": 100_000,
+                     "basalam_primary_toman": 100_000})
+    _rows110.append({"title": "سالم", "dkp": "201", "price": 1_700_000,
+                     "purchase_price_rial": 700_000, "basalam_pid": 2001,
+                     "basalam_price_toman": 100_000,
+                     "basalam_primary_toman": 100_000})
+    _rows110.append({"title": "بی‌تطبیق", "dkp": "202", "price": 1,
+                     "purchase_price_rial": None, "basalam_pid": None,
+                     "basalam_price_toman": None,
+                     "basalam_primary_toman": None})
+    _rows110.append({"title": "کش‌نشده", "dkp": "203", "price": 1,
+                     "purchase_price_rial": None, "basalam_pid": 2003,
+                     "basalam_price_toman": None,
+                     "basalam_primary_toman": None})
+    _a110 = _audit110(_rows110)
+    assert len(_a110["groups"]["below_floor"]) == 7, _a110
+    assert len(_a110["groups"]["low_margin"]) == 7, _a110
+    assert len(_a110["groups"]["too_high"]) == 1, _a110
+    assert _a110["checked"] == 9 and _a110["unmapped"] == 1
+    assert _a110["mapped_uncached"] == 1 and _a110["problem_total"] == 8
+    from handlers.suggest import _group_view as _gv110
+    from handlers.suggest import _overview_text as _ov110
+    assert "۸ کالای مشکل‌دار" in _ov110(_a110, "تازه")
+    _t110, _kb110 = _gv110(_a110, "below_floor", 1, "تازه")
+    assert "صفحه ۲ از ۲" in _t110 and _t110.count("قیمت فعلی") == 2, _t110
+    _empty110 = _audit110([_rows110[8]])
+    assert "قیمت مشکل‌داری نیست" in _ov110(_empty110, "تازه")
+    print("SMOKE OK (v1.10.0): reorder gone, price-audit groups/"
+          "pagination/empty, Saturday weekly section")
 
     # v1.8.0/v1.9.0: roles — Milad stock+orders+help, stranger
     # orders+help, gem exclusion, x1.7 price, typed digits.

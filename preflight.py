@@ -53,6 +53,10 @@ are consumed — getMe only):
     build"): polling and sends use distinct HTTPX pools (2/8) —
     see check 6.
 
+25. Extras cleanup (v1.10.0): reorder deleted everywhere (no
+    button/command/handler, old callbacks polite), «بررسی قیمت»
+    audit groups/pagination/empty from cache, no weekly_report
+    job, Saturday digest carries weekly sales, other days not.
 24. Roles (v1.8.0 stock + v1.9.0 non-manager + v1.9.1 auto):
     Milad confirmation step DISABLED by flag (keyboard/help =
     normal non-manager, stock callbacks denied for everyone),
@@ -206,7 +210,7 @@ async def main() -> int:
 
         tg_cmds = _cmds(tg_app)
         assert tg_cmds == _cmds(bale_app), "command sets differ between platforms"
-        for bad in ("neworder", "version", "price", "queue", "discount", "returns", "level"):
+        for bad in ("neworder", "version", "price", "queue", "discount", "returns", "level", "reorder"):
             assert bad not in tg_cmds, f"removed command present: {bad}"
         assert "feature" in tg_cmds, "feature command missing"
         n_tg = len(tg_app.handlers.get(0, []))
@@ -235,11 +239,11 @@ async def main() -> int:
         client = DigikalaClient(mock_mode=True)
         sched = scheduler_mod.build_scheduler(client, notifier.DualNotifier("", ""))
         ids = {j.id for j in sched.get_jobs()}
-        assert ids == {"data_refresh", "shipping_reminders", "settlements", "weekly_report", "daily_goal", "daily_status_report", "daily_status_catchup"}, str(ids)
+        assert ids == {"data_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup"}, str(ids)
         interval = sched.get_job("data_refresh").trigger.interval
         from datetime import timedelta
         assert interval == timedelta(minutes=15), str(interval)
-        check("scheduler jobs", True, "7 jobs, data_refresh 15min, daily status 09:00+catchup, no login_code_watch")
+        check("scheduler jobs", True, "6 jobs, data_refresh 15min, daily status 09:00+catchup, no weekly_report/login_code_watch")
     except Exception as exc:
         check("scheduler jobs", False, str(exc)[:200])
 
@@ -296,7 +300,7 @@ async def main() -> int:
         _home_inline = _menu.home_inline_keyboard()
         assert isinstance(_home_inline, _IKM), "home inline keyboard is not inline"
         _audit_kb(_home_inline, "home_inline")
-        assert sum(len(r) for r in _home_inline.inline_keyboard) == 11, "home inline must have 11 actions (incl. products v1.4.0)"
+        assert sum(len(r) for r in _home_inline.inline_keyboard) == 10  # v1.10.0 reorder removed, "home inline must have 10 actions (reorder removed v1.10.0)"
         _home_labels = [b.text for r in _home_inline.inline_keyboard for b in r]
         assert "🔐 کد ورود دیجی‌کالا" in _home_labels, "logincode missing from home inline"
         for _pg in (1, 2, 3):
@@ -2992,6 +2996,93 @@ async def main() -> int:
         import traceback as _tb24
         check("roles stock+non-manager+auto v1.9.3", False,
               " | ".join(_tb24.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 25. Extras cleanup (v1.10.0): reorder deleted, price audit,
+    # weekly merged into Saturday digest.
+    try:
+        import pathlib as _pl25
+        from datetime import datetime as _dt25
+        import reports as _rep25
+        from handlers.menu import GUIDE_TEXT as _guide25
+        from handlers.menu import HOME_INLINE as _home25
+        from handlers.menu import MORE_PAGES as _more25
+        from handlers.menu import main_menu_keyboard as _mmk25
+        from pricing import audit_prices as _audit25
+        from utils import TEHRAN_TZ as _tz25
+        _labels25 = [b.text for r in _mmk25().keyboard for b in r]
+        _labels25 += [x for page in _more25 for x, _c in page]
+        _labels25 += [x for row in _home25 for x, _c in row]
+        assert not any("سفارش مجدد" in x or "گزارش هفتگی" in x
+                       or "پیشنهاد قیمت" in x for x in _labels25), _labels25
+        assert any("بررسی قیمت" in x for x in _labels25)
+        assert "سفارش مجدد" not in _guide25
+        assert "بررسی قیمت" in _guide25 and "فروش هفتگی" in _guide25
+        assert not _pl25.Path("handlers/reorder.py").exists()
+        assert not _pl25.Path("basalam_client.py").exists()
+        _sched_src25 = _pl25.Path("scheduler.py").read_text(encoding="utf-8")
+        assert "add_job(weekly_report" not in _sched_src25
+        # Audit fixture: groups, counts, pagination, empty state.
+        _rows25 = [{"title": f"زیر کف {_i}", "dkp": str(100 + _i),
+                    "price": 1_000_000, "purchase_price_rial": 900_000,
+                    "basalam_pid": 1000 + _i,
+                    "basalam_price_toman": 100_000,
+                    "basalam_primary_toman": 100_000} for _i in range(7)]
+        _rows25 += [
+            {"title": "گران", "dkp": "200", "price": 3_000_000,
+             "purchase_price_rial": 700_000, "basalam_pid": 2000,
+             "basalam_price_toman": 100_000,
+             "basalam_primary_toman": 100_000},
+            {"title": "سالم", "dkp": "201", "price": 1_700_000,
+             "purchase_price_rial": 700_000, "basalam_pid": 2001,
+             "basalam_price_toman": 100_000,
+             "basalam_primary_toman": 100_000},
+            {"title": "بی‌تطبیق", "dkp": "202", "price": 1,
+             "purchase_price_rial": None, "basalam_pid": None,
+             "basalam_price_toman": None, "basalam_primary_toman": None},
+            {"title": "کش‌نشده", "dkp": "203", "price": 1,
+             "purchase_price_rial": None, "basalam_pid": 2003,
+             "basalam_price_toman": None, "basalam_primary_toman": None}]
+        _a25 = _audit25(_rows25)
+        assert len(_a25["groups"]["below_floor"]) == 7, _a25
+        assert len(_a25["groups"]["low_margin"]) == 7, _a25
+        assert len(_a25["groups"]["too_high"]) == 1, _a25
+        assert _a25["checked"] == 9 and _a25["unmapped"] == 1
+        assert _a25["mapped_uncached"] == 1
+        assert _a25["problem_total"] == 8
+        _item25 = _a25["groups"]["below_floor"][0]
+        assert _item25["floor_rial"] == 1_400_000, _item25
+        from handlers.suggest import _group_view as _gv25
+        from handlers.suggest import _overview_text as _ov25
+        assert "۸ کالای مشکل‌دار" in _ov25(_a25, "تازه")
+        _t25, _kb25 = _gv25(_a25, "below_floor", 1, "تازه")
+        assert "صفحه ۲ از ۲" in _t25 and _t25.count("قیمت فعلی") == 2
+        assert "قیمت مشکل‌داری نیست" in _ov25(
+            _audit25([_rows25[8]]), "تازه")
+        # Bale rendering of audit overview: no HTML leak.
+        from utils import assert_no_html_leak as _leak25
+        from utils import to_bale_markdown as _bale25
+        _leak25(_bale25(_ov25(_a25, "تازه")))
+        # Saturday digest weekly section; other days none.
+        _weekly25 = {"start": "2026-12-12", "end": "2026-12-19",
+                     "amount": 7000, "quantity": 7, "days": 7,
+                     "prev_amount": 5000, "prev_quantity": 5,
+                     "prev_days": 7, "top": []}
+        _now25 = _dt25.now(_tz25)
+        _sat25 = _rep25.daily_report_text(
+            counts={"approved": 1}, baseline={"approved": 1},
+            events=[], now=_now25, weekly=_weekly25)
+        assert "فروش هفتگی" in _sat25 and "۷,۰۰۰ ریال" in _sat25
+        assert "فروش هفتگی" not in _rep25.daily_report_text(
+            counts={"approved": 1}, baseline={"approved": 1},
+            events=[], now=_now25)
+        check("extras cleanup v1.10.0", True,
+              "reorder absent (buttons/guide/files), price-audit "
+              "groups/pagination/empty + Bale render, no weekly job, "
+              "Saturday digest weekly section only")
+    except Exception as exc:
+        import traceback as _tb25
+        check("extras cleanup v1.10.0", False,
+              " | ".join(_tb25.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

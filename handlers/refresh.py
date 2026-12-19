@@ -61,7 +61,7 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     # ImportError meant «دیدن داده‌های تازه» crashed on EVERY reopen,
     # so the filtered view could never be re-rendered. The live smoke
     # test never exercised _reopen_view, which is why it went unnoticed.
-    from handlers import analytics, goal, orders, products, reorder, settlement, suggest
+    from handlers import analytics, goal, orders, products, settlement, suggest
     from handlers import buyer_questions
     view = last_view(context)
     query = update.callback_query
@@ -158,8 +158,6 @@ async def _reopen_view(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         await goal.goal_command(upd, context)
     elif kind == "settlement":
         await settlement.settlement_command(upd, context)
-    elif kind == "reorder":
-        await reorder.reorder_command(upd, context)
     elif kind == "suggest":
         await suggest.suggest_command(upd, context)
     else:

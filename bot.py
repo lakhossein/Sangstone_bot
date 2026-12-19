@@ -58,7 +58,6 @@ from handlers import (
     products,
     qa,
     refresh,
-    reorder,
     settlement,
     stock,
     suggest,
@@ -128,9 +127,10 @@ def register_handlers(app: Application) -> None:
     app.add_handler(CallbackQueryHandler(products.products_callback, pattern=r"^products:", block=False))
     app.add_handler(CommandHandler("questions", buyer_questions.questions_command, block=False))
     app.add_handler(CommandHandler("settlement", settlement.settlement_command, block=False))
-    app.add_handler(CommandHandler("reorder", reorder.reorder_command, block=False))
     app.add_handler(CommandHandler("goal", goal.goal_command, block=False))
+    app.add_handler(CommandHandler("priceaudit", suggest.price_audit_command, block=False))
     app.add_handler(CommandHandler("suggest", suggest.suggest_command, block=False))
+    app.add_handler(CallbackQueryHandler(suggest.price_audit_callback, pattern=r"^priceaudit:", block=False))
     app.add_handler(CommandHandler("analytics", analytics.analytics_command, block=False))
     app.add_handler(CommandHandler("refresh", refresh.refresh_command, block=False))
     app.add_handler(CommandHandler("logincode", logincode.logincode_command, block=False))
