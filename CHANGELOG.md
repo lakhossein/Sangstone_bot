@@ -1,3 +1,6 @@
+## 1.16.5 — 2026-12-21
+- Duplicate-case push is one row per claimant+pid; holder spelling no longer accumulates a row per refresh.
+
 # Changelog — Sangstone bot («پیام‌های دیجی‌کالا»)
 
 Versioning rule: format is `major.minor.patch` (X.Y.Z). Feature updates

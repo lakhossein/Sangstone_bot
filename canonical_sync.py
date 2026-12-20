@@ -556,13 +556,18 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
                 def _p(v):
                     v = str(v or "").removeprefix("DKP-")
                     return f"DKP-{v}" if v.isdigit() else None
+                # One case per claimant+pid (v1.16.5): holder spelling
+                # differences must not accumulate a new row per refresh.
                 canon.execute(
-                    "INSERT OR IGNORE INTO duplicate_cases(claimant_dkp,"
+                    "INSERT INTO duplicate_cases(claimant_dkp,"
                     "holder_dkp,basalam_pid,status,recorded_by,recorded_at)"
-                    " VALUES(?,?,?,?,?,?)",
+                    " SELECT ?,?,?,?,?,? WHERE NOT EXISTS"
+                    " (SELECT 1 FROM duplicate_cases WHERE claimant_dkp IS ?"
+                    "  AND basalam_pid=?)",
                     (_p(r["claimant_dkp"]), _p(r["holder_dkp"]),
                      r["basalam_pid"], r["status"] or "pending_decision",
-                     r["recorded_by_platform"], r["recorded_at"]))
+                     r["recorded_by_platform"], r["recorded_at"],
+                     _p(r["claimant_dkp"]), r["basalam_pid"]))
         canon.commit()
 
         # ---- pull: duplicate cases -> bot (claimant state) ----
@@ -602,6 +607,21 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
                     " WHERE claimant_product_key=? AND basalam_pid=?"
                     " AND source='canonical'",
                     (r["status"], ck, r["basalam_pid"]))
+            # Bot mirrors canonical: drop canonical-sourced bot cases
+            # canonical no longer holds (dedupe/resolution), v1.16.5.
+            _canon_cases = {(str(r[0] or "").removeprefix("DKP-"), r[1])
+                            for r in canon.execute(
+                                "SELECT claimant_dkp, basalam_pid"
+                                " FROM duplicate_cases WHERE status IN"
+                                " ('pending_decision','deletion_requested')")}
+            for r in bot.execute(
+                    "SELECT claimant_dkp, basalam_pid FROM duplicate_cases"
+                    " WHERE source='canonical'").fetchall():
+                if (str(r[0] or ""), r[1]) not in _canon_cases:
+                    bot.execute(
+                        "DELETE FROM duplicate_cases WHERE claimant_dkp=?"
+                        " AND basalam_pid=? AND source='canonical'",
+                        (r[0], r[1]))
             stats["duplicate_cases_pulled"] = n
         # ---- pull: procurement / goals / skips (DB-loss recovery) --
         if _has(bot, "order_item_procurement"):
