@@ -53,7 +53,8 @@ async def sync_catalog_if_stale(client, db_path: str,
     or {"skipped": True} when fresh. Partial scans (429/page
     failure) update what they saw but never hide absent rows."""
     from db import (apply_catalog_sync, apply_manual_matches,
-                    catalog_status_map, get_cache_meta, set_cache_meta,
+                    catalog_status_map, get_cache_meta,
+                    reconcile_catalog_map, set_cache_meta,
                     upsert_digikala_image_urls)
     from digikala_images import _parse_meta_time
 
@@ -78,6 +79,7 @@ async def sync_catalog_if_stale(client, db_path: str,
     # Manual matches keep winning over the sync (basalam_pid is
     # never overwritten by apply, this re-asserts basalam_map).
     await apply_manual_matches(db_path)
+    await reconcile_catalog_map(db_path)
     # Same scan refreshes image URLs for free.
     await upsert_digikala_image_urls(db_path, rows)
     if not client.mock_mode:

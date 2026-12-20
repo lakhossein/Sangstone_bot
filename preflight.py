@@ -1508,16 +1508,16 @@ async def main() -> int:
                 assert await _count_cat19(_db19) == 2636
                 _c19 = {c["panel_status"]: c for c in await _counts19(_db19)}
                 assert _c19["approved"]["total"] == 237
-                assert _c19["approved"]["unmatched"] == 10
-                assert sum(c["unmatched"] for c in _c19.values()) == 576
+                assert _c19["approved"]["unmatched"] == 9  # v1.14.2 reconcile
+                assert sum(c["unmatched"] for c in _c19.values()) == 537  # v1.14.2
                 _home19, _home_kb19 = await _prod19._home_view()
-                assert "۲,۶۱۸" in _home19 and "۵۷۶" in _home19, _home19
+                assert "۲,۶۱۸" in _home19 and "۵۳۷" in _home19, _home19
                 _all19, _ = await _prod19._status_view("approved", 0, "all")
                 assert "۲۳۷ کالا" in _all19, _all19
                 _un19, _ = await _prod19._status_view("approved", 0, "unmatched")
-                assert "۱۰ کالا" in _un19 and "⚠️" in _un19, _un19
+                assert "۹ کالا" in _un19 and "⚠️" in _un19, _un19
                 _ma19, _ = await _prod19._status_view("approved", 0, "matched")
-                assert "۲۲۷ کالا" in _ma19 and "🔗" in _ma19, _ma19
+                assert "۲۲۸ کالا" in _ma19 and "🔗" in _ma19, _ma19
                 _matched19 = await _list_cat19(_db19, "approved", "matched", 1, 0)
                 _md19, _mkb19 = await _prod19._detail_view(
                     _matched19[0], "approved", 0, "matched")
@@ -3768,8 +3768,8 @@ async def main() -> int:
                     _prod29.fetch_product = _orig_fetch29
                 assert _ret29 == _prod29.ConversationHandler.END
                 assert any("نه جواهری مسیح" in t for t in _m29.texts), _m29.texts
-                # Pick the held pid: conflict card, move only on
-                # the explicit tap; nothing registered before it.
+                # Pick the held pid: conflict card; duplicate recorded
+                # only on the explicit tap, never transferred.
                 async def _good29(pid):
                     return {"basalam_pid": pid,
                             "title": "دستبند مرجان سرخ دفرمه کشی",
@@ -3791,24 +3791,92 @@ async def main() -> int:
                 from db import get_catalog_product as _get29
                 assert (await _get29(_db29, "d1001"))["basalam_pid"] is None
                 assert (await _get29(_db29, "d1003"))["basalam_pid"] == 11
+                # v1.14.2: NO transfer — duplicate case recorded,
+                # holder keeps pid, claimant marked pending.
                 _m29 = _Msg29()
-                _q29 = _Query29("products:move:11", _m29)
-                _ret29 = await _prod29.products_move(
+                _q29 = _Query29("products:dup:11", _m29)
+                _ret29 = await _prod29.products_dup(
                     _upd29(query=_q29), _ctx29)
                 assert _ret29 == _prod29.ConversationHandler.END
-                assert (await _get29(_db29, "d1001"))["basalam_pid"] == 11
-                assert (await _get29(_db29, "d1003"))["basalam_pid"] is None
+                assert _m29.edits and "در تکراری‌ها ثبت شد" in _m29.edits[0], _m29.edits
+                assert (await _get29(_db29, "d1001"))["basalam_pid"] is None
+                assert (await _get29(_db29, "d1003"))["basalam_pid"] == 11
+                from db import get_duplicate_case_for_product as _dup29
+                _case29 = await _dup29(_db29, "d1001")
+                assert _case29 and _case29["basalam_pid"] == 11 \
+                    and _case29["holder_dkp"] == "1003", _case29
             finally:
                 settings.database_path = _old_db29
         check("match suggestions v1.14.1", True,
               "candidates in product detail only, no ambig section, "
               "javaheri_masih only (foreign excluded), holder/close "
               "reasons, pick via existing confirm (vendor guard, "
-              "explicit move), non-manager/Milad refused, <500ms")
+              "duplicate recorded, no transfer), non-manager/Milad refused, <500ms")
     except Exception as exc:
         import traceback as _tb29
         check("match suggestions v1.14.1", False,
               " | ".join(_tb29.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 30. MAPPING RECONCILIATION (v1.14.2): seed is authoritative,
+    # stale duplicate rows are deleted, catalog agrees with map,
+    # final manual match survives, superseded manual row does not.
+    try:
+        import json as _json30
+        import sqlite3 as _sq30
+        import tempfile as _tf30
+        from pathlib import Path as _P30
+        from db import reconcile_catalog_map as _rec30
+        with _tf30.TemporaryDirectory() as _td30:
+            _db30 = str(_P30(_td30) / "t.db")
+            _seed30 = _P30(_td30) / "seed.json"
+            _seed30.write_text(_json30.dumps([
+                {"dkp": "1001", "basalam_pid": 11, "title": "a"},
+                {"dkp": "1002", "basalam_pid": 22, "title": "b"}]),
+                encoding="utf-8")
+            _c30 = _sq30.connect(_db30)
+            _c30.executescript(
+                "CREATE TABLE basalam_map(dkp TEXT PRIMARY KEY,"
+                " basalam_pid INTEGER NOT NULL, title TEXT);"
+                "CREATE TABLE digikala_catalog(product_key TEXT PRIMARY KEY,"
+                " dkp TEXT, draft_id INTEGER, title TEXT,"
+                " panel_status TEXT, basalam_pid INTEGER,"
+                " not_in_panel INTEGER NOT NULL DEFAULT 0);"
+                "CREATE TABLE manual_matches(id INTEGER PRIMARY KEY,"
+                " product_key TEXT, dkp TEXT, draft_id INTEGER,"
+                " basalam_pid INTEGER, matched_at TEXT,"
+                " matched_by_platform TEXT, matched_by_chat_id INTEGER,"
+                " source TEXT, moved_from_product_key TEXT,"
+                " moved_from_dkp TEXT);"
+                "INSERT INTO basalam_map VALUES('1001',11,'a'),"
+                "('1009',11,'stale duplicate loser'),('1003',33,'manual'),"
+                "('1004',44,'superseded manual');"
+                "INSERT INTO digikala_catalog VALUES"
+                "('d1001','1001',NULL,'a','approved',NULL,0),"
+                "('d1002','1002',NULL,'b','needs_edit',999,0),"
+                "('d1003','1003',NULL,'c','approved',NULL,0),"
+                "('d1004','1004',NULL,'d','approved',44,0);"
+                "INSERT INTO manual_matches(id,product_key,dkp,basalam_pid)"
+                " VALUES(1,'d1004','1004',44),(2,'d1003','1003',33),"
+                "(3,'d1005','1005',44);")
+            _c30.commit(); _c30.close()
+            _r30 = await _rec30(_db30, seed_path=str(_seed30))
+            _c30 = _sq30.connect(_db30)
+            _map30 = dict(_c30.execute(
+                "SELECT dkp,basalam_pid FROM basalam_map"))
+            _cat30 = dict(_c30.execute(
+                "SELECT dkp,basalam_pid FROM digikala_catalog"))
+            _c30.close()
+            assert _map30 == {"1001": 11, "1002": 22, "1003": 33}, _map30
+            assert _cat30 == {"1001": 11, "1002": 22,
+                              "1003": 33, "1004": None}, _cat30
+            assert _r30["removed_stale"] == 2, _r30
+        check("mapping reconciliation v1.14.2", True,
+              "stale duplicate seed rows deleted, catalog=map, "
+              "final manual preserved, superseded removed")
+    except Exception as exc:
+        import traceback as _tb30
+        check("mapping reconciliation v1.14.2", False,
+              " | ".join(_tb30.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

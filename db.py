@@ -203,6 +203,28 @@ CREATE INDEX IF NOT EXISTS idx_manual_matches_product
     ON manual_matches(product_key);
 CREATE INDEX IF NOT EXISTS idx_manual_matches_pid
     ON manual_matches(basalam_pid);
+-- v1.14.2 (seller rule 2026-12-20 11:57): a Basalam link that is
+-- already matched to another Digikala product is NEVER transferred.
+-- It is recorded here as a duplicate case for the seller's one-time
+-- decision; the existing mapping stays untouched. Durable table +
+-- data/duplicate_cases.jsonl export, hook-synced to the repo.
+CREATE TABLE IF NOT EXISTS duplicate_cases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    claimant_product_key TEXT NOT NULL, claimant_dkp TEXT,
+    claimant_draft_id INTEGER, claimant_title TEXT,
+    claimant_status TEXT,
+    holder_product_key TEXT, holder_dkp TEXT, holder_title TEXT,
+    holder_status TEXT,
+    basalam_pid INTEGER NOT NULL,
+    recorded_at TEXT, recorded_by_platform TEXT,
+    recorded_by_chat_id INTEGER, source TEXT NOT NULL DEFAULT 'bot_link',
+    status TEXT NOT NULL DEFAULT 'pending_decision',
+    UNIQUE(claimant_product_key, basalam_pid)
+);
+CREATE INDEX IF NOT EXISTS idx_duplicate_cases_claimant
+    ON duplicate_cases(claimant_product_key);
+CREATE INDEX IF NOT EXISTS idx_duplicate_cases_pid
+    ON duplicate_cases(basalam_pid);
 -- v1.5.1 (restart-safe link matching): the in-memory
 -- ConversationHandler state died with the process when a VM
 -- replacement restarted the bot mid-flow (2026-12-18 ~21:38), and
@@ -443,6 +465,7 @@ async def init_db(path: str) -> None:
     # match made in the bot before it reached the repo overlay).
     await seed_digikala_catalog(path)
     await apply_manual_matches(path)
+    await reconcile_catalog_map(path)
     # v1.14.0: Basalam catalog snapshot for match suggestions
     # (hash-idempotent; candidates recompute in the refresh round).
     from match_suggest import seed_basalam_catalog
@@ -1986,6 +2009,81 @@ async def apply_manual_matches(path: str) -> int:
         return len(rows)
 
 
+async def reconcile_catalog_map(path: str,
+                                seed_path: str | None = None) -> dict:
+    """Make basalam_map + digikala_catalog.basalam_pid agree with the
+    authoritative seed (repo digikala_basalam_matches) plus the final
+    bot manual matches (v1.14.2 root-cause fix 2026-12-20).
+
+    Before this, seeds only merged/upserted: rows removed from the
+    repo mapping (duplicate losers) stayed in basalam_map forever,
+    and digikala_catalog.basalam_pid came only from the stale catalog
+    seed + manual matches, so the bot showed matched products as
+    unmatched and vice versa. Now:
+    - basalam_map rows absent from the seed AND not a final manual
+      match (latest row for that pid and that DKP) are deleted;
+    - every catalog row with a DKP gets basalam_pid from basalam_map
+      (NULL when unmapped). Draft rows keep their manual pid.
+    A missing/broken seed skips the deletion step (never wipe)."""
+    seed = _Path(seed_path) if seed_path else \
+        _Path(__file__).resolve().parent / "basalam_map.json"
+    seed_pairs = None
+    seed_titles = {}
+    try:
+        rows = _json.loads(seed.read_text(encoding="utf-8"))
+        seed_pairs = {(str(r.get("dkp") or "").removeprefix("DKP-").strip(),
+                       int(r.get("basalam_pid") or 0))
+                      for r in rows if r.get("dkp") and r.get("basalam_pid")}
+        seed_titles = {str(r.get("dkp") or "").removeprefix("DKP-").strip():
+                       str(r.get("title") or "") for r in rows}
+    except Exception:
+        seed_pairs = None
+    removed = 0
+    async with aiosqlite.connect(path) as db:
+        if seed_pairs is not None:
+            await db.executemany(
+                "INSERT INTO basalam_map(dkp, basalam_pid, title)"
+                " VALUES(?,?,?) ON CONFLICT(dkp) DO UPDATE SET"
+                " basalam_pid=excluded.basalam_pid",
+                [(dkp, pid, seed_titles.get(dkp, ""))
+                 for dkp, pid in sorted(seed_pairs)])
+            async with db.execute(
+                    "SELECT id, dkp, basalam_pid FROM manual_matches"
+                    " WHERE dkp IS NOT NULL ORDER BY id") as cur:
+                manual = await cur.fetchall()
+            last_pid, last_dkp = {}, {}
+            for mid, dkp, pid in manual:
+                dkp = str(dkp).removeprefix("DKP-")
+                last_pid[int(pid)] = mid
+                last_dkp[dkp] = mid
+            final_manual = {
+                (str(dkp).removeprefix("DKP-"), int(pid))
+                for mid, dkp, pid in manual
+                if last_pid[int(pid)] == mid
+                and last_dkp[str(dkp).removeprefix("DKP-")] == mid}
+            async with db.execute(
+                    "SELECT dkp, basalam_pid FROM basalam_map") as cur:
+                current = [(str(d), int(p)) for d, p in await cur.fetchall()]
+            stale = [pair for pair in current
+                     if pair not in seed_pairs and pair not in final_manual]
+            for dkp, pid in stale:
+                await db.execute(
+                    "DELETE FROM basalam_map WHERE dkp=? AND basalam_pid=?",
+                    (dkp, pid))
+            removed = len(stale)
+        cur = await db.execute(
+            "UPDATE digikala_catalog SET basalam_pid=("
+            " SELECT bm.basalam_pid FROM basalam_map bm"
+            " WHERE bm.dkp=digikala_catalog.dkp)"
+            " WHERE dkp IS NOT NULL")
+        updated = int(cur.rowcount or 0)
+        await db.commit()
+        async with db.execute("SELECT COUNT(*) FROM basalam_map") as cur:
+            total = int((await cur.fetchone())[0] or 0)
+    return {"removed_stale": removed, "catalog_rows": updated,
+            "basalam_map": total}
+
+
 async def count_digikala_catalog(path: str) -> int:
     async with aiosqlite.connect(path) as db:
         async with db.execute("SELECT COUNT(*) FROM digikala_catalog") as cur:
@@ -1999,7 +2097,12 @@ async def catalog_status_counts(path: str) -> list[dict]:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT panel_status, COUNT(*) AS total,"
-                " SUM(CASE WHEN basalam_pid IS NULL THEN 1 ELSE 0 END) AS unmatched"
+                " SUM(CASE WHEN basalam_pid IS NULL THEN 1 ELSE 0 END) AS unmatched,"
+                " SUM(CASE WHEN basalam_pid IS NULL AND EXISTS ("
+                "   SELECT 1 FROM duplicate_cases dc"
+                "   WHERE dc.claimant_product_key=digikala_catalog.product_key"
+                "   AND dc.status='pending_decision') THEN 1 ELSE 0 END)"
+                "   AS duplicate_pending"
                 " FROM digikala_catalog"
                 " WHERE COALESCE(not_in_panel,0)=0"
                 " GROUP BY panel_status") as cur:
@@ -2009,6 +2112,7 @@ async def catalog_status_counts(path: str) -> list[dict]:
                 d["total"] = int(d["total"] or 0)
                 d["unmatched"] = int(d["unmatched"] or 0)
                 d["matched"] = d["total"] - d["unmatched"]
+                d["duplicate_pending"] = int(d.get("duplicate_pending") or 0)
                 out.append(d)
             return out
 
@@ -2436,6 +2540,85 @@ async def record_manual_match(path: str, product: dict, basalam_pid: int,
         except Exception:
             pass  # DB row is the source of truth; export is for sync
     return record
+
+
+async def record_duplicate_case(path: str, claimant: dict, holder: dict,
+                                basalam_pid: int, platform: str,
+                                chat_id: int,
+                                export_path: str | None = None) -> dict:
+    """v1.14.2: record a duplicate-link case WITHOUT touching the
+    existing mapping (seller rule 2026-12-20: no transfer loop;
+    duplicates are decided once by the seller). Idempotent per
+    (claimant, pid); jsonl export appended only for a new case."""
+    pid = int(basalam_pid)
+    recorded_at = tehran_now_str()
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        cur = await db.execute(
+            "INSERT OR IGNORE INTO duplicate_cases("
+            "claimant_product_key, claimant_dkp, claimant_draft_id,"
+            " claimant_title, claimant_status, holder_product_key,"
+            " holder_dkp, holder_title, holder_status, basalam_pid,"
+            " recorded_at, recorded_by_platform, recorded_by_chat_id,"
+            " source) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (claimant["product_key"], claimant.get("dkp"),
+             claimant.get("draft_id"), claimant.get("title") or "",
+             claimant.get("panel_status") or "",
+             holder.get("product_key"), holder.get("dkp"),
+             holder.get("title") or "", holder.get("panel_status") or "",
+             pid, recorded_at, platform, int(chat_id), "bot_link"))
+        created = cur.rowcount > 0
+        await db.commit()
+        async with db.execute(
+                "SELECT * FROM duplicate_cases"
+                " WHERE claimant_product_key=? AND basalam_pid=?",
+                (claimant["product_key"], pid)) as c:
+            row = dict(await c.fetchone())
+    record = {
+        "id": row["id"], "claimant_product_key": row["claimant_product_key"],
+        "claimant_dkp": (f"DKP-{row['claimant_dkp']}"
+                         if row.get("claimant_dkp") else None),
+        "claimant_draft_id": row.get("claimant_draft_id"),
+        "claimant_title": row.get("claimant_title") or "",
+        "claimant_status": row.get("claimant_status") or "",
+        "holder_product_key": row.get("holder_product_key"),
+        "holder_dkp": (f"DKP-{row['holder_dkp']}"
+                       if row.get("holder_dkp") else None),
+        "holder_title": row.get("holder_title") or "",
+        "holder_status": row.get("holder_status") or "",
+        "basalam_pid": pid, "recorded_at": row.get("recorded_at"),
+        "recorded_by_platform": row.get("recorded_by_platform"),
+        "recorded_by_chat_id": row.get("recorded_by_chat_id"),
+        "source": row.get("source") or "bot_link",
+        "status": row.get("status") or "pending_decision",
+        "created": created,
+    }
+    if created and export_path:
+        try:
+            export = _Path(export_path)
+            export.parent.mkdir(parents=True, exist_ok=True)
+            with export.open("a", encoding="utf-8") as fh:
+                fh.write(_json.dumps(record, ensure_ascii=False) + "\n")
+        except Exception:
+            pass  # DB row is the source of truth; export is for sync
+    return record
+
+
+async def get_duplicate_case_for_product(path: str,
+                                         product_key: str) -> dict | None:
+    """Pending duplicate case for a claimant product, if any."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        try:
+            async with db.execute(
+                    "SELECT * FROM duplicate_cases"
+                    " WHERE claimant_product_key=?"
+                    " AND status='pending_decision'"
+                    " ORDER BY id DESC LIMIT 1", (product_key,)) as cur:
+                row = await cur.fetchone()
+        except Exception:
+            return None
+        return dict(row) if row else None
 
 
 # -- Pending link-matching flows (v1.5.1) --------------------------------

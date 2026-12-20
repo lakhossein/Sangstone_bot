@@ -1,0 +1,308 @@
+# لیست یکپارچه تعیین تکلیف تکراری‌ها — ۲۰۲۶-۱۲-۲۰
+
+فروشنده (۲۰ دسامبر ۲۰۲۶ ساعت ۱۱:۵۷ تهران): «باید در تکراری‌ها ثبت بشه و در نهایت یک بار تکراری‌ها تعیین تکلیف کنم.» این فایل همه موارد تکراری شناخته‌شده را یکجا جمع می‌کند: حذف قطعیِ تیکت‌خورده، موارد تصمیم، ثبت‌های تکراری هشتم/نهم/دهم، موارد ربات و سابقه جابه‌جایی دستی. هیچ موردی بدون تصمیم فروشنده حذف/منتقل نشده است؛ انتقال تطبیق از این پس ممنوع است.
+
+قواعد: فقط یکی تأییدشده ← دیگری حذف؛ هیچ‌کدام تأییدنشده ← یکی حذف (نگه‌دارنده: در حال بررسی > نیاز به ویرایش، عنوان/عکس بهتر، ثبت تازه‌تر)؛ هر دو تأییدشده ← دارای تنوع فعال/فروش می‌ماند؛ نامشخص ← تصمیم فروشنده.
+
+
+## الف) حذف قطعی — تیکت پشتیبانی ثبت شده، منتظر حذف پنل (54)
+
+حذف فقط بعد از تأیید در پنل/اسنپ‌شات شمرده می‌شود؛ بعد از حذف، انتقال تطبیق به نگه‌دارنده (۱۹ مورد) و به‌روزرسانی دیتابیس/ربات.
+
+| مدعی | وضعیت | دارنده/نگه‌دارنده | وضعیت | pid باسلام | پیشنهاد/دلیل |
+|---|---|---|---|---:|---|
+| DKP-23171638 | needs_edit | DKP-23262560 | needs_edit | [14256365](https://basalam.com/p/14256365) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23172626 | needs_edit | DKP-23177687 | approved | [16080931](https://basalam.com/p/16080931) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23277458 | needs_edit | DKP-23504951 | needs_edit | [19718283](https://basalam.com/p/19718283) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23186239 | needs_edit | DKP-23519708 | approved | [21510421](https://basalam.com/p/21510421) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23185249 | needs_edit | DKP-23568100 | needs_edit | [27992383](https://basalam.com/p/27992383) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23180742 | needs_edit | DKP-23567916 | needs_edit | [18363341](https://basalam.com/p/18363341) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23271383 | needs_edit | DKP-23555927 | needs_edit | [25190047](https://basalam.com/p/25190047) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23172629 | needs_edit | DKP-23555946 | needs_edit | [24654743](https://basalam.com/p/24654743) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23170127 | needs_edit | DKP-23556268 | needs_edit | [54960926](https://basalam.com/p/54960926) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23169977 | needs_edit | DKP-23556468 | needs_edit | [54961892](https://basalam.com/p/54961892) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23168480 | needs_edit | DKP-23556901 | approved | [17320105](https://basalam.com/p/17320105) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23556920 | needs_edit | DKP-23176623 | approved | [18059242](https://basalam.com/p/18059242) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23556998 | needs_edit | DKP-23168431 | approved | [20348231](https://basalam.com/p/20348231) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23170289 | needs_edit | DKP-23557167 | needs_edit | [15238809](https://basalam.com/p/15238809) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23168485 | needs_edit | DKP-23557246 | needs_edit | [21659072](https://basalam.com/p/21659072) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved; keeper status in_review over needs_edit |
+| DKP-23181577 | needs_edit | DKP-23256757 | needs_edit | [25753232](https://basalam.com/p/25753232) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23181580 | needs_edit | DKP-23556803 | approved | [21862293](https://basalam.com/p/21862293) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23278022 | needs_edit | DKP-22053852 | approved | [44771645](https://basalam.com/p/44771645) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23181438 | needs_edit | DKP-23578347 | approved | [55142460](https://basalam.com/p/55142460) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23178852 | needs_edit | DKP-23578356 | approved | [55932764](https://basalam.com/p/55932764) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23578412 | needs_edit | DKP-23568397 | needs_edit | [61316703](https://basalam.com/p/61316703) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title closer to Basalam title (0.86 vs 0.57) |
+| DKP-23175152 | needs_edit | DKP-23578420 | needs_edit | [22082532](https://basalam.com/p/22082532) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23278489 | needs_edit | DKP-23578533 | needs_edit | [22342740](https://basalam.com/p/22342740) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23179978 | needs_edit | DKP-23578543 | needs_edit | [18059077](https://basalam.com/p/18059077) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23578545 | needs_edit | DKP-23181044 | needs_edit | [22343432](https://basalam.com/p/22343432) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title closer to Basalam title (0.60 vs 0.29) |
+| DKP-23176073 | needs_edit | DKP-23578553 | needs_edit | [21659022](https://basalam.com/p/21659022) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23578554 | needs_edit | DKP-23171029 | approved | [22343454](https://basalam.com/p/22343454) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved; keeper status in_review over needs_edit |
+| DKP-23578565 | needs_edit | DKP-23168467 | approved | [22344019](https://basalam.com/p/22344019) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23188873 | approved | DKP-23578584 | approved | [17552721](https://basalam.com/p/17552721) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ both approved; keeper has stronger active-variant/sales evidence {'variants': 1, 'active_variants': 1, 'order_items': 1, 'units_sold': 1} vs {'variants': 1, 'active_variants': 0, 'order_items': 0, 'units_sold': 0} |
+| DKP-23558145 | needs_edit | DKP-23187162 | needs_edit | [20689675](https://basalam.com/p/20689675) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title closer to Basalam title (1.00 vs 0.25) |
+| DKP-23187180 | needs_edit | DKP-23531006 | needs_edit | [25002760](https://basalam.com/p/25002760) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23190170 | needs_edit | DKP-23251046 | needs_edit | [20689747](https://basalam.com/p/20689747) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23171030 | needs_edit | DKP-23272988 | needs_edit | [17320517](https://basalam.com/p/17320517) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23558145 | needs_edit | DKP-23275159 | needs_edit | [20689675](https://basalam.com/p/20689675) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title closer to Basalam title (1.00 vs 0.25) |
+| DKP-23475474 | needs_edit | DKP-23275910 | needs_edit | [21814822](https://basalam.com/p/21814822) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title closer to Basalam title (1.00 vs 0.50) |
+| DKP-23276684 | needs_edit | DKP-23504959 | needs_edit | [40348381](https://basalam.com/p/40348381) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23276752 | needs_edit | DKP-23475554 | needs_edit | [14845765](https://basalam.com/p/14845765) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23277231 | needs_edit | DKP-23504959 | needs_edit | [40348381](https://basalam.com/p/40348381) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23277322 | needs_edit | DKP-23504930 | needs_edit | [19373064](https://basalam.com/p/19373064) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23277366 | needs_edit | DKP-23562471 | needs_edit | [25582590](https://basalam.com/p/25582590) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23253693 | needs_edit | DKP-23277390 | needs_edit | [21511621](https://basalam.com/p/21511621) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23277435 | needs_edit | DKP-23534033 | needs_edit | [23273348](https://basalam.com/p/23273348) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23278007 | needs_edit | DKP-23242940 | needs_edit | [14137161](https://basalam.com/p/14137161) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23278094 | needs_edit | DKP-23534047 | needs_edit | [18829148](https://basalam.com/p/18829148) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23278556 | needs_edit | DKP-23534061 | needs_reedit | [14107859](https://basalam.com/p/14107859) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved; keeper status needs_reedit over needs_edit |
+| DKP-23259005 | needs_edit | DKP-23492032 | approved | [16003265](https://basalam.com/p/16003265) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23504848 | needs_edit | DKP-23519653 | in_review | [16163087](https://basalam.com/p/16163087) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23517945 | needs_edit | DKP-23519818 | needs_edit | [21605317](https://basalam.com/p/21605317) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+| DKP-23486082 | needs_edit | DKP-23256599 | needs_edit | [21943955](https://basalam.com/p/21943955) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title closer to Basalam title (1.00 vs 0.71) |
+| DKP-23475381 | needs_edit | DKP-23242884 | needs_edit | [24464086](https://basalam.com/p/24464086) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title carries model code |
+| DKP-23251516 | needs_edit | DKP-23504942 | needs_edit | [24766667](https://basalam.com/p/24766667) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status; keeper title closer to Basalam title (0.29 vs 0.00) |
+| DKP-23262103 | needs_edit | DKP-23491957 | approved | [25874931](https://basalam.com/p/25874931) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23557674 | needs_edit | DKP-23557264 | approved | [19241394](https://basalam.com/p/19241394) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ exactly one approved; delete the unapproved duplicate |
+| DKP-23558369 | needs_edit | DKP-23561275 | needs_edit | [19236164](https://basalam.com/p/19236164) | حذف قطعی — در تیکت پشتیبانی S-6381369/70/71؛ neither approved, equal status/model-code; newer registration kept |
+
+## ب) تصمیم فروشنده — فهرست اولیه تکراری‌ها (37)
+
+| مدعی | وضعیت | دارنده/نگه‌دارنده | وضعیت | pid باسلام | پیشنهاد/دلیل |
+|---|---|---|---|---:|---|
+| DKP-23556901 | approved | DKP-23533477 | needs_edit | [21858512](https://basalam.com/p/21858512) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23556851 | approved | DKP-23179987 | approved | [17552169](https://basalam.com/p/17552169) | تصمیم فروشنده — both approved with equal active-variant/sales evidence؛ هویت: certain |
+| DKP-23181172 | approved | DKP-23167379 | approved | [17320455](https://basalam.com/p/17320455) | تصمیم فروشنده — both approved with equal active-variant/sales evidence؛ هویت: certain |
+| DKP-23578316 | approved | DKP-23559153 | approved | [55138013](https://basalam.com/p/55138013) | تصمیم فروشنده — both approved with equal active-variant/sales evidence؛ هویت: certain |
+| DKP-23578337 | approved | DKP-23559196 | approved | [55141494](https://basalam.com/p/55141494) | تصمیم فروشنده — both approved with equal active-variant/sales evidence؛ هویت: certain |
+| DKP-23578366 | approved | DKP-23565363 | approved | [56029043](https://basalam.com/p/56029043) | تصمیم فروشنده — both approved with equal active-variant/sales evidence؛ هویت: certain |
+| DKP-23578407 | approved | DKP-23179987 | approved | [17552169](https://basalam.com/p/17552169) | تصمیم فروشنده — both approved with equal active-variant/sales evidence؛ هویت: certain |
+| DKP-23578556 | approved | DKP-23181039 | approved | [17319831](https://basalam.com/p/17319831) | تصمیم فروشنده — both approved with equal active-variant/sales evidence؛ هویت: certain |
+| DKP-23578569 | approved | DKP-23178861 | approved | [17320586](https://basalam.com/p/17320586) | تصمیم فروشنده — both approved with equal active-variant/sales evidence؛ هویت: certain |
+| DKP-23170513 | needs_edit | DKP-23178224 | needs_edit | [12653869](https://basalam.com/p/12653869) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23171026 | needs_edit | DKP-23175163 | needs_edit | [21836901](https://basalam.com/p/21836901) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23175165 | needs_edit | DKP-23170298 | needs_edit | [31822745](https://basalam.com/p/31822745) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23178213 | needs_edit | DKP-23270229 | needs_edit | [18506469](https://basalam.com/p/18506469) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23181166 | needs_edit | draft-None | — | [17370611](https://basalam.com/p/17370611) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23181577 | needs_edit | DKP-23170127 | needs_edit | [54960926](https://basalam.com/p/54960926) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23184415 | needs_edit | draft-None | — | [16703920](https://basalam.com/p/16703920) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23187168 | needs_edit | DKP-23518086 | needs_edit | [24654602](https://basalam.com/p/24654602) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23274160 | needs_edit | DKP-23271438 | needs_edit | [25753931](https://basalam.com/p/25753931) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23274737 | needs_edit | DKP-23254481 | needs_edit | [15751762](https://basalam.com/p/15751762) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23274739 | needs_edit | DKP-23262560 | needs_edit | [14256365](https://basalam.com/p/14256365) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23276264 | needs_edit | DKP-23271538 | needs_edit | [25754094](https://basalam.com/p/25754094) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23276320 | needs_edit | DKP-23270574 | approved | [21940701](https://basalam.com/p/21940701) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23557867 | needs_edit | DKP-23170048 | needs_edit | [48395084](https://basalam.com/p/48395084) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23560399 | needs_edit | draft-None | — | [21857564](https://basalam.com/p/21857564) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23560399 | needs_edit | DKP-23168491 | needs_edit | [21857564](https://basalam.com/p/21857564) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23568584 | needs_edit | DKP-23170216 | needs_edit | [32949024](https://basalam.com/p/32949024) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23576444 | needs_edit | DKP-22056328 | approved | [49726641](https://basalam.com/p/49726641) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23577356 | approved | DKP-23173627 | needs_edit | [23763686](https://basalam.com/p/23763686) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23577368 | approved | DKP-23173627 | needs_edit | [23763686](https://basalam.com/p/23763686) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23577429 | approved | DKP-23175163 | needs_edit | [21836901](https://basalam.com/p/21836901) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23577479 | needs_edit | DKP-23170514 | needs_edit | [55761048](https://basalam.com/p/55761048) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23577593 | needs_edit | DKP-23531121 | needs_edit | [23763764](https://basalam.com/p/23763764) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23474625 | approved | DKP-23504855 | approved | [14406040](https://basalam.com/p/14406040) | تصمیم فروشنده — both approved with equal active-variant/sales evidence؛ هویت: certain |
+| DKP-23187163 | needs_edit | DKP-23251000 | needs_edit | [16400698](https://basalam.com/p/16400698) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23189525 | needs_edit | DKP-23251416 | needs_edit | [16385887](https://basalam.com/p/16385887) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23172637 | approved | DKP-23254237 | needs_reedit | [16081748](https://basalam.com/p/16081748) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+| DKP-23173626 | needs_edit | DKP-23244247 | needs_edit | [19640439](https://basalam.com/p/19640439) | تصمیم فروشنده — identity of pid claim not certain؛ هویت: uncertain |
+
+## ج) ثبت‌های تکراری هشتم/نهم (صبح ۲۰ دسامبر) (73)
+
+از استخر کهنه ۱۷ دسامبر و بدون چک نگاشت ثبت شده‌اند؛ ۵۷ مورد از داده ۱۸ دسامبر قابل جلوگیری بود.
+
+| مدعی | وضعیت | دارنده/نگه‌دارنده | وضعیت | pid باسلام | پیشنهاد/دلیل |
+|---|---|---|---|---:|---|
+| DKP-23587028 | approved | DKP-23170211 | approved | [55374380](https://basalam.com/p/55374380) | TST19610 — هر دو تأییدشده؛ تنوع فعال/فروش تعیین می‌کند، وگرنه تصمیم فروشنده |
+| DKP-23587074 | needs_edit | DKP-23563605 | needs_edit | [55373059](https://basalam.com/p/55373059) | TST19613 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23587220 | needs_edit | DKP-23170269 | needs_edit | [55374591](https://basalam.com/p/55374591) | TST19614 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23587244 | needs_edit | DKP-23170049 | needs_edit | [55371822](https://basalam.com/p/55371822) | TST19615 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23587406 | needs_edit | DKP-23578579 | approved | [55374034](https://basalam.com/p/55374034) | TST19621 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23587479 | needs_edit | DKP-23578637 | deleted | [19305240](https://basalam.com/p/19305240) | DK19635 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23587652 | needs_edit | DKP-23177263 | needs_edit | [55751921](https://basalam.com/p/55751921) | GS19705 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23587671 | needs_edit | DKP-23559519 | needs_edit | [55746202](https://basalam.com/p/55746202) | GS19706 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23587688 | needs_edit | DKP-23170507 | needs_edit | [55768683](https://basalam.com/p/55768683) | GS19707 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23587932 | needs_edit | DKP-23170514 | needs_edit | [55761048](https://basalam.com/p/55761048) | GS19708 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23587968 | needs_edit | DKP-23562836 | in_review | [55742790](https://basalam.com/p/55742790) | GS19711 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23587925 | needs_edit | DKP-23170509 | needs_edit | [55769234](https://basalam.com/p/55769234) | GS19713 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588107 | needs_edit | DKP-23558326 | needs_edit | [55759612](https://basalam.com/p/55759612) | GS19714 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588128 | needs_edit | DKP-23563332 | needs_edit | [55751220](https://basalam.com/p/55751220) | GS19720 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588139 | needs_edit | DKP-23558236 | needs_edit | [55747895](https://basalam.com/p/55747895) | GS19721 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588290 | needs_edit | DKP-23558247 | needs_edit | [55745967](https://basalam.com/p/55745967) | GS19722 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588332 | needs_edit | DKP-23558256 | needs_edit | [55748113](https://basalam.com/p/55748113) | GS19723 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588346 | needs_edit | DKP-23558267 | needs_edit | [55753340](https://basalam.com/p/55753340) | GS19724 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588510 | needs_edit | DKP-23563717 | needs_edit | [61605464](https://basalam.com/p/61605464) | KR19726 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588535 | needs_edit | DKP-23563734 | needs_edit | [61608075](https://basalam.com/p/61608075) | KR19727 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588614 | needs_edit | DKP-23563751 | needs_edit | [61614135](https://basalam.com/p/61614135) | KR19728 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588600 | needs_edit | DKP-23563792 | needs_edit | [63696348](https://basalam.com/p/63696348) | KR19730 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588656 | needs_edit | DKP-23563945 | needs_edit | [63712247](https://basalam.com/p/63712247) | KR19732 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588691 | needs_edit | DKP-23564001 | needs_edit | [63750388](https://basalam.com/p/63750388) | KR19734 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588676 | needs_edit | DKP-23564023 | needs_edit | [63812250](https://basalam.com/p/63812250) | KR19735 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588688 | needs_edit | DKP-23564044 | needs_edit | [63831949](https://basalam.com/p/63831949) | KR19736 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588758 | needs_edit | DKP-23564067 | needs_edit | [63834129](https://basalam.com/p/63834129) | KR19737 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588765 | needs_edit | DKP-23564087 | needs_edit | [63835592](https://basalam.com/p/63835592) | KR19738 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588775 | needs_edit | DKP-23564106 | needs_edit | [63840375](https://basalam.com/p/63840375) | KR19739 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588783 | needs_edit | DKP-23564122 | needs_edit | [63841725](https://basalam.com/p/63841725) | KR19740 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588791 | needs_edit | DKP-23564182 | needs_edit | [63997057](https://basalam.com/p/63997057) | KR19741 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588802 | needs_edit | DKP-23564217 | needs_edit | [69631547](https://basalam.com/p/69631547) | KR19742 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588812 | needs_edit | DKP-23564236 | needs_edit | [61602441](https://basalam.com/p/61602441) | KR19743 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588823 | needs_edit | DKP-23564249 | needs_edit | [61607070](https://basalam.com/p/61607070) | KR19744 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588888 | needs_edit | DKP-23564272 | needs_edit | [63699143](https://basalam.com/p/63699143) | KR19745 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588891 | needs_edit | DKP-23564349 | needs_edit | [63811430](https://basalam.com/p/63811430) | KR19747 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588895 | needs_edit | DKP-23564392 | needs_edit | [63813267](https://basalam.com/p/63813267) | KR19748 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588903 | needs_edit | DKP-23564410 | needs_edit | [63816002](https://basalam.com/p/63816002) | KR19749 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588915 | needs_edit | DKP-23564435 | needs_edit | [63828088](https://basalam.com/p/63828088) | KR19750 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588931 | needs_edit | DKP-23564568 | needs_edit | [63833413](https://basalam.com/p/63833413) | KR19751 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588887 | needs_edit | DKP-23564638 | needs_edit | [63842308](https://basalam.com/p/63842308) | KR19752 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23588982 | needs_edit | DKP-23564667 | needs_edit | [63997396](https://basalam.com/p/63997396) | KR19753 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589065 | needs_edit | DKP-23170304 | needs_edit | [22927089](https://basalam.com/p/22927089) | TST19809 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589074 | needs_edit | DKP-23576128 | approved | [55375118](https://basalam.com/p/55375118) | TST19810 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589137 | needs_edit | DKP-23564935 | approved | [69825178](https://basalam.com/p/69825178) | KR19901 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589143 | needs_edit | DKP-23564952 | needs_edit | [69826172](https://basalam.com/p/69826172) | KR19902 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589150 | needs_edit | DKP-23563865 | approved | [63699444](https://basalam.com/p/63699444) | KR19903 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589159 | needs_edit | DKP-23568691 | needs_edit | [61606528](https://basalam.com/p/61606528) | KR19904 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589316 | in_review | DKP-23561172 | in_review | [21726344](https://basalam.com/p/21726344) | AV20003 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589328 | in_review | DKP-23559907 | in_review | [25512559](https://basalam.com/p/25512559) | AV20007 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589335 | in_review | DKP-23557078 | needs_edit | [19476274](https://basalam.com/p/19476274) | AV20010 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589344 | in_review | DKP-23558554 | needs_edit | [19268399](https://basalam.com/p/19268399) | AN20013 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589350 | in_review | DKP-23170102 | needs_edit | [19268588](https://basalam.com/p/19268588) | AN20014 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589356 | in_review | DKP-23558441 | needs_edit | [19267139](https://basalam.com/p/19267139) | AN20015 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589363 | in_review | DKP-23558378 | needs_edit | [19237911](https://basalam.com/p/19237911) | AN20016 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589369 | in_review | DKP-23557680 | needs_edit | [19241673](https://basalam.com/p/19241673) | AN20017 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589375 | in_review | DKP-23557264 | approved | [19241394](https://basalam.com/p/19241394) | AN20018 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589559 | approved | DKP-23578992 | approved | [71604155](https://basalam.com/p/71604155) | TST20101 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589566 | approved | DKP-23579002 | approved | [71602787](https://basalam.com/p/71602787) | TST20102 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589576 | needs_edit | DKP-23579015 | approved | [71601814](https://basalam.com/p/71601814) | TST20104 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589587 | needs_edit | DKP-23579030 | needs_edit | [71600006](https://basalam.com/p/71600006) | TST20106 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589592 | needs_edit | DKP-23579038 | needs_edit | [71597920](https://basalam.com/p/71597920) | TST20107 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589599 | needs_edit | DKP-23579021 | approved | [71585210](https://basalam.com/p/71585210) | TST20108 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589619 | needs_edit | DKP-23579013 | needs_edit | [71587525](https://basalam.com/p/71587525) | TST20110 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589626 | needs_edit | DKP-23579039 | approved | [71580630](https://basalam.com/p/71580630) | TST20111 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589633 | needs_edit | DKP-23579050 | needs_edit | [71579864](https://basalam.com/p/71579864) | TST20112 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589642 | needs_edit | DKP-23579057 | needs_edit | [71578349](https://basalam.com/p/71578349) | TST20113 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589649 | needs_edit | DKP-23579152 | needs_edit | [71576444](https://basalam.com/p/71576444) | TST20114 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589667 | needs_edit | DKP-23579041 | needs_edit | [71568709](https://basalam.com/p/71568709) | TST20116 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589676 | needs_edit | DKP-23579053 | needs_edit | [71567109](https://basalam.com/p/71567109) | TST20117 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589799 | in_review | DKP-23563633 | needs_edit | [68246972](https://basalam.com/p/68246972) | TST20126 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589856 | in_review | DKP-23566755 | needs_edit | [56616471](https://basalam.com/p/56616471) | TST20135 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده (پیشنهاد نگه‌دارنده طبق وضعیت/عنوان) |
+| DKP-23589866 | in_review | DKP-23181583 | approved | [55142813](https://basalam.com/p/55142813) | MD20141 — حذف مدعی قطعی (دارنده تأییدشده) |
+
+## د) ثبت‌های تکراری دهم (۲۰ دسامبر، بعد از قاعده چک اجباری) (49)
+
+۴۹ از ۵۰ ثبت دهم pidشان از قبل دارنده زنده داشت؛ فقط DB20208 آزاد بود و ثبت شد.
+
+| مدعی | وضعیت | دارنده/نگه‌دارنده | وضعیت | pid باسلام | پیشنهاد/دلیل |
+|---|---|---|---|---:|---|
+| DKP-23589880 | in_review | DKP-23556878 | needs_edit | [56633872](https://basalam.com/p/56633872) | DB20142 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23589886 | in_review | DKP-23181438 | needs_edit | [55142460](https://basalam.com/p/55142460) | MD20143 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23589892 | in_review | DKP-23579170 | approved | [55142047](https://basalam.com/p/55142047) | MD20144 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589897 | in_review | DKP-23559174 | approved | [55140289](https://basalam.com/p/55140289) | MD20145 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589903 | in_review | DKP-23579199 | approved | [55139858](https://basalam.com/p/55139858) | MD20146 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589909 | in_review | DKP-23578326 | approved | [55138611](https://basalam.com/p/55138611) | MD20147 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23589912 | in_review | DKP-23559153 | approved | [55138013](https://basalam.com/p/55138013) | MD20148 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23590045 | in_review | DKP-23578309 | approved | [55137379](https://basalam.com/p/55137379) | MD20149 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23590051 | in_review | DKP-23178852 | needs_edit | [55932764](https://basalam.com/p/55932764) | DB20156 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590075 | in_review | DKP-23578614 | needs_edit | [51931792](https://basalam.com/p/51931792) | TST20201 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590081 | in_review | DKP-23563565 | needs_edit | [56617451](https://basalam.com/p/56617451) | TST20224 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590086 | in_review | DKP-23563541 | needs_edit | [49489200](https://basalam.com/p/49489200) | TST20225 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590089 | in_review | DKP-23563507 | needs_edit | [32744585](https://basalam.com/p/32744585) | TST20226 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590095 | in_review | DKP-23563491 | needs_edit | [68242054](https://basalam.com/p/68242054) | TST20227 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590100 | in_review | DKP-23558762 | needs_edit | [22853533](https://basalam.com/p/22853533) | DK20202 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590105 | in_review | DKP-23558988 | needs_edit | [27945289](https://basalam.com/p/27945289) | DK20203 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590124 | in_review | DKP-23559112 | needs_edit | [33739236](https://basalam.com/p/33739236) | DB20204 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590132 | in_review | DKP-23559196 | approved | [55141494](https://basalam.com/p/55141494) | MD20206 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23590147 | in_review | DKP-23562142 | approved | [17320625](https://basalam.com/p/17320625) | MD20214 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23590154 | in_review | DKP-23562279 | needs_edit | [50343478](https://basalam.com/p/50343478) | DB20217 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590162 | in_review | DKP-23565363 | approved | [56029043](https://basalam.com/p/56029043) | DB20219 — حذف مدعی قطعی (دارنده تأییدشده) |
+| DKP-23590169 | in_review | DKP-23565409 | needs_edit | [56632497](https://basalam.com/p/56632497) | DK20221 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590343 | in_review | DKP-23558236 | needs_edit | [55747895](https://basalam.com/p/55747895) | GS20301 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590350 | in_review | DKP-23558247 | needs_edit | [55745967](https://basalam.com/p/55745967) | GS20302 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590620 | in_review | DKP-23558256 | needs_edit | [55748113](https://basalam.com/p/55748113) | GS20303 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590647 | in_review | DKP-23558267 | needs_edit | [55753340](https://basalam.com/p/55753340) | GS20304 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590671 | in_review | DKP-23558326 | needs_edit | [55759612](https://basalam.com/p/55759612) | GS20305 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590677 | in_review | DKP-23588348 | needs_edit | [55756548](https://basalam.com/p/55756548) | GS20306 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590692 | in_review | DKP-23563332 | needs_edit | [55751220](https://basalam.com/p/55751220) | GS20307 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590702 | in_review | DKP-23567437 | needs_edit | [55747028](https://basalam.com/p/55747028) | GS20308 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590714 | in_review | DKP-23567659 | needs_edit | [55752796](https://basalam.com/p/55752796) | GS20309 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590939 | in_review | DKP-23567636 | needs_edit | [55752394](https://basalam.com/p/55752394) | GS20310 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23590977 | in_review | DKP-23170514 | needs_edit | [55761048](https://basalam.com/p/55761048) | GS20311 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591006 | in_review | DKP-23177263 | needs_edit | [55751921](https://basalam.com/p/55751921) | GS20312 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591034 | in_review | DKP-23559519 | needs_edit | [55746202](https://basalam.com/p/55746202) | GS20313 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591053 | in_review | DKP-23170507 | needs_edit | [55768683](https://basalam.com/p/55768683) | GS20314 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591087 | in_review | DKP-23587949 | needs_edit | [55767702](https://basalam.com/p/55767702) | GS20315 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591501 | in_review | DKP-23562836 | in_review | [55742790](https://basalam.com/p/55742790) | GS20316 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591513 | in_review | DKP-23170509 | needs_edit | [55769234](https://basalam.com/p/55769234) | GS20317 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591559 | in_review | DKP-23563717 | needs_edit | [61605464](https://basalam.com/p/61605464) | KR20318 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591577 | in_review | DKP-23563734 | needs_edit | [61608075](https://basalam.com/p/61608075) | KR20319 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591591 | in_review | DKP-23563751 | needs_edit | [61614135](https://basalam.com/p/61614135) | KR20320 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591604 | in_review | DKP-23563792 | needs_edit | [63696348](https://basalam.com/p/63696348) | KR20321 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591618 | in_review | DKP-23563945 | needs_edit | [63712247](https://basalam.com/p/63712247) | KR20322 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591635 | in_review | DKP-23564001 | needs_edit | [63750388](https://basalam.com/p/63750388) | KR20323 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591651 | in_review | DKP-23564023 | needs_edit | [63812250](https://basalam.com/p/63812250) | KR20324 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591681 | in_review | DKP-23564044 | needs_edit | [63831949](https://basalam.com/p/63831949) | KR20325 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591719 | in_review | DKP-23564067 | needs_edit | [63834129](https://basalam.com/p/63834129) | KR20326 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+| DKP-23591758 | in_review | DKP-23564087 | needs_edit | [63835592](https://basalam.com/p/63835592) | KR20327 — هیچ‌کدام تأییدنشده؛ تصمیم فروشنده |
+
+## هـ) موارد پراکنده ربات/گزارش‌ها (6)
+
+| مدعی | وضعیت | دارنده/نگه‌دارنده | وضعیت | pid باسلام | پیشنهاد/دلیل |
+|---|---|---|---|---:|---|
+| DKP-23531394 | approved | DKP-23533928 | needs_edit | [47123611](https://basalam.com/p/47123611) | SN1394 تأییدشده در نقشه ربات، دارنده MG073 نیاز به ویرایش — حذف دارنده قطعی طبق قاعده؛ در فهرست اولیه نبود |
+| DKP-23186238 | in_review | DKP-23492081 | needs_edit | [27223197](https://basalam.com/p/27223197) | LP6 لینک سایز ۶ فروشنده (batch261) — تصمیم فروشنده |
+| DKP-22056026 | approved | DKP-23167380 | approved | [39154394](https://basalam.com/p/39154394) | سه‌مدعی: مدعی سوم DKP-23180910 (جابه‌جایی دستی قدیمی) — تصمیم فروشنده |
+| DKP-23562424 | needs_edit | DKP-23170143 | needs_edit | [27237727](https://basalam.com/p/27237727) | TST009 نامزد دیگر 40346837 هم مطرح است — هویت نامطمئن، تصمیم فروشنده |
+| DKP-23576461 | needs_edit | DKP-23590139 | in_review | [61317968](https://basalam.com/p/61317968) | DB706 نیاز به ویرایش در برابر DB20208 در حال بررسی — نگه‌دارنده DB20208، حذف DB706 طبق قاعده |
+| DKP-23578579 | approved | DKP-23578579 | approved | [22848611](https://basalam.com/p/22848611) | TST278: pid فروشنده 22848611 (آزاد) در برابر pid فعلی 55374034 (کد عنوان) — یکی اشتباه است؛ تصمیم/راستی‌آزمایی عکس |
+
+موارد بدون pid ثبت‌شده (تأیید فروشنده در گزارش، pid در متن نیست؛ از muse-thomas خواسته شود): DKP-23578103 DB856، DKP-23578073 DB861، DKP-23577928 DB841 — هر سه تأییدشده و بدون تطبیق.
+
+
+## و) سابقه جابه‌جایی دستی در ربات (آسیب حلقه)
+
+۸ جابه‌جایی تا ۱۹ دسامبر ثبت شده؛ از v1.14.2 انتقال ممنوع است. وضعیت فعلی کالاهای رهاشده:
+
+| id | pid | از | به | وضعیت فعلی «از» | تطبیق فعلی «از» |
+|---:|---:|---|---|---|---|
+| 9 | 44771645 | DKP-23278022 | DKP-22053852 | needs_edit | — بدون تطبیق |
+| 10 | 49735825 | DKP-23190696 | DKP-22053773 | needs_edit | — بدون تطبیق |
+| 17 | 39154394 | DKP-23180910 | DKP-23167380 | needs_edit | — بدون تطبیق |
+| 20 | 23073851 | DKP-23170241 | DKP-23170291 | approved | 18651050 |
+| 25 | 17320455 | DKP-23167379 | DKP-23181172 | approved | 17320455 |
+| 26 | 17320455 | DKP-23181172 | DKP-23167379 | approved | — بدون تطبیق |
+| 28 | 17348923 | DKP-23474772 | DKP-23533920 | needs_edit | — بدون تطبیق |
+| 29 | 17317460 | DKP-23176072 | DKP-23556837 | needs_edit | — بدون تطبیق |
+
+OBS02 (id 25/26) به SO79 برگشت و در بخش ب تصمیم است؛ id 19 با id 20/21 اصلاح شد. بقیه «از»ها یا تطبیق دیگری دارند یا در فهرست تکراری/تصمیم‌اند؛ هیچ‌کدام خودکار جابه‌جا نمی‌شوند.
+
+
+## ز) بدون اقدام پنلی (بازنده از قبل حذف/تکراری) (19)
+
+| مدعی | وضعیت | دارنده/نگه‌دارنده | وضعیت | pid باسلام | پیشنهاد/دلیل |
+|---|---|---|---|---:|---|
+| DKP-23579783 | duplicate | DKP-9115859 | approved | [18094889](https://basalam.com/p/18094889) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23580519 | duplicate | DKP-7438838 | approved | [23700846](https://basalam.com/p/23700846) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23580606 | duplicate | DKP-848627 | approved | [23699805](https://basalam.com/p/23699805) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23169960 | deleted | DKP-23170299 | needs_edit | [27558260](https://basalam.com/p/27558260) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23277854 | deleted | DKP-23188871 | needs_edit | [25257542](https://basalam.com/p/25257542) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23168465 | duplicate | DKP-7438838 | approved | [23700846](https://basalam.com/p/23700846) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23169830 | duplicate | DKP-786457 | approved | [23700048](https://basalam.com/p/23700048) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23169841 | duplicate | DKP-9792905 | approved | [22927601](https://basalam.com/p/22927601) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23174356 | duplicate | DKP-21508728 | approved | [17550854](https://basalam.com/p/17550854) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23179375 | duplicate | DKP-22053835 | approved | [33247790](https://basalam.com/p/33247790) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23179375 | duplicate | DKP-18089715 | approved | [33247790](https://basalam.com/p/33247790) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23179981 | duplicate | DKP-23182340 | needs_edit | [12831524](https://basalam.com/p/12831524) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23180467 | duplicate | DKP-9115859 | approved | [18094889](https://basalam.com/p/18094889) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23183591 | duplicate | DKP-848627 | approved | [23699805](https://basalam.com/p/23699805) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23184438 | duplicate | DKP-14067741 | approved | [23632457](https://basalam.com/p/23632457) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| DKP-23185262 | duplicate | DKP-14052042 | approved | [17319504](https://basalam.com/p/17319504) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+| draft-8727716 | ? | DKP-23187174 | deleted | [27555753](https://basalam.com/p/27555753) | بدون اقدام پنلی — incomplete draft side; no live duplicate listing to delete |
+| draft-8744472 | ? | DKP-23170291 | approved | [23073851](https://basalam.com/p/23073851) | بدون اقدام پنلی — incomplete draft side; no live duplicate listing to delete |
+| DKP-23179981 | duplicate | DKP-5988037 | approved | [20896435](https://basalam.com/p/20896435) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+
+## جمع‌بندی
+
+- موارد یکتای مدعی/pid در این لیست: 235
+- حذف قطعی تیکت‌خورده: ۵۳ بازنده یکتا (S-6381369/70/71)
+- بقیه نیازمند تصمیم یک‌جای فروشنده یا حذف قطعیِ تازه (بخش ج/د/هـ) و سپس تیکت حذف.
+

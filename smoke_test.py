@@ -911,9 +911,9 @@ async def main() -> None:
         _counts = {c["panel_status"]: c for c in await _cat_counts(db2)}
         # v1.6.3: 18 ghosts hidden from counts (rows kept in DB).
         assert _counts["approved"]["total"] == 237
-        assert _counts["approved"]["unmatched"] == 10
+        assert _counts["approved"]["unmatched"] == 9  # v1.14.2 reconcile
         assert _counts["needs_edit"]["total"] == 1716
-        assert sum(c["unmatched"] for c in _counts.values()) == 576
+        assert sum(c["unmatched"] for c in _counts.values()) == 537  # v1.14.2
         # Link parsing variants.
         assert products_h.parse_basalam_pid("https://basalam.com/p/18048336") == 18048336
         assert products_h.parse_basalam_pid(
@@ -925,9 +925,9 @@ async def main() -> None:
         assert products_h.parse_basalam_pid("123") is None
         # Home: totals + unmatched per status, summary line.
         _home_text, _home_kb = await products_h._home_view()
-        assert "۲,۶۱۸" in _home_text and "۲,۰۴۲" in _home_text and "۵۷۶" in _home_text, _home_text  # v1.6.3: 18 ghosts hidden
+        assert "۲,۶۱۸" in _home_text and "۲,۰۸۱" in _home_text and "۵۳۷" in _home_text, _home_text  # v1.14.2 reconciled counts
         _chip_labels = [b.text for r in _home_kb.inline_keyboard for b in r]
-        assert any("تایید شده" in t and "۲۳۷" in t and "۱۰ بدون تطبیق" in t
+        assert any("تایید شده" in t and "۲۳۷" in t and "۹ بدون تطبیق" in t
                    for t in _chip_labels), _chip_labels
         assert any("نیاز به ویرایش" in t and "۱,۷۱۶" in t for t in _chip_labels)
         # Status list: ALL by default + filters with counts.
@@ -935,12 +935,12 @@ async def main() -> None:
         assert "۲۳۷ کالا" in _all_text, _all_text
         _filter_labels = [b.text for b in _all_kb.inline_keyboard[0]]
         assert any("✓ همه" in t for t in _filter_labels), _filter_labels
-        assert any("بدون تطبیق" in t and "۱۰" in t for t in _filter_labels)
-        assert any("دارای تطبیق" in t and "۲۲۷" in t for t in _filter_labels)
+        assert any("بدون تطبیق" in t and "۹" in t for t in _filter_labels)
+        assert any("دارای تطبیق" in t and "۲۲۸" in t for t in _filter_labels)
         _un_text, _un_kb = await products_h._status_view("approved", 0, "unmatched")
-        assert "۱۰ کالا" in _un_text and "⚠️" in _un_text, _un_text
+        assert "۹ کالا" in _un_text and "⚠️" in _un_text, _un_text
         _ma_text, _ma_kb = await products_h._status_view("approved", 0, "matched")
-        assert "۲۲۷ کالا" in _ma_text and "🔗" in _ma_text, _ma_text
+        assert "۲۲۸ کالا" in _ma_text and "🔗" in _ma_text, _ma_text
         # Detail: unmatched shows register-link; matched shows
         # counterpart + change-link.
         _unmatched = await _list_catalog(db2, "approved", "unmatched", 5, 0)
@@ -1089,7 +1089,7 @@ async def main() -> None:
                                          "products:confirm:999000111")
         assert _ret == products_h.ConversationHandler.END
         assert _msg.edits and "تطبیق ثبت شد" in _msg.edits[0], _msg.edits
-        assert "۹ کالای بدون تطبیق" in _msg.edits[0], _msg.edits
+        assert "۸ کالای بدون تطبیق" in _msg.edits[0], _msg.edits
         _after = await _get_catalog(db2, _target["product_key"])
         assert _after["basalam_pid"] == 999000111, _after
         assert await _resolve_bpid(db2, "999999", _target["title"]) == 999000111
@@ -1105,7 +1105,7 @@ async def main() -> None:
                     " FROM manual_matches ORDER BY id DESC LIMIT 1") as _cur:
                 _attr = await _cur.fetchone()
         assert _attr == ("telegram", 2031059511), _attr
-        # Conflict + explicit move to a second unmatched product.
+        # Conflict: NO transfer (v1.14.2) — duplicate case recorded.
         _target2 = (await _list_catalog(db2, "approved", "unmatched", 1, 0))[0]
         await _owner_cb(products_h.products_link_entry,
                         f"products:link:approved:unmatched:0:{_target2['product_key']}")
@@ -1116,12 +1116,27 @@ async def main() -> None:
         _move_cbs = [b.callback_data
                      for r in _msg.last_kwargs["reply_markup"].inline_keyboard
                      for b in r]
-        assert "products:move:999000111" in _move_cbs, _move_cbs
-        _msg, _q, _ret = await _owner_cb(products_h.products_move,
-                                         "products:move:999000111")
+        assert "products:dup:999000111" in _move_cbs, _move_cbs
+        assert not any(c.startswith("products:move:") for c in _move_cbs), _move_cbs
+        _msg, _q, _ret = await _owner_cb(products_h.products_dup,
+                                         "products:dup:999000111")
         assert _ret == products_h.ConversationHandler.END
-        assert (await _get_catalog(db2, _target2["product_key"]))["basalam_pid"] == 999000111
-        assert (await _get_catalog(db2, _target["product_key"]))["basalam_pid"] is None
+        assert _msg.edits and "در تکراری‌ها ثبت شد" in _msg.edits[0], _msg.edits
+        # Existing mapping untouched; claimant stays unmatched but
+        # marked duplicate-pending (table + jsonl + detail).
+        assert (await _get_catalog(db2, _target2["product_key"]))["basalam_pid"] is None
+        assert (await _get_catalog(db2, _target["product_key"]))["basalam_pid"] == 999000111
+        from db import get_duplicate_case_for_product as _get_dup
+        _dup_case = await _get_dup(db2, _target2["product_key"])
+        assert _dup_case and _dup_case["basalam_pid"] == 999000111 \
+            and _dup_case["holder_dkp"] == _target["dkp"], _dup_case
+        _dup_lines = open(os.path.join(tmp2, "duplicate_cases.jsonl"),
+                          encoding="utf-8").read().strip().splitlines()
+        assert len(_dup_lines) == 1, _dup_lines
+        _detail_text, _detail_kb = await products_h._detail_view(
+            await _get_catalog(db2, _target2["product_key"]),
+            "approved", 0, "unmatched")
+        assert "تکراری — در انتظار تصمیم فروشنده" in _detail_text, _detail_text
         # Reseed preserves manual matches.
         import aiosqlite as _aio_mm
         async with _aio_mm.connect(db2) as _mmdb:
@@ -1130,9 +1145,9 @@ async def main() -> None:
             await _mmdb.commit()
         await _seed_bmap(db2)
         await _seed_catalog(db2)
-        assert await _apply_manual(db2) == 2
-        assert (await _get_catalog(db2, _target2["product_key"]))["basalam_pid"] == 999000111
-        assert (await _get_catalog(db2, _target["product_key"]))["basalam_pid"] is None
+        assert await _apply_manual(db2) == 1
+        assert (await _get_catalog(db2, _target2["product_key"]))["basalam_pid"] is None
+        assert (await _get_catalog(db2, _target["product_key"]))["basalam_pid"] == 999000111
         # Order not-found entry point (owner, known DKP, unmatched).
         _ord_target = (await _list_catalog(db2, "needs_edit", "unmatched", 1, 0))[0]
         await _upsert_pcache(db2, [{
@@ -1170,7 +1185,7 @@ async def main() -> None:
                           "platform": "telegram"},
                 args=[], user_data={})
         # Stage 1 restart: entry in one "process", link in another.
-        _restart_target = _target  # unmatched again after the move
+        _restart_target = (await _list_catalog(db2, "approved", "unmatched", 1, 0))[0]
         await _owner_cb(
             products_h.products_link_entry,
             f"products:link:approved:unmatched:0:{_restart_target['product_key']}")
@@ -1205,8 +1220,8 @@ async def main() -> None:
             and f"DKP-{_restart_target['dkp']}" in _ann["text"] \
             and "https://basalam.com/p/999000222" in _ann["text"] \
             and "ثبت‌کننده" in _ann["text"] and "تلگرام" in _ann["text"] \
-            and "۸ کالای بدون تطبیق" in _ann["text"], _ann["text"]
-        # Move after restart announces «جابه‌جا شد» to other admins.
+            and "۷ کالای بدون تطبیق" in _ann["text"], _ann["text"]
+        # Duplicate after restart announces «در تکراری‌ها ثبت شد»; legacy move button too.
         _move_target = (await _list_catalog(db2, "approved", "unmatched", 1, 0))[0]
         await _owner_cb(
             products_h.products_link_entry,
@@ -1218,16 +1233,16 @@ async def main() -> None:
         try:
             _msg, _q, _ret = await _owner_cb(
                 products_h.products_orphan_callback,
-                "products:move:999000222", ctx=_fresh_ctx())
+                "products:move:999000222", ctx=_fresh_ctx())  # legacy button: no transfer
         finally:
             products_h.notify_admins = _orig_notify
-        assert _msg.edits and "تطبیق جابه‌جا شد" in _msg.edits[0], _msg.edits
+        assert _msg.edits and "در تکراری‌ها ثبت شد" in _msg.edits[0], _msg.edits
         assert (await _get_catalog(
-            db2, _move_target["product_key"]))["basalam_pid"] == 999000222
+            db2, _move_target["product_key"]))["basalam_pid"] is None
         assert (await _get_catalog(
-            db2, _restart_target["product_key"]))["basalam_pid"] is None
+            db2, _restart_target["product_key"]))["basalam_pid"] == 999000222
         assert len(_announcements) == 2 \
-            and "تطبیق جابه‌جا شد" in _announcements[1]["text"] \
+            and "در تکراری‌ها ثبت شد" in _announcements[1]["text"] \
             and _announcements[1]["exclude"] == ("telegram", 2031059511), \
             _announcements
         # Expired awaiting_link: link text gets the expired reply,
@@ -1245,7 +1260,7 @@ async def main() -> None:
         assert _msg.texts and "منقضی شده" in _msg.texts[-1], _msg.texts
         assert await _get_pending(db2, "telegram", 2031059511) is None
         assert (await _get_catalog(
-            db2, _restart_target["product_key"]))["basalam_pid"] is None
+            db2, _restart_target["product_key"]))["basalam_pid"] == 999000222
         # Orphan confirm with no flow at all: helpful, not silence.
         _msg, _q, _ret = await _owner_cb(
             products_h.products_orphan_callback,
@@ -1268,7 +1283,7 @@ async def main() -> None:
         assert _msg.texts and "منقضی شده" in _msg.texts[-1], _msg.texts
         assert await _get_pending(db2, "telegram", 2031059511) is None
         assert (await _get_catalog(
-            db2, _restart_target["product_key"]))["basalam_pid"] is None
+            db2, _restart_target["product_key"]))["basalam_pid"] == 999000222
         # Orphan cancel of a live flow clears it.
         await _owner_cb(
             products_h.products_link_entry,

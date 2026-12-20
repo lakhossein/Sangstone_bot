@@ -172,11 +172,13 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 try:
                     from db import (apply_manual_matches,
                                     flag_ghost_products_hidden,
+                                    reconcile_catalog_map,
                                     seed_basalam_map,
                                     seed_digikala_catalog)
                     await seed_basalam_map(db_path)
                     await seed_digikala_catalog(db_path)
                     await apply_manual_matches(db_path)
+                    await reconcile_catalog_map(db_path)
                     await flag_ghost_products_hidden(db_path)
                 except Exception as exc:
                     logger.warning(

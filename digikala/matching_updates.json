@@ -7087,5 +7087,103 @@
   "batch": "matching-2026-12-20-am",
   "title": "دستبند زنانه و مردانه آمیتیست دفرمه مدل AM18",
   "panel_status": "needs_edit"
+ },
+ "DKP-23170052": {
+  "basalam_pid": 27558604,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/NEXT.md f225a30 AB52 seller-confirmed option 1; root audit backfill 2026-12-20",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20"
+ },
+ "DKP-23170228": {
+  "basalam_pid": 18722772,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas claims 10d09ca BC28; variant created x1.7 from this pid 648431e; root audit backfill 2026-12-20",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20"
+ },
+ "DKP-23576505": {
+  "basalam_pid": 59109291,
+  "method": "recorded",
+  "evidence": "muse-thomas batch223 woven claim 1b4e1e2 DB730; root audit backfill 2026-12-20",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20"
+ },
+ "DKP-23576515": {
+  "basalam_pid": 59079858,
+  "method": "recorded",
+  "evidence": "muse-thomas batch223 woven claim 1b4e1e2 DB716; root audit backfill 2026-12-20",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20"
+ },
+ "DKP-23576529": {
+  "basalam_pid": 59076759,
+  "method": "recorded",
+  "evidence": "muse-thomas batch223 woven claim 1b4e1e2 DB713; root audit backfill 2026-12-20",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20"
+ },
+ "DKP-23576530": {
+  "basalam_pid": 59081436,
+  "method": "recorded",
+  "evidence": "muse-thomas batch223 woven claim 1b4e1e2 DB717; root audit backfill 2026-12-20",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20"
+ },
+ "DKP-23576556": {
+  "basalam_pid": 59084659,
+  "method": "recorded",
+  "evidence": "muse-thomas batch223 woven claim 1b4e1e2 DB718; root audit backfill 2026-12-20",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20"
+ },
+ "DKP-23576559": {
+  "basalam_pid": 59078188,
+  "method": "recorded",
+  "evidence": "muse-thomas batch223 woven claim 1b4e1e2 DB715; root audit backfill 2026-12-20",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20"
+ },
+ "DKP-23576570": {
+  "basalam_pid": 59085482,
+  "method": "recorded",
+  "evidence": "muse-thomas batch223 woven claim 1b4e1e2 DB719; root audit backfill 2026-12-20",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20"
+ },
+ "DKP-23576589": {
+  "basalam_pid": 59104409,
+  "method": "recorded",
+  "evidence": "muse-thomas batch223 woven claim 1b4e1e2 DB720; root audit backfill 2026-12-20",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20"
+ },
+ "DKP-23519653": {
+  "basalam_pid": 16163087,
+  "method": "recorded",
+  "evidence": "batch261 JA04 keeper (duplicate loser DKP-23504848 in ticket); harvested pair now recorded; root audit 2026-12-20",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20"
+ },
+ "DKP-23590139": {
+  "basalam_pid": 61317968,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-tenth50-registrations-2026-12-20.md DB20208; only free pid of tenth50; root audit backfill; rival claimant DKP-23576461 DB706 needs_edit (morning report) — keeper by in_review>needs_edit rule, rival on duplicate decision list",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-root-audit-2026-12-20",
+  "title": "دستبند بافت چرمی حدید مرجان سرخ مدل DB20208",
+  "panel_status": "in_review"
  }
 }

@@ -1334,7 +1334,8 @@ def apply_matching_updates(bas):
             old = by_dkp[owner]
             if old.get("panel_status") not in ("deleted", "duplicate",
                                                "incomplete_draft") \
-                    and "duplicate-pids-decisions" not in change.get("evidence", ""):
+                    and "duplicate-pids-decisions" not in change.get("evidence", "") \
+                    and method != "manual_bot_link":
                 raise ValueError(
                     f"pid move {pid} from {owner} ({old.get('panel_status')}) "
                     f"to {dkp} needs a deleted/duplicate/draft holder or a "

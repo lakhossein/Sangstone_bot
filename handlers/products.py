@@ -72,6 +72,7 @@ from db import (
     get_catalog_product, get_digikala_image_url,
     get_pending_link_flow, list_catalog, list_low_stock_variants,
     list_unmatched_catalog, pending_link_flow_expired,
+    get_duplicate_case_for_product, record_duplicate_case,
     record_manual_match, save_pending_link_flow, upsert_basalam_cache,
 )
 from digikala_images import (
@@ -301,6 +302,11 @@ async def _home_view() -> tuple[str, InlineKeyboardMarkup]:
                 f"{fa_num(_sq.get('blocked_no_variant', 0) + _sq.get('blocked_title_mismatch', 0))} مسدود")
     except Exception:
         pass
+    _dup_total = sum(c.get("duplicate_pending", 0)
+                     for c in counts.values())
+    if _dup_total:
+        home_lines.append(
+            f"⏳ تکراری در انتظار تصمیم فروشنده: {fa_num(_dup_total)} کالا")
     # v1.6.3: freshness is visible — last catalog sync with panel.
     _sync_meta = await get_cache_meta(settings.database_path, "catalog_sync")
     if _sync_meta and _sync_meta.get("last_updated_at"):
@@ -500,8 +506,22 @@ async def _detail_view(product: dict, status: str, page: int,
             callback_data=(f"products:link:{status}:{match_filter}:{page}"
                            f":{product['product_key']}"))])
     else:
-        lines += ["", section("🔗 تطبیق باسلام"),
-                  kv("وضعیت تطبیق", "⚠️ ندارد")]
+        # v1.14.2: duplicate-pending claimant is shown as such, not
+        # as plain unmatched inviting a re-entry loop.
+        _dup = await get_duplicate_case_for_product(
+            settings.database_path, product["product_key"])
+        if _dup:
+            lines += ["", section("🔗 تطبیق باسلام"),
+                      kv("وضعیت تطبیق",
+                         "⏳ تکراری — در انتظار تصمیم فروشنده"),
+                      kv("کالای باسلام",
+                         f"https://basalam.com/p/{_dup['basalam_pid']}")]
+            if _dup.get("holder_dkp"):
+                lines.append(kv("تطبیق فعلی روی",
+                                f"DKP-{_dup['holder_dkp']}"))
+        else:
+            lines += ["", section("🔗 تطبیق باسلام"),
+                      kv("وضعیت تطبیق", "⚠️ ندارد")]
         # v1.6.3 (user 2026-12-18 23:23): register-link button
         # stays on ghost products too — matching them by Basalam
         # link is the admin's call; only the wrong Digikala
@@ -989,7 +1009,7 @@ def _confirm_caption(product: dict, info: dict, conflict: dict | None) -> str:
     lines.append(f"https://basalam.com/p/{int(info['basalam_pid'])}")
     if conflict:
         lines.append("")
-        lines.append("با جابه‌جایی، تطبیق کالای قبلی برداشته و به این کالا داده می‌شود.")
+        lines.append("تطبیق کالای قبلی سر جایش می‌ماند و منتقل نمی‌شود؛ این مورد در تکراری‌ها ثبت می‌شود تا فروشنده یک‌جا تعیین تکلیف کند.")
     return trim_caption("\n".join(lines))
 
 
@@ -1105,8 +1125,8 @@ async def _show_confirm_card(update, context, product: dict, pid: int,
     caption = _confirm_caption(product, info, conflict)
     if conflict:
         kb = InlineKeyboardMarkup([
-            [InlineKeyboardButton("🔀 جابه‌جایی تطبیق به این کالا",
-                                  callback_data=f"products:move:{pid}")],
+            [InlineKeyboardButton("📋 ثبت در تکراری‌ها",
+                                  callback_data=f"products:dup:{pid}")],
             [InlineKeyboardButton("❌ لغو", callback_data="products:cancel")],
         ])
     else:
@@ -1258,15 +1278,62 @@ async def _finish_match(update, context, move: bool) -> int:
                if h["product_key"] != product["product_key"]]
     moved_from = None
     if holders:
-        if not move:
-            await save_pending_link_flow(
-                settings.database_path, _platform(context),
-                _chat_id(update) or 0, product, "awaiting_confirm",
-                basalam_pid=pid, ttl_seconds=_LINK_TIMEOUT)
-            await query.message.reply_text(
-                "این کالای باسلام قبلاً تطبیق دارد؛ برای جابه‌جایی، دکمه جابه‌جایی را بزن.")
-            return WAIT_CONFIRM
-        moved_from = holders[0]
+        # v1.14.2 (seller rule 2026-12-20 11:57): NEVER transfer a
+        # match from the previous product — that loops forever.
+        # Keep the existing mapping, record a duplicate case for
+        # the seller's one-time decision, announce, done. Old
+        # «جابه‌جایی» buttons in chat history land here too.
+        holder = holders[0]
+        case = await record_duplicate_case(
+            settings.database_path, product, holder, pid,
+            _platform(context), _chat_id(update) or 0,
+            export_path=str(settings.data_dir() / "duplicate_cases.jsonl"))
+        await _clear_flow(update, context)
+        status = product.get("panel_status") or ""
+        label = STATUS_FA.get(status, status)
+        try:
+            notifier = context.bot_data.get("notifier")
+        except Exception:
+            notifier = None
+        if notifier is not None:
+            try:
+                await notify_admins(
+                    notifier,
+                    "📋 <b>در تکراری‌ها ثبت شد</b>\n\n"
+                    f"دیجی‌کالا: {escape(_short(product.get('title'), 160))}"
+                    f" — {_product_id_label(product)}\n"
+                    f"تطبیق فعلی روی: {escape(_short(holder.get('title'), 140))}"
+                    f" — {_product_id_label(holder)}\n"
+                    f"https://basalam.com/p/{pid}\n"
+                    f"ثبت‌کننده: {escape(_matcher_label(update, context))}\n"
+                    "تطبیق قبلی منتقل نشد؛ در انتظار تصمیم فروشنده است.",
+                    exclude=(_platform(context), _chat_id(update) or 0))
+            except Exception:
+                logger.exception("duplicate announcement failed (case kept)")
+        text = (
+            "📋 <b>در تکراری‌ها ثبت شد</b>\n\n"
+            f"{escape(_short(product.get('title'), 140))}"
+            f" — {_product_id_label(product)}\n"
+            f"این کالای باسلام روی کالای دیگری تطبیق دارد "
+            f"({_product_id_label(holder)}) و تطبیقش منتقل نمی‌شود.\n"
+            f"https://basalam.com/p/{pid}\n\n"
+            "این مورد برای تعیین تکلیف یک‌جای فروشنده ثبت شد و "
+            "کالا با نشان «تکراری — در انتظار تصمیم» دیده می‌شود."
+        )
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton("🗂 محصولات",
+                                  callback_data="products:home")],
+            [InlineKeyboardButton("🏠 منوی اصلی",
+                                  callback_data="more:home")],
+        ])
+        if is_photo_message(query.message):
+            await delete_message_quietly(query.message)
+            await query.message.reply_text(text, reply_markup=kb,
+                                           parse_mode="HTML")
+        else:
+            await query.edit_message_text(text, reply_markup=kb,
+                                          parse_mode="HTML")
+        return ConversationHandler.END
     origin = _flow_origin(context, product)
     back_cb = _flow_back_cb(context, product)
     export_path = str(settings.data_dir() / "manual_matches.jsonl")
@@ -1315,6 +1382,12 @@ async def products_confirm(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
 
 async def products_move(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    # Legacy «جابه‌جایی» button (pre-v1.14.2 cards): no transfer —
+    # _finish_match records a duplicate case instead.
+    return await _finish_match(update, context, move=True)
+
+
+async def products_dup(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     return await _finish_match(update, context, move=True)
 
 
@@ -1355,6 +1428,8 @@ async def products_orphan_callback(update: Update, context: ContextTypes.DEFAULT
         return await products_cancel(update, context)
     if data.startswith("products:move:"):
         return await products_move(update, context)
+    if data.startswith("products:dup:"):
+        return await products_dup(update, context)
     return await products_confirm(update, context)
 
 
@@ -1414,7 +1489,7 @@ def products_conversation() -> ConversationHandler:
                 CallbackQueryHandler(products_confirm,
                                      pattern=r"^products:confirm:\d+$"),
                 CallbackQueryHandler(products_move,
-                                     pattern=r"^products:move:\d+$"),
+                                     pattern=r"^products:(move|dup):\d+$"),
                 CallbackQueryHandler(products_cancel,
                                      pattern=r"^products:cancel$"),
             ],

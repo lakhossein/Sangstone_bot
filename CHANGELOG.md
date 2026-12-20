@@ -7,6 +7,28 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.14.2 — 2026-12-20 (no match transfer; duplicates registry + mapping reconciliation)
+
+- Seller rule 2026-12-20 11:57: a Basalam link already matched to
+  another Digikala product is NEVER transferred (the move loop).
+  The existing mapping stays; the pair is recorded in the new
+  duplicate_cases table + data/duplicate_cases.jsonl for the
+  seller's one-time decision, announced to managers, hook-synced
+  to the repo, and the claimant shows «⏳ تکراری — در انتظار تصمیم
+  فروشنده» in its detail + a home count. Legacy «جابه‌جایی» buttons
+  record a duplicate case instead of moving.
+
+- Root-cause fix: seeds only merged/upserted, so mapping rows removed
+  in the repo (duplicate losers) stayed in basalam_map forever and
+  digikala_catalog.basalam_pid came only from the stale catalog seed
+  + manual matches — the bot showed matched products as unmatched
+  and vice versa (72 + 272 rows disagreed; 9 stale duplicate pids).
+- New reconcile_catalog_map runs at startup, every 15-minute refresh
+  and after catalog sync: basalam_map rows absent from the seed and
+  not a final manual match are deleted; every catalog DKP row gets
+  basalam_pid from basalam_map (NULL when unmapped). Manual matches
+  made in the bot survive until synced to the repo overlay.
+
 ## v1.14.1 — 2026-12-20 (suggestions in-product only, javaheri_masih only)
 
 - User correction: «نباید بخش جدید مبهم‌ها اضافه کنی. باید
