@@ -9,7 +9,10 @@ when the pid already has a non-deleted Digikala listing anywhere:
   python3 digikala/check_basalam_pid.py <pid> [<pid> ...]
   python3 digikala/check_basalam_pid.py --file pids.txt
 
-Sources checked (freshest first): digikala/matching_updates.json,
+Sources checked (freshest first): canonical.db matches +
+dk_products + open duplicate_cases (single source of truth;
+~/workspace/sangstonebot/data/canonical.db or $CANONICAL_DB),
+digikala/canonical.sql fallback, digikala/matching_updates.json,
 digikala/products.sql digikala_basalam_matches + digikala_products,
 digikala/duplicate_inventory.json, digikala/claims/*.md (pid claimed
 for registration), bot DB digikala_catalog/basalam_map/manual_matches
@@ -22,6 +25,7 @@ FREE-WITH-MOVE: registration allowed, mapping transfer must be
 recorded with move_from in matching_updates.json in the same batch.
 """
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -77,6 +81,30 @@ def load_sources():
             for dkp, pid in con.execute(
                     "SELECT dkp, basalam_pid FROM basalam_map"):
                 bot.setdefault(int(pid), []).append((f"DKP-{dkp}", "bot_map"))
+        except sqlite3.Error:
+            pass
+        con.close()
+    # Canonical first (2026-12-21 hard gate): matches are the
+    # one-to-one truth; a pid matched to a live DKP is BLOCKED even
+    # if every legacy source is stale. Open duplicate cases block too.
+    canon_path = Path(os.environ.get(
+        "CANONICAL_DB",
+        str(Path.home() / "workspace/sangstonebot/data/canonical.db")))
+    if canon_path.exists():
+        con = sqlite3.connect(f"file:{canon_path}?mode=ro", uri=True)
+        try:
+            for dkp, pid, status in con.execute(
+                    "SELECT m.dkp, m.basalam_pid, p.panel_status"
+                    " FROM matches m LEFT JOIN dk_products p ON p.dkp=m.dkp"
+                    " WHERE m.deleted_at IS NULL"):
+                bot.setdefault(int(pid), []).append(
+                    (dkp, status or "canonical_match"))
+            for claimant, pid in con.execute(
+                    "SELECT claimant_dkp, basalam_pid FROM duplicate_cases"
+                    " WHERE status IN ('pending_decision',"
+                    " 'deletion_requested')"):
+                inventory.setdefault(int(pid), []).append(
+                    {"action": f"open_duplicate_case:{claimant}"})
         except sqlite3.Error:
             pass
         con.close()
