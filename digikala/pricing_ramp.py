@@ -54,6 +54,8 @@ CREATE TABLE IF NOT EXISTS pricing_ramp(
   UNIQUE(dkp, variant_id));
 CREATE INDEX IF NOT EXISTS idx_pricing_ramp_status ON pricing_ramp(status);
 CREATE INDEX IF NOT EXISTS idx_pricing_ramp_dkp ON pricing_ramp(dkp);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_pricing_ramp_no_variant
+  ON pricing_ramp(dkp) WHERE variant_id IS NULL;
 """
 
 def ceil100(x: float) -> int:
@@ -67,7 +69,14 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 def ensure_schema(db: sqlite3.Connection) -> None:
-    db.executescript(SCHEMA)
+    db.executescript(SCHEMA.split("CREATE UNIQUE INDEX")[0])
+    # SQLite treats NULLs as distinct in UNIQUE(dkp, variant_id): drop
+    # duplicate no-variant rows accumulated before the partial index.
+    db.execute("""DELETE FROM pricing_ramp WHERE variant_id IS NULL AND id NOT IN
+                  (SELECT max(id) FROM pricing_ramp WHERE variant_id IS NULL
+                   GROUP BY dkp)""")
+    db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_pricing_ramp_no_variant "
+               "ON pricing_ramp(dkp) WHERE variant_id IS NULL")
     db.execute("INSERT OR IGNORE INTO schema_migrations(version, applied_at, note) "
                "VALUES(5, ?, 'pricing_ramp weekly 5% ramp 2026-12-20')", (now_iso(),))
     db.commit()
@@ -128,7 +137,9 @@ def recompute(db: sqlite3.Connection) -> list[dict]:
                 weeks = max(1, math.ceil(math.log(target / current) /
                                          math.log(1 + step_pct / 100.0)))
             counts[status] = counts.get(status, 0) + 1
-            db.execute("""
+            conflict = ("ON CONFLICT(dkp) WHERE variant_id IS NULL" if vid is None
+                        else "ON CONFLICT(dkp, variant_id)")
+            db.execute(f"""
                 INSERT INTO pricing_ramp(dkp, variant_id, basalam_pid,
                   basalam_price_toman, basalam_original_price_toman,
                   purchase_price_rial, target_sale_rial, current_sale_rial,
@@ -136,7 +147,7 @@ def recompute(db: sqlite3.Connection) -> list[dict]:
                   next_step_sale_rial, status, blocked_reason, blocked_count,
                   last_raised_at, updated_at)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                ON CONFLICT(dkp, variant_id) DO UPDATE SET
+                {conflict} DO UPDATE SET
                   basalam_pid=excluded.basalam_pid,
                   basalam_price_toman=excluded.basalam_price_toman,
                   basalam_original_price_toman=excluded.basalam_original_price_toman,
@@ -228,7 +239,7 @@ def fetch_live_variants() -> dict[int, dict]:
     out: dict[int, dict] = {}
     page = 1
     while True:
-        status, data = _req("GET", f"/variants?page={page}&per_page=100")
+        status, data = _req("GET", f"/variants?page={page}")
         if status == 429:
             raise SystemExit("seller API 429 — stopping this source, report partial")
         if status != 200:
@@ -242,7 +253,7 @@ def fetch_live_variants() -> dict[int, dict]:
             vid = it.get("variant_id") or it.get("id")
             if vid:
                 out[int(vid)] = it
-        if len(items) < 100:
+        if len(items) < 50:
             break
         page += 1
     return out
@@ -256,7 +267,7 @@ def apply(db: sqlite3.Connection, ramping: list[dict], limit: int | None) -> dic
         lv = live.get(r["variant_id"])
         if not lv:
             r["result"] = "blocked: variant not in live list"; continue
-        live_price = lv.get("selling_price") or lv.get("price_sale") or lv.get("price")
+        live_price = lv.get("price_sale") or lv.get("selling_price") or lv.get("price")
         live_active = lv.get("active")
         if live_active in (False, 0):
             r["result"] = "blocked: inactive live"; continue
@@ -284,7 +295,7 @@ def apply(db: sqlite3.Connection, ramping: list[dict], limit: int | None) -> dic
                    (ts, r["variant_id"]))
     db.commit()
     # write in chunks; first chunk = 1 item to verify endpoint behaviour
-    deadline = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
+    deadline = int((datetime.now(timezone.utc) + timedelta(days=1)).timestamp())
     chunks = [todo[:1]] + [todo[i:i+50] for i in range(1, len(todo), 50)] if len(todo) > 1 else [todo]
     batch_refs = []
     for chunk in chunks:
@@ -306,7 +317,7 @@ def apply(db: sqlite3.Connection, ramping: list[dict], limit: int | None) -> dic
     raised = reached = 0
     for r in todo:
         lv = live2.get(r["variant_id"]) or {}
-        price = lv.get("selling_price") or lv.get("price_sale") or lv.get("price")
+        price = lv.get("price_sale") or lv.get("selling_price") or lv.get("price")
         if price and int(price) == r["next_step_rial"]:
             r["result"] = "raised_verified"; raised += 1
             if r["next_step_rial"] >= r["target_rial"]:

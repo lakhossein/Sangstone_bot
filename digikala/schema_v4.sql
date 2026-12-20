@@ -243,3 +243,5 @@ CREATE TABLE IF NOT EXISTS pricing_ramp(
   UNIQUE(dkp, variant_id));
 CREATE INDEX IF NOT EXISTS idx_pricing_ramp_status ON pricing_ramp(status);
 CREATE INDEX IF NOT EXISTS idx_pricing_ramp_dkp ON pricing_ramp(dkp);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_pricing_ramp_no_variant
+  ON pricing_ramp(dkp) WHERE variant_id IS NULL;
