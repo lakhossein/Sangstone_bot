@@ -1,21 +1,21 @@
 {
  "generated_on": "2026-12-20",
  "account": "muse-main",
- "round": "matching-round-2026-12-20-rerun",
+ "round": "matching-2026-12-20-am",
  "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (embedded pid, exact/near title, model-code conflict, holder identity); never auto-match from this file.",
- "examined_unmatched": 676,
- "new_certain_matches": 4,
- "remaining_unmatched": 672,
+ "examined_unmatched": 721,
+ "new_certain_matches": 68,
+ "remaining_unmatched": 653,
  "remaining_by_reason": {
-  "weak_generic_title": 501,
+  "weak_generic_title": 475,
   "duplicate_pid_held": 23,
-  "pid_held_by_other_identity": 42,
-  "equally_strong_candidates": 34,
-  "strong_but_not_certain": 36,
+  "pid_held_by_other_identity": 44,
+  "equally_strong_candidates": 29,
+  "strong_but_not_certain": 20,
   "pid_held_by_catalog_join": 12,
   "no_candidate": 3,
   "embedded_pid_held_by_other_identity": 18,
-  "duplicate_claimant": 3
+  "duplicate_claimant": 2
  },
  "entries": {
   "DKP-23172630": {
@@ -296,7 +296,9 @@
      "price_toman": 408772,
      "original_price_toman": 449200,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23578172"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -325,7 +327,9 @@
      "price_toman": 408772,
      "original_price_toman": 449200,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577620"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -378,7 +382,9 @@
      "price_toman": 1937299,
      "original_price_toman": 2128900,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577850"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -585,7 +591,9 @@
      "price_toman": 488670,
      "original_price_toman": 537000,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589848"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -614,7 +622,9 @@
      "price_toman": 529984,
      "original_price_toman": 582400,
      "stock": 79,
-     "held_by": [],
+     "held_by": [
+      "DKP-23556599"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -883,7 +893,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -1881,7 +1893,9 @@
      "price_toman": 408772,
      "original_price_toman": 449200,
      "stock": 12,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589841"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -2467,7 +2481,9 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 19,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577467"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -3682,7 +3698,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -5044,7 +5062,9 @@
      "price_toman": 1805531,
      "original_price_toman": 1984100,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      "DKP-23587299"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -5721,7 +5741,9 @@
      "price_toman": 249977,
      "original_price_toman": 274700,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      "DKP-23587136"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -6223,7 +6245,9 @@
      "price_toman": 1937299,
      "original_price_toman": 2128900,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577850"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -6757,7 +6781,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576516"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -7155,7 +7181,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -8183,7 +8211,9 @@
      "price_toman": 503503,
      "original_price_toman": 553300,
      "stock": 44,
-     "held_by": [],
+     "held_by": [
+      "DKP-23578111"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -8260,7 +8290,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576294"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -9832,7 +9864,9 @@
      "price_toman": 375466,
      "original_price_toman": 412600,
      "stock": 29,
-     "held_by": [],
+     "held_by": [
+      "DKP-23587949"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -10714,7 +10748,9 @@
      "price_toman": 415233,
      "original_price_toman": 456300,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23556886"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -10842,7 +10878,9 @@
      "price_toman": 807807,
      "original_price_toman": 887700,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577628"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -11902,7 +11940,9 @@
      "price_toman": 245518,
      "original_price_toman": 269800,
      "stock": 30,
-     "held_by": [],
+     "held_by": [
+      "DKP-23588348"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -14577,7 +14617,9 @@
      "price_toman": 415233,
      "original_price_toman": 456300,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23556886"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -14654,7 +14696,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -14736,7 +14780,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -15898,7 +15944,9 @@
      "price_toman": 892255,
      "original_price_toman": 980500,
      "stock": 13,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589836"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -16855,7 +16903,9 @@
      "price_toman": 892255,
      "original_price_toman": 980500,
      "stock": 13,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589836"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -17207,7 +17257,9 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 19,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577467"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -17219,7 +17271,9 @@
      "price_toman": 419419,
      "original_price_toman": 460900,
      "stock": 4,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576255"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -18235,88 +18289,6 @@
     }
    ]
   },
-  "DKP-23555864": {
-   "title": "آویز زنانه عقیق سیاه تراش قلب مدل NG142",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 18544600,
-     "title": "آویز قلب عقیق سیاه تراش قلب مناسب هدیه",
-     "probability": 0.54,
-     "score": 0.671,
-     "price_toman": 253071,
-     "original_price_toman": 278100,
-     "stock": 2,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 18544776,
-     "title": "آویز قلب عقیق شیری تراش قلب مناسب هدیه",
-     "probability": 0.375,
-     "score": 0.492,
-     "price_toman": 253071,
-     "original_price_toman": 278100,
-     "stock": 4,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 20054018,
-     "title": "سنگ عقیق سیاه یا اونیکس تراش فست",
-     "probability": 0.318,
-     "score": 0.435,
-     "price_toman": 131313,
-     "original_price_toman": 144300,
-     "stock": 14,
-     "held_by": [
-      {
-       "dkp": "23254188",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 20053856,
-     "title": "سنگ عقیق سیاه یا اونیکس تراش مستطیلی",
-     "probability": 0.317,
-     "score": 0.434,
-     "price_toman": 91182,
-     "original_price_toman": 100200,
-     "stock": 18,
-     "held_by": [
-      {
-       "dkp": "23257148",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22015349,
-     "title": "مهره عقیق برزیلی سیاه سایز10 تراش دارطبیعی",
-     "probability": 0.303,
-     "score": 0.42,
-     "price_toman": 27664,
-     "original_price_toman": 30400,
-     "stock": 47,
-     "held_by": [
-      {
-       "dkp": "23533412",
-       "status": "needs_reedit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23555885": {
    "title": "نگین زینتی زمرد برزیل تراش جواهری مدل NG146",
    "panel_status": "needs_edit",
@@ -18653,7 +18625,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -20059,7 +20033,9 @@
      "price_toman": 30394,
      "original_price_toman": 33400,
      "stock": 15,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589322"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -20553,7 +20529,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576458"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -20642,7 +20620,9 @@
      "price_toman": 503503,
      "original_price_toman": 553300,
      "stock": 44,
-     "held_by": [],
+     "held_by": [
+      "DKP-23578111"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -20863,7 +20843,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -20904,83 +20886,6 @@
      "price_toman": 419419,
      "original_price_toman": 460900,
      "stock": 39,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23556599": {
-   "title": "تسبیح حدید هفت سنگ 33 دانه مدل HD50",
-   "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 21985791,
-     "title": "تسبیح حدید 33عددی سنگ حدید طبیعی +هفت سنگ",
-     "probability": 0.398,
-     "score": 0.514,
-     "price_toman": 632450,
-     "original_price_toman": 695000,
-     "stock": 69,
-     "held_by": [
-      {
-       "dkp": "23169959",
-       "status": "deleted"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 58847093,
-     "title": "تسبیح حدید 33عددی سنگ حدید طبیعی هفت رنگ",
-     "probability": 0.383,
-     "score": 0.5,
-     "price_toman": 488670,
-     "original_price_toman": 537000,
-     "stock": 8,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 47823650,
-     "title": "تسبیح حدید 33تایی سنگ حدید طبیعی +هفت سنگ",
-     "probability": 0.357,
-     "score": 0.514,
-     "price_toman": 529984,
-     "original_price_toman": 582400,
-     "stock": 79,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 31822745,
-     "title": "تسبیح حدید سنگ حدید طبیعی 33 عددی طبیعی",
-     "probability": 0.333,
-     "score": 0.45,
-     "price_toman": 604058,
-     "original_price_toman": 663800,
-     "stock": 37,
-     "held_by": [
-      {
-       "dkp": "23170298",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22926836,
-     "title": "تسبیح سنگ حدید 33 عددی حدید طبیعی",
-     "probability": 0.31,
-     "score": 0.428,
-     "price_toman": 485758,
-     "original_price_toman": 533800,
-     "stock": 2,
      "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
@@ -21205,7 +21110,9 @@
      "price_toman": 629629,
      "original_price_toman": 691900,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576099"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -21381,7 +21288,9 @@
      "price_toman": 408772,
      "original_price_toman": 449200,
      "stock": 12,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589841"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -21694,7 +21603,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576294"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -21759,7 +21670,9 @@
      "price_toman": 415233,
      "original_price_toman": 456300,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577934"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -21802,7 +21715,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576516"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -21944,7 +21859,9 @@
      "price_toman": 415233,
      "original_price_toman": 456300,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577934"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -22224,88 +22141,6 @@
     }
    ]
   },
-  "DKP-23556886": {
-   "title": "دستبند زنانه و مردانه آمیتیست دفرمه مدل AM18",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 19708452,
-     "title": "دستبند آمیتیست دفرمه معدنی و طبیعی",
-     "probability": 0.631,
-     "score": 0.749,
-     "price_toman": 415233,
-     "original_price_toman": 456300,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21701348,
-     "title": "دستبند آمیتیست دفرمه معدنی و طبیعی اورجینال",
-     "probability": 0.497,
-     "score": 0.602,
-     "price_toman": 418327,
-     "original_price_toman": 459700,
-     "stock": 39,
-     "held_by": [
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 18060032,
-     "title": "دستبند آمیتیست و سیترین طبیعی ومعدنی دفرمه",
-     "probability": 0.423,
-     "score": 0.537,
-     "price_toman": 418327,
-     "original_price_toman": 459700,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23519426",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 18059077,
-     "title": "دستبند آمیتیست و رزکوارتز طبیعی ومعدنی دفرمه",
-     "probability": 0.419,
-     "score": 0.533,
-     "price_toman": 415233,
-     "original_price_toman": 456300,
-     "stock": 15,
-     "held_by": [
-      {
-       "dkp": "23179978",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17320534,
-     "title": "ست گردنبند و دستبند آمیتیست اصلی دفرمه طبیعی",
-     "probability": 0.407,
-     "score": 0.522,
-     "price_toman": 1753024,
-     "original_price_toman": 1926400,
-     "stock": 9,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23556920": {
    "title": "دستبند شمبالا مکرومه کشویی فیروزه آفریقایی سایز 8 مدل KS256",
    "panel_status": "needs_edit",
@@ -22451,7 +22286,9 @@
      "price_toman": 415233,
      "original_price_toman": 456300,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23556886"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -22590,7 +22427,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576458"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -22828,78 +22667,6 @@
      "price_toman": 818090,
      "original_price_toman": 899000,
      "stock": 3,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23557054": {
-   "title": "دستبند زنانه آکوامارین زنجیر استیل مدل AQ90",
-   "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 23699957,
-     "title": "دستبند آکوامارین اکوامارین اصلی طبیعی زنجیر استیل",
-     "probability": 0.449,
-     "score": 0.597,
-     "price_toman": 309582,
-     "original_price_toman": 340200,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23700890,
-     "title": "دستبند آکوامارین اکوامارین طبیعی زنجیر استیل نقره ای",
-     "probability": 0.417,
-     "score": 0.531,
-     "price_toman": 309582,
-     "original_price_toman": 340200,
-     "stock": 9,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23700213,
-     "title": "دستبند یاقوت سنگ یاقوت سرخ زنجیر استیل",
-     "probability": 0.348,
-     "score": 0.465,
-     "price_toman": 503503,
-     "original_price_toman": 553300,
-     "stock": 44,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23699859,
-     "title": "دستبند یاقوت سرخ سنگ یاقوت سرخ زنجیر استیل",
-     "probability": 0.338,
-     "score": 0.455,
-     "price_toman": 301665,
-     "original_price_toman": 331500,
-     "stock": 41,
-     "held_by": [
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23638741,
-     "title": "دستبند هفت سنگ گرد طبیعی معدنی زنجیر استیل",
-     "probability": 0.312,
-     "score": 0.429,
-     "price_toman": 398398,
-     "original_price_toman": 437800,
-     "stock": 10,
      "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
@@ -23658,7 +23425,9 @@
      "price_toman": 313950,
      "original_price_toman": 345000,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      "DKP-23578079"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -23670,7 +23439,9 @@
      "price_toman": 415233,
      "original_price_toman": 456300,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577934"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -23887,7 +23658,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576294"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -25384,7 +25157,9 @@
      "price_toman": 415233,
      "original_price_toman": 456300,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23556886"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -26642,7 +26417,9 @@
      "price_toman": 30394,
      "original_price_toman": 33400,
      "stock": 15,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589322"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -26791,7 +26568,9 @@
      "price_toman": 30394,
      "original_price_toman": 33400,
      "stock": 15,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589322"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -26955,7 +26734,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576458"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -27979,7 +27760,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -28061,7 +27844,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576516"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -28839,7 +28624,9 @@
      "price_toman": 245518,
      "original_price_toman": 269800,
      "stock": 30,
-     "held_by": [],
+     "held_by": [
+      "DKP-23588348"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -28916,7 +28703,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576294"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -29533,7 +29322,9 @@
      "price_toman": 249977,
      "original_price_toman": 274700,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      "DKP-23587136"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -30029,7 +29820,9 @@
      "price_toman": 629629,
      "original_price_toman": 691900,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576099"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -32318,7 +32111,9 @@
      "price_toman": 419419,
      "original_price_toman": 460900,
      "stock": 4,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576255"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -32330,7 +32125,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -32400,7 +32197,9 @@
      "price_toman": 793338,
      "original_price_toman": 871800,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589807"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -32686,7 +32485,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576516"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -33247,7 +33048,9 @@
      "price_toman": 6423326,
      "original_price_toman": 7058600,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576128"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -33277,83 +33080,6 @@
     }
    ]
   },
-  "DKP-23576099": {
-   "title": "دستبند بافت چرمی آبسیدین دونه‌برفی مدل DB686",
-   "panel_status": "needs_edit",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 59639744,
-     "title": "دستبند آبسیدین دونه برفی طبیعی بافت چرم طبیعی",
-     "probability": 0.537,
-     "score": 0.676,
-     "price_toman": 629629,
-     "original_price_toman": 691900,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23443164,
-     "title": "دستبند سنگ آبسیدین دونه برفی با بند چرمی",
-     "probability": 0.508,
-     "score": 0.612,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17320455,
-     "title": "دستبند آبسیدین دونه برفی ابسیدین اصلی  کشی",
-     "probability": 0.463,
-     "score": 0.573,
-     "price_toman": 618982,
-     "original_price_toman": 680200,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23167379",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 55742790,
-     "title": "گوشواره سنگ آبسیدین دونه برفی طبیعی گوشواره سنگی",
-     "probability": 0.447,
-     "score": 0.559,
-     "price_toman": 245518,
-     "original_price_toman": 269800,
-     "stock": 30,
-     "held_by": [
-      {
-       "dkp": "23562836",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 25578411,
-     "title": "گردنبند آبسیدین دونه برفی تراش منشور",
-     "probability": 0.429,
-     "score": 0.542,
-     "price_toman": 200382,
-     "original_price_toman": 220200,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23576102": {
    "title": "تسبیح آبسیدین برفی 33 دانه سایز 8 میلی‌متر مدل TST232",
    "panel_status": "in_review",
@@ -33367,7 +33093,9 @@
      "price_toman": 629629,
      "original_price_toman": 691900,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576099"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -33431,78 +33159,6 @@
        "status": "needs_edit"
       }
      ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23576128": {
-   "title": "تسبیح آمیتیست رزکوارتز 101 دانه‌ای سایز 8 میلی‌متر مدل TST252",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 26062810,
-     "title": "دستبند آمیتیست سلنایت و رزکوارتز طبیعی و معدنی",
-     "probability": 0.231,
-     "score": 0.34,
-     "price_toman": 1250704,
-     "original_price_toman": 1374400,
-     "stock": 197,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22846938,
-     "title": "تسبیح آمیتیست رزکوارتز سیترین چشم ببر 33عددی",
-     "probability": 0.224,
-     "score": 0.332,
-     "price_toman": 2214940,
-     "original_price_toman": 2434000,
-     "stock": 3,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 55375118,
-     "title": "تسبیح سنگ آمیتیست و رزکوارتز درجه1 سایز8میل101عددی بلند",
-     "probability": 0.223,
-     "score": 0.362,
-     "price_toman": 6423326,
-     "original_price_toman": 7058600,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 26062542,
-     "title": "دستبند آمیتیست رزکوارتز طبیعی امیتیس رز کوارتز",
-     "probability": 0.223,
-     "score": 0.331,
-     "price_toman": 892255,
-     "original_price_toman": 980500,
-     "stock": 198,
-     "held_by": [
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21511452,
-     "title": "تسبیح آمیتیست امیتیست سایز شش 101 عددی",
-     "probability": 0.216,
-     "score": 0.322,
-     "price_toman": 4326231,
-     "original_price_toman": 4754100,
-     "stock": 3,
-     "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -33620,7 +33276,9 @@
      "price_toman": 529984,
      "original_price_toman": 582400,
      "stock": 79,
-     "held_by": [],
+     "held_by": [
+      "DKP-23556599"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -33632,7 +33290,9 @@
      "price_toman": 488670,
      "original_price_toman": 537000,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589848"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -33733,7 +33393,9 @@
      "price_toman": 408772,
      "original_price_toman": 449200,
      "stock": 12,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589841"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -33892,7 +33554,9 @@
      "price_toman": 1428427,
      "original_price_toman": 1569700,
      "stock": 6,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589818"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -34063,7 +33727,9 @@
      "price_toman": 575939,
      "original_price_toman": 632900,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577800"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -34183,7 +33849,9 @@
      "price_toman": 575939,
      "original_price_toman": 632900,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577800"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -34234,83 +33902,6 @@
      "held_by": [
       {
        "dkp": "23170233",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23576255": {
-   "title": "دستبند بافت چرمی حدید ماسیکا مدل DB705",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 61317493,
-     "title": "دستبند حدید بافت چرمی مدل ماسیکا هماتیت اصل",
-     "probability": 0.543,
-     "score": 0.668,
-     "price_toman": 419419,
-     "original_price_toman": 460900,
-     "stock": 4,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 61317968,
-     "title": "دستبند حدید و مرجان بافت چرمی هماتیت",
-     "probability": 0.287,
-     "score": 0.403,
-     "price_toman": 471835,
-     "original_price_toman": 518500,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22926836,
-     "title": "تسبیح سنگ حدید 33 عددی حدید طبیعی",
-     "probability": 0.255,
-     "score": 0.368,
-     "price_toman": 485758,
-     "original_price_toman": 533800,
-     "stock": 2,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21919960,
-     "title": "دستبند چرمی هفت گوهر پایه حدید بافت چرمی",
-     "probability": 0.245,
-     "score": 0.356,
-     "price_toman": 513877,
-     "original_price_toman": 564700,
-     "stock": 91,
-     "held_by": [
-      {
-       "dkp": "23176629",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 31822745,
-     "title": "تسبیح حدید سنگ حدید طبیعی 33 عددی طبیعی",
-     "probability": 0.238,
-     "score": 0.349,
-     "price_toman": 604058,
-     "original_price_toman": 663800,
-     "stock": 37,
-     "held_by": [
-      {
-       "dkp": "23170298",
        "status": "needs_edit"
       }
      ],
@@ -34478,73 +34069,6 @@
        "status": "needs_edit"
       }
      ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23576294": {
-   "title": "دستبند بافت چرمی عقیق آبی مدل DB721",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 59104589,
-     "title": "دستبند عقیق آبی بافت چرم سنگ عقیق طبیعی",
-     "probability": 0.505,
-     "score": 0.641,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 45030113,
-     "title": "سنگ عقیق آبی طبیعی معدنیad80 عقیق آبی",
-     "probability": 0.351,
-     "score": 0.469,
-     "price_toman": 1030484,
-     "original_price_toman": 1132400,
-     "stock": 1,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 45026013,
-     "title": "سنگ عقیق آبی طبیعی معدنی ab64عقیق آبی",
-     "probability": 0.344,
-     "score": 0.462,
-     "price_toman": 339976,
-     "original_price_toman": 373600,
-     "stock": 1,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 45029777,
-     "title": "سنگ عقیق آبی طبیعی معدنی ad79عقیق آبی",
-     "probability": 0.344,
-     "score": 0.462,
-     "price_toman": 578305,
-     "original_price_toman": 635500,
-     "stock": 1,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 45025174,
-     "title": "سنگ عقیق آبی طبیعی معدنی ab62 عقیق آبی",
-     "probability": 0.343,
-     "score": 0.46,
-     "price_toman": 289198,
-     "original_price_toman": 317800,
-     "stock": 1,
-     "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -34827,7 +34351,9 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      "DKP-23586885"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -34938,7 +34464,9 @@
      "price_toman": 1937299,
      "original_price_toman": 2128900,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577850"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -35339,73 +34867,6 @@
     }
    ]
   },
-  "DKP-23576458": {
-   "title": "دستبند بافت چرمی عقیق خزه ای مدل DB728",
-   "panel_status": "needs_edit",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 21858910,
-     "title": "دستبند عقیق خزه ای طبیعی سنگ رشد",
-     "probability": 0.528,
-     "score": 0.629,
-     "price_toman": 404586,
-     "original_price_toman": 444600,
-     "stock": 47,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 59107653,
-     "title": "دستبند عقیق خزه ای بافت چرم سنگ طبیعی",
-     "probability": 0.494,
-     "score": 0.643,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23445120,
-     "title": "دستبند سنگ عقیق خزه ای با بند چرمی",
-     "probability": 0.486,
-     "score": 0.593,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23449474,
-     "title": "دستبند سنگ عقیق خزه ای همراه بند چرمی",
-     "probability": 0.476,
-     "score": 0.584,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17553445,
-     "title": "دستبند عقیق خزه ای سایز 8 طبیعی ومعدنی کشی",
-     "probability": 0.474,
-     "score": 0.583,
-     "price_toman": 575939,
-     "original_price_toman": 632900,
-     "stock": 7,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23576461": {
    "title": "دستبند بافت چرمی سنگ حدید و مرجان مدل DB706",
    "panel_status": "needs_edit",
@@ -35431,7 +34892,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -35940,83 +35403,6 @@
     }
    ]
   },
-  "DKP-23576516": {
-   "title": "دستبند بافت چرمی سنگ جاسپر پیکاسو طبیعی مدل DB712",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 59075469,
-     "title": "دستبند جاسپر پیکاسو بافت چرم سنگ طبیعی",
-     "probability": 0.547,
-     "score": 0.682,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 55747438,
-     "title": "گوشواره سنگ جاسپر پیکاسو طبیعی گوشواره سنگی طبیعی",
-     "probability": 0.473,
-     "score": 0.582,
-     "price_toman": 245518,
-     "original_price_toman": 269800,
-     "stock": 30,
-     "held_by": [
-      {
-       "dkp": "23563218",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 18149359,
-     "title": "مهره سنگ جاسپر پیکاسو اصل معدنی سایز6 طبیعی",
-     "probability": 0.456,
-     "score": 0.567,
-     "price_toman": 11739,
-     "original_price_toman": 12900,
-     "stock": 68,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17481931,
-     "title": "مهره سنگ جاسپر پیکاسو اصل معدنی سایز8 طبیعی",
-     "probability": 0.456,
-     "score": 0.567,
-     "price_toman": 24752,
-     "original_price_toman": 27200,
-     "stock": 249,
-     "held_by": [
-      {
-       "dkp": "23567944",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21321514,
-     "title": "دستبند جاسپر پیکاسو سنگ سایز8 طبیعی ومعدنی",
-     "probability": 0.436,
-     "score": 0.549,
-     "price_toman": 524524,
-     "original_price_toman": 576400,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23576529": {
    "title": "دستبند بافت چرمی سنگ کلسیت زرد طبیعی مدل DB713",
    "panel_status": "needs_edit",
@@ -36152,73 +35538,6 @@
      "title": "دستبند سنگ رز کوارتز دفرمه با بند چرمی",
      "probability": 0.333,
      "score": 0.45,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23576544": {
-   "title": "دستبند بافت چرمی سنگ کیوی استون طبیعی مدل DB714",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 59077598,
-     "title": "دستبند کیوی استون بافت چرم سنگ طبیعی",
-     "probability": 0.555,
-     "score": 0.677,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 4,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21919458,
-     "title": "دستبند سفیدبرفی هفت سنگ بافت چرمی+مون استون",
-     "probability": 0.28,
-     "score": 0.395,
-     "price_toman": 564928,
-     "original_price_toman": 620800,
-     "stock": 98,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22081658,
-     "title": "دستبند میکس استون سنگ طبیعی بافت شمبالا مکرومه",
-     "probability": 0.261,
-     "score": 0.374,
-     "price_toman": 706706,
-     "original_price_toman": 776600,
-     "stock": 500,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23449194,
-     "title": "دستبند سنگ مون استون همراه بند چرمی",
-     "probability": 0.253,
-     "score": 0.365,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23444589,
-     "title": "دستبند سنگ کیوی دفرمه با بند چرمی",
-     "probability": 0.249,
-     "score": 0.361,
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
@@ -36588,83 +35907,6 @@
     }
    ]
   },
-  "DKP-23577347": {
-   "title": "دستبند بافت چرمی سنگ آمیتیست و حدید مدل DB742",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 22329209,
-     "title": "دستبند آمیتیست و حدید بافت چرمی مکرومه امیتیست",
-     "probability": 0.443,
-     "score": 0.592,
-     "price_toman": 682045,
-     "original_price_toman": 749500,
-     "stock": 500,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19705738,
-     "title": "دستبند سنگ حدید طبیعی و معدنی اصل",
-     "probability": 0.418,
-     "score": 0.532,
-     "price_toman": 313222,
-     "original_price_toman": 344200,
-     "stock": 17,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23072264,
-     "title": "دستبند آمیتیست هماتیت بافت چرمی طبیعی و معدنی",
-     "probability": 0.416,
-     "score": 0.53,
-     "price_toman": 692146,
-     "original_price_toman": 760600,
-     "stock": 500,
-     "held_by": [
-      {
-       "dkp": "23186250",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21320261,
-     "title": "دستبند لاجورد + آمیتیست طبیعی و معدنی",
-     "probability": 0.372,
-     "score": 0.489,
-     "price_toman": 1000363,
-     "original_price_toman": 1099300,
-     "stock": 19,
-     "held_by": [
-      {
-       "dkp": "23172631",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 61317968,
-     "title": "دستبند حدید و مرجان بافت چرمی هماتیت",
-     "probability": 0.371,
-     "score": 0.488,
-     "price_toman": 471835,
-     "original_price_toman": 518500,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23577356": {
    "title": "دستبند بافت چرمی سنگ لاجورد افغانستان مدل DB743",
    "panel_status": "approved",
@@ -36933,7 +36175,9 @@
      "price_toman": 448812,
      "original_price_toman": 493200,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23579276"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -37435,88 +36679,6 @@
     }
    ]
   },
-  "DKP-23577467": {
-   "title": "دستبند بافت چرمی سنگ حدید تراش پیستونی مدل DB766",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 39153815,
-     "title": "دستبند حدید مشکی هماتیت تراش پیستونی دستبند چرم",
-     "probability": 0.347,
-     "score": 0.494,
-     "price_toman": 418327,
-     "original_price_toman": 459700,
-     "stock": 19,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 40346657,
-     "title": "تسبیح حدید سنگ حدید تراش جواهر 33عددی طبیعی",
-     "probability": 0.274,
-     "score": 0.389,
-     "price_toman": 835016,
-     "original_price_toman": 917600,
-     "stock": 24,
-     "held_by": [
-      {
-       "dkp": "23252037",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 27236633,
-     "title": "تسبیح حدید تراش گندمی 33عددی سنگ حدید طبیعی",
-     "probability": 0.267,
-     "score": 0.382,
-     "price_toman": 502593,
-     "original_price_toman": 552300,
-     "stock": 2,
-     "held_by": [
-      {
-       "dkp": "23169831",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 27237035,
-     "title": "تسبیح حدید تراش گندمی 101عددی سنگ حدید طبیعی",
-     "probability": 0.266,
-     "score": 0.38,
-     "price_toman": 1290198,
-     "original_price_toman": 1417800,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 48831824,
-     "title": "تسبیح حدید 101عددی تراش گندمی سنگ حدید طبیعی",
-     "probability": 0.266,
-     "score": 0.38,
-     "price_toman": 1301209,
-     "original_price_toman": 1429900,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23169828",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23577476": {
    "title": "دستبند بافت چرمی چشم شاهین مدل DB732",
    "panel_status": "needs_edit",
@@ -37685,83 +36847,6 @@
      "original_price_toman": 159400,
      "stock": 1,
      "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23577480": {
-   "title": "دستبند بافت چرمی سنگ عقیق سلیمانی لوله‌ای مدل DB758",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 61315339,
-     "title": "دستبند عقیق سلیمانی لوله ای طبیعی بافت چرم",
-     "probability": 0.575,
-     "score": 0.705,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 50344428,
-     "title": "دستبند عقیق سلیمانی قهوه ای طبیعی بافت چرمی",
-     "probability": 0.493,
-     "score": 0.599,
-     "price_toman": 593775,
-     "original_price_toman": 652500,
-     "stock": 3,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 39157684,
-     "title": "دستبند عقیق سلیمانی مهره گرد طبیعی بافت چرمی",
-     "probability": 0.345,
-     "score": 0.463,
-     "price_toman": 578032,
-     "original_price_toman": 635200,
-     "stock": 2,
-     "held_by": [
-      {
-       "dkp": "23172639",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 59105593,
-     "title": "دستبند عقیق سلیمانی بافت چرم سنگ عقیق طبیعی",
-     "probability": 0.345,
-     "score": 0.462,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 50345272,
-     "title": "دستبند عقیق سلیمانی قهوه ای سایز10درشت عقیق جزع",
-     "probability": 0.337,
-     "score": 0.454,
-     "price_toman": 628537,
-     "original_price_toman": 690700,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23562310",
-       "status": "needs_edit"
-      }
-     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -38075,78 +37160,6 @@
     }
    ]
   },
-  "DKP-23577510": {
-   "title": "دستبند کشی جاسپر پیکاسو مدل DB782",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 59075469,
-     "title": "دستبند جاسپر پیکاسو بافت چرم سنگ طبیعی",
-     "probability": 0.431,
-     "score": 0.581,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17553034,
-     "title": "دستبند جاسپر پیکاسو سنگ سایز8 طبیعی ومعدنی کشی",
-     "probability": 0.4,
-     "score": 0.515,
-     "price_toman": 575939,
-     "original_price_toman": 632900,
-     "stock": 8,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 36086670,
-     "title": "دستبند جاسپر پیکاسو هائولیت طبیعی دوردیفی",
-     "probability": 0.394,
-     "score": 0.51,
-     "price_toman": 734370,
-     "original_price_toman": 807000,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21321514,
-     "title": "دستبند جاسپر پیکاسو سنگ سایز8 طبیعی ومعدنی",
-     "probability": 0.377,
-     "score": 0.494,
-     "price_toman": 524524,
-     "original_price_toman": 576400,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 55747438,
-     "title": "گوشواره سنگ جاسپر پیکاسو طبیعی گوشواره سنگی طبیعی",
-     "probability": 0.37,
-     "score": 0.487,
-     "price_toman": 245518,
-     "original_price_toman": 269800,
-     "stock": 30,
-     "held_by": [
-      {
-       "dkp": "23563218",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23577590": {
    "title": "دستبند کریستال کوارتز کشویی مدل DB813",
    "panel_status": "approved",
@@ -38280,7 +37293,9 @@
      "price_toman": 404586,
      "original_price_toman": 444600,
      "stock": 47,
-     "held_by": [],
+     "held_by": [
+      "DKP-23578186"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -38689,7 +37704,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -38795,7 +37812,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -38974,83 +37993,6 @@
     }
    ]
   },
-  "DKP-23577620": {
-   "title": "دستبند کشی اوناکیت دفرمه مدل DB792",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 16415364,
-     "title": "مهره سنگ اوناکیت اصلی دفرمه اوناکیت معدنی",
-     "probability": 0.394,
-     "score": 0.51,
-     "price_toman": 5915,
-     "original_price_toman": 6500,
-     "stock": 145,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23443437,
-     "title": "دستبند سنگ اوناکیت دفرمه با بند چرمی",
-     "probability": 0.373,
-     "score": 0.529,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17320128,
-     "title": "دستبند اوناکیت سنگ ماه مهر وخرداد دفرمه کشی",
-     "probability": 0.367,
-     "score": 0.484,
-     "price_toman": 408772,
-     "original_price_toman": 449200,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19718372,
-     "title": "دستبند اوناکیت سنگ ماه مهر و خرداد دفرمه",
-     "probability": 0.304,
-     "score": 0.421,
-     "price_toman": 404586,
-     "original_price_toman": 444600,
-     "stock": 5,
-     "held_by": [
-      {
-       "dkp": "23168503",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17479728,
-     "title": "مهره سنگ اوناکیت ویرجینیا اصلی دفرمه اوناکیت معدنی",
-     "probability": 0.294,
-     "score": 0.41,
-     "price_toman": 6370,
-     "original_price_toman": 7000,
-     "stock": 3784,
-     "held_by": [
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23577624": {
    "title": "دستبند بافت شمبالا مکرومه سنگ لاجورد افغانستان مدل DB778",
    "panel_status": "needs_edit",
@@ -39153,7 +38095,9 @@
      "price_toman": 408772,
      "original_price_toman": 449200,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23578172"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -39262,87 +38206,6 @@
        "status": "approved"
       }
      ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23577628": {
-   "title": "دستبند کشی آپاتیت مدل DB795",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 17556810,
-     "title": "دستبند اپاتیت آپاتیت اصلی طبیعی کشی",
-     "probability": 0.331,
-     "score": 0.448,
-     "price_toman": 807807,
-     "original_price_toman": 887700,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21321058,
-     "title": "دستبند سنگ آپاتیت طبیعی و معدنی اصل طبیعی",
-     "probability": 0.315,
-     "score": 0.432,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23530960",
-       "status": "approved"
-      },
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19706056,
-     "title": "دستبند سنگ آپاتیت طبیعی و معدنی اصل",
-     "probability": 0.296,
-     "score": 0.449,
-     "price_toman": 605423,
-     "original_price_toman": 665300,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23519635",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21023688,
-     "title": "دستبند سنگ آپاتیت دفرمه طبیعی و معدنی اصل",
-     "probability": 0.24,
-     "score": 0.35,
-     "price_toman": 605423,
-     "original_price_toman": 665300,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23442978,
-     "title": "دستبند سنگ آپاتیت دفرمه با بند چرمی",
-     "probability": 0.228,
-     "score": 0.337,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -39539,7 +38402,9 @@
      "price_toman": 605423,
      "original_price_toman": 665300,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577790"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -39563,78 +38428,6 @@
      "price_toman": 404586,
      "original_price_toman": 444600,
      "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23577790": {
-   "title": "دستبند کشویی آبسیدین دونه‌برفی دفرمه مدل DB806",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 17320451,
-     "title": "دستبند آبسیدین دونه برفی ابسیدین اصلی دفرمه کشویی",
-     "probability": 0.592,
-     "score": 0.721,
-     "price_toman": 605423,
-     "original_price_toman": 665300,
-     "stock": 9,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19720348,
-     "title": "دستبند آبسیدین دونه برفی معروف لکه برفی دفرمه",
-     "probability": 0.536,
-     "score": 0.636,
-     "price_toman": 404586,
-     "original_price_toman": 444600,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17479505,
-     "title": "مهره آبسیدین دونه برفی دفرمه ابسیدین لکه برفی",
-     "probability": 0.433,
-     "score": 0.546,
-     "price_toman": 5915,
-     "original_price_toman": 6500,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23532566",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 59639744,
-     "title": "دستبند آبسیدین دونه برفی طبیعی بافت چرم طبیعی",
-     "probability": 0.43,
-     "score": 0.544,
-     "price_toman": 629629,
-     "original_price_toman": 691900,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23443164,
-     "title": "دستبند سنگ آبسیدین دونه برفی با بند چرمی",
-     "probability": 0.407,
-     "score": 0.522,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
      "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
@@ -39717,150 +38510,6 @@
      "price_toman": 523432,
      "original_price_toman": 575200,
      "stock": 100,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23577794": {
-   "title": "دستبند کشی چشم ببر دفرمه و لاوا مدل DB810",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 17320501,
-     "title": "دستبند لاوا و چشم ببر اصلی سایز8 کشی",
-     "probability": 0.477,
-     "score": 0.585,
-     "price_toman": 313950,
-     "original_price_toman": 345000,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21437105,
-     "title": "دستبند چشم ببر دفرمه پایه لاوا اسپورت اصل",
-     "probability": 0.446,
-     "score": 0.599,
-     "price_toman": 285740,
-     "original_price_toman": 314000,
-     "stock": 97,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 27312003,
-     "title": "گوشواره سنگ سیترین و چشم ببر دفرمه طبیعی",
-     "probability": 0.439,
-     "score": 0.551,
-     "price_toman": 151970,
-     "original_price_toman": 167000,
-     "stock": 94,
-     "held_by": [
-      {
-       "dkp": "23519404",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22343055,
-     "title": "دستبند چشم ببر تایگرطبیعی سنگ چشم دفرمه",
-     "probability": 0.391,
-     "score": 0.508,
-     "price_toman": 415233,
-     "original_price_toman": 456300,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23633419,
-     "title": "دستبند چشم ببر + هماتیت طبیعی و معدنی",
-     "probability": 0.381,
-     "score": 0.498,
-     "price_toman": 366730,
-     "original_price_toman": 403000,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23171014",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23577800": {
-   "title": "دستبند کشی عقیق خزه‌ای سایز 8 مدل DB783",
-   "panel_status": "approved",
-   "reason": "duplicate_claimant",
-   "candidates": [
-    {
-     "pid": 17553445,
-     "title": "دستبند عقیق خزه ای سایز 8 طبیعی ومعدنی کشی",
-     "probability": 0.62,
-     "score": 0.743,
-     "price_toman": 575939,
-     "original_price_toman": 632900,
-     "stock": 7,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21858910,
-     "title": "دستبند عقیق خزه ای طبیعی سنگ رشد",
-     "probability": 0.547,
-     "score": 0.644,
-     "price_toman": 404586,
-     "original_price_toman": 444600,
-     "stock": 47,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17319853,
-     "title": "دستبند عقیق خزه ای سایز 8 طبیعی ومعدنی کشویی",
-     "probability": 0.524,
-     "score": 0.625,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 59107653,
-     "title": "دستبند عقیق خزه ای بافت چرم سنگ طبیعی",
-     "probability": 0.517,
-     "score": 0.619,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 26838460,
-     "title": "گردنبند عقیق خزه ای طبیعی عقیق شجر",
-     "probability": 0.487,
-     "score": 0.593,
-     "price_toman": 151970,
-     "original_price_toman": 167000,
-     "stock": 1,
      "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
@@ -39979,7 +38628,9 @@
      "price_toman": 682045,
      "original_price_toman": 749500,
      "stock": 500,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577347"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -40044,7 +38695,9 @@
      "price_toman": 313222,
      "original_price_toman": 344200,
      "stock": 17,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589054"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -40116,7 +38769,9 @@
      "price_toman": 408772,
      "original_price_toman": 449200,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23578172"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -40318,7 +38973,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576516"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -40391,160 +39048,6 @@
     }
    ]
   },
-  "DKP-23577825": {
-   "title": "دستبند بافت چرمی لاوا آتشفشانی مدل DB735",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 27441138,
-     "title": "دستبند لاوا آتشفشانی اصلی سایز8 بافت چرمی",
-     "probability": 0.423,
-     "score": 0.573,
-     "price_toman": 387751,
-     "original_price_toman": 426100,
-     "stock": 9,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17320568,
-     "title": "دستبند لاوا آتشفشانی اصلی سایز8 کشی",
-     "probability": 0.387,
-     "score": 0.503,
-     "price_toman": 200382,
-     "original_price_toman": 220200,
-     "stock": 7,
-     "held_by": [
-      {
-       "dkp": "23175149",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23699744,
-     "title": "دستبند لاوا آتشفشانی +اونکیس اصلی سایز8 کشی",
-     "probability": 0.313,
-     "score": 0.43,
-     "price_toman": 200382,
-     "original_price_toman": 220200,
-     "stock": 8,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 55766739,
-     "title": "گوشواره سنگ لاوا آتشفشانی طبیعی گوشواره سنگی اصلی",
-     "probability": 0.281,
-     "score": 0.397,
-     "price_toman": 193466,
-     "original_price_toman": 212600,
-     "stock": 30,
-     "held_by": [
-      {
-       "dkp": "23567098",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 49737482,
-     "title": "دستبند لاوا اصلی سنگ قدرت سایز8 بافت چرمی",
-     "probability": 0.228,
-     "score": 0.336,
-     "price_toman": 366730,
-     "original_price_toman": 403000,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23181164",
-       "status": "in_review"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23577831": {
-   "title": "دستبند کشویی تورمالین مولتی کالر دفرمه مدل DB828",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 55028200,
-     "title": "دستبند تورمالین مولتی کالر طبیعی دفرمه مدل شکوفه",
-     "probability": 0.528,
-     "score": 0.662,
-     "price_toman": 618982,
-     "original_price_toman": 680200,
-     "stock": 36,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 45194632,
-     "title": "دستبند تورمالین مولتی کالر طبیعی تورمالین هندوانه ای",
-     "probability": 0.388,
-     "score": 0.504,
-     "price_toman": 677859,
-     "original_price_toman": 744900,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17320634,
-     "title": "دستبند تورمالین سیاه دفرمه کشویی فری سایز",
-     "probability": 0.369,
-     "score": 0.486,
-     "price_toman": 483483,
-     "original_price_toman": 531300,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23181304",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 55137379,
-     "title": "دستبند تورمالین مالاکیت طبیعی دفرمه مدل شکوفه",
-     "probability": 0.27,
-     "score": 0.384,
-     "price_toman": 699881,
-     "original_price_toman": 769100,
-     "stock": 36,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17550854,
-     "title": "دستبند آونتورین سنگ شانس دفرمه طبیعی کشویی",
-     "probability": 0.256,
-     "score": 0.369,
-     "price_toman": 408772,
-     "original_price_toman": 449200,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": "DKP-21508728",
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23577834": {
    "title": "دستبند بافت چرمی آمیتیست و حدید مدل DB738",
    "panel_status": "needs_edit",
@@ -40558,7 +39061,9 @@
      "price_toman": 682045,
      "original_price_toman": 749500,
      "stock": 500,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577347"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -40699,78 +39204,6 @@
     }
    ]
   },
-  "DKP-23577850": {
-   "title": "دستبند دو رج گارنت مدل DB830",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 39160259,
-     "title": "دستبند هفت سنگ بافت دو رج سنگ اصلی  اصلی",
-     "probability": 0.287,
-     "score": 0.432,
-     "price_toman": 1253434,
-     "original_price_toman": 1377400,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 27946303,
-     "title": "دستبند آکوامارین آمازونیت آپاتیت دو رج مدل دریا",
-     "probability": 0.232,
-     "score": 0.341,
-     "price_toman": 1000363,
-     "original_price_toman": 1099300,
-     "stock": 9,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23763764,
-     "title": "دستبند مردانه مدل گارنت سرخ بافت چرمی",
-     "probability": 0.224,
-     "score": 0.332,
-     "price_toman": 844480,
-     "original_price_toman": 928000,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23531121",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21862402,
-     "title": "دستبند رز کوارتز و گارنت ترکیب",
-     "probability": 0.21,
-     "score": 0.314,
-     "price_toman": 733642,
-     "original_price_toman": 806200,
-     "stock": 49,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 53556927,
-     "title": "دستبند گارنت دورج اصل یاقوت گارنت طبیعی معدنی",
-     "probability": 0.204,
-     "score": 0.307,
-     "price_toman": 1937299,
-     "original_price_toman": 2128900,
-     "stock": 7,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23577914": {
    "title": "دستبند کشویی چشم ببر دفرمه مدل DB840",
    "panel_status": "needs_edit",
@@ -40878,7 +39311,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577920"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -40997,78 +39432,6 @@
     }
    ]
   },
-  "DKP-23577920": {
-   "title": "دستبند کشویی سودالیت سایز 8 مدل DB834",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 17319943,
-     "title": "دستبند سودالیت سایز 8 طبیعی ومعدنی کشویی",
-     "probability": 0.536,
-     "score": 0.667,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19718576,
-     "title": "دستبند سودالیت طبیعی ومعدنی کشویی دفرمه",
-     "probability": 0.356,
-     "score": 0.473,
-     "price_toman": 404586,
-     "original_price_toman": 444600,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17319946,
-     "title": "دستبند سودالیت سایز 8 طبیعی ومعدنی کشی",
-     "probability": 0.351,
-     "score": 0.469,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22343970,
-     "title": "دستبند سودالیت آبی طبیعی ومعدنی کشویی دفرمه",
-     "probability": 0.293,
-     "score": 0.409,
-     "price_toman": 394212,
-     "original_price_toman": 433200,
-     "stock": 45,
-     "held_by": [
-      {
-       "dkp": "23519830",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23700969,
-     "title": "دستبند سودالیت طبیعی ومعدنی کشویی دفرمه مینیمال",
-     "probability": 0.278,
-     "score": 0.393,
-     "price_toman": 345709,
-     "original_price_toman": 379900,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23577922": {
    "title": "دستبند کشی آبسیدین دونه‌برفی مدل DB836",
    "panel_status": "approved",
@@ -41099,7 +39462,9 @@
      "price_toman": 629629,
      "original_price_toman": 691900,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576099"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -41387,83 +39752,6 @@
     }
    ]
   },
-  "DKP-23577934": {
-   "title": "دستبند کشی سیترین و اونیکس مدل DB843",
-   "panel_status": "approved",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 17551514,
-     "title": "دستبند سیترین و اونیکس طبیعی ومعدنی کشی",
-     "probability": 0.596,
-     "score": 0.719,
-     "price_toman": 415233,
-     "original_price_toman": 456300,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21512277,
-     "title": "دستبند ترکیب سیترین و اونیکس سیاه ترکیب فراوانی",
-     "probability": 0.444,
-     "score": 0.555,
-     "price_toman": 342160,
-     "original_price_toman": 376000,
-     "stock": 98,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19709067,
-     "title": "دستبند سیترین دفرمه معدنی و طبیعی",
-     "probability": 0.375,
-     "score": 0.492,
-     "price_toman": 419419,
-     "original_price_toman": 460900,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23242907",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23071004,
-     "title": "دستبند سنگ سیترین و آونتورین دفرمه طبیعی",
-     "probability": 0.328,
-     "score": 0.445,
-     "price_toman": 398398,
-     "original_price_toman": 437800,
-     "stock": 494,
-     "held_by": [
-      {
-       "dkp": "23277346",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 26894778,
-     "title": "دستبند سیترین سلنایت و رزکوارتز طبیعی و معدنی",
-     "probability": 0.315,
-     "score": 0.432,
-     "price_toman": 1102829,
-     "original_price_toman": 1211900,
-     "stock": 200,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23577936": {
    "title": "دستبند کشویی چشم ببر و رودراکشا مدل DB844",
    "panel_status": "deleted",
@@ -41633,98 +39921,6 @@
     }
    ]
   },
-  "DKP-23577943": {
-   "title": "دستبند کشویی چشم ببر و حدید مدل DB846",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 34864771,
-     "title": "دستبند چشم ببر + چشم شاهین + حدید",
-     "probability": 0.432,
-     "score": 0.582,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 6,
-     "held_by": [
-      {
-       "dkp": "23180733",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23633419,
-     "title": "دستبند چشم ببر + هماتیت طبیعی و معدنی",
-     "probability": 0.405,
-     "score": 0.52,
-     "price_toman": 366730,
-     "original_price_toman": 403000,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23171014",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 25257542,
-     "title": "دستبند هفت سنگ چشم ببر طبیعی و معدنی",
-     "probability": 0.4,
-     "score": 0.515,
-     "price_toman": 724087,
-     "original_price_toman": 795700,
-     "stock": 85,
-     "held_by": [
-      {
-       "dkp": "23188871",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 20348788,
-     "title": "گردنبند مدل شجاعت سنگ چشم ببر + حدید",
-     "probability": 0.37,
-     "score": 0.487,
-     "price_toman": 1314404,
-     "original_price_toman": 1444400,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": "23170142",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17319764,
-     "title": "دستبند چشم ببر طبیعی ومعدنی سنگ چشم ببر کشویی",
-     "probability": 0.369,
-     "score": 0.486,
-     "price_toman": 618982,
-     "original_price_toman": 680200,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23577946": {
    "title": "دستبند کشویی چشم ببر مدل DB848",
    "panel_status": "needs_edit",
@@ -41812,83 +40008,6 @@
     }
    ]
   },
-  "DKP-23577950": {
-   "title": "دستبند قفلی یاقوت و زبرجد و آکوامارین دفرمه مدل DB850",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 22329844,
-     "title": "دستبند یاقوت زبرجد آکوامارین دفرمه قفل قابل تنظیم",
-     "probability": 0.4,
-     "score": 0.547,
-     "price_toman": 618982,
-     "original_price_toman": 680200,
-     "stock": 96,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19704528,
-     "title": "دستبند یاقوت سرخ دفرمه طبیعی و معدنی اصل",
-     "probability": 0.311,
-     "score": 0.428,
-     "price_toman": 789789,
-     "original_price_toman": 867900,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23485933",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21436487,
-     "title": "دستبند سنگ زبرجد گارنت عقیق و آمیتیست دفرمه",
-     "probability": 0.299,
-     "score": 0.415,
-     "price_toman": 478296,
-     "original_price_toman": 525600,
-     "stock": 4,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 16869343,
-     "title": "مهره زبرجد معدنی و طبیعی دفرمه زبرجد اصلی",
-     "probability": 0.262,
-     "score": 0.375,
-     "price_toman": 16380,
-     "original_price_toman": 18000,
-     "stock": 4218,
-     "held_by": [
-      {
-       "dkp": "23533433",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23070902,
-     "title": "دستبند سنگ کوارتز و آونتورین دفرمه طبیعی",
-     "probability": 0.249,
-     "score": 0.361,
-     "price_toman": 398398,
-     "original_price_toman": 437800,
-     "stock": 499,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23578073": {
    "title": "دستبند دو رج سنگ عقیق و لاوا مدل DB861",
    "panel_status": "approved",
@@ -41956,232 +40075,6 @@
      "original_price_toman": 444600,
      "stock": 10,
      "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23578079": {
-   "title": "دستبند هائولیت و اونیکس مدل DB871",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 19708744,
-     "title": "دستبند هائولیت دفرمه معدنی و طبیعی",
-     "probability": 0.37,
-     "score": 0.522,
-     "price_toman": 394212,
-     "original_price_toman": 433200,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22171290,
-     "title": "دستبند هائولیت گرد معدنی و طبیعی هولیت8",
-     "probability": 0.34,
-     "score": 0.458,
-     "price_toman": 523432,
-     "original_price_toman": 575200,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23178843",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23632391,
-     "title": "دستبند سنگ هائولیت به همراه اونیکس سیاه",
-     "probability": 0.339,
-     "score": 0.457,
-     "price_toman": 313950,
-     "original_price_toman": 345000,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17551514,
-     "title": "دستبند سیترین و اونیکس طبیعی ومعدنی کشی",
-     "probability": 0.33,
-     "score": 0.448,
-     "price_toman": 415233,
-     "original_price_toman": 456300,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22330070,
-     "title": "دستبند هائولیت گرد معدنی و طبیعی بافت چرم",
-     "probability": 0.315,
-     "score": 0.432,
-     "price_toman": 513877,
-     "original_price_toman": 564700,
-     "stock": 40,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23578082": {
-   "title": "دستبند روبی زئوسیت و دلربای سنتتیک مدل DB862",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 27945488,
-     "title": "دستبند سنگ روبی زوئیسیت و دلربا تراش جواهر",
-     "probability": 0.267,
-     "score": 0.381,
-     "price_toman": 620074,
-     "original_price_toman": 681400,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 61314642,
-     "title": "دستبند روبی زئوسیت جواهری سنگ طبیعی بافت چرم",
-     "probability": 0.251,
-     "score": 0.397,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21656927,
-     "title": "دستبند سنگ روبی زوئیسیت روبی زئوسیت تراش جواهر",
-     "probability": 0.235,
-     "score": 0.345,
-     "price_toman": 787150,
-     "original_price_toman": 865000,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 55753340,
-     "title": "گوشواره سنگ روبی زئوسیت طبیعی گوشواره سنگی اصلی",
-     "probability": 0.222,
-     "score": 0.33,
-     "price_toman": 245518,
-     "original_price_toman": 269800,
-     "stock": 29,
-     "held_by": [
-      {
-       "dkp": "23558267",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21726184,
-     "title": "گردنبند گوی روبی زئوسیت متولدین تیر، اسفند، دی، و اردیبهشت",
-     "probability": 0.221,
-     "score": 0.329,
-     "price_toman": 58786,
-     "original_price_toman": 64600,
-     "stock": 98,
-     "held_by": [
-      {
-       "dkp": "23271328",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23578087": {
-   "title": "دستبند کشویی فیروزه و آمیتیست و رزکوارتز مدل DB853",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 26062810,
-     "title": "دستبند آمیتیست سلنایت و رزکوارتز طبیعی و معدنی",
-     "probability": 0.395,
-     "score": 0.511,
-     "price_toman": 1250704,
-     "original_price_toman": 1374400,
-     "stock": 197,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23632558,
-     "title": "دستبند سنگ ماه فیروزه آمیتیست طبیعی و معدنی",
-     "probability": 0.39,
-     "score": 0.506,
-     "price_toman": 682045,
-     "original_price_toman": 749500,
-     "stock": 500,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 18059077,
-     "title": "دستبند آمیتیست و رزکوارتز طبیعی ومعدنی دفرمه",
-     "probability": 0.365,
-     "score": 0.483,
-     "price_toman": 415233,
-     "original_price_toman": 456300,
-     "stock": 15,
-     "held_by": [
-      {
-       "dkp": "23179978",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23325965,
-     "title": "دستبند رزکوارتز و آمیتیست دستبند عشق طبیعی",
-     "probability": 0.362,
-     "score": 0.518,
-     "price_toman": 520338,
-     "original_price_toman": 571800,
-     "stock": 9,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17319679,
-     "title": "دستبند رزکوارتز سایز 8 طبیعی و معدنی کشویی",
-     "probability": 0.362,
-     "score": 0.48,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23168460",
-       "status": "needs_edit"
-      }
-     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -42340,7 +40233,9 @@
      "price_toman": 1010646,
      "original_price_toman": 1110600,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23578107"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -42505,252 +40400,6 @@
     }
    ]
   },
-  "DKP-23578107": {
-   "title": "دستبند دو رج یاقوت سرخ و عقیق سیاه مدل DB864",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 27946155,
-     "title": "دستبند یاقوت سرخ عقیق سیاه طبیعی دو ردیفی",
-     "probability": 0.506,
-     "score": 0.639,
-     "price_toman": 1010646,
-     "original_price_toman": 1110600,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19704528,
-     "title": "دستبند یاقوت سرخ دفرمه طبیعی و معدنی اصل",
-     "probability": 0.321,
-     "score": 0.439,
-     "price_toman": 789789,
-     "original_price_toman": 867900,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23485933",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23071210,
-     "title": "دستبند سنگ عقیق سیاه و آونتورین  طبیعی",
-     "probability": 0.295,
-     "score": 0.412,
-     "price_toman": 566566,
-     "original_price_toman": 622600,
-     "stock": 499,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19708910,
-     "title": "دستبند عقیق سرخ مهره گرد معدنی و طبیعی",
-     "probability": 0.256,
-     "score": 0.369,
-     "price_toman": 566566,
-     "original_price_toman": 622600,
-     "stock": 11,
-     "held_by": [
-      {
-       "dkp": "23278468",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21794858,
-     "title": "دستبند عقیق سرخ مهره سایز8 معدنی و طبیعی",
-     "probability": 0.253,
-     "score": 0.366,
-     "price_toman": 566566,
-     "original_price_toman": 622600,
-     "stock": 5,
-     "held_by": [
-      {
-       "dkp": "23179373",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23578111": {
-   "title": "دستبند زنجیری یاقوت سرخ دفرمه مدل DB874",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 17317649,
-     "title": "دستبند یاقوت سرخ سونچیا دفرمه اصل طبیعی کشی",
-     "probability": 0.454,
-     "score": 0.564,
-     "price_toman": 471835,
-     "original_price_toman": 518500,
-     "stock": 6,
-     "held_by": [
-      {
-       "dkp": "23179973",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19704528,
-     "title": "دستبند یاقوت سرخ دفرمه طبیعی و معدنی اصل",
-     "probability": 0.417,
-     "score": 0.572,
-     "price_toman": 789789,
-     "original_price_toman": 867900,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23485933",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 20347722,
-     "title": "شیشه مهره یاقوت سرخ دفرمه طبیعی ومعدنی",
-     "probability": 0.352,
-     "score": 0.47,
-     "price_toman": 605423,
-     "original_price_toman": 665300,
-     "stock": 11,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 49732561,
-     "title": "دستبند گارنت اصل یاقوت گارنت سرخ بافت چرمی",
-     "probability": 0.332,
-     "score": 0.449,
-     "price_toman": 962416,
-     "original_price_toman": 1057600,
-     "stock": 5,
-     "held_by": [
-      {
-       "dkp": "22057270",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 59643983,
-     "title": "دستبند یاقوت سرخ طبیعی بافت چرم سنگ طبیعی",
-     "probability": 0.317,
-     "score": 0.435,
-     "price_toman": 682045,
-     "original_price_toman": 749500,
-     "stock": 4,
-     "held_by": [
-      {
-       "dkp": "23176069",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23578118": {
-   "title": "دستبند دو رج آکوامارین و آمازونیت و آپاتیت مدل DB865",
-   "panel_status": "approved",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 27946303,
-     "title": "دستبند آکوامارین آمازونیت آپاتیت دو رج مدل دریا",
-     "probability": 0.587,
-     "score": 0.704,
-     "price_toman": 1000363,
-     "original_price_toman": 1099300,
-     "stock": 9,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 18568300,
-     "title": "دستبند آکوامارین + آپاتیت جایگاه پنجم و ششم",
-     "probability": 0.3,
-     "score": 0.416,
-     "price_toman": 553917,
-     "original_price_toman": 608700,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23189523",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 27948082,
-     "title": "دستبند آکوامارین و آونتورین دو رَج طبیعی اصلی",
-     "probability": 0.295,
-     "score": 0.411,
-     "price_toman": 1000363,
-     "original_price_toman": 1099300,
-     "stock": 7,
-     "held_by": [
-      {
-       "dkp": "23181051",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 27993972,
-     "title": "دستبند لاجورد آمازونیت آکوامارین آپاتیت دورَج طبیعی اصلی",
-     "probability": 0.264,
-     "score": 0.378,
-     "price_toman": 1044680,
-     "original_price_toman": 1148000,
-     "stock": 8,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23700607,
-     "title": "نیم ست دستبند گردنبند آکوامارین طبیعی و معدنی",
-     "probability": 0.231,
-     "score": 0.341,
-     "price_toman": 1415505,
-     "original_price_toman": 1555500,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23578125": {
    "title": "دستبند زنجیری آمیتیست و رزکوارتز دفرمه مدل DB858",
    "panel_status": "needs_edit",
@@ -42781,7 +40430,9 @@
      "price_toman": 415233,
      "original_price_toman": 456300,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23556886"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -43073,78 +40724,6 @@
     }
    ]
   },
-  "DKP-23578172": {
-   "title": "دستبند کشویی لابرادوریت دفرمه مدل DB876",
-   "panel_status": "approved",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 17320595,
-     "title": "دستبند لابرادوریت سنگ دفرمه طبیعی اصلی کشویی",
-     "probability": 0.536,
-     "score": 0.669,
-     "price_toman": 408772,
-     "original_price_toman": 449200,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19705551,
-     "title": "دستبند لابرادوریت دفرمه طبیعی و معدنی اصل",
-     "probability": 0.4,
-     "score": 0.516,
-     "price_toman": 415233,
-     "original_price_toman": 456300,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17316452,
-     "title": "دستبند لابرادوریت سنگ دفرمه طبیعی اصلی کشی",
-     "probability": 0.397,
-     "score": 0.513,
-     "price_toman": 408772,
-     "original_price_toman": 449200,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17554625,
-     "title": "دستبند لابرادوریت سنگ دفرمه اصلی کشی لابرادوریت",
-     "probability": 0.381,
-     "score": 0.498,
-     "price_toman": 408772,
-     "original_price_toman": 449200,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23171024",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 55027799,
-     "title": "دستبند لابرادوریت دفرمه مدل بافت شکوفه لابرادوریت اصل",
-     "probability": 0.37,
-     "score": 0.487,
-     "price_toman": 418327,
-     "original_price_toman": 459700,
-     "stock": 36,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23578173": {
    "title": "دستبند قفلی عقیق کارنلین دفرمه مدل DB877",
    "panel_status": "needs_edit",
@@ -43426,7 +41005,9 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577920"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -43591,83 +41172,6 @@
     }
    ]
   },
-  "DKP-23578186": {
-   "title": "دستبند کشویی کوارتز توت فرنگی دفرمه مدل DB882",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 21858312,
-     "title": "دستبند دفرمه کوارتز استرابری طبیعی کواتز توت فرنگی",
-     "probability": 0.442,
-     "score": 0.587,
-     "price_toman": 404586,
-     "original_price_toman": 444600,
-     "stock": 47,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17550322,
-     "title": "دستبند کوارتز اسموکی دفرمه طبیعی و معدنی کشویی",
-     "probability": 0.338,
-     "score": 0.456,
-     "price_toman": 408772,
-     "original_price_toman": 449200,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 17720120,
-     "title": "مهره کوارتز چری سایز6سنگ کوارتز توت فرنگی طبیعی 6",
-     "probability": 0.308,
-     "score": 0.425,
-     "price_toman": 14287,
-     "original_price_toman": 15700,
-     "stock": 197,
-     "held_by": [
-      {
-       "dkp": "23474604",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22566594,
-     "title": "مهره کوارتز توت فرنگی سایز6 توتفرنگی کوارتز طبیعی",
-     "probability": 0.294,
-     "score": 0.411,
-     "price_toman": 12558,
-     "original_price_toman": 13800,
-     "stock": 78,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 18151797,
-     "title": "مهره کوارتز توت فرنگی سایز8سنگ توتفرنگی کوارتز طبیعی",
-     "probability": 0.29,
-     "score": 0.406,
-     "price_toman": 16380,
-     "original_price_toman": 18000,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23532562",
-       "status": "needs_reedit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23578193": {
    "title": "دستبند کشویی چشم ببر دفرمه مدل DB883",
    "panel_status": "approved",
@@ -43806,73 +41310,6 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23578292": {
-   "title": "دستبند کشویی عقیق کارنلین دفرمه مدل DB886",
-   "panel_status": "needs_edit",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 18094141,
-     "title": "دستبند عقیق کارنلین سنگ دفرمه طبیعی ومعدنی کشویی",
-     "probability": 0.573,
-     "score": 0.706,
-     "price_toman": 404586,
-     "original_price_toman": 444600,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23884761,
-     "title": "دستبند کارنلین عقیق کارنلین طبیعی دفرمه مینیمال",
-     "probability": 0.528,
-     "score": 0.628,
-     "price_toman": 131313,
-     "original_price_toman": 144300,
-     "stock": 20,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 55027143,
-     "title": "دستبند عقیق کارنلین طبیعی دفرمه مدل شکوفه اصل",
-     "probability": 0.469,
-     "score": 0.578,
-     "price_toman": 418327,
-     "original_price_toman": 459700,
-     "stock": 35,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 26894085,
-     "title": "دستبند عقیق کارنلین دفرمه طبیعی سنگ کارنلین Carnelian",
-     "probability": 0.464,
-     "score": 0.574,
-     "price_toman": 404586,
-     "original_price_toman": 444600,
-     "stock": 47,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23700671,
-     "title": "دستبند کارنلین دفرمه طبیعی سنگ عقیق کارنلین Carnelian",
-     "probability": 0.456,
-     "score": 0.566,
-     "price_toman": 399399,
-     "original_price_toman": 438900,
-     "stock": 48,
      "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
@@ -45531,7 +42968,9 @@
      "price_toman": 415233,
      "original_price_toman": 456300,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23556886"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -46576,7 +44015,9 @@
      "price_toman": 503503,
      "original_price_toman": 553300,
      "stock": 44,
-     "held_by": [],
+     "held_by": [
+      "DKP-23578111"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -47277,7 +44718,9 @@
      "price_toman": 375466,
      "original_price_toman": 412600,
      "stock": 29,
-     "held_by": [],
+     "held_by": [
+      "DKP-23587949"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -47331,160 +44774,6 @@
     }
    ]
   },
-  "DKP-23579222": {
-   "title": "دستبند آمیتیست و حدید مدل DB1020",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 22329209,
-     "title": "دستبند آمیتیست و حدید بافت چرمی مکرومه امیتیست",
-     "probability": 0.432,
-     "score": 0.583,
-     "price_toman": 682045,
-     "original_price_toman": 749500,
-     "stock": 500,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19705738,
-     "title": "دستبند سنگ حدید طبیعی و معدنی اصل",
-     "probability": 0.424,
-     "score": 0.538,
-     "price_toman": 313222,
-     "original_price_toman": 344200,
-     "stock": 17,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21320261,
-     "title": "دستبند لاجورد + آمیتیست طبیعی و معدنی",
-     "probability": 0.422,
-     "score": 0.536,
-     "price_toman": 1000363,
-     "original_price_toman": 1099300,
-     "stock": 19,
-     "held_by": [
-      {
-       "dkp": "23172631",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19708452,
-     "title": "دستبند آمیتیست دفرمه معدنی و طبیعی",
-     "probability": 0.414,
-     "score": 0.529,
-     "price_toman": 415233,
-     "original_price_toman": 456300,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 26894684,
-     "title": "گردنبند رزکوارتز آمیتیست تورمالین حدید طبیعی و معدنی",
-     "probability": 0.394,
-     "score": 0.509,
-     "price_toman": 2004821,
-     "original_price_toman": 2203100,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23579276": {
-   "title": "دستبند زنانه و مردانه لاجورد زنجیر و سایزر مدل DB1086",
-   "panel_status": "approved",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 23700327,
-     "title": "دستبند لاجورد افغانستان دستبند دفرمه زنجیر و سایزر",
-     "probability": 0.512,
-     "score": 0.615,
-     "price_toman": 418327,
-     "original_price_toman": 459700,
-     "stock": 4,
-     "held_by": [
-      {
-       "dkp": "23177689",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23701154,
-     "title": "دستبند لاجورد افغانستان دستبند گوی زنجیر و سایزر",
-     "probability": 0.467,
-     "score": 0.619,
-     "price_toman": 448812,
-     "original_price_toman": 493200,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23324887,
-     "title": "گردنبند سنگی لاجورد افغانستان طبیعی قفل و سایزر",
-     "probability": 0.3,
-     "score": 0.417,
-     "price_toman": 1708525,
-     "original_price_toman": 1877500,
-     "stock": 389,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23638745,
-     "title": "دستبند لاجورد + وودجاسپر طبیعی و معدنی",
-     "probability": 0.293,
-     "score": 0.409,
-     "price_toman": 872326,
-     "original_price_toman": 958600,
-     "stock": 5,
-     "held_by": [
-      {
-       "dkp": "23561838",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23632602,
-     "title": "دستبند لاجورد + هماتیت طبیعی و معدنی",
-     "probability": 0.289,
-     "score": 0.405,
-     "price_toman": 866047,
-     "original_price_toman": 951700,
-     "stock": 5,
-     "held_by": [
-      {
-       "dkp": "23561729",
-       "status": "approved"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23579289": {
    "title": "دستبند زنانه و مردانه آمیتیست رز کوارتز قفل تی مدل DB1087",
    "panel_status": "duplicate",
@@ -47515,7 +44804,9 @@
      "price_toman": 787150,
      "original_price_toman": 865000,
      "stock": 498,
-     "held_by": [],
+     "held_by": [
+      "DKP-23578087"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -47654,7 +44945,9 @@
      "price_toman": 793338,
      "original_price_toman": 871800,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      "DKP-23589807"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -47947,7 +45240,9 @@
      "price_toman": 245518,
      "original_price_toman": 269800,
      "stock": 30,
-     "held_by": [],
+     "held_by": [
+      "DKP-23588348"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -48229,7 +45524,9 @@
      "price_toman": 575939,
      "original_price_toman": 632900,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577800"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -48351,7 +45648,9 @@
      "price_toman": 503503,
      "original_price_toman": 553300,
      "stock": 44,
-     "held_by": [],
+     "held_by": [
+      "DKP-23578111"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -48694,73 +45993,6 @@
     }
    ]
   },
-  "DKP-23586885": {
-   "title": "دستبند اوناکیت بند چرمی مدل DB1115",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 23448219,
-     "title": "دستبند سنگ اوناکیت همراه بند چرمی",
-     "probability": 0.584,
-     "score": 0.713,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23443437,
-     "title": "دستبند سنگ اوناکیت دفرمه با بند چرمی",
-     "probability": 0.496,
-     "score": 0.602,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23448563,
-     "title": "دستبند سنگ لاروکیت همراه بند چرمی",
-     "probability": 0.327,
-     "score": 0.445,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23449034,
-     "title": "دستبند سنگ خون همراه بند چرمی",
-     "probability": 0.321,
-     "score": 0.439,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23448627,
-     "title": "دستبند سنگ رودونیت همراه بند چرمی",
-     "probability": 0.317,
-     "score": 0.434,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23586950": {
    "title": "تسبیح رزکوارتز ۳۳ دانه سایز ۸ مدل TST338",
    "panel_status": "in_review",
@@ -48873,7 +46105,9 @@
      "price_toman": 605423,
      "original_price_toman": 665300,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      "DKP-23577790"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -49136,159 +46370,6 @@
     }
    ]
   },
-  "DKP-23587049": {
-   "title": "تسبیح ۳۳ عددی سایز ۸ زبرجد سان‌استون چشم ببر گارنت مدل TST19611",
-   "panel_status": "in_review",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 23762894,
-     "title": "دستبند سیترین چشم ببر سان استون طبیعی ترکیبی",
-     "probability": 0.289,
-     "score": 0.438,
-     "price_toman": 712621,
-     "original_price_toman": 783100,
-     "stock": 89,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 53592038,
-     "title": "تسبیح عقیق چشم ببر سان استون افزایش انرژی وقدرت طبیعی",
-     "probability": 0.282,
-     "score": 0.398,
-     "price_toman": 1406678,
-     "original_price_toman": 1545800,
-     "stock": 11,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22849753,
-     "title": "تسبیح آونتورین چشم ببر لوکس طبیعی 33 عددی",
-     "probability": 0.22,
-     "score": 0.327,
-     "price_toman": 1502774,
-     "original_price_toman": 1651400,
-     "stock": 3,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 35317071,
-     "title": "تسبیح سان استون سنگ خورشید اصلی سایز8- 33 عددی",
-     "probability": 0.206,
-     "score": 0.31,
-     "price_toman": 3020836,
-     "original_price_toman": 3319600,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 15377566,
-     "title": "تسبیح چشم ببر 33 عددی سنگ چشم ببر طبیعی به همراه جعبه هدیه",
-     "probability": 0.204,
-     "score": 0.308,
-     "price_toman": 1948492,
-     "original_price_toman": 2141200,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": "23275882",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23587054": {
-   "title": "دستبند مون‌استون دفرمه مدل DB1024",
-   "panel_status": "approved",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 23443614,
-     "title": "دستبند سنگ مون استون دفرمه با بند چرمی",
-     "probability": 0.512,
-     "score": 0.615,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 55026589,
-     "title": "دستبند مون استون سنگ ماه دفرمه مدل شکوفه",
-     "probability": 0.504,
-     "score": 0.608,
-     "price_toman": 451906,
-     "original_price_toman": 496600,
-     "stock": 36,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 22342229,
-     "title": "دستبند سنگ مون استون یا سنگ ماه دفرمه",
-     "probability": 0.488,
-     "score": 0.637,
-     "price_toman": 419419,
-     "original_price_toman": 460900,
-     "stock": 49,
-     "held_by": [
-      {
-       "dkp": "23168489",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 26894011,
-     "title": "دستبند مون استون سیترین رزکوارتز دفرمه معدنی وطبیعی",
-     "probability": 0.416,
-     "score": 0.531,
-     "price_toman": 461461,
-     "original_price_toman": 507100,
-     "stock": 47,
-     "held_by": [
-      {
-       "dkp": "23188034",
-       "status": "approved"
-      },
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23449194,
-     "title": "دستبند سنگ مون استون همراه بند چرمی",
-     "probability": 0.367,
-     "score": 0.484,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23587074": {
    "title": "تسبیح ۳۳ عددی سایز ۸ لاجورد آمیتیست آپاتیت چشم ببر مدل TST19613",
    "panel_status": "in_review",
@@ -49422,79 +46503,9 @@
      "price_toman": 503503,
      "original_price_toman": 553300,
      "stock": 44,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23587136": {
-   "title": "دستبند لاجورد بند چرمی مدل DB1109",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 23448902,
-     "title": "دستبند سنگ لاجورد همراه بند چرمی",
-     "probability": 0.582,
-     "score": 0.711,
-     "price_toman": 249977,
-     "original_price_toman": 274700,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23445990,
-     "title": "دستبند سنگ لاجورد دفرمه با بند چرمی",
-     "probability": 0.494,
-     "score": 0.599,
-     "price_toman": 249977,
-     "original_price_toman": 274700,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23448563,
-     "title": "دستبند سنگ لاروکیت همراه بند چرمی",
-     "probability": 0.32,
-     "score": 0.438,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23448485,
-     "title": "دستبند سنگ دلربا همراه بند چرمی",
-     "probability": 0.317,
-     "score": 0.435,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 999,
      "held_by": [
-      {
-       "dkp": "23278167",
-       "status": "needs_edit"
-      }
+      "DKP-23578111"
      ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23448219,
-     "title": "دستبند سنگ اوناکیت همراه بند چرمی",
-     "probability": 0.31,
-     "score": 0.427,
-     "price_toman": 192556,
-     "original_price_toman": 211600,
-     "stock": 1000,
-     "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -49654,390 +46665,6 @@
     }
    ]
   },
-  "DKP-23587262": {
-   "title": "تسبیح ۳۳ عددی سایز ۸ لاجورد یشم سبز رزکوارتز آونتورین مدل TST19616",
-   "panel_status": "in_review",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 23070824,
-     "title": "دستبند سنگ لاجورد رزکوارتز آمیتیست آونتورین دفرمه طبیعی",
-     "probability": 0.266,
-     "score": 0.41,
-     "price_toman": 418327,
-     "original_price_toman": 459700,
-     "stock": 495,
-     "held_by": [
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 20348693,
-     "title": "دستبند لاجورد آونتورین عقیق رزکوارتز باقفل قابل تنظیم",
-     "probability": 0.232,
-     "score": 0.342,
-     "price_toman": 415233,
-     "original_price_toman": 456300,
-     "stock": 30,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23762955,
-     "title": "دستبند آونتورین عقیق سبز یشم طبیعی مدل آرامش",
-     "probability": 0.212,
-     "score": 0.317,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 89,
-     "held_by": [
-      {
-       "dkp": "23188021",
-       "status": "deleted"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 27555414,
-     "title": "تسبیح سنگ طبیعی آمیتیست عقیق سیترین لاجورد یشم",
-     "probability": 0.2,
-     "score": 0.302,
-     "price_toman": 1971879,
-     "original_price_toman": 2166900,
-     "stock": 4,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21511420,
-     "title": "تسبیح رز کوارتز رزکوارتز سایز هشت 33 عددی",
-     "probability": 0.197,
-     "score": 0.299,
-     "price_toman": 1213121,
-     "original_price_toman": 1333100,
-     "stock": 2,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23587299": {
-   "title": "تسبیح ۳۳ عددی سایز ۸ گارنت سیترین جاسپر سرخ حدید مدل TST19617",
-   "panel_status": "in_review",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 21511557,
-     "title": "تسبیح گارنت یاقوت گارنت سرخ سایزشش 101 عددی",
-     "probability": 0.24,
-     "score": 0.351,
-     "price_toman": 4353986,
-     "original_price_toman": 4784600,
-     "stock": 3,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23762727,
-     "title": "دستبند جاسپر سرخ تورمالین حدید ترکیب قدرت",
-     "probability": 0.234,
-     "score": 0.344,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21659519,
-     "title": "ست دستبند جاسپر سرخ + حدید ترکیب قدرت",
-     "probability": 0.233,
-     "score": 0.374,
-     "price_toman": 706706,
-     "original_price_toman": 776600,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 51950866,
-     "title": "تسبیح جاسپر سرخ سنگ جاسپر قرمز سایز8-33 عددی",
-     "probability": 0.233,
-     "score": 0.342,
-     "price_toman": 1227499,
-     "original_price_toman": 1348900,
-     "stock": 3,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23763764,
-     "title": "دستبند مردانه مدل گارنت سرخ بافت چرمی",
-     "probability": 0.225,
-     "score": 0.333,
-     "price_toman": 844480,
-     "original_price_toman": 928000,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23531121",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23587326": {
-   "title": "تسبیح ۳۳ عددی سایز ۸ مون‌استون سیترین جاسپر سرخ رز کوارتز مدل TST19618",
-   "panel_status": "in_review",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 32475050,
-     "title": "گردنبند مرجان،رز کوارتز،مون استون،آمیتیست،سیترین،آکوامارین",
-     "probability": 0.299,
-     "score": 0.444,
-     "price_toman": 664027,
-     "original_price_toman": 729700,
-     "stock": 1,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 26894011,
-     "title": "دستبند مون استون سیترین رزکوارتز دفرمه معدنی وطبیعی",
-     "probability": 0.231,
-     "score": 0.34,
-     "price_toman": 461461,
-     "original_price_toman": 507100,
-     "stock": 47,
-     "held_by": [
-      {
-       "dkp": "23188034",
-       "status": "approved"
-      },
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 51950866,
-     "title": "تسبیح جاسپر سرخ سنگ جاسپر قرمز سایز8-33 عددی",
-     "probability": 0.204,
-     "score": 0.308,
-     "price_toman": 1227499,
-     "original_price_toman": 1348900,
-     "stock": 3,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 24764522,
-     "title": "دستبند هفت سیترین آونتورین رز کوارتز چشم ببر",
-     "probability": 0.201,
-     "score": 0.303,
-     "price_toman": 461461,
-     "original_price_toman": 507100,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21511420,
-     "title": "تسبیح رز کوارتز رزکوارتز سایز هشت 33 عددی",
-     "probability": 0.197,
-     "score": 0.299,
-     "price_toman": 1213121,
-     "original_price_toman": 1333100,
-     "stock": 2,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23587348": {
-   "title": "تسبیح ۳۳ عددی سایز ۸ آکوامارین آمیتیست رز کوارتز سان‌استون مدل TST19619",
-   "panel_status": "in_review",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 32475050,
-     "title": "گردنبند مرجان،رز کوارتز،مون استون،آمیتیست،سیترین،آکوامارین",
-     "probability": 0.299,
-     "score": 0.447,
-     "price_toman": 664027,
-     "original_price_toman": 729700,
-     "stock": 1,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21987020,
-     "title": "دستبند سنگ آمیتیست و سان استون سنگ خورشید",
-     "probability": 0.263,
-     "score": 0.376,
-     "price_toman": 682045,
-     "original_price_toman": 749500,
-     "stock": 50,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23632621,
-     "title": "دستبند سنگ فیروزه آمیتیست رز کوارتز طبیعی ومعدنی",
-     "probability": 0.256,
-     "score": 0.368,
-     "price_toman": 787150,
-     "original_price_toman": 865000,
-     "stock": 498,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21986224,
-     "title": "دستبند سنگ کریستال کوارتز آمیتیست و رز کوارتز مینیمال",
-     "probability": 0.252,
-     "score": 0.364,
-     "price_toman": 151970,
-     "original_price_toman": 167000,
-     "stock": 49,
-     "held_by": [
-      {
-       "dkp": "23183601",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 31822914,
-     "title": "دستبند آمیتیست رزکوارتز اونتورین طبیعی امیتیست رز کوارتز",
-     "probability": 0.239,
-     "score": 0.35,
-     "price_toman": 599144,
-     "original_price_toman": 658400,
-     "stock": 3,
-     "held_by": [
-      {
-       "dkp": "23181586",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23587367": {
-   "title": "تسبیح ۳۳ عددی سایز ۸ کوارتز سنگ خون جاسپر سرخ آکوامارین مدل TST19620",
-   "panel_status": "in_review",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 17317206,
-     "title": "دستبند جاسپر سرخ یا سنگ خون دفرمه طبیعی",
-     "probability": 0.255,
-     "score": 0.368,
-     "price_toman": 404586,
-     "original_price_toman": 444600,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23180908",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 51950866,
-     "title": "تسبیح جاسپر سرخ سنگ جاسپر قرمز سایز8-33 عددی",
-     "probability": 0.253,
-     "score": 0.365,
-     "price_toman": 1227499,
-     "original_price_toman": 1348900,
-     "stock": 3,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 18375935,
-     "title": "مهره جاسپر سرخ سایز 6 شیش خون کفتری",
-     "probability": 0.248,
-     "score": 0.36,
-     "price_toman": 11739,
-     "original_price_toman": 12900,
-     "stock": 108,
-     "held_by": [
-      {
-       "dkp": "23533180",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 18545580,
-     "title": "آویز سنگ خون تراش ماه جاسپر سرخ طبیعی ومعدنی",
-     "probability": 0.234,
-     "score": 0.377,
-     "price_toman": 162071,
-     "original_price_toman": 178100,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": "23279051",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 25873404,
-     "title": "گردنبند سنگ خون یا جاسپر سرخ طبیعی کدav196طبیعی",
-     "probability": 0.2,
-     "score": 0.35,
-     "price_toman": 184366,
-     "original_price_toman": 202600,
-     "stock": 1,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": true
-    }
-   ]
-  },
   "DKP-23587406": {
    "title": "تسبیح ۳۳ عددی سایز ۸ زبرجد آمیتیست فیروزه آونتورین مدل TST19621",
    "panel_status": "in_review",
@@ -50110,83 +46737,6 @@
        "status": "needs_edit"
       }
      ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23587440": {
-   "title": "تسبیح ۳۳ عددی سایز ۸ آونتورین رز کوارتز آمیتیست مالاکیت سنتتیک مدل TST19622",
-   "panel_status": "in_review",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 21511420,
-     "title": "تسبیح رز کوارتز رزکوارتز سایز هشت 33 عددی",
-     "probability": 0.235,
-     "score": 0.344,
-     "price_toman": 1213121,
-     "original_price_toman": 1333100,
-     "stock": 2,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 24764522,
-     "title": "دستبند هفت سیترین آونتورین رز کوارتز چشم ببر",
-     "probability": 0.231,
-     "score": 0.34,
-     "price_toman": 461461,
-     "original_price_toman": 507100,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 21986224,
-     "title": "دستبند سنگ کریستال کوارتز آمیتیست و رز کوارتز مینیمال",
-     "probability": 0.229,
-     "score": 0.338,
-     "price_toman": 151970,
-     "original_price_toman": 167000,
-     "stock": 49,
-     "held_by": [
-      {
-       "dkp": "23183601",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23781868,
-     "title": "دستبند آمیتیست کریستال کوارتز سیترین آونتورین طبیعی",
-     "probability": 0.214,
-     "score": 0.32,
-     "price_toman": 471835,
-     "original_price_toman": 518500,
-     "stock": 40,
-     "held_by": [
-      {
-       "dkp": "23189518",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23632621,
-     "title": "دستبند سنگ فیروزه آمیتیست رز کوارتز طبیعی ومعدنی",
-     "probability": 0.209,
-     "score": 0.347,
-     "price_toman": 787150,
-     "original_price_toman": 865000,
-     "stock": 498,
-     "held_by": [],
      "catalog_join_dkp": null,
      "code_conflict": false
     }
@@ -50577,73 +47127,6 @@
     }
    ]
   },
-  "DKP-23587949": {
-   "title": "گوشواره جفتی مروارید مدل GS19709",
-   "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 55767702,
-     "title": "گوشواره مروارید طبیعی گوشواره مروارید اصلی",
-     "probability": 0.272,
-     "score": 0.415,
-     "price_toman": 375466,
-     "original_price_toman": 412600,
-     "stock": 29,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23700743,
-     "title": "ست گردنبند گوشواره مروارید طبیعی (Pearl) مروارید اصل",
-     "probability": 0.215,
-     "score": 0.321,
-     "price_toman": 807807,
-     "original_price_toman": 887700,
-     "stock": 9,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23324363,
-     "title": "ست گردنبند گوشواره مروارید اصل (Pearl) مروارید طبیعی",
-     "probability": 0.215,
-     "score": 0.321,
-     "price_toman": 2995174,
-     "original_price_toman": 3291400,
-     "stock": 10,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23324270,
-     "title": "سرویس مروارید گوشواره دستبند گردنبند (Pearl) مروارید طبیعی",
-     "probability": 0.205,
-     "score": 0.309,
-     "price_toman": 5447442,
-     "original_price_toman": 5986200,
-     "stock": 5,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 23324297,
-     "title": "سرویس مروارید گوشواره دستبند گردنبند (Pearl) مروارید طبیعی",
-     "probability": 0.205,
-     "score": 0.309,
-     "price_toman": 5447442,
-     "original_price_toman": 5986200,
-     "stock": 9,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    }
-   ]
-  },
   "DKP-23587968": {
    "title": "گوشواره جفتی آبسیدین دانه‌برفی مدل GS19711",
    "panel_status": "needs_edit",
@@ -50686,7 +47169,9 @@
      "price_toman": 629629,
      "original_price_toman": 691900,
      "stock": 5,
-     "held_by": [],
+     "held_by": [
+      "DKP-23576099"
+     ],
      "catalog_join_dkp": null,
      "code_conflict": false
     },
@@ -51230,88 +47715,6 @@
      ],
      "catalog_join_dkp": null,
      "code_conflict": false
-    }
-   ]
-  },
-  "DKP-23588348": {
-   "title": "گوشواره جفتی صدف آبالون مدل GS19725",
-   "panel_status": "needs_edit",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 55756548,
-     "title": "گوشواره سنگ صدف آبالون طبیعی گوشواره سنگی اصلی",
-     "probability": 0.289,
-     "score": 0.439,
-     "price_toman": 245518,
-     "original_price_toman": 269800,
-     "stock": 30,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 19705385,
-     "title": "دستبند صدف آبالون طبیعی و معدنی اصل",
-     "probability": 0.289,
-     "score": 0.405,
-     "price_toman": 691600,
-     "original_price_toman": 760000,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 24464076,
-     "title": "دستبند صدف آبالون طبیعی و معدنی اصلی",
-     "probability": 0.246,
-     "score": 0.358,
-     "price_toman": 628537,
-     "original_price_toman": 690700,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": null,
-       "status": "incomplete_draft"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 25726882,
-     "title": "گردنبند صدف آبالون گردن آویز ابالون تلألوعالی",
-     "probability": 0.214,
-     "score": 0.32,
-     "price_toman": 58786,
-     "original_price_toman": 64600,
-     "stock": 4,
-     "held_by": [
-      {
-       "dkp": "23260893",
-       "status": "needs_edit"
-      }
-     ],
-     "catalog_join_dkp": null,
-     "code_conflict": false
-    },
-    {
-     "pid": 14586938,
-     "title": "گردنبند  صدف آبالون کد av29  طبیعی  گردن آویز",
-     "probability": 0.2,
-     "score": 0.35,
-     "price_toman": 158067,
-     "original_price_toman": 173700,
-     "stock": 1,
-     "held_by": [],
-     "catalog_join_dkp": null,
-     "code_conflict": true
     }
    ]
   },

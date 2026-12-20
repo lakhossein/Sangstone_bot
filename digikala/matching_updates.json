@@ -6392,5 +6392,700 @@
   "batch": "matching-round-2026-12-20-rerun",
   "title": "آویز تسبیح مدل KR19276",
   "panel_status": "approved"
+ },
+ "DKP-23556599": {
+  "basalam_pid": 47823650,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/NEXT.md:579 (HD50 counterpart resolved)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح حدید هفت سنگ 33 دانه مدل HD50",
+  "panel_status": "in_review"
+ },
+ "DKP-23557054": {
+  "basalam_pid": 23700890,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/NEXT.md:579 (AQ90 counterpart resolved)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند زنانه آکوامارین زنجیر استیل مدل AQ90",
+  "panel_status": "in_review"
+ },
+ "DKP-23587049": {
+  "basalam_pid": 55372509,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-eighth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح ۳۳ عددی سایز ۸ زبرجد سان‌استون چشم ببر گارنت مدل TST19611",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23587262": {
+  "basalam_pid": 55373229,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-eighth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح ۳۳ عددی سایز ۸ لاجورد یشم سبز رزکوارتز آونتورین مدل TST19616",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23587299": {
+  "basalam_pid": 55373542,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-eighth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح ۳۳ عددی سایز ۸ گارنت سیترین جاسپر سرخ حدید مدل TST19617",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23587326": {
+  "basalam_pid": 55372139,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-eighth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح سیترین جاسپر مدل TST19618",
+  "panel_status": "approved"
+ },
+ "DKP-23587348": {
+  "basalam_pid": 55374732,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-eighth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح ۳۳ عددی سایز ۸ آکوامارین آمیتیست رز کوارتز سان‌استون مدل TST19619",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23587367": {
+  "basalam_pid": 55371155,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-eighth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح ۳۳ عددی سایز ۸ کوارتز سنگ خون جاسپر سرخ آکوامارین مدل TST19620",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23587440": {
+  "basalam_pid": 55371503,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-eighth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح ۳۳ عددی سایز ۸ آونتورین رز کوارتز آمیتیست مالاکیت سنتتیک مدل TST19622",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23587949": {
+  "basalam_pid": 55767702,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-eighth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "گوشواره جفتی مروارید مدل GS19709",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23588348": {
+  "basalam_pid": 55756548,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-eighth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "گوشواره جفتی صدف آبالون مدل GS19725",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23589054": {
+  "basalam_pid": 19705738,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند مهره گرد حدید سایز ۸ بند کشویی مدل DK19801",
+  "panel_status": "in_review"
+ },
+ "DKP-23589310": {
+  "basalam_pid": 21726716,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "آویز زنانه گوی موکاییت سنتتیک بدون زنجیر مدل AV20001",
+  "panel_status": "in_review"
+ },
+ "DKP-23589322": {
+  "basalam_pid": 25512759,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "آویز زنانه شب تاب طرح اشک بدون زنجیر مدل AV20006",
+  "panel_status": "in_review"
+ },
+ "DKP-23589571": {
+  "basalam_pid": 71602200,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح سنگ جید سنتتیک طرح آمیتیست ۳۳ دانه سایز ۸ مدل TST20103",
+  "panel_status": "in_review",
+  "basalam_title": "تسبیح جید طرح آمیتیست سنگ 33عددی-سایز8",
+  "basalam_original_price_toman": 255000,
+  "basalam_stock": 9
+ },
+ "DKP-23589581": {
+  "basalam_pid": 71600777,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح سنگ جید سنتتیک طرح مون استون آونتورین ۳۳ دانه سایز ۸ مدل TST20105",
+  "panel_status": "in_review",
+  "basalam_title": "تسبیح جید طرح مون استون اونتورین سنگ 33عددی-سایز8",
+  "basalam_original_price_toman": 255000,
+  "basalam_stock": 8
+ },
+ "DKP-23589612": {
+  "basalam_pid": 71589423,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح سنگ جید سنتتیک طرح جاسپر قرمز ۳۳ دانه سایز ۸ مدل TST20109",
+  "panel_status": "in_review",
+  "basalam_title": "تسبیح جید طرح جاسپر قرمز سنگ 33عددی-سایز8",
+  "basalam_original_price_toman": 255000,
+  "basalam_stock": 6
+ },
+ "DKP-23589658": {
+  "basalam_pid": 71570194,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح سنگ جید سنتتیک یاسی سرخابی ۳۳ دانه سایز ۸ مدل TST20115",
+  "panel_status": "in_review",
+  "basalam_title": "تسبیح جید یاسی سرخابی جنس سنگ 33عددی سایز8",
+  "basalam_original_price_toman": 255000,
+  "basalam_stock": 8
+ },
+ "DKP-23589782": {
+  "basalam_pid": 69922764,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند چشم ببر و آبسیدین سیاه و حدید مدل DK20120",
+  "panel_status": "in_review"
+ },
+ "DKP-23589787": {
+  "basalam_pid": 69887929,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند مهره گرد سنگ خون طبیعی مدل DK20121",
+  "panel_status": "in_review"
+ },
+ "DKP-23589792": {
+  "basalam_pid": 68244920,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند بافت چرم تورمالین سیاه طبیعی مدل DB20124",
+  "panel_status": "in_review"
+ },
+ "DKP-23589807": {
+  "basalam_pid": 66573338,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح حدید نقره‌ای تراش جواهر ۳۳ دانه مدل TST20127",
+  "panel_status": "in_review"
+ },
+ "DKP-23589814": {
+  "basalam_pid": 61321526,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح حدید نقره‌ای تراش هلی‌پیچ ۳۳ دانه مدل TST20128",
+  "panel_status": "in_review",
+  "basalam_title": "تسبیح حدید نقره ای تراش هلی پیچ 33عددی",
+  "basalam_original_price_toman": 1375000,
+  "basalam_stock": 10
+ },
+ "DKP-23589818": {
+  "basalam_pid": 61319893,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح چشم ببر سیاه طبیعی ۳۳ دانه سایز ۸ مدل TST20129",
+  "panel_status": "in_review"
+ },
+ "DKP-23589827": {
+  "basalam_pid": 58863420,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح رز کوارتز طبیعی ۳۳ دانه سایز ۸ کرکوش فلزی مدل TST20130",
+  "panel_status": "in_review"
+ },
+ "DKP-23589836": {
+  "basalam_pid": 58849344,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح کریستال کوارتز طبیعی ۳۳ دانه کرکوش استیل مدل TST20131",
+  "panel_status": "in_review"
+ },
+ "DKP-23589841": {
+  "basalam_pid": 58848124,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح اونیکس سیاه ۳۳ دانه سایز ۸ سرفلزی مدل TST20132",
+  "panel_status": "in_review"
+ },
+ "DKP-23589848": {
+  "basalam_pid": 58847093,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح حدید هفت‌رنگ ۳۳ دانه مدل TST20133",
+  "panel_status": "in_review"
+ },
+ "DKP-23589860": {
+  "basalam_pid": 53390924,
+  "method": "recorded",
+  "evidence": "accounts/muse-thomas/phase3-ninth50-registrations-2026-12-20.md registration table",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح کریستال کوارتز طبیعی ۱۰۱ دانه سایز ۴ مدل TST20140",
+  "panel_status": "in_review"
+ },
+ "DKP-23577800": {
+  "basalam_pid": 17553445,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشی عقیق خزه‌ای سایز 8 مدل DB783",
+  "panel_status": "approved"
+ },
+ "DKP-23577934": {
+  "basalam_pid": 17551514,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشی سیترین و اونیکس مدل DB843",
+  "panel_status": "approved"
+ },
+ "DKP-23578118": {
+  "basalam_pid": 27946303,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند دو رج آکوامارین و آمازونیت و آپاتیت مدل DB865",
+  "panel_status": "approved"
+ },
+ "DKP-23578172": {
+  "basalam_pid": 17320595,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشویی لابرادوریت دفرمه مدل DB876",
+  "panel_status": "approved"
+ },
+ "DKP-23577347": {
+  "basalam_pid": 22329209,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند بافت چرمی سنگ آمیتیست و حدید مدل DB742",
+  "panel_status": "approved"
+ },
+ "DKP-23578186": {
+  "basalam_pid": 21858312,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشویی کوارتز توت فرنگی دفرمه مدل DB882",
+  "panel_status": "approved"
+ },
+ "DKP-23577825": {
+  "basalam_pid": 27441138,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند بافت چرمی لاوا آتشفشانی مدل DB735",
+  "panel_status": "approved"
+ },
+ "DKP-23577950": {
+  "basalam_pid": 22329844,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند قفلی یاقوت و زبرجد و آکوامارین دفرمه مدل DB850",
+  "panel_status": "approved"
+ },
+ "DKP-23577467": {
+  "basalam_pid": 39153815,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند بافت چرمی سنگ حدید تراش پیستونی مدل DB766",
+  "panel_status": "approved"
+ },
+ "DKP-23577628": {
+  "basalam_pid": 17556810,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشی آپاتیت مدل DB795",
+  "panel_status": "approved"
+ },
+ "DKP-23578082": {
+  "basalam_pid": 27945488,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند روبی زئوسیت و دلربای سنتتیک مدل DB862",
+  "panel_status": "approved"
+ },
+ "DKP-23587054": {
+  "basalam_pid": 55026589,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند مون‌استون دفرمه مدل DB1024",
+  "panel_status": "approved"
+ },
+ "DKP-23579276": {
+  "basalam_pid": 23701154,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند زنانه و مردانه لاجورد زنجیر و سایزر مدل DB1086",
+  "panel_status": "approved"
+ },
+ "DKP-23577794": {
+  "basalam_pid": 21437105,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشی چشم ببر دفرمه و لاوا مدل DB810",
+  "panel_status": "approved"
+ },
+ "DKP-23577510": {
+  "basalam_pid": 17553034,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشی جاسپر پیکاسو مدل DB782",
+  "panel_status": "approved"
+ },
+ "DKP-23577620": {
+  "basalam_pid": 17320128,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشی اوناکیت دفرمه مدل DB792",
+  "panel_status": "approved"
+ },
+ "DKP-23576128": {
+  "basalam_pid": 55375118,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "تسبیح آمیتیست رزکوارتز 101 دانه‌ای سایز 8 میلی‌متر مدل TST252",
+  "panel_status": "approved"
+ },
+ "DKP-23577850": {
+  "basalam_pid": 53556927,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند دو رج گارنت مدل DB830",
+  "panel_status": "approved"
+ },
+ "DKP-23578079": {
+  "basalam_pid": 23632391,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند هائولیت و اونیکس مدل DB871",
+  "panel_status": "approved"
+ },
+ "DKP-23578087": {
+  "basalam_pid": 23632621,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشویی فیروزه و آمیتیست و رزکوارتز مدل DB853",
+  "panel_status": "approved"
+ },
+ "DKP-23577943": {
+  "basalam_pid": 21918445,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشویی چشم ببر و حدید مدل DB846",
+  "panel_status": "approved"
+ },
+ "DKP-23578111": {
+  "basalam_pid": 23700213,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند زنجیری یاقوت سرخ دفرمه مدل DB874",
+  "panel_status": "approved"
+ },
+ "DKP-23579222": {
+  "basalam_pid": 55144749,
+  "method": "title_strong",
+  "evidence": "variant price exactly Basalam undiscounted x1.7 + compatible title, unique in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند آمیتیست و حدید مدل DB1020",
+  "panel_status": "approved"
+ },
+ "DKP-23576544": {
+  "basalam_pid": 59077598,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند بافت چرمی سنگ کیوی استون طبیعی مدل DB714",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23576255": {
+  "basalam_pid": 61317493,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند بافت چرمی حدید ماسیکا مدل DB705",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23577831": {
+  "basalam_pid": 55028200,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشویی تورمالین مولتی کالر دفرمه مدل DB828",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23578107": {
+  "basalam_pid": 27946155,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند دو رج یاقوت سرخ و عقیق سیاه مدل DB864",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23576294": {
+  "basalam_pid": 59104589,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند بافت چرمی عقیق آبی مدل DB721",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23577480": {
+  "basalam_pid": 61315339,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند بافت چرمی سنگ عقیق سلیمانی لوله‌ای مدل DB758",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23576516": {
+  "basalam_pid": 59075469,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند بافت چرمی سنگ جاسپر پیکاسو طبیعی مدل DB712",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23555864": {
+  "basalam_pid": 18544600,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "آویز زنانه عقیق سیاه تراش قلب مدل NG142",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23577790": {
+  "basalam_pid": 17320451,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشویی آبسیدین دونه‌برفی دفرمه مدل DB806",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23586885": {
+  "basalam_pid": 23448219,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند اوناکیت بند چرمی مدل DB1115",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23587136": {
+  "basalam_pid": 23448902,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند لاجورد بند چرمی مدل DB1109",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23577920": {
+  "basalam_pid": 17319943,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشویی سودالیت سایز 8 مدل DB834",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23576099": {
+  "basalam_pid": 59639744,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند بافت چرمی آبسیدین دونه‌برفی مدل DB686",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23578292": {
+  "basalam_pid": 18094141,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند کشویی عقیق کارنلین دفرمه مدل DB886",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23576458": {
+  "basalam_pid": 59107653,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند بافت چرمی عقیق خزه ای مدل DB728",
+  "panel_status": "needs_edit"
+ },
+ "DKP-23556886": {
+  "basalam_pid": 19708452,
+  "method": "title_exact",
+  "evidence": "unique stone-combination+form title in javaheri_masih catalog, pid free (morning round 2026-12-20)",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-2026-12-20-am",
+  "title": "دستبند زنانه و مردانه آمیتیست دفرمه مدل AM18",
+  "panel_status": "needs_edit"
  }
 }
