@@ -3,9 +3,9 @@
  "account": "muse-main",
  "rule": "one-to-one only; delete list = rule-decisive only; undecided cases go to the seller decision list",
  "counts": {
-  "decision": 37,
+  "decision": 41,
   "delete": 54,
-  "no_action": 19
+  "no_action": 15
  },
  "pairs": [
   {
@@ -1134,10 +1134,10 @@
     "order_items": 0,
     "units_sold": 0
    },
-   "action": "no_action",
-   "keeper": "DKP-9115859",
-   "loser": "DKP-23579783",
-   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "pid free (no match); holder DKP-9115859 matched to pid 21512157; exact-title claimant DKP-23180467 vs pid-code claimant DKP-23579783 — seller decision (corrected 2026-12-21, was no_action)"
   },
   {
    "pid": 23700846,
@@ -1192,10 +1192,10 @@
     "order_items": 0,
     "units_sold": 0
    },
-   "action": "no_action",
-   "keeper": "DKP-848627",
-   "loser": "DKP-23580606",
-   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "pid free (no match); holder DKP-848627 matched to pid 21052356; exact-title claimant DKP-23183591 vs pid-code claimant DKP-23580606 — seller decision (corrected 2026-12-21, was no_action)"
   },
   {
    "pid": 27558260,
@@ -1482,10 +1482,10 @@
     "order_items": 0,
     "units_sold": 0
    },
-   "action": "no_action",
-   "keeper": "DKP-9115859",
-   "loser": "DKP-23180467",
-   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "pid free (no match); holder DKP-9115859 matched to pid 21512157; exact-title claimant DKP-23180467 vs pid-code claimant DKP-23579783 — seller decision (corrected 2026-12-21, was no_action)"
   },
   {
    "pid": 23699805,
@@ -1511,10 +1511,10 @@
     "order_items": 0,
     "units_sold": 0
    },
-   "action": "no_action",
-   "keeper": "DKP-848627",
-   "loser": "DKP-23183591",
-   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+   "action": "decision",
+   "keeper": null,
+   "loser": null,
+   "reason": "pid free (no match); holder DKP-848627 matched to pid 21052356; exact-title claimant DKP-23183591 vs pid-code claimant DKP-23580606 — seller decision (corrected 2026-12-21, was no_action)"
   },
   {
    "pid": 23632457,

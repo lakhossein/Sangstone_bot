@@ -276,13 +276,11 @@
 OBS02 (id 25/26) به SO79 برگشت و در بخش ب تصمیم است؛ id 19 با id 20/21 اصلاح شد. بقیه «از»ها یا تطبیق دیگری دارند یا در فهرست تکراری/تصمیم‌اند؛ هیچ‌کدام خودکار جابه‌جا نمی‌شوند.
 
 
-## ز) بدون اقدام پنلی (بازنده از قبل حذف/تکراری) (19)
+## ز) بدون اقدام پنلی (بازنده از قبل حذف/تکراری) (15)
 
 | مدعی | وضعیت | دارنده/نگه‌دارنده | وضعیت | pid باسلام | پیشنهاد/دلیل |
 |---|---|---|---|---:|---|
-| DKP-23579783 | duplicate | DKP-9115859 | approved | [18094889](https://basalam.com/p/18094889) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23580519 | duplicate | DKP-7438838 | approved | [23700846](https://basalam.com/p/23700846) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
-| DKP-23580606 | duplicate | DKP-848627 | approved | [23699805](https://basalam.com/p/23699805) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23169960 | deleted | DKP-23170299 | needs_edit | [27558260](https://basalam.com/p/27558260) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23277854 | deleted | DKP-23188871 | needs_edit | [25257542](https://basalam.com/p/25257542) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23168465 | duplicate | DKP-7438838 | approved | [23700846](https://basalam.com/p/23700846) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
@@ -292,8 +290,6 @@ OBS02 (id 25/26) به SO79 برگشت و در بخش ب تصمیم است؛ id 1
 | DKP-23179375 | duplicate | DKP-22053835 | approved | [33247790](https://basalam.com/p/33247790) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23179375 | duplicate | DKP-18089715 | approved | [33247790](https://basalam.com/p/33247790) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23179981 | duplicate | DKP-23182340 | needs_edit | [12831524](https://basalam.com/p/12831524) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
-| DKP-23180467 | duplicate | DKP-9115859 | approved | [18094889](https://basalam.com/p/18094889) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
-| DKP-23183591 | duplicate | DKP-848627 | approved | [23699805](https://basalam.com/p/23699805) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23184438 | duplicate | DKP-14067741 | approved | [23632457](https://basalam.com/p/23632457) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23185262 | duplicate | DKP-14052042 | approved | [17319504](https://basalam.com/p/17319504) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | draft-8727716 | ? | DKP-23187174 | deleted | [27555753](https://basalam.com/p/27555753) | بدون اقدام پنلی — incomplete draft side; no live duplicate listing to delete |
@@ -383,3 +379,14 @@ OBS02 (id 25/26) به SO79 برگشت و در بخش ب تصمیم است؛ id 1
 | DKP-23580490 | DKP-23589807 | [66573338](https://basalam.com/p/66573338) | TST336 hematite tasbih same title/pid as in-review TST20127 |
 | DKP-23587027 | DKP-23474649 | [19705237](https://basalam.com/p/19705237) | DB1317 dalmatian jasper deformeh; only dalmatian pid held by DJ01 needs_edit |
 | DKP-23188870 | DKP-23577590 | [19705089](https://basalam.com/p/19705089) | QZ01 crystal quartz large beads claimant to pid matched to approved DB813 keeper |
+
+## اصلاح ۲۰۲۶-۱۲-۲۱ — چهار پرونده از «بدون اقدام» به تصمیم فروشنده (muse-main)
+
+راستی‌آزمایی canonical نشان داد دلیل «keeper holds pid» برای این چهار پرونده نادرست بود: pidها آزادند و نگه‌دارنده‌های فرضی به pid دیگری نگاشت‌اند (DKP-9115859 ← 21512157 و DKP-848627 ← 21052356، لینک دستی حیدر). برای هر pid دو مدعی duplicate هست — عنوان دقیق باسلام در برابر کد pid داخل عنوان — پس تصمیم با فروشنده است؛ تطبیق منتقل نشد و اقدام پنلی انجام نشد. پرونده‌های canonical شماره ۳۹، ۴۱، ۵۱، ۵۲ از `no_action` به `pending_decision` برگشتند، در ربات و `digikala/duplicate_cases.json` (۲۷۳←۲۷۷) و `duplicate_inventory.json` (decision ۳۷←۴۱، no_action ۱۹←۱۵) همگام شدند؛ نگاشت ۱٬۹۴۰ یک‌به‌یک بدون تغییر.
+
+| مدعی | وضعیت | مدعی دیگر همان pid | pid باسلام | دلیل |
+|---|---|---|---|---|
+| DKP-23180467 | duplicate | DKP-23579783 (کد pid در عنوان) | [18094889](https://basalam.com/p/18094889) | عنوان دقیق باسلام؛ pid آزاد — تصمیم فروشنده |
+| DKP-23579783 | duplicate | DKP-23180467 (عنوان دقیق) | [18094889](https://basalam.com/p/18094889) | کد pid داخل عنوان؛ pid آزاد — تصمیم فروشنده |
+| DKP-23183591 | duplicate | DKP-23580606 (کد pid در عنوان) | [23699805](https://basalam.com/p/23699805) | عنوان دقیق باسلام؛ pid آزاد — تصمیم فروشنده |
+| DKP-23580606 | duplicate | DKP-23183591 (عنوان دقیق) | [23699805](https://basalam.com/p/23699805) | کد pid داخل عنوان؛ pid آزاد — تصمیم فروشنده |
