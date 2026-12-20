@@ -131,4 +131,8 @@ INSERT INTO catalog_intake_screening_issues VALUES
 ('dot-catalog',66577645,'SOURCE_LOW_STOCK','2026-12-19T18:48:00+03:30','عدد ۱ روی کارت با موجودی زنده ۱ در صفحهٔ خود کالا در جواهری مسیح تطبیق دارد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
 ('dot-catalog',68584363,'SOURCE_LOW_STOCK','2026-12-19T18:48:00+03:30','عدد ۱ روی کارت با موجودی زنده ۱ در صفحهٔ خود کالا در جواهری مسیح تطبیق دارد.','accounts/dot-catalog/new-intake-2026-12-18.md')
 ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',71909040,'PHOTO_SOURCE_MISSING','2026-12-20T14:48:00+03:30','526774574 نمای مستقل کامل است؛ 526773640 همان زاویهٔ برچسب‌دار است و 155261085 گروهی است؛ نمای دوم مستقلِ واحد فروش احراز نشد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
+('dot-catalog',71909040,'ATTRIBUTE_OTHER','2026-12-20T14:48:00+03:30','متن باسلام ۲۰ مهرهٔ بدنه + دو مهرهٔ انتهایی می‌گوید؛ در عکس 526774574 فقط ۱۹ مهرهٔ بدنه قابل شمارش است. تعداد واحد فروش نیاز به تأیید دارد.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
 COMMIT;
