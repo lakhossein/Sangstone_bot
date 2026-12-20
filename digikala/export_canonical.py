@@ -13,7 +13,8 @@ TABLES = ["schema_migrations","meta_kv","source_raw","dk_products","dk_variants"
  "basalam_products","basalam_photos","basalam_attributes","basalam_options",
  "basalam_price_history","matches","duplicate_cases","match_candidates",
  "manual_matches","actions","action_products","batches","legacy_drafts","catalog_joins","approved_titles",
- "data_dictionary","model_codes","rejection_reasons","answer_library","dk_returns"]
+ "data_dictionary","model_codes","rejection_reasons","answer_library","dk_returns",
+ "pricing_ramp"]
 def q(v):
     if v is None: return "NULL"
     if isinstance(v,(int,float)): return repr(v)

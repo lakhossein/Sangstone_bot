@@ -215,3 +215,31 @@ CREATE VIEW IF NOT EXISTS v_data_health AS
   UNION ALL SELECT 'basalam_photos', count(*) FROM basalam_photos
   UNION ALL SELECT 'basalam_photos_archived', count(*) FROM basalam_photos WHERE file_path IS NOT NULL
   UNION ALL SELECT 'actions', count(*) FROM actions;
+
+-- v5 (2026-12-20): weekly 5% pricing ramp, purchase-price based target
+CREATE TABLE IF NOT EXISTS pricing_ramp(
+  id INTEGER PRIMARY KEY,
+  dkp TEXT NOT NULL REFERENCES dk_products(dkp),
+  variant_id INTEGER UNIQUE REFERENCES dk_variants(variant_id),
+  basalam_pid INTEGER NOT NULL REFERENCES basalam_products(pid),
+  basalam_price_toman INTEGER,
+  basalam_original_price_toman INTEGER,
+  purchase_price_rial INTEGER,
+  target_sale_rial INTEGER,
+  current_sale_rial INTEGER,
+  current_k REAL,
+  target_k REAL,
+  gap_pct REAL,
+  weeks_remaining INTEGER,
+  step_pct REAL NOT NULL DEFAULT 5.0,
+  next_step_sale_rial INTEGER,
+  status TEXT NOT NULL,
+  blocked_reason TEXT,
+  blocked_count INTEGER NOT NULL DEFAULT 0,
+  last_raised_at TEXT,
+  last_intent_at TEXT,
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT, deleted_reason TEXT, deleted_by TEXT, deleted_ref TEXT,
+  UNIQUE(dkp, variant_id));
+CREATE INDEX IF NOT EXISTS idx_pricing_ramp_status ON pricing_ramp(status);
+CREATE INDEX IF NOT EXISTS idx_pricing_ramp_dkp ON pricing_ramp(dkp);
