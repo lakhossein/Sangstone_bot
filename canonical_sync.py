@@ -54,6 +54,19 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
             _bidirectional(db, src)
         except Exception:
             logger.exception("bidirectional bot<->canonical sync failed")
+        # A submitted draft becomes a DKP product in canonical with
+        # the same draft_id, while the bot still holds the old
+        # incomplete_draft row (r<draft_id>). The unique draft index
+        # then blocks the whole materialization. Soft-retire the
+        # stale draft row (never hard delete): free its draft_id
+        # for the canonical row and flag it not_in_panel.
+        db.execute("""UPDATE digikala_catalog
+            SET draft_id=NULL, not_in_panel=1
+            WHERE draft_id IS NOT NULL AND EXISTS (
+              SELECT 1 FROM canon.dk_products p
+              WHERE p.draft_id=digikala_catalog.draft_id
+                AND digikala_catalog.product_key
+                    <> 'd'||substr(p.dkp,5))""")
         # catalog materialization (live rows only; soft-deleted hidden).
         # dkp is stored bare everywhere in the bot.
         db.execute("""INSERT INTO digikala_catalog(product_key,dkp,draft_id,title,panel_status,basalam_pid,not_in_panel)

@@ -1508,8 +1508,17 @@ async def main() -> int:
         assert "محصولات" in _menu19.GUIDE_TEXT and "/products" in _menu19.GUIDE_TEXT
         _seed19 = HERE / "digikala_catalog.json"
         assert _seed19.is_file(), "digikala_catalog.json seed missing"
-        _seed_rows19 = len(json.loads(_seed19.read_text(encoding="utf-8")))
-        assert _seed_rows19 > 0, _seed_rows19  # derived, catalog grows (v1.16.3)
+        _seed_list19 = json.loads(_seed19.read_text(encoding="utf-8"))
+        # Derived, catalog grows (v1.16.3). A submitted draft is in
+        # the seed twice (draft-only row + DKP row, same draft_id);
+        # seeding keeps the DKP row only, so expect that many fewer.
+        _dkp_drafts19 = {int(r["draft_id"]) for r in _seed_list19
+                         if r.get("dkp") and r.get("draft_id")}
+        _seed_rows19 = sum(
+            1 for r in _seed_list19
+            if r.get("dkp") or not r.get("draft_id")
+            or int(r["draft_id"]) not in _dkp_drafts19)
+        assert _seed_rows19 > 0, _seed_rows19
         assert _prod19.parse_basalam_pid("https://basalam.com/p/18048336") == 18048336
         assert _prod19.parse_basalam_pid(
             "https://basalam.com/javaheri_masih/product/12345") == 12345

@@ -2025,6 +2025,26 @@ async def seed_digikala_catalog(path: str, seed_path: str | None = None) -> int:
             current = int((await cur.fetchone())[0] or 0)
         if meta and meta[1] == digest and current > 0:
             return current
+        # A submitted draft appears in the seed twice: as the old
+        # draft-only row (r<draft_id>) and as its DKP product with
+        # the same draft_id. The unique draft index rejects the
+        # batch; the DKP row wins, the draft-only row is dropped.
+        _dkp_drafts = {c[2] for c in clean if c[1] and c[2] is not None}
+        clean = [c for c in clean
+                 if c[1] or c[2] not in _dkp_drafts]
+        # Same collision against rows already in the DB (stale
+        # draft row, canonical/seed DKP row claiming its draft_id):
+        # soft-retire the stale row, never hard delete.
+        _draft_key = {c[2]: c[0] for c in clean if c[2] is not None}
+        async with db.execute(
+                "SELECT product_key, draft_id FROM digikala_catalog"
+                " WHERE draft_id IS NOT NULL") as cur:
+            _stale = [r[0] for r in await cur.fetchall()
+                      if _draft_key.get(r[1]) not in (None, r[0])]
+        for _key in _stale:
+            await db.execute(
+                "UPDATE digikala_catalog SET draft_id=NULL,"
+                " not_in_panel=1 WHERE product_key=?", (_key,))
         # v1.14.1: merge, never wipe — live catalog sync is fresher
         # than the seed for status/title and may hold products the
         # seed lacks; the seed contributes missing rows and the
