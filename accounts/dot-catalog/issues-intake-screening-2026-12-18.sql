@@ -135,4 +135,7 @@ INSERT INTO catalog_intake_screening_issues VALUES
 ('dot-catalog',71909040,'PHOTO_SOURCE_MISSING','2026-12-20T14:48:00+03:30','526774574 نمای مستقل کامل است؛ 526773640 همان زاویهٔ برچسب‌دار است و 155261085 گروهی است؛ نمای دوم مستقلِ واحد فروش احراز نشد.','accounts/dot-catalog/new-intake-2026-12-18.md'),
 ('dot-catalog',71909040,'ATTRIBUTE_OTHER','2026-12-20T14:48:00+03:30','متن باسلام ۲۰ مهرهٔ بدنه + دو مهرهٔ انتهایی می‌گوید؛ در عکس 526774574 فقط ۱۹ مهرهٔ بدنه قابل شمارش است. تعداد واحد فروش نیاز به تأیید دارد.','accounts/dot-catalog/new-intake-2026-12-18.md')
 ON CONFLICT DO NOTHING;
+INSERT INTO catalog_intake_screening_issues VALUES
+('dot-catalog',71909040,'DUPLICATE_PRODUCT','2026-12-20T15:48:00+03:30','عکس مشترک 155261085 و ترتیب و رگهٔ مهره‌ها در 526774574 و 155260962 طرح موجود 22696942 / DKP-23517884 را نشان می‌دهند؛ صف ثبت تازه مسدود، نگاشت دست‌نخورده.','accounts/dot-catalog/new-intake-2026-12-18.md')
+ON CONFLICT DO NOTHING;
 COMMIT;
