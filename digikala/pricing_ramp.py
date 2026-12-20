@@ -17,7 +17,7 @@ Modes:
 Units: Basalam Toman in DB, all sale/purchase amounts Rial.
 """
 from __future__ import annotations
-import argparse, json, math, os, sqlite3, sys, urllib.request, urllib.error
+import argparse, json, math, os, sqlite3, sys, time, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -167,7 +167,19 @@ def recompute(db: sqlite3.Connection) -> list[dict]:
                  round((target / current - 1) * 100, 2) if current and target else None,
                  weeks, step_pct, nxt, status, blocked_reason, blocked_count,
                  last_raised, ts))
-            if status in ("ramping", "blocked"):
+            # Weekly guard: a variant raised within the last 6 days must not
+            # get another step if --apply runs again (double-step prevention).
+            recently_raised = False
+            if last_raised:
+                try:
+                    lr = datetime.fromisoformat(str(last_raised).replace("Z", "+00:00"))
+                    recently_raised = (datetime.now(timezone.utc) - lr
+                                       < timedelta(days=6))
+                except Exception:
+                    recently_raised = False
+            if status in ("ramping", "blocked") and recently_raised:
+                counts["raised_this_week"] = counts.get("raised_this_week", 0) + 1
+            elif status in ("ramping", "blocked"):
                 ramping.append({"dkp": dkp, "variant_id": vid, "basalam_pid": pid,
                                 "purchase_rial": purchase, "target_rial": target,
                                 "current_rial": current, "next_step_rial": nxt,
@@ -256,6 +268,7 @@ def fetch_live_variants() -> dict[int, dict]:
         if len(items) < 50:
             break
         page += 1
+        time.sleep(7)  # seller API rate limit is 10 req/min; pace pagination
     return out
 
 def apply(db: sqlite3.Connection, ramping: list[dict], limit: int | None) -> dict:
@@ -295,8 +308,13 @@ def apply(db: sqlite3.Connection, ramping: list[dict], limit: int | None) -> dic
                    (ts, r["variant_id"]))
     db.commit()
     # write in chunks; first chunk = 1 item to verify endpoint behaviour
-    deadline = int((datetime.now(timezone.utc) + timedelta(days=1)).timestamp())
-    chunks = [todo[:1]] + [todo[i:i+50] for i in range(1, len(todo), 50)] if len(todo) > 1 else [todo]
+    # API deadline is a duration in seconds and must be < 3600 (epoch rejected
+    # with HTTP 400 on 2026-12-20); 1800s processing window.
+    deadline = 1800
+    # ONE batch job for all items: parallel/sequential chunk jobs are rejected
+    # with HTTP 425 "Too many Jobs are 'in_progress'" (2026-12-20 20:14 Tehran:
+    # first n=1 job accepted, next 4 chunks all 425).
+    chunks = [todo]
     batch_refs = []
     for chunk in chunks:
         body = {"deadline": deadline,
@@ -306,14 +324,36 @@ def apply(db: sqlite3.Connection, ramping: list[dict], limit: int | None) -> dic
         print(f"batch write n={len(chunk)} HTTP {status}: {str(data)[:300]}")
         if status == 429:
             raise SystemExit("seller API 429 on write — stopping, intent logged, resumable")
+        if status == 425:
+            raise SystemExit("seller API 425 job in progress — stopping, intent "
+                             "logged, resumable next run")
         batch_refs.append(str(data)[:500])
         if status not in (200, 201, 202):
             for r in chunk:
                 r["result"] = f"blocked: batch HTTP {status}"
-            if len(chunk) == 1:
-                raise SystemExit("first write failed — stopping before bulk, report")
-    # read-back verify every write
-    live2 = fetch_live_variants()
+            raise SystemExit(f"batch write failed HTTP {status} — stopping, report")
+    # Batch jobs process asynchronously: wait, then read-back verify every
+    # write. A 429 here means submitted-but-unverified (resumable: next run
+    # skips live prices already at/above the step), never "blocked".
+    def _verified(live_map: dict) -> int:
+        n = 0
+        for r in todo:
+            lv = live_map.get(r["variant_id"]) or {}
+            price = lv.get("price_sale") or lv.get("selling_price") or lv.get("price")
+            if price and int(price) == r["next_step_rial"]:
+                n += 1
+        return n
+    live2 = {}
+    for wait_s in (90, 120):
+        time.sleep(wait_s)
+        try:
+            live2 = fetch_live_variants()
+        except SystemExit:
+            raise SystemExit("batch submitted but read-back hit seller API "
+                             "limit — unverified, intent logged, resumable")
+        print(f"read-back after {wait_s}s wait: verified={_verified(live2)}/{len(todo)}")
+        if _verified(live2) == len(todo):
+            break
     raised = reached = 0
     for r in todo:
         lv = live2.get(r["variant_id"]) or {}
