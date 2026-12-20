@@ -1248,7 +1248,10 @@ def apply_matching_updates(bas):
         return
     data = json.loads(updates.read_text(encoding="utf-8"))
     allowed = {"recorded", "source_evidence", "model_code", "title_exact",
-               "title_numeric_exact", "title_strong", "manual_bot_link"}
+               "title_numeric_exact", "title_strong", "manual_bot_link",
+               "photo_exact", "photo_title_unique", "photo_exact_title",
+               "photo_exact_live", "model_code_numeric",
+               "price_title_keeper"}
     by_dkp = {r["dkp"]: r for r in bas["digikala_products"] if r.get("dkp")}
     by_pid = {r["pid"]: r for r in bas["products"]}
     pid_owner = {r["basalam_pid"]: r["dkp"] for r in bas["digikala_products"]

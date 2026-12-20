@@ -368,3 +368,18 @@ OBS02 (id 25/26) به SO79 برگشت و در بخش ب تصمیم است؛ id 1
 | DKP-23595231 | in_review | DKP-23556889 | approved | [21861718](https://basalam.com/p/21861718) | S-6384003 |
 | DKP-23595327 | in_review | DKP-23575668 | needs_edit | [31825963](https://basalam.com/p/31825963) | S-6384006 |
 | DKP-23595358 | in_review | DKP-23170515 | needs_edit | [26895149](https://basalam.com/p/26895149) | S-6384006 |
+
+
+## موارد تازه دور تطبیق عصر ۲۰۲۶-۱۲-۲۰ (muse-main) — منتظر تصمیم فروشنده (7)
+
+در دور PM تطبیق، عکس/عنوان این مدعیان دقیقاً همان کالای باسلام دارنده است؛ تطبیق منتقل نشده و حذف هم بدون تصمیم/تیکت انجام نشده است.
+
+| مدعی | دارنده | pid باسلام | دلیل |
+|---|---|---:|---|
+| DKP-23559218 | DKP-23578356 | [55932764](https://basalam.com/p/55932764) | DB380 photo exact to pid held by approved DB896; duplicate claimant, deletion decisive by rule, ticket not yet filed |
+| DKP-23564087 | DKP-23591758 | [63835592](https://basalam.com/p/63835592) | TST122 kerkush moss agate photo exact to pid held by in-review KR20327 |
+| DKP-23556783 | DKP-23568904 | [63744772](https://basalam.com/p/63744772) | KK72 kerkush glow-yellow photo exact to pid held by KR19218 needs_edit |
+| DKP-23557384 | DKP-23568897 | [63695935](https://basalam.com/p/63695935) | KK35 kerkush navy goldstone photo exact to pid held by KR19223 needs_edit |
+| DKP-23580490 | DKP-23589807 | [66573338](https://basalam.com/p/66573338) | TST336 hematite tasbih same title/pid as in-review TST20127 |
+| DKP-23587027 | DKP-23474649 | [19705237](https://basalam.com/p/19705237) | DB1317 dalmatian jasper deformeh; only dalmatian pid held by DJ01 needs_edit |
+| DKP-23188870 | DKP-23577590 | [19705089](https://basalam.com/p/19705089) | QZ01 crystal quartz large beads claimant to pid matched to approved DB813 keeper |
