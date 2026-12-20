@@ -912,7 +912,7 @@ async def main() -> None:
         # v1.6.3: 18 ghosts hidden from counts (rows kept in DB).
         assert _counts["approved"]["total"] == 369
         assert _counts["approved"]["unmatched"] == 42  # v1.15.2 canonical seed
-        assert _counts["needs_edit"]["total"] == 1902
+        assert _counts["needs_edit"]["total"] == 1860  # v1.16.0 canonical after batch266
         assert sum(c["unmatched"] for c in _counts.values()) == 716  # v1.15.2
         # Link parsing variants.
         assert products_h.parse_basalam_pid("https://basalam.com/p/18048336") == 18048336
@@ -929,7 +929,7 @@ async def main() -> None:
         _chip_labels = [b.text for r in _home_kb.inline_keyboard for b in r]
         assert any("تایید شده" in t and "۳۶۹" in t and "۴۲ بدون تطبیق" in t
                    for t in _chip_labels), _chip_labels
-        assert any("نیاز به ویرایش" in t and "۱,۹۰۲" in t for t in _chip_labels)
+        assert any("نیاز به ویرایش" in t and "۱,۸۶۰" in t for t in _chip_labels)
         # Status list: ALL by default + filters with counts.
         _all_text, _all_kb = await products_h._status_view("approved", 0, "all")
         assert "۳۶۹ کالا" in _all_text, _all_text

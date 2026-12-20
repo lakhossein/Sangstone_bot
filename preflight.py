@@ -56,6 +56,15 @@ are consumed — getMe only):
 32. Canonical sync (v1.15.2): bare-DKP normalization, canonical
     wins over stale seed/manual, transfer visible in map+catalog,
     idempotent, no duplicate pid, soft-delete de-duplicated.
+33. Unprocured list items (v1.16.0): «تأمین‌نشده‌ها» order blocks
+    carry each unprocured item's full product name + purchase
+    price (Rial, qty/line total, «—» unmatched, cap + remainder).
+34. Bidirectional flow (v1.16.0): bot-entered procurement marks,
+    goals, skips, stock decisions, orders/items, manual matches,
+    duplicate cases push to canonical; canonical duplicate cases,
+    procurement, goals, buyer-question status pull back; round
+    trip survives bot-DB loss; purchase price from canonical
+    Basalam catalog, not stale live cache.
 31. Price-audit target rule (v1.15.1): target on purchase only
     (max(2.43x, (purchase+22,000 Toman)/0.448), ceil 100 Rial),
     below-target gap/weeks at weekly 5%, AV01/onakit excluded,
@@ -4043,6 +4052,260 @@ async def main() -> int:
         import traceback as _tb32
         check("canonical sync v1.15.2", False,
               " | ".join(_tb32.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 33. UNPROCURED LIST ITEMS v1.16.0: synthetic orders — one
+    # matched item qty 2, one unmatched, one procured (excluded),
+    # one order without item rows (fallback). The grouped query +
+    # line renderer must show full name, Rial purchase price with
+    # line total, «—» for unmatched, cap remainder counted.
+    try:
+        import sqlite3 as _sq33
+        import tempfile as _tf33
+        from pathlib import Path as _P33
+        from db import unprocured_items_by_order as _unproc33
+        from handlers.orders import _unproc_item_lines as _lines33
+        with _tf33.TemporaryDirectory() as _td33:
+            _db33 = str(_P33(_td33) / "bot.db")
+            _c33 = _sq33.connect(_db33)
+            _c33.executescript("""
+              CREATE TABLE orders(order_id TEXT PRIMARY KEY,
+                product_title TEXT, quantity INT, product_variant_id TEXT);
+              CREATE TABLE order_items(id INT PRIMARY KEY, order_id TEXT,
+                order_item_id TEXT, product_variant_id TEXT,
+                product_title TEXT, quantity INT,
+                purchase_price_rial INT);
+              CREATE TABLE products_cache(product_id TEXT PRIMARY KEY,
+                purchase_price_rial INT);
+              INSERT INTO orders VALUES
+                ('9001','سفارش یک',3,'v1'),('9002','بدون قلم',1,'v9');
+              INSERT INTO order_items VALUES
+                (1,'9001','i1','v1','دستبند آونتورین مدل DB957',2,4430300),
+                (2,'9001','i2','v2','کالای بدون تطبیق',1,NULL),
+                (3,'9001','i3','v3','قلم تأمین‌شده',1,100000);
+              INSERT INTO products_cache VALUES ('v9',316400);
+              CREATE TABLE order_item_procurement(order_id TEXT,
+                item_key TEXT, procured_at TEXT,
+                PRIMARY KEY(order_id,item_key));
+              INSERT INTO order_item_procurement VALUES
+                ('9001','i:i3','2026-12-20T10:00:00');
+            """)
+            _c33.commit(); _c33.close()
+            _got33 = await _unproc33(_db33, ["9001", "9002"])
+            assert [i["product_title"] for i in _got33["9001"]] == [
+                "دستبند آونتورین مدل DB957", "کالای بدون تطبیق"], _got33
+            assert _got33["9002"][0]["purchase_price_rial"] == 316400
+            _txt33 = "\n".join(_lines33(_got33["9001"]))
+            assert "دستبند آونتورین مدل" in _txt33, _txt33
+            assert "۴,۴۳۰,۳۰۰ ریال × ۲ عدد = ۸,۸۶۰,۶۰۰ ریال" in _txt33, _txt33
+            assert "— (نامشخص)" in _txt33, _txt33
+            assert "قلم تأمین‌شده" not in _txt33, _txt33
+            _cap33 = "\n".join(_lines33(
+                [{"product_title": f"کالا {i}", "quantity": 1,
+                  "purchase_price_rial": 1000} for i in range(7)]))
+            assert "۲ قلم تأمین‌نشده دیگر" in _cap33, _cap33
+            from utils import assert_no_html_leak as _leak33
+            from utils import to_bale_markdown as _bale33
+            _leak33(_bale33(_txt33))
+        check("unprocured list items v1.16.0", True,
+              "name+purchase Rial in unproc list, qty line total, "
+              "unmatched —, procured excluded, fallback, cap, Bale-safe")
+    except Exception as exc:
+        import traceback as _tb33
+        check("unprocured list items v1.16.0", False,
+              " | ".join(_tb33.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 34. BIDIRECTIONAL FLOW v1.16.0: synthetic bot+canonical.
+    # Bot-entered procurement/goal/skip/stock/order/manual/duplicate
+    # push to canonical; canonical duplicate case + buyer status
+    # pull back; wipe bot operational rows, sync again, all return.
+    try:
+        import sqlite3 as _sq34
+        import tempfile as _tf34
+        from pathlib import Path as _P34
+        from canonical_sync import _bidirectional as _bidir34
+        from db import update_purchase_prices as _upp34
+        with _tf34.TemporaryDirectory() as _td34:
+            _bot34 = str(_P34(_td34) / "bot.db")
+            _can34 = _P34(_td34) / "canon.db"
+            _b = _sq34.connect(_bot34)
+            _b.executescript("""
+              CREATE TABLE order_item_procurement(order_id TEXT,
+                item_key TEXT, order_item_id TEXT,
+                product_variant_id TEXT, product_title TEXT,
+                procured_at TEXT, procured_by_platform TEXT,
+                procured_by_chat_id INT, procured_by_name TEXT,
+                updated_at TEXT, PRIMARY KEY(order_id,item_key));
+              INSERT INTO order_item_procurement VALUES
+                ('9001','i:i1','i1','v1','دستبند','2026-12-20 10:00',
+                 'bale',111,'میلاد','2026-12-20 10:00');
+              CREATE TABLE goals(id INT PRIMARY KEY, user_id INT,
+                month TEXT, target_amount INT, created_at TEXT,
+                UNIQUE(user_id,month));
+              INSERT INTO goals VALUES(1,111,'2026-12',300000000,'2026-12-19');
+              CREATE TABLE match_skips(product_key TEXT PRIMARY KEY,
+                skipped_at TEXT, skipped_by TEXT);
+              INSERT INTO match_skips VALUES('d2005','2026-12-20','111');
+              CREATE TABLE stock_confirmations(id INT PRIMARY KEY,
+                dkp TEXT, title TEXT, basalam_pid INT, basalam_title TEXT,
+                proposed_price_rial INT, basalam_primary_toman INT,
+                status TEXT, confirmed_stock INT,
+                confirmed_price_rial INT, decided_by_platform TEXT,
+                decided_by_chat_id INT, decided_at TEXT,
+                decision_seq INT, queue_order REAL, created_at TEXT,
+                source TEXT, block_reason TEXT, variant_id TEXT,
+                result_at TEXT);
+              INSERT INTO stock_confirmations(id,dkp,status,confirmed_stock)
+                VALUES(1,'2002','confirmed',10);
+              CREATE TABLE feature_requests(id INT PRIMARY KEY,
+                user_id INT, text TEXT, created_at TEXT);
+              CREATE TABLE orders(order_id TEXT PRIMARY KEY,
+                product_title TEXT, amount INT, ship_deadline TEXT,
+                status TEXT, order_item_id TEXT,
+                product_variant_id TEXT, quantity INT, unit_price INT,
+                created_at TEXT, shipping_type TEXT, source TEXT,
+                customer_name TEXT, notes TEXT, updated_at TEXT,
+                image_url TEXT, item_count INT);
+              INSERT INTO orders(order_id,amount,status,quantity,
+                created_at,source) VALUES
+                ('9001',10759300,'awaiting_shipment',1,
+                 '2026-12-20','digikala');
+              CREATE TABLE order_items(id INT PRIMARY KEY, order_id TEXT,
+                order_item_id TEXT, product_variant_id TEXT,
+                product_title TEXT, quantity INT, unit_price INT,
+                amount INT, status TEXT, image_url TEXT,
+                purchase_price_rial INT);
+              INSERT INTO order_items VALUES
+                (1,'9001','7001','93819123','دستبند آونتورین',1,
+                 10759300,10759300,NULL,'',4430300);
+              CREATE TABLE manual_matches(id INT PRIMARY KEY,
+                product_key TEXT, dkp TEXT, draft_id INT,
+                basalam_pid INT, matched_at TEXT,
+                matched_by_platform TEXT, matched_by_chat_id INT,
+                source TEXT, moved_from_product_key TEXT,
+                moved_from_dkp TEXT);
+              INSERT INTO manual_matches(id,product_key,dkp,basalam_pid,
+                matched_at,matched_by_platform,source) VALUES
+                (1,'d2002','2002',555,'2026-12-20','bale','bot_link');
+              CREATE TABLE duplicate_cases(id INT PRIMARY KEY,
+                claimant_product_key TEXT, claimant_dkp TEXT,
+                claimant_draft_id INT, claimant_title TEXT,
+                claimant_status TEXT, holder_product_key TEXT,
+                holder_dkp TEXT, holder_title TEXT, holder_status TEXT,
+                basalam_pid INT, recorded_at TEXT,
+                recorded_by_platform TEXT, recorded_by_chat_id INT,
+                source TEXT DEFAULT 'bot_link',
+                status TEXT DEFAULT 'pending_decision',
+                UNIQUE(claimant_product_key,basalam_pid));
+              CREATE TABLE digikala_catalog(product_key TEXT PRIMARY KEY,
+                dkp TEXT, draft_id INT, title TEXT, panel_status TEXT,
+                basalam_pid INT, not_in_panel INT DEFAULT 0);
+              INSERT INTO digikala_catalog VALUES
+                ('d2001','2001',NULL,'بازنده','approved',555,0),
+                ('d2002','2002',NULL,'نگه‌دارنده','approved',555,0);
+              CREATE TABLE buyer_questions(question_id TEXT PRIMARY KEY,
+                product_title TEXT, question TEXT, status TEXT,
+                dkp TEXT, created_at TEXT);
+              CREATE TABLE basalam_map(dkp TEXT PRIMARY KEY,
+                basalam_pid INT, title TEXT);
+              INSERT INTO basalam_map VALUES('2002',555,'');
+              CREATE TABLE basalam_catalog(pid INT PRIMARY KEY,
+                title TEXT, price_toman INT, original_price_toman INT,
+                stock INT, photo_url TEXT, vendor TEXT);
+              INSERT INTO basalam_catalog VALUES
+                (555,'باسلام',575939,632900,100,'','javaheri_masih');
+              CREATE TABLE basalam_cache(basalam_pid INT PRIMARY KEY,
+                title TEXT, price_toman INT, primary_price_toman INT,
+                stock INT, is_available INT, photo_url TEXT,
+                fetched_at TEXT);
+              INSERT INTO basalam_cache VALUES
+                (555,'کهنه',1,1000,1,1,'','2026-01-01');
+              CREATE TABLE products_cache(product_id TEXT PRIMARY KEY,
+                title TEXT, price INT, stock INT, dkp TEXT,
+                active INT, purchase_price_rial INT);
+              INSERT INTO products_cache VALUES
+                ('93819123','دستبند',10759300,10,'2002',1,NULL);
+            """)
+            _b.commit()
+            _c = _sq34.connect(_can34)
+            _c.executescript("""
+              CREATE TABLE dk_orders(order_id INT PRIMARY KEY,
+                order_created_at TEXT, status TEXT, status_title TEXT,
+                total_price_rial INT, quantity INT,
+                commitment_date TEXT, shipping_type TEXT,
+                payment_type TEXT, fetched_at TEXT);
+              CREATE TABLE dk_order_items(order_item_id INT PRIMARY KEY,
+                order_id INT, variant_id INT, product_title TEXT,
+                quantity INT, selling_price_rial INT,
+                total_price_rial INT, image_url TEXT,
+                supplier_code TEXT, fetched_at TEXT);
+              CREATE TABLE manual_matches(id INT PRIMARY KEY, dkp TEXT,
+                draft_id INT, basalam_pid INT, matched_at TEXT,
+                matched_by TEXT, source TEXT, synced_at TEXT);
+              CREATE TABLE duplicate_cases(id INT PRIMARY KEY,
+                claimant_dkp TEXT, holder_dkp TEXT, basalam_pid INT,
+                status TEXT, decision TEXT, ticket_code TEXT,
+                evidence TEXT, recorded_by TEXT, recorded_at TEXT,
+                UNIQUE(claimant_dkp,holder_dkp,basalam_pid));
+              INSERT INTO duplicate_cases(claimant_dkp,holder_dkp,
+                basalam_pid,status,recorded_at) VALUES
+                ('DKP-2001','DKP-2002',555,'pending_decision',
+                 '2026-12-20');
+              CREATE TABLE dk_buyer_questions(question_id INT PRIMARY KEY,
+                dkp TEXT, product_title TEXT, body TEXT,
+                answer_count INT, answers_json TEXT, asked_on TEXT,
+                asker_hash TEXT, fetched_at TEXT);
+              INSERT INTO dk_buyer_questions VALUES
+                (42,'DKP-2002','دستبند','سوال؟',0,NULL,'2026-12-20',
+                 NULL,NULL);
+            """)
+            _c.commit(); _c.close()
+            _bidir34(_b, _can34)
+            _c = _sq34.connect(_can34)
+            assert _c.execute("SELECT procured_by_name FROM"
+                " dk_order_item_procurement").fetchone()[0] == 'میلاد'
+            assert _c.execute("SELECT target_amount FROM sales_goals"
+                ).fetchone()[0] == 300000000
+            assert _c.execute("SELECT count(*) FROM bot_match_skips"
+                ).fetchone()[0] == 1
+            assert _c.execute("SELECT confirmed_stock FROM"
+                " bot_stock_confirmations").fetchone()[0] == 10
+            assert _c.execute("SELECT status FROM dk_orders"
+                " WHERE order_id=9001").fetchone()[0] == 'awaiting_shipment'
+            assert _c.execute("SELECT count(*) FROM dk_order_items"
+                ).fetchone()[0] == 1
+            assert _c.execute("SELECT dkp FROM manual_matches"
+                ).fetchone()[0] == 'DKP-2002'
+            _c.close()
+            # pull side landed in bot
+            assert _b.execute("SELECT status FROM duplicate_cases"
+                " WHERE claimant_dkp='2001'").fetchone()[0] \
+                == 'pending_decision'
+            assert _b.execute("SELECT status FROM buyer_questions"
+                " WHERE question_id='42'").fetchone()[0] == 'unanswered'
+            # purchase price from canonical catalog, not stale cache
+            await _upp34(_bot34)
+            assert _b.execute("SELECT purchase_price_rial FROM"
+                " products_cache").fetchone()[0] == 4430300
+            # bot-DB loss: wipe operational rows, sync, all return
+            _b.executescript("DELETE FROM order_item_procurement;"
+                "DELETE FROM goals;DELETE FROM match_skips;")
+            _b.commit()
+            _bidir34(_b, _can34)
+            assert _b.execute("SELECT count(*) FROM"
+                " order_item_procurement").fetchone()[0] == 1
+            assert _b.execute("SELECT count(*) FROM goals"
+                ).fetchone()[0] == 1
+            assert _b.execute("SELECT count(*) FROM match_skips"
+                ).fetchone()[0] == 1
+            _b.close()
+        check("bidirectional flow v1.16.0", True,
+              "procurement/goal/skip/stock/order/manual push, "
+              "duplicate+buyer pull, DB-loss recovery, purchase "
+              "from canonical catalog")
+    except Exception as exc:
+        import traceback as _tb34
+        check("bidirectional flow v1.16.0", False,
+              " | ".join(_tb34.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

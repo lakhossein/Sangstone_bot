@@ -68,6 +68,11 @@ v1.13.1 (procurement priority): orders home rows are
 Every order detail button carries its procurement state
 (⏳ تأمین‌نشده / ✅ تأمین‌شده / ◐ ناقص (X از Y)).
 
+v1.16.0 (unprocured list product + purchase price): each order
+block in «⏳ تأمین‌نشده‌ها» also lists its unprocured item(s) —
+full product name and purchase price in Rial («—» when unmatched,
+never guessed), quantity and line total when qty > 1.
+
 Manual order registration (/neworder) was REMOVED in v1.1.0: only real
 Digikala orders are shown. Order status is REPORT-ONLY (seller
 instruction 2026-12-07): the bot never changes an order's status.
@@ -96,6 +101,7 @@ from db import (
     list_status_history,
     set_item_procurement,
     set_order_procurement,
+    unprocured_items_by_order,
     orders_summary,
     search_orders_db,
 )
@@ -223,11 +229,50 @@ def _is_digikala(o: dict) -> bool:
     return o.get("source") != "manual" and not str(o.get("order_id") or "").startswith("LOCAL-")
 
 
-def _order_line(o: dict, filter_key: str = "all") -> str:
+def _unproc_item_lines(items: list[dict], cap: int = 5) -> list[str]:
+    """v1.16.0: product name + purchase price lines for the
+    unprocured items of one order («تأمین‌نشده‌ها» list). Full
+    titles (v1.13.0 readability), purchase price in Rial like the
+    order detail/PDF (Basalam info stays Toman — never mixed),
+    quantity + line total when qty > 1, «—» when the item has no
+    Basalam match (never guessed). At most `cap` items inline
+    (Design C); the rest are counted, never silently dropped —
+    the order detail pages through every item."""
+    lines = []
+    multi = len(items) > 1
+    for idx, it in enumerate(items[:cap], start=1):
+        suffix = f" {fa_num(idx)}" if multi else ""
+        lines.append(kv(f"محصول{suffix}",
+                        _trim_title(it.get("product_title"), None)))
+        qty = int(it.get("quantity") or 1)
+        unit = it.get("purchase_price_rial")
+        if unit:
+            price = fmt_rial(int(unit))
+            if qty > 1:
+                price += (f" × {fa_num(qty)} عدد = "
+                          f"{fmt_rial(int(unit) * qty)}")
+        else:
+            price = "— (نامشخص)"
+            if qty > 1:
+                price += f" — {fa_num(qty)} عدد"
+        lines.append(kv(f"قیمت خرید{suffix}", price))
+    if len(items) > cap:
+        lines.append(kv(
+            "بقیه اقلام",
+            f"{fa_num(len(items) - cap)} قلم تأمین‌نشده دیگر "
+            "در جزئیات سفارش"))
+    return lines
+
+
+def _order_line(o: dict, filter_key: str = "all",
+                unproc_items: list[dict] | None = None,
+                unproc_cap: int = 5) -> str:
     """One BLOCK per order (v1.13.0 readability): bold order id on
     its own line, then label:value lines — amount/items, then the
     view-specific field (procurement + deadline in «برای ارسال»,
-    registration date in filtered views, status in «همه»)."""
+    registration date in filtered views, status in «همه»).
+    v1.16.0: the «تأمین‌نشده‌ها» block also carries each
+    unprocured item's product name + purchase price."""
     lines = [f"<b>📦 سفارش {rich(o['order_id'])}</b>",
              kv("مبلغ", fmt_rial(o.get('amount') or 0))]
     if int(o.get("item_count") or 1) > 1:
@@ -242,6 +287,8 @@ def _order_line(o: dict, filter_key: str = "all") -> str:
         lines.append(kv("مهلت ارسال",
                         fmt_jalali_short(o['ship_deadline'])
                         if o.get("ship_deadline") else "ثبت نشده"))
+        if filter_key == "unproc" and unproc_items:
+            lines += _unproc_item_lines(unproc_items, cap=unproc_cap)
     elif filter_key != "all":
         if o.get("created_at"):
             lines.append(kv("ثبت سفارش",
@@ -904,6 +951,12 @@ async def _orders_page_text(page: int, filter_key: str = "all",
                              unprocured_only=(filter_key == "unproc"),
                              procured_only=(filter_key == "procdone"))
     has_next = page < total_pages - 1
+    # v1.16.0: unprocured items (name + purchase price) for this
+    # page's orders only — one grouped query, list stays ≤500ms.
+    unproc_items = {}
+    if filter_key == "unproc" and rows:
+        unproc_items = await unprocured_items_by_order(
+            settings.database_path, [o["order_id"] for o in rows])
     fresh = await freshness_line(settings.database_path, "orders")
     if not rows:
         return empty_state("📦", "سفارش‌ها", FILTERS[filter_key]["empty"], fresh), rows, has_next, total_pages, counts
@@ -927,14 +980,27 @@ async def _orders_page_text(page: int, filter_key: str = "all",
                f"{FILTERS[filter_key]['key_noun']}</b>"
                f" — از {fa_num(summary['total'])} سفارش")
         crumb = breadcrumb("home", "سفارش‌ها", FILTERS[filter_key]["crumb"])
-    text = card(
-        "🧾" if restricted else "📦", "سفارش‌ها",
-        key=key,
-        lines=join_blocks([_order_line(o, filter_key) for o in rows])
-        + ["", page_text(page + 1, total_pages, total)],
-        fresh=fresh,
-        crumb=crumb,
-    )
+    # v1.16.0: with item name+price lines a page of many-item
+    # orders could exceed the 4096-char message cap (Telegram;
+    # Bale assumed same) — shrink the per-order item cap until
+    # the page fits; every order keeps ≥1 named item + remainder
+    # count, nothing is silently dropped.
+    text = ""
+    for cap in (5, 3, 2, 1):
+        text = card(
+            "🧾" if restricted else "📦", "سفارش‌ها",
+            key=key,
+            lines=join_blocks([
+                _order_line(o, filter_key,
+                            unproc_items.get(str(o["order_id"])),
+                            unproc_cap=cap)
+                for o in rows])
+            + ["", page_text(page + 1, total_pages, total)],
+            fresh=fresh,
+            crumb=crumb,
+        )
+        if len(text) <= 3900:
+            break
     return text, rows, has_next, total_pages, counts
 
 

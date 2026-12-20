@@ -526,8 +526,13 @@ async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
         return (row is None, prev)
 
 
+# v1.16.0 audit: purchase price reads the canonical Basalam
+# catalog original price first (basalam_catalog, materialized
+# from canonical.db); the live-fetch basalam_cache is only a
+# fallback — its stale rows priced 3 variants wrong vs canonical.
 _PURCHASE_SQL = (
-    "CAST(round(bc.primary_price_toman * 7 / 100.0) * 100 AS INTEGER)")
+    "CAST(round(COALESCE(NULLIF(bcat.original_price_toman,0),"
+    " bc.primary_price_toman) * 7 / 100.0) * 100 AS INTEGER)")
 
 
 async def update_purchase_prices(path: str) -> dict:
@@ -543,9 +548,13 @@ async def update_purchase_prices(path: str) -> dict:
         cur = await db.execute(
             "UPDATE products_cache SET purchase_price_rial = ("
             f" SELECT {_PURCHASE_SQL} FROM basalam_map bm"
-            " JOIN basalam_cache bc ON bc.basalam_pid = bm.basalam_pid"
+            " LEFT JOIN basalam_catalog bcat"
+            "   ON bcat.pid = bm.basalam_pid"
+            " LEFT JOIN basalam_cache bc"
+            "   ON bc.basalam_pid = bm.basalam_pid"
             " WHERE bm.dkp = products_cache.dkp"
-            " AND bc.primary_price_toman > 0)"
+            " AND COALESCE(NULLIF(bcat.original_price_toman,0),"
+            "  bc.primary_price_toman) > 0)"
             " WHERE dkp IS NOT NULL AND dkp <> ''")
         variants = cur.rowcount
         cur = await db.execute(
@@ -811,6 +820,55 @@ async def list_orders(path: str, limit: int = 50, offset: int = 0, source: str |
             r["proc_total"] = int(r.get("item_count") or 1)
             r["proc_done"] = 0
     return rows
+
+
+async def unprocured_items_by_order(
+        path: str, order_ids: list[str]) -> dict[str, list[dict]]:
+    """v1.16.0: unprocured items of the given orders, grouped by
+    order_id, for the «⏳ تأمین‌نشده‌ها» list (seller 2026-12-20:
+    «می‌خوام در (خانه › سفارش‌ها › تأمین‌نشده‌ها)، نام محصول و
+    قیمت خرید هم اضافه بشه»). Each item carries its full title,
+    quantity and purchase_price_rial snapshot (Rial, 70% Basalam
+    undiscounted; NULL when unmatched — never guessed). Orders
+    without order_items rows fall back to the order row's own
+    title/quantity with purchase price from products_cache by
+    variant, mirroring list_orders' all-unprocured fallback."""
+    ids = [str(o) for o in order_ids if str(o)]
+    if not ids:
+        return {}
+    ph = ",".join("?" * len(ids))
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        await _ensure_procurement_table(db)
+        async with db.execute(
+                "SELECT oi.order_id, oi.product_title, oi.quantity,"
+                " oi.purchase_price_rial"
+                " FROM order_items oi"
+                " LEFT JOIN order_item_procurement p"
+                "   ON p.order_id = oi.order_id"
+                f"  AND p.item_key = {_ITEM_KEY_SQL}"
+                f" WHERE oi.order_id IN ({ph})"
+                " AND p.procured_at IS NULL"
+                " ORDER BY oi.order_id, oi.id", ids) as cur:
+            rows = [dict(r) for r in await cur.fetchall()]
+        missing = [o for o in ids
+                   if o not in {r["order_id"] for r in rows}]
+        if missing:
+            mph = ",".join("?" * len(missing))
+            async with db.execute(
+                    "SELECT o.order_id, o.product_title, o.quantity,"
+                    " pc.purchase_price_rial AS purchase_price_rial"
+                    " FROM orders o"
+                    " LEFT JOIN products_cache pc"
+                    "   ON pc.product_id = o.product_variant_id"
+                    f" WHERE o.order_id IN ({mph})"
+                    " AND NOT EXISTS (SELECT 1 FROM order_items oi"
+                    "  WHERE oi.order_id = o.order_id)", missing) as cur:
+                rows += [dict(r) for r in await cur.fetchall()]
+    out: dict[str, list[dict]] = {}
+    for r in rows:
+        out.setdefault(str(r["order_id"]), []).append(r)
+    return out
 
 
 async def count_orders(path: str, source: str | None = None) -> int:

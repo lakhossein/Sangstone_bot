@@ -74,3 +74,12 @@
 وضعیت (ramping/reached/above/blocked/inactive/excluded/no_variant/no_price)،
 دلیل و شمار مسدودی، آخرین افزایش/قصد. حذف نرم؛ مهاجرت نسخه ۵ در
 `schema_migrations`. ابزار محاسبه/اعمال: `digikala/pricing_ramp.py`.
+
+## جدول‌های عملیاتی ربات (v6، ۲۰۲۶-۱۲-۲۰)
+داده واردشده در ربات در canonical هم ثبت می‌شود:
+`dk_order_item_procurement` (علامت تأمین)، `sales_goals` (هدف
+فروش)، `bot_match_skips`، `bot_stock_confirmations` (تصمیم‌های
+تأیید موجودی) و `bot_feature_requests`؛ هر پنج در خروجی
+`canonical.sql` هستند. اقلام سفارش تاریخی بدون شناسه قلم
+دیجی‌کالا با کلید قطعی `bot_item_key` در `dk_order_items`
+نگه داشته می‌شوند. جدول جریان کامل در `UPDATE-FLOWS.md`.

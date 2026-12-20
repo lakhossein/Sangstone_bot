@@ -245,3 +245,33 @@ CREATE INDEX IF NOT EXISTS idx_pricing_ramp_status ON pricing_ramp(status);
 CREATE INDEX IF NOT EXISTS idx_pricing_ramp_dkp ON pricing_ramp(dkp);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_pricing_ramp_no_variant
   ON pricing_ramp(dkp) WHERE variant_id IS NULL;
+
+-- v6 (2026-12-20): bot <-> canonical bidirectional operational flow
+-- (seller: «داده‌هایی که در ربات اضافه می‌شه، به دیتابیس ریخته بشه
+-- و آپدیت بشه. یعنی کلا جریان ورودی و خروجی به دیتابیس کار بکنه»).
+-- Bot-entered data lands here via canonical_sync._bidirectional;
+-- canonical rows pull back into the bot. See UPDATE-FLOWS.md.
+CREATE TABLE IF NOT EXISTS dk_order_item_procurement(
+  order_id TEXT NOT NULL, item_key TEXT NOT NULL,
+  order_item_id TEXT, variant_id TEXT, product_title TEXT,
+  procured_at TEXT, procured_by_platform TEXT,
+  procured_by_chat_id INTEGER, procured_by_name TEXT,
+  updated_at TEXT, PRIMARY KEY(order_id, item_key));
+CREATE TABLE IF NOT EXISTS sales_goals(
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, month TEXT NOT NULL,
+  target_amount INTEGER NOT NULL, created_at TEXT,
+  UNIQUE(user_id, month));
+CREATE TABLE IF NOT EXISTS bot_match_skips(
+  product_key TEXT PRIMARY KEY, skipped_at TEXT, skipped_by TEXT);
+CREATE TABLE IF NOT EXISTS bot_stock_confirmations(
+  id INTEGER PRIMARY KEY, dkp TEXT, title TEXT, basalam_pid INTEGER,
+  basalam_title TEXT, proposed_price_rial INTEGER,
+  basalam_primary_toman INTEGER, status TEXT, confirmed_stock INTEGER,
+  confirmed_price_rial INTEGER, decided_by_platform TEXT,
+  decided_by_chat_id INTEGER, decided_at TEXT, decision_seq INTEGER,
+  queue_order REAL, created_at TEXT, source TEXT, block_reason TEXT,
+  variant_id TEXT, result_at TEXT);
+CREATE TABLE IF NOT EXISTS bot_feature_requests(
+  id INTEGER PRIMARY KEY, user_id INTEGER, text TEXT, created_at TEXT);
+-- history order items without a Digikala order_item_id
+-- (bot_item_key added by canonical_sync migration when absent)

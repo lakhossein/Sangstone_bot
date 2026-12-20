@@ -36,6 +36,7 @@ def main() -> int:
     args = ap.parse_args()
 
     catalog = []
+    basalam_catalog = []
     canon = Path(args.canonical)
     if canon.exists():
         con = sqlite3.connect(f"file:{canon}?mode=ro", uri=True)
@@ -57,6 +58,19 @@ def main() -> int:
                 "AND m.deleted_at IS NULL "
                 "WHERE p.dkp LIKE 'DKP-%' AND p.deleted_at IS NULL "
                 "ORDER BY p.dkp")]
+        basalam_catalog = [
+            {"pid": pid, "title": title or "",
+             "price_toman": price or 0,
+             "original_price_toman": original or 0,
+             "stock": stock or 0, "photo_url": photo or "",
+             "vendor": "javaheri_masih"}
+            for pid, title, price, original, stock, photo in con.execute(
+                "SELECT b.pid, b.title, b.price_toman,"
+                " b.original_price_toman, b.stock,"
+                " (SELECT url FROM basalam_photos ph WHERE ph.pid=b.pid"
+                "  ORDER BY ph.position LIMIT 1)"
+                " FROM basalam_products b WHERE b.deleted_at IS NULL"
+                " ORDER BY b.pid")]
         con.close()
     else:
         with tempfile.TemporaryDirectory() as td:
@@ -96,6 +110,12 @@ def main() -> int:
                         if not r.get("dkp") and r.get("draft_id")]
                 except Exception:
                     drafts = []
+            if basalam_catalog:
+                bc_out = out.parent / "basalam_catalog.json"
+                bc_out.write_text(json.dumps(basalam_catalog,
+                                             ensure_ascii=False),
+                                  encoding="utf-8")
+                print(f"wrote {bc_out} rows={len(basalam_catalog)}")
             merged = catalog + drafts
             cat_out.write_text(json.dumps(merged, ensure_ascii=False),
                                encoding="utf-8")

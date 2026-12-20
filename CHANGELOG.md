@@ -7,6 +7,46 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.16.1 — 2026-12-20 (bidirectional sync audit fixes)
+
+- Manual-match push de-duplicates on the normalized DKP code and
+  normalizes canonical manual rows to the DKP- prefix (the first
+  v1.16.0 push duplicated all 29 rows in prefixed form).
+- History order items without a Digikala order_item_id now land
+  in canonical dk_order_items under a deterministic bot_item_key
+  (34 items were skipped).
+
+## v1.16.0 — 2026-12-20 (unprocured list: product name + purchase price)
+
+- Seller 15:21 Tehran: «می‌خوام در (خانه › سفارش‌ها ›
+  تأمین‌نشده‌ها)، نام محصول و قیمت خرید هم اضافه بشه.»
+- Each order block in «⏳ تأمین‌نشده‌ها» now lists its
+  unprocured item(s): full product name and purchase price in
+  Rial (same convention as order detail/PDF; Basalam info stays
+  Toman), quantity + line total when qty > 1, «— (نامشخص)» when
+  unmatched — never guessed. At most 5 items inline per order
+  (page shrinks the cap to fit the message limit), remainder
+  counted with a pointer to the order detail. Layout, buttons,
+  pagination (5 orders/page) unchanged; managers and Milad
+  (non-manager orders access) alike. Preflight check 33 covers
+  the grouped query + renderer.
+- Same release, full bot↔database audit (seller: «تمام قابلیت‌ها
+  رو تست که تعارضی با دیتابیس وجود نداشته باشه» + «جریان ورودی
+  و خروجی به دیتابیس کار بکنه»): bidirectional sync in
+  canonical_sync — bot-entered procurement marks, sales goals,
+  match skips, stock-confirmation decisions, feature requests,
+  orders/items, manual matches and duplicate cases push to
+  canonical.db (new dk_order_item_procurement / sales_goals /
+  bot_match_skips / bot_stock_confirmations /
+  bot_feature_requests tables); canonical duplicate cases,
+  procurement, goals, skips and buyer-question status pull back,
+  so refresh/restart/DB-loss never loses either side. Purchase
+  price now reads the canonical Basalam catalog original price
+  (stale live-cache rows had priced 3 variants wrong). Preflight
+  check 34 round-trips every data type incl. DB-loss recovery.
+  Ephemeral UI state (pending link flows, login-code requests,
+  notification log) stays bot-local by design.
+
 ## v1.15.2 — 2026-12-20 (canonical sync root fix: matches visible in bot)
 
 - Seller 14:58 Tehran: «الآن همچنان در ربات آونتورین تطبیق نداره!»
