@@ -314,3 +314,57 @@ OBS02 (id 25/26) به SO79 برگشت و در بخش ب تصمیم است؛ id 1
 - ۵۰ ثبت چرخه یازدهم (3e0d3b8) به canonical مهاجرت شد: ۲۷ کالای غایب ساخته شد، ۵۰ اکشن registration_submitted، ۴۴ کد مدل تازه. از ۵۰ pid فقط DK20604 (DKP-23595287 ↔ 23252343) آزاد بود و تطبیق گرفت؛ نگاشت ۱۸۷۰←۱۸۷۱.
 - ۴۷ ثبت تکراری قطعی تازه (دارنده نگاشت نگه‌دارنده، ثبت یازدهم بازنده) با وضعیت pending_deletion_ticket در duplicate_cases ثبت شد و منتظر تیکت حذف دور چهارم است؛ تطبیق‌ها جابه‌جا نشد. فهرست بازنده>نگه‌دارنده در ادعای digikala/claims/muse-main-legacy-migrate-2026-12-20-1829.md.
 - ۲ مورد دارنده حذف‌شده بود (KR20509 و KR20516): تطبیق به ثبت زنده تازه منتقل و پرونده no_action شد.
+
+## افزوده ۲۰۲۶-۱۲-۲۰ ۱۹:۱۸ (همگام‌سازی هوک ربات — دور چهارم حذف تکراری، ۴۷ مورد)
+
+این ۴۷ مورد در canonical و ربات با وضعیت `deletion_requested` ثبت و تیکت حذف دور چهارم برایشان ثبت شده بود (S-6383998/4000/4003/4006)، اما در `digikala/duplicate_cases.json` و این لیست نبودند؛ با `sync_bot_manual_matches.py --apply` همگام شدند (رجیستری ۲۱۹←۲۶۶). نگاشت روی دارنده/نگه‌دارنده مانده و منتقل نشده است؛ مدعیِ چرخه یازدهم بازنده حذف است. حذف هنوز در پنل راستی‌آزمایی نشده است.
+
+| مدعی (بازنده) | وضعیت | دارنده/نگه‌دارنده | وضعیت | pid باسلام | تیکت حذف |
+|---|---|---|---|---:|---|
+| DKP-23591835 | in_review | DKP-23564106 | needs_edit | [63840375](https://basalam.com/p/63840375) | S-6383998 |
+| DKP-23591860 | in_review | DKP-23564122 | needs_edit | [63841725](https://basalam.com/p/63841725) | S-6383998 |
+| DKP-23591882 | in_review | DKP-23564182 | needs_edit | [63997057](https://basalam.com/p/63997057) | S-6383998 |
+| DKP-23591909 | in_review | DKP-23564236 | needs_edit | [61602441](https://basalam.com/p/61602441) | S-6383998 |
+| DKP-23591935 | in_review | DKP-23564249 | needs_edit | [61607070](https://basalam.com/p/61607070) | S-6383998 |
+| DKP-23591961 | in_review | DKP-23564272 | needs_edit | [63699143](https://basalam.com/p/63699143) | S-6383998 |
+| DKP-23591983 | in_review | DKP-23564349 | needs_edit | [63811430](https://basalam.com/p/63811430) | S-6383998 |
+| DKP-23592005 | in_review | DKP-23564392 | needs_edit | [63813267](https://basalam.com/p/63813267) | S-6383998 |
+| DKP-23592035 | in_review | DKP-23564410 | needs_edit | [63816002](https://basalam.com/p/63816002) | S-6383998 |
+| DKP-23592087 | in_review | DKP-23564435 | needs_edit | [63828088](https://basalam.com/p/63828088) | S-6383998 |
+| DKP-23592143 | in_review | DKP-23564568 | needs_edit | [63833413](https://basalam.com/p/63833413) | S-6383998 |
+| DKP-23592198 | in_review | DKP-23564638 | needs_edit | [63842308](https://basalam.com/p/63842308) | S-6383998 |
+| DKP-23592226 | in_review | DKP-23568904 | needs_edit | [63744772](https://basalam.com/p/63744772) | S-6383998 |
+| DKP-23592437 | in_review | DKP-23569024 | needs_edit | [61601978](https://basalam.com/p/61601978) | S-6383998 |
+| DKP-23592505 | in_review | DKP-23569036 | needs_edit | [61603466](https://basalam.com/p/61603466) | S-6383998 |
+| DKP-23592584 | in_review | DKP-23569127 | needs_edit | [61607466](https://basalam.com/p/61607466) | S-6384000 |
+| DKP-23592618 | in_review | DKP-23569051 | needs_edit | [61604005](https://basalam.com/p/61604005) | S-6384000 |
+| DKP-23592645 | in_review | DKP-23569070 | needs_edit | [61604973](https://basalam.com/p/61604973) | S-6384000 |
+| DKP-23592710 | in_review | DKP-23569289 | needs_edit | [61612567](https://basalam.com/p/61612567) | S-6384000 |
+| DKP-23592749 | in_review | DKP-23569225 | needs_edit | [61611157](https://basalam.com/p/61611157) | S-6384000 |
+| DKP-23592799 | in_review | DKP-23569294 | needs_edit | [63686999](https://basalam.com/p/63686999) | S-6384000 |
+| DKP-23592832 | in_review | DKP-23569243 | needs_edit | [61612029](https://basalam.com/p/61612029) | S-6384000 |
+| DKP-23592866 | in_review | DKP-23569299 | needs_edit | [63687574](https://basalam.com/p/63687574) | S-6384000 |
+| DKP-23592897 | in_review | DKP-23569317 | needs_edit | [63694544](https://basalam.com/p/63694544) | S-6384000 |
+| DKP-23592923 | in_review | DKP-23569321 | needs_edit | [63695276](https://basalam.com/p/63695276) | S-6384000 |
+| DKP-23592954 | in_review | DKP-23569353 | needs_edit | [63700468](https://basalam.com/p/63700468) | S-6384000 |
+| DKP-23593855 | in_review | DKP-23566953 | approved | [55766366](https://basalam.com/p/55766366) | S-6384000 |
+| DKP-23593944 | in_review | DKP-23566927 | approved | [55766142](https://basalam.com/p/55766142) | S-6384000 |
+| DKP-23593994 | in_review | DKP-23559145 | needs_edit | [55765709](https://basalam.com/p/55765709) | S-6384000 |
+| DKP-23594016 | in_review | DKP-23566852 | in_review | [55764672](https://basalam.com/p/55764672) | S-6384000 |
+| DKP-23594048 | in_review | DKP-23169754 | needs_edit | [49489797](https://basalam.com/p/49489797) | S-6384003 |
+| DKP-23594078 | in_review | DKP-23564992 | needs_edit | [69826816](https://basalam.com/p/69826816) | S-6384003 |
+| DKP-23594109 | in_review | DKP-23564972 | approved | [69826642](https://basalam.com/p/69826642) | S-6384003 |
+| DKP-23594175 | in_review | DKP-23564900 | needs_edit | [69824027](https://basalam.com/p/69824027) | S-6384003 |
+| DKP-23594240 | in_review | DKP-23565015 | needs_edit | [69827993](https://basalam.com/p/69827993) | S-6384003 |
+| DKP-23594276 | in_review | DKP-23564880 | approved | [69822857](https://basalam.com/p/69822857) | S-6384003 |
+| DKP-23594520 | in_review | DKP-23564846 | needs_edit | [69822241](https://basalam.com/p/69822241) | S-6384003 |
+| DKP-23594614 | in_review | DKP-23564788 | needs_edit | [69821743](https://basalam.com/p/69821743) | S-6384003 |
+| DKP-23594706 | in_review | DKP-23564777 | needs_edit | [69819865](https://basalam.com/p/69819865) | S-6384003 |
+| DKP-23594786 | in_review | DKP-23564740 | needs_edit | [69818166](https://basalam.com/p/69818166) | S-6384003 |
+| DKP-23594812 | in_review | DKP-23564728 | needs_edit | [69817491](https://basalam.com/p/69817491) | S-6384003 |
+| DKP-23594845 | in_review | DKP-23568868 | needs_edit | [64002337](https://basalam.com/p/64002337) | S-6384003 |
+| DKP-23594891 | in_review | DKP-23568849 | needs_edit | [64001793](https://basalam.com/p/64001793) | S-6384003 |
+| DKP-23594926 | in_review | DKP-23564714 | approved | [64000287](https://basalam.com/p/64000287) | S-6384003 |
+| DKP-23595231 | in_review | DKP-23556889 | approved | [21861718](https://basalam.com/p/21861718) | S-6384003 |
+| DKP-23595327 | in_review | DKP-23575668 | needs_edit | [31825963](https://basalam.com/p/31825963) | S-6384006 |
+| DKP-23595358 | in_review | DKP-23170515 | needs_edit | [26895149](https://basalam.com/p/26895149) | S-6384006 |
