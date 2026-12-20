@@ -907,13 +907,13 @@ async def main() -> None:
             seed_basalam_map as _seed_bmap,
             seed_digikala_catalog as _seed_catalog,
         )
-        assert await _count_catalog(db2) == 2636, await _count_catalog(db2)
+        assert await _count_catalog(db2) == 2878, await _count_catalog(db2)
         _counts = {c["panel_status"]: c for c in await _cat_counts(db2)}
         # v1.6.3: 18 ghosts hidden from counts (rows kept in DB).
-        assert _counts["approved"]["total"] == 237
-        assert _counts["approved"]["unmatched"] == 9  # v1.14.2 reconcile
-        assert _counts["needs_edit"]["total"] == 1716
-        assert sum(c["unmatched"] for c in _counts.values()) == 537  # v1.14.2
+        assert _counts["approved"]["total"] == 369
+        assert _counts["approved"]["unmatched"] == 42  # v1.15.2 canonical seed
+        assert _counts["needs_edit"]["total"] == 1902
+        assert sum(c["unmatched"] for c in _counts.values()) == 716  # v1.15.2
         # Link parsing variants.
         assert products_h.parse_basalam_pid("https://basalam.com/p/18048336") == 18048336
         assert products_h.parse_basalam_pid(
@@ -925,22 +925,22 @@ async def main() -> None:
         assert products_h.parse_basalam_pid("123") is None
         # Home: totals + unmatched per status, summary line.
         _home_text, _home_kb = await products_h._home_view()
-        assert "۲,۶۱۸" in _home_text and "۲,۰۸۱" in _home_text and "۵۳۷" in _home_text, _home_text  # v1.14.2 reconciled counts
+        assert "۲,۸۵۹" in _home_text and "۲,۱۴۳" in _home_text and "۷۱۶" in _home_text, _home_text  # v1.15.2 canonical counts
         _chip_labels = [b.text for r in _home_kb.inline_keyboard for b in r]
-        assert any("تایید شده" in t and "۲۳۷" in t and "۹ بدون تطبیق" in t
+        assert any("تایید شده" in t and "۳۶۹" in t and "۴۲ بدون تطبیق" in t
                    for t in _chip_labels), _chip_labels
-        assert any("نیاز به ویرایش" in t and "۱,۷۱۶" in t for t in _chip_labels)
+        assert any("نیاز به ویرایش" in t and "۱,۹۰۲" in t for t in _chip_labels)
         # Status list: ALL by default + filters with counts.
         _all_text, _all_kb = await products_h._status_view("approved", 0, "all")
-        assert "۲۳۷ کالا" in _all_text, _all_text
+        assert "۳۶۹ کالا" in _all_text, _all_text
         _filter_labels = [b.text for b in _all_kb.inline_keyboard[0]]
         assert any("✓ همه" in t for t in _filter_labels), _filter_labels
-        assert any("بدون تطبیق" in t and "۹" in t for t in _filter_labels)
-        assert any("دارای تطبیق" in t and "۲۲۸" in t for t in _filter_labels)
+        assert any("بدون تطبیق" in t and "۴۲" in t for t in _filter_labels)
+        assert any("دارای تطبیق" in t and "۳۲۷" in t for t in _filter_labels)
         _un_text, _un_kb = await products_h._status_view("approved", 0, "unmatched")
-        assert "۹ کالا" in _un_text and "⚠️" in _un_text, _un_text
+        assert "۴۲ کالا" in _un_text and "⚠️" in _un_text, _un_text
         _ma_text, _ma_kb = await products_h._status_view("approved", 0, "matched")
-        assert "۲۲۸ کالا" in _ma_text and "🔗" in _ma_text, _ma_text
+        assert "۳۲۷ کالا" in _ma_text and "🔗" in _ma_text, _ma_text
         # Detail: unmatched shows register-link; matched shows
         # counterpart + change-link.
         _unmatched = await _list_catalog(db2, "approved", "unmatched", 5, 0)
@@ -1089,7 +1089,7 @@ async def main() -> None:
                                          "products:confirm:999000111")
         assert _ret == products_h.ConversationHandler.END
         assert _msg.edits and "تطبیق ثبت شد" in _msg.edits[0], _msg.edits
-        assert "۸ کالای بدون تطبیق" in _msg.edits[0], _msg.edits
+        assert "۴۱ کالای بدون تطبیق" in _msg.edits[0], _msg.edits
         _after = await _get_catalog(db2, _target["product_key"])
         assert _after["basalam_pid"] == 999000111, _after
         assert await _resolve_bpid(db2, "999999", _target["title"]) == 999000111
@@ -1220,7 +1220,7 @@ async def main() -> None:
             and f"DKP-{_restart_target['dkp']}" in _ann["text"] \
             and "https://basalam.com/p/999000222" in _ann["text"] \
             and "ثبت‌کننده" in _ann["text"] and "تلگرام" in _ann["text"] \
-            and "۷ کالای بدون تطبیق" in _ann["text"], _ann["text"]
+            and "۴۰ کالای بدون تطبیق" in _ann["text"], _ann["text"]
         # Duplicate after restart announces «در تکراری‌ها ثبت شد»; legacy move button too.
         _move_target = (await _list_catalog(db2, "approved", "unmatched", 1, 0))[0]
         await _owner_cb(
@@ -1321,7 +1321,7 @@ async def main() -> None:
             await _coro
             _dt = _time_prod.perf_counter() - _t0
             assert _dt < 0.5, f"{_name} took {_dt:.3f}s"
-        print("SMOKE OK (products v1.5.1): catalog 2636 by exact status, "
+        print("SMOKE OK (products v1.5.1): catalog 2878 by exact status, "
               "all/unmatched/matched filters, matched+unmatched detail, "
               "allowlist owner+Heydar/stranger-refused, link parse, "
               "vendor guard, confirm writes "
@@ -1341,12 +1341,12 @@ async def main() -> None:
         from config import settings as _settings160
         _data160 = _settings160.data_dir()
         _jpeg160 = b"\xff\xd8\xff" + b"0" * 2000
-        # v1.6.3: ghosts hidden; 10 real approved-unmatched minus
-        # 3 matched earlier in this smoke = 7 displayed.
+        # v1.15.2: 42 approved-unmatched in canonical seed minus
+        # 2 matched earlier in this smoke = 40 displayed.
         _real160 = [p for p in await _list_catalog(
-            db2, "approved", "unmatched", 39, 0)
+            db2, "approved", "unmatched", 100, 0)
             if not _dimg160.is_ghost_dkp(p.get("dkp"))]
-        assert len(_real160) == 7, len(_real160)
+        assert len(_real160) == 40, len(_real160)
         _photo_target = _real160[0]
         _photo_path160 = _dimg160.image_path_for(
             _data160, _photo_target["dkp"])

@@ -1,4 +1,16 @@
 """v1.15.0: bot reads catalog/mapping/photos from canonical.db (schema v4).
+v1.15.2 root fix (seller 2026-12-20 «الآن همچنان در ربات آونتورین
+تطبیق نداره!»): canonical DKPs carry the 'DKP-' prefix, every bot
+table stores the bare number. The v1.15.0 sync compared/inserted the
+prefixed form, so basalam_map rows never joined (order Basalam info
+and purchase price stayed empty) and the seed-based reconcile deleted
+them again each round, reverting the catalog to the stale seed.
+All comparisons/inserts here now normalize to the bare number, stale
+soft-delete rows are de-duplicated, and a manual match only survives
+canonical sync while its pid AND dkp are still free in canonical
+(unsynced bot match); a conflicting manual row is stale — canonical,
+which already absorbed it or superseded it by a seller decision,
+wins.
 
 Bot tables digikala_catalog / basalam_map / basalam_catalog /
 digikala_image_urls are deterministic materializations of the canonical
@@ -11,6 +23,11 @@ from __future__ import annotations
 import logging, os, sqlite3
 from pathlib import Path
 logger = logging.getLogger(__name__)
+
+# bare-number normalization for a bot-side dkp column/expression
+def _bare(expr: str) -> str:
+    return (f"CASE WHEN {expr} LIKE 'DKP-%' THEN substr({expr},5) "
+            f"ELSE {expr} END")
 
 def canonical_path() -> Path:
     return Path(os.environ.get(
@@ -27,32 +44,55 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
         db.execute("""CREATE TABLE IF NOT EXISTS basalam_map_soft_deleted(
             dkp TEXT, basalam_pid INTEGER, deleted_at TEXT,
             deleted_reason TEXT, keeper_dkp TEXT)""")
-        # catalog materialization (live rows only; soft-deleted hidden)
+        # catalog materialization (live rows only; soft-deleted hidden).
+        # dkp is stored bare everywhere in the bot.
         db.execute("""INSERT INTO digikala_catalog(product_key,dkp,draft_id,title,panel_status,basalam_pid,not_in_panel)
-            SELECT 'd'||substr(p.dkp,5), p.dkp, p.draft_id, COALESCE(p.title_fa,''),
+            SELECT 'd'||substr(p.dkp,5), substr(p.dkp,5), p.draft_id,
+                   COALESCE(p.title_fa,''),
                    COALESCE(p.panel_status,'in_review'), m.basalam_pid,
                    CASE WHEN p.deleted_at IS NOT NULL THEN 1 ELSE p.not_in_panel END
             FROM canon.dk_products p
             LEFT JOIN canon.matches m ON m.dkp=p.dkp AND m.deleted_at IS NULL
             WHERE p.dkp LIKE 'DKP-%'
             ON CONFLICT(product_key) DO UPDATE SET
+              dkp=excluded.dkp, draft_id=excluded.draft_id,
               title=excluded.title, panel_status=excluded.panel_status,
               basalam_pid=excluded.basalam_pid, not_in_panel=excluded.not_in_panel""")
-        # map materialization; stale rows soft-deleted, never lost
-        db.execute("""INSERT INTO basalam_map_soft_deleted
-            SELECT bm.dkp, bm.basalam_pid, datetime('now'), 'not_in_canonical', NULL
-            FROM basalam_map bm WHERE NOT EXISTS (
-              SELECT 1 FROM canon.matches m WHERE m.dkp=bm.dkp
-                AND m.basalam_pid=bm.basalam_pid AND m.deleted_at IS NULL)
-              AND NOT EXISTS (SELECT 1 FROM manual_matches mm
-                WHERE mm.dkp=bm.dkp AND mm.basalam_pid=bm.basalam_pid)""")
-        db.execute("""DELETE FROM basalam_map WHERE NOT EXISTS (
-              SELECT 1 FROM canon.matches m WHERE m.dkp=basalam_map.dkp
-                AND m.basalam_pid=basalam_map.basalam_pid AND m.deleted_at IS NULL)
-              AND NOT EXISTS (SELECT 1 FROM manual_matches mm
-                WHERE mm.dkp=basalam_map.dkp AND mm.basalam_pid=basalam_map.basalam_pid)""")
-        db.execute("""INSERT OR REPLACE INTO basalam_map(dkp,basalam_pid)
-            SELECT dkp,basalam_pid FROM canon.matches WHERE deleted_at IS NULL""")
+        # A bot map row survives only if it IS a canonical pair, or a
+        # still-unsynced manual match whose pid and dkp are both free
+        # in canonical. Everything else is stale: soft-delete once
+        # (de-duplicated), then remove from the live map.
+        survives = f"""(
+              EXISTS (SELECT 1 FROM canon.matches m
+                WHERE substr(m.dkp,5)={_bare('bm.dkp')}
+                  AND m.basalam_pid=bm.basalam_pid
+                  AND m.deleted_at IS NULL)
+              OR EXISTS (SELECT 1 FROM manual_matches mm
+                WHERE {_bare('mm.dkp')}={_bare('bm.dkp')}
+                  AND mm.basalam_pid=bm.basalam_pid
+                  AND NOT EXISTS (SELECT 1 FROM canon.matches m2
+                    WHERE m2.deleted_at IS NULL AND (
+                      m2.basalam_pid=bm.basalam_pid
+                      OR substr(m2.dkp,5)={_bare('bm.dkp')}))))"""
+        db.execute(f"""INSERT INTO basalam_map_soft_deleted
+            SELECT {_bare('bm.dkp')}, bm.basalam_pid, datetime('now'),
+                   'not_in_canonical', NULL
+            FROM basalam_map bm WHERE NOT {survives}
+              AND NOT EXISTS (SELECT 1 FROM basalam_map_soft_deleted sd
+                WHERE sd.dkp={_bare('bm.dkp')}
+                  AND sd.basalam_pid=bm.basalam_pid
+                  AND sd.deleted_reason='not_in_canonical')""")
+        db.execute(f"""DELETE FROM basalam_map WHERE rowid IN (
+                     SELECT bm.rowid FROM basalam_map bm
+                     WHERE NOT {survives})""")
+        db.execute("""INSERT INTO basalam_map(dkp,basalam_pid,title)
+            SELECT substr(m.dkp,5), m.basalam_pid,
+                   COALESCE(p.title_fa,'')
+            FROM canon.matches m
+            LEFT JOIN canon.dk_products p ON p.dkp=m.dkp
+            WHERE m.deleted_at IS NULL
+            ON CONFLICT(dkp) DO UPDATE SET
+              basalam_pid=excluded.basalam_pid, title=excluded.title""")
         # basalam catalog + main photos
         db.execute("""INSERT INTO basalam_catalog(pid,title,price_toman,original_price_toman,stock,photo_url,vendor)
             SELECT b.pid,COALESCE(b.title,''),COALESCE(b.price_toman,0),

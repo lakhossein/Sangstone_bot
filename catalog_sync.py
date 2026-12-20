@@ -67,6 +67,15 @@ async def sync_catalog_if_stale(client, db_path: str,
                     last = last.replace(tzinfo=timezone.utc)
                 if datetime.now(timezone.utc) - last < SYNC_MIN_INTERVAL:
                     return {"skipped": True}
+    # v1.15.2: canonical materialization FIRST and independent of
+    # the panel scan — a 429/failed scan must not leave the bot
+    # showing stale matches (seller 2026-12-20 aventurine case).
+    try:
+        from canonical_sync import sync_canonical_to_bot
+        sync_canonical_to_bot(db_path)
+        await apply_manual_matches(db_path)
+    except Exception:
+        logger.exception("canonical sync failed; keeping last materialization")
     rows, complete = await client.get_seller_products()
     existing = await catalog_status_map(db_path)
     mapped = [{

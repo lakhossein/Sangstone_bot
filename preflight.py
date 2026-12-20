@@ -53,6 +53,9 @@ are consumed — getMe only):
     build"): polling and sends use distinct HTTPX pools (2/8) —
     see check 6.
 
+32. Canonical sync (v1.15.2): bare-DKP normalization, canonical
+    wins over stale seed/manual, transfer visible in map+catalog,
+    idempotent, no duplicate pid, soft-delete de-duplicated.
 31. Price-audit target rule (v1.15.1): target on purchase only
     (max(2.43x, (purchase+22,000 Toman)/0.448), ceil 100 Rial),
     below-target gap/weeks at weekly 5%, AV01/onakit excluded,
@@ -1497,7 +1500,7 @@ async def main() -> int:
         _seed19 = HERE / "digikala_catalog.json"
         assert _seed19.is_file(), "digikala_catalog.json seed missing"
         _seed_rows19 = len(json.loads(_seed19.read_text(encoding="utf-8")))
-        assert _seed_rows19 == 2636, _seed_rows19
+        assert _seed_rows19 == 2877, _seed_rows19
         assert _prod19.parse_basalam_pid("https://basalam.com/p/18048336") == 18048336
         assert _prod19.parse_basalam_pid(
             "https://basalam.com/javaheri_masih/product/12345") == 12345
@@ -1509,19 +1512,19 @@ async def main() -> int:
             settings.database_path = _db19
             try:
                 await _init19(_db19)
-                assert await _count_cat19(_db19) == 2636
+                assert await _count_cat19(_db19) == 2878
                 _c19 = {c["panel_status"]: c for c in await _counts19(_db19)}
-                assert _c19["approved"]["total"] == 237
-                assert _c19["approved"]["unmatched"] == 9  # v1.14.2 reconcile
-                assert sum(c["unmatched"] for c in _c19.values()) == 537  # v1.14.2
+                assert _c19["approved"]["total"] == 369
+                assert _c19["approved"]["unmatched"] == 42  # v1.15.2 canonical seed
+                assert sum(c["unmatched"] for c in _c19.values()) == 716  # v1.15.2
                 _home19, _home_kb19 = await _prod19._home_view()
-                assert "۲,۶۱۸" in _home19 and "۵۳۷" in _home19, _home19
+                assert "۲,۸۵۹" in _home19 and "۷۱۶" in _home19, _home19
                 _all19, _ = await _prod19._status_view("approved", 0, "all")
-                assert "۲۳۷ کالا" in _all19, _all19
+                assert "۳۶۹ کالا" in _all19, _all19
                 _un19, _ = await _prod19._status_view("approved", 0, "unmatched")
-                assert "۹ کالا" in _un19 and "⚠️" in _un19, _un19
+                assert "۴۲ کالا" in _un19 and "⚠️" in _un19, _un19
                 _ma19, _ = await _prod19._status_view("approved", 0, "matched")
-                assert "۲۲۸ کالا" in _ma19 and "🔗" in _ma19, _ma19
+                assert "۳۲۷ کالا" in _ma19 and "🔗" in _ma19, _ma19
                 _matched19 = await _list_cat19(_db19, "approved", "matched", 1, 0)
                 _md19, _mkb19 = await _prod19._detail_view(
                     _matched19[0], "approved", 0, "matched")
@@ -1730,7 +1733,7 @@ async def main() -> int:
             finally:
                 settings.database_path = _old_db19
         check("products matching v1.5.1", True,
-              "catalog 2636 by exact status; all/unmatched/matched filters; "
+              "catalog 2878 by exact status; all/unmatched/matched filters; "
               "matched detail + change-link; allowlist owner+Heydar, "
               "stranger refused; link parse; vendor "
               "guard; confirm writes manual+catalog+map; reseed preserves; "
@@ -3956,6 +3959,90 @@ async def main() -> int:
         import traceback as _tb31
         check("price-audit target rule v1.15.1", False,
               " | ".join(_tb31.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 32. CANONICAL SYNC v1.15.2: synthetic canonical with a
+    # transferred pid (keeper 2002, loser 2001 stale in bot seed
+    # state) + a conflicting stale manual row + a free unsynced
+    # manual row. Sync twice: map must equal canonical pairs plus
+    # the free manual pair, bare DKPs only, catalog agrees.
+    try:
+        import sqlite3 as _sq32
+        import tempfile as _tf32
+        from pathlib import Path as _P32
+        from canonical_sync import sync_canonical_to_bot as _sync32
+        with _tf32.TemporaryDirectory() as _td32:
+            _can32 = str(_P32(_td32) / "canon.db")
+            _bot32 = str(_P32(_td32) / "bot.db")
+            _c = _sq32.connect(_can32)
+            _c.executescript("""
+              CREATE TABLE dk_products(dkp TEXT PRIMARY KEY, draft_id INT,
+                title_fa TEXT, panel_status TEXT, deleted_at TEXT,
+                not_in_panel INT, main_image_url TEXT, fetched_at TEXT);
+              CREATE TABLE matches(dkp TEXT PRIMARY KEY, basalam_pid INT,
+                deleted_at TEXT);
+              CREATE TABLE basalam_products(pid INT PRIMARY KEY, title TEXT,
+                price_toman INT, original_price_toman INT, stock INT,
+                deleted_at TEXT);
+              CREATE TABLE basalam_photos(pid INT, position INT, url TEXT);
+              INSERT INTO dk_products VALUES
+                ('DKP-2001',NULL,'بازنده','approved',NULL,0,NULL,NULL),
+                ('DKP-2002',NULL,'نگه‌دارنده','approved',NULL,0,NULL,NULL),
+                ('DKP-2003',NULL,'سوم','approved',NULL,0,NULL,NULL);
+              INSERT INTO matches VALUES
+                ('DKP-2002',555,NULL),('DKP-2003',666,NULL);
+              INSERT INTO basalam_products VALUES
+                (555,'باسلام ۵۵۵',100,100,5,NULL),
+                (666,'باسلام ۶۶۶',200,200,5,NULL),
+                (777,'باسلام ۷۷۷',300,300,5,NULL);
+            """)
+            _c.commit(); _c.close()
+            _b = _sq32.connect(_bot32)
+            _b.executescript("""
+              CREATE TABLE digikala_catalog(product_key TEXT PRIMARY KEY,
+                dkp TEXT, draft_id INT, title TEXT, panel_status TEXT,
+                basalam_pid INT, not_in_panel INT NOT NULL DEFAULT 0);
+              CREATE TABLE basalam_map(dkp TEXT PRIMARY KEY,
+                basalam_pid INT NOT NULL, title TEXT);
+              CREATE TABLE basalam_catalog(pid INT PRIMARY KEY, title TEXT,
+                price_toman INT NOT NULL DEFAULT 0,
+                original_price_toman INT NOT NULL DEFAULT 0,
+                stock INT NOT NULL DEFAULT 0, photo_url TEXT,
+                vendor TEXT NOT NULL DEFAULT 'javaheri_masih');
+              CREATE TABLE digikala_image_urls(dkp TEXT PRIMARY KEY,
+                image_url TEXT, fetched_at TEXT);
+              CREATE TABLE manual_matches(id INT PRIMARY KEY,
+                product_key TEXT, dkp TEXT, basalam_pid INT);
+              INSERT INTO digikala_catalog VALUES
+                ('d2001','2001',NULL,'بازنده','approved',555,0),
+                ('d2002','2002',NULL,'نگه‌دارنده','approved',NULL,0);
+              INSERT INTO basalam_map VALUES ('2001',555,'بازنده');
+              INSERT INTO manual_matches VALUES
+                (1,'d2001','2001',555),(2,'d2004','2004',777);
+              INSERT INTO basalam_map VALUES ('2004',777,'دستی');
+            """)
+            _b.commit(); _b.close()
+            _sync32(_bot32, _can32)
+            _sync32(_bot32, _can32)  # idempotent
+            _b = _sq32.connect(_bot32)
+            _map32 = dict(_b.execute(
+                "SELECT dkp,basalam_pid FROM basalam_map"))
+            _cat32 = dict(_b.execute(
+                "SELECT dkp,basalam_pid FROM digikala_catalog"))
+            _soft32 = _b.execute(
+                "SELECT count(*) FROM basalam_map_soft_deleted"
+            ).fetchone()[0]
+            _b.close()
+            assert _map32 == {"2002": 555, "2003": 666, "2004": 777}, _map32
+            assert _cat32.get("2002") == 555, _cat32
+            assert _cat32.get("2001") is None, _cat32
+            assert _soft32 == 1, _soft32
+        check("canonical sync v1.15.2", True,
+              "bare DKP, canonical transfer wins over stale seed/manual, "
+              "free manual kept, catalog=map, idempotent")
+    except Exception as exc:
+        import traceback as _tb32
+        check("canonical sync v1.15.2", False,
+              " | ".join(_tb32.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

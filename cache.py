@@ -432,6 +432,16 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 except Exception as exc:
                     logger.warning(
                         "refresh_all: catalog sync failed: %s", exc)
+            # v1.15.2: purchase prices again AFTER the catalog/
+            # canonical sync, so a match recorded since the last
+            # round fills order purchase prices in the same round
+            # (the pre-sync computation above used the old map).
+            try:
+                from db import update_purchase_prices
+                await update_purchase_prices(db_path)
+            except Exception as exc:
+                logger.warning(
+                    "refresh_all: post-sync purchase prices failed: %s", exc)
             # --- guided ambiguous matching (v1.14.0) ---
             # After the catalog sync: seed the Basalam snapshot if
             # it changed and recompute match candidates for every

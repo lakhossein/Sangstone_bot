@@ -466,6 +466,15 @@ async def init_db(path: str) -> None:
     await seed_digikala_catalog(path)
     await apply_manual_matches(path)
     await reconcile_catalog_map(path)
+    # v1.15.2: canonical materialization at startup too — the bot
+    # must show canonical matches from the first screen, not only
+    # after a successful panel catalog sync round.
+    try:
+        from canonical_sync import sync_canonical_to_bot
+        sync_canonical_to_bot(path)
+        await apply_manual_matches(path)
+    except Exception:
+        pass
     # v1.14.0: Basalam catalog snapshot for match suggestions
     # (hash-idempotent; candidates recompute in the refresh round).
     from match_suggest import seed_basalam_catalog
@@ -2005,14 +2014,54 @@ async def flag_ghost_products_hidden(path: str) -> int:
         return int(cur.rowcount or 0)
 
 
+def _canonical_pairs() -> set[tuple[str, int]] | None:
+    """Authoritative (bare dkp, pid) pairs from canonical.db, or
+    None when canonical is unavailable (seed fallback). v1.15.2:
+    canonical is the source of truth — the seed file is only a
+    shipped snapshot and must never override it."""
+    try:
+        import os as _os
+        import sqlite3 as _sq
+        src = _Path(_os.environ.get(
+            "CANONICAL_DB_PATH",
+            str(_Path(__file__).resolve().parent / "data/canonical.db")))
+        if not src.exists():
+            return None
+        con = _sq.connect(f"file:{src}?mode=ro", uri=True)
+        try:
+            pairs = {(str(d).removeprefix("DKP-"), int(pid))
+                     for d, pid in con.execute(
+                         "SELECT dkp, basalam_pid FROM matches"
+                         " WHERE deleted_at IS NULL")}
+        finally:
+            con.close()
+        return pairs or None
+    except Exception:
+        return None
+
+
 async def apply_manual_matches(path: str) -> int:
     """Re-apply every manual match (oldest first, latest wins) over
-    digikala_catalog + basalam_map. Idempotent."""
+    digikala_catalog + basalam_map. Idempotent. v1.15.2: a manual
+    row that conflicts with canonical (same pid or same dkp paired
+    differently there) is stale — canonical already absorbed or
+    superseded it — and is skipped, so re-applying manual matches
+    can never revert a canonical transfer."""
+    canon = _canonical_pairs()
+    canon_by_pid = {pid: dkp for dkp, pid in canon} if canon else {}
+    canon_by_dkp = {dkp: pid for dkp, pid in canon} if canon else {}
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM manual_matches ORDER BY id") as cur:
             rows = [dict(r) for r in await cur.fetchall()]
+        applied = 0
         for row in rows:
+            _pid = int(row["basalam_pid"])
+            _dkp = str(row.get("dkp") or "").removeprefix("DKP-")
+            if canon and ((canon_by_pid.get(_pid) not in (None, _dkp))
+                          or (canon_by_dkp.get(_dkp) not in (None, _pid))):
+                continue
+            applied += 1
             pid = int(row["basalam_pid"])
             if row.get("moved_from_product_key"):
                 await db.execute(
@@ -2038,14 +2087,15 @@ async def apply_manual_matches(path: str) -> int:
                     (str(row["dkp"]).removeprefix("DKP-"), pid,
                      trow[0] if trow else ""))
         await db.commit()
-        return len(rows)
+        return applied
 
 
 async def reconcile_catalog_map(path: str,
                                 seed_path: str | None = None) -> dict:
-    """Make basalam_map + digikala_catalog.basalam_pid agree with the
-    authoritative seed (repo digikala_basalam_matches) plus the final
-    bot manual matches (v1.14.2 root-cause fix 2026-12-20).
+    """Make basalam_map + digikala_catalog.basalam_pid agree with
+    canonical.db matches (v1.15.2; seed file only as fallback when
+    canonical is missing) plus final bot manual matches whose pid
+    and dkp are still free in canonical.
 
     Before this, seeds only merged/upserted: rows removed from the
     repo mapping (duplicate losers) stayed in basalam_map forever,
@@ -2070,6 +2120,13 @@ async def reconcile_catalog_map(path: str,
                        str(r.get("title") or "") for r in rows}
     except Exception:
         seed_pairs = None
+    # v1.15.2: canonical overrides the seed snapshot whenever it is
+    # present. Before this, reconcile treated the (stale) seed as
+    # authoritative and deleted every canonical-only match each
+    # round — the bot kept showing transferred matches as unmatched.
+    canon_pairs = _canonical_pairs() if seed_path is None else None
+    if canon_pairs:
+        seed_pairs = canon_pairs
     removed = 0
     async with aiosqlite.connect(path) as db:
         if seed_pairs is not None:
@@ -2088,11 +2145,17 @@ async def reconcile_catalog_map(path: str,
                 dkp = str(dkp).removeprefix("DKP-")
                 last_pid[int(pid)] = mid
                 last_dkp[dkp] = mid
+            _canon_by_pid = {pid: dkp for dkp, pid in (canon_pairs or ())}
+            _canon_by_dkp = {dkp: pid for dkp, pid in (canon_pairs or ())}
             final_manual = {
                 (str(dkp).removeprefix("DKP-"), int(pid))
                 for mid, dkp, pid in manual
                 if last_pid[int(pid)] == mid
-                and last_dkp[str(dkp).removeprefix("DKP-")] == mid}
+                and last_dkp[str(dkp).removeprefix("DKP-")] == mid
+                and _canon_by_pid.get(int(pid)) in
+                    (None, str(dkp).removeprefix("DKP-"))
+                and _canon_by_dkp.get(str(dkp).removeprefix("DKP-"))
+                    in (None, int(pid))}
             async with db.execute(
                     "SELECT dkp, basalam_pid FROM basalam_map") as cur:
                 current = [(str(d), int(p)) for d, p in await cur.fetchall()]

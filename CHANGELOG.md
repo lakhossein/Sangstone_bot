@@ -7,6 +7,28 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.15.2 — 2026-12-20 (canonical sync root fix: matches visible in bot)
+
+- Seller 14:58 Tehran: «الآن همچنان در ربات آونتورین تطبیق نداره!»
+  DKP-23578584 ↔ pid 17552721 was in canonical but the bot still
+  showed it unmatched. Three compounding causes, all fixed:
+  (1) canonical_sync compared/inserted 'DKP-'-prefixed codes while
+  every bot table stores the bare number — map rows never joined,
+  so order Basalam info/purchase price stayed empty;
+  (2) reconcile_catalog_map treated the stale seed file (1,844)
+  as authoritative and deleted canonical-only matches (1,870)
+  every round, reverting the catalog;
+  (3) regen_bot_basalam_map.py read legacy products.sql, and
+  canonical sync only ran after a successful panel catalog scan
+  (429 left it stale since 13:17).
+- Now: bare-DKP normalization everywhere in canonical sync,
+  canonical wins over stale seed/manual rows (a manual match
+  survives only while its pid+dkp are free in canonical),
+  canonical sync at startup and before/independent of the panel
+  scan, purchase prices recomputed after sync, soft-delete
+  de-duplicated, seeds regenerated from canonical (map 1,870,
+  catalog 2,601). Preflight check 32 covers the transfer case.
+
 ## v1.15.1 — 2026-12-20 (price audit: purchase-based target + weekly 5% ramp)
 
 - «💡 بررسی قیمت» now audits against the seller target rule
