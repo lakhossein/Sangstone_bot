@@ -61,7 +61,7 @@ async def main() -> None:
         {"title": "بدون تطبیق", "dkp": "2", "price": 1_000_000,
          "purchase_price_rial": None, "basalam_pid": None,
          "basalam_price_toman": None, "basalam_primary_toman": None}])
-    assert len(_audit0["groups"]["below_floor"]) == 1, _audit0
+    assert len(_audit0["groups"]["below_target"]) == 1, _audit0
     assert _audit0["unmapped"] == 1 and _audit0["checked"] == 1
     f = forecast([100.0, 200.0, 300.0])
     assert f["total_7d"] > 0 and f["total_30d"] > f["total_7d"]
@@ -2777,7 +2777,7 @@ async def main() -> None:
                      "purchase_price_rial": 700_000, "basalam_pid": 2000,
                      "basalam_price_toman": 100_000,
                      "basalam_primary_toman": 100_000})
-    _rows110.append({"title": "سالم", "dkp": "201", "price": 1_700_000,
+    _rows110.append({"title": "سالم", "dkp": "201", "price": 2_100_000,
                      "purchase_price_rial": 700_000, "basalam_pid": 2001,
                      "basalam_price_toman": 100_000,
                      "basalam_primary_toman": 100_000})
@@ -2790,18 +2790,18 @@ async def main() -> None:
                      "basalam_price_toman": None,
                      "basalam_primary_toman": None})
     _a110 = _audit110(_rows110)
-    assert len(_a110["groups"]["below_floor"]) == 7, _a110
+    assert len(_a110["groups"]["below_target"]) == 7, _a110
     assert len(_a110["groups"]["low_margin"]) == 7, _a110
     assert len(_a110["groups"]["too_high"]) == 1, _a110
     assert _a110["checked"] == 9 and _a110["unmapped"] == 1
     assert _a110["mapped_uncached"] == 1 and _a110["problem_total"] == 8
     from handlers.suggest import _group_view as _gv110
     from handlers.suggest import _overview_text as _ov110
-    assert "۸ کالای مشکل‌دار" in _ov110(_a110, "تازه")
-    _t110, _kb110 = _gv110(_a110, "below_floor", 1, "تازه")
+    assert "۷ کالا زیر قیمت هدف" in _ov110(_a110, "تازه")
+    _t110, _kb110 = _gv110(_a110, "below_target", 1, "تازه")
     assert "صفحه ۲ از ۲" in _t110 and _t110.count("قیمت فعلی") == 2, _t110
     _empty110 = _audit110([_rows110[8]])
-    assert "قیمت مشکل‌داری نیست" in _ov110(_empty110, "تازه")
+    assert "به هدف رسیده‌اند" in _ov110(_empty110, "تازه")
     print("SMOKE OK (v1.10.0): reorder gone, price-audit groups/"
           "pagination/empty, Saturday weekly section")
 

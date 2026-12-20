@@ -1221,6 +1221,38 @@ async def list_price_audit_rows(path: str) -> list[dict]:
             return [dict(r) for r in await cur.fetchall()]
 
 
+def load_pricing_ramp(canonical_db: str | None = None) -> dict:
+    """v1.15.1: read canonical pricing_ramp (weekly 5% ramp) keyed
+    by variant_id as str. Read-only; missing DB/table = {} and the
+    price audit computes the same target from cached Basalam
+    prices instead. Never writes canonical, never writes a price."""
+    import sqlite3
+    from pathlib import Path
+    if canonical_db:
+        src = Path(canonical_db)
+    else:
+        from canonical_sync import canonical_path
+        src = canonical_path()
+    if not src.exists():
+        return {}
+    try:
+        conn = sqlite3.connect(f"file:{src}?mode=ro", uri=True, timeout=2)
+        try:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                "SELECT variant_id, dkp, basalam_pid,"
+                " purchase_price_rial, target_sale_rial, gap_pct,"
+                " weeks_remaining, step_pct, status"
+                " FROM pricing_ramp"
+                " WHERE deleted_at IS NULL AND variant_id IS NOT NULL"
+            ).fetchall()
+        finally:
+            conn.close()
+    except Exception:
+        return {}
+    return {str(r["variant_id"]): dict(r) for r in rows}
+
+
 async def list_active_mapped_basalam_targets(path: str,
                                              limit: int = 30) -> list[dict]:
     """Distinct Basalam pids of active mapped variants, stalest

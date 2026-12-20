@@ -53,6 +53,10 @@ are consumed — getMe only):
     build"): polling and sends use distinct HTTPX pools (2/8) —
     see check 6.
 
+31. Price-audit target rule (v1.15.1): target on purchase only
+    (max(2.43x, (purchase+22,000 Toman)/0.448), ceil 100 Rial),
+    below-target gap/weeks at weekly 5%, AV01/onakit excluded,
+    pricing_ramp read with pid guard, old below_floor alias.
 25. Extras cleanup (v1.10.0): reorder deleted everywhere (no
     button/command/handler, old callbacks polite), «بررسی قیمت»
     audit groups/pagination/empty from cache, no weekly_report
@@ -3099,7 +3103,7 @@ async def main() -> int:
              "purchase_price_rial": 700_000, "basalam_pid": 2000,
              "basalam_price_toman": 100_000,
              "basalam_primary_toman": 100_000},
-            {"title": "سالم", "dkp": "201", "price": 1_700_000,
+            {"title": "سالم", "dkp": "201", "price": 2_100_000,
              "purchase_price_rial": 700_000, "basalam_pid": 2001,
              "basalam_price_toman": 100_000,
              "basalam_primary_toman": 100_000},
@@ -3110,20 +3114,20 @@ async def main() -> int:
              "purchase_price_rial": None, "basalam_pid": 2003,
              "basalam_price_toman": None, "basalam_primary_toman": None}]
         _a25 = _audit25(_rows25)
-        assert len(_a25["groups"]["below_floor"]) == 7, _a25
+        assert len(_a25["groups"]["below_target"]) == 7, _a25
         assert len(_a25["groups"]["low_margin"]) == 7, _a25
         assert len(_a25["groups"]["too_high"]) == 1, _a25
         assert _a25["checked"] == 9 and _a25["unmapped"] == 1
         assert _a25["mapped_uncached"] == 1
         assert _a25["problem_total"] == 8
-        _item25 = _a25["groups"]["below_floor"][0]
-        assert _item25["floor_rial"] == 1_400_000, _item25
+        _item25 = _a25["groups"]["below_target"][0]
+        assert _item25["target_rial"] == 2_500_000, _item25
         from handlers.suggest import _group_view as _gv25
         from handlers.suggest import _overview_text as _ov25
-        assert "۸ کالای مشکل‌دار" in _ov25(_a25, "تازه")
-        _t25, _kb25 = _gv25(_a25, "below_floor", 1, "تازه")
+        assert "۷ کالا زیر قیمت هدف" in _ov25(_a25, "تازه")
+        _t25, _kb25 = _gv25(_a25, "below_target", 1, "تازه")
         assert "صفحه ۲ از ۲" in _t25 and _t25.count("قیمت فعلی") == 2
-        assert "قیمت مشکل‌داری نیست" in _ov25(
+        assert "به هدف رسیده‌اند" in _ov25(
             _audit25([_rows25[8]]), "تازه")
         # Bale rendering of audit overview: no HTML leak.
         from utils import assert_no_html_leak as _leak25
@@ -3877,6 +3881,81 @@ async def main() -> int:
         import traceback as _tb30
         check("mapping reconciliation v1.14.2", False,
               " | ".join(_tb30.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 31. PRICE-AUDIT TARGET RULE v1.15.1: target on purchase only,
+    # weekly 5% ramp gap/weeks, AV01/onakit excluded, pricing_ramp
+    # read (mismatched pid ignored), old below_floor alias, Bale safe.
+    try:
+        import time as _time31
+        from pricing import audit_prices as _audit31
+        from pricing import target_sale_rial as _target31
+        from pricing import weeks_remaining as _weeks31
+        # Both branches: fixed-cost branch wins for small purchase,
+        # 2.43x wins for large; ceil to 100 Rial.
+        assert _target31(700_000) == 2_053_600, _target31(700_000)
+        assert _target31(4_761_400) == 11_570_300, _target31(4_761_400)
+        assert _weeks31(1_000_000, 2_500_000) == 19
+        assert _weeks31(2_500_000, 2_500_000) == 0
+        _rows31 = [
+            {"product_id": "11", "title": "زیر هدف", "dkp": "300",
+             "price": 1_000_000, "purchase_price_rial": 900_000,
+             "basalam_pid": 3000, "basalam_price_toman": 100_000,
+             "basalam_primary_toman": 100_000},
+            {"product_id": "12", "title": "AV01", "dkp": "23188873",
+             "price": 981_000, "purchase_price_rial": 4_430_300,
+             "basalam_pid": 17552721, "basalam_price_toman": 575_939,
+             "basalam_primary_toman": 632_900},
+            {"product_id": "13", "title": "اوناکیت", "dkp": "14052042",
+             "price": 4_000_000, "purchase_price_rial": 4_761_400,
+             "basalam_pid": 17316831, "basalam_price_toman": 618_982,
+             "basalam_primary_toman": 680_200},
+            {"product_id": "14", "title": "به هدف رسیده", "dkp": "301",
+             "price": 1_700_000, "purchase_price_rial": 700_000,
+             "basalam_pid": 3001, "basalam_price_toman": 100_000,
+             "basalam_primary_toman": 100_000}]
+        _ramp31 = {"14": {"variant_id": 14, "basalam_pid": 3001,
+                          "purchase_price_rial": 700_000,
+                          "target_sale_rial": 1_701_000,
+                          "step_pct": 5.0, "status": "reached"},
+                   "11": {"variant_id": 11, "basalam_pid": 9999,
+                          "purchase_price_rial": 1,
+                          "target_sale_rial": 100,
+                          "step_pct": 5.0, "status": "ramping"}}
+        _t0_31 = _time31.perf_counter()
+        _a31 = _audit31(_rows31, _ramp31)
+        _ms31 = (_time31.perf_counter() - _t0_31) * 1000
+        assert _ms31 < 500, _ms31
+        assert _a31["excluded"] == 2 and _a31["checked"] == 2, _a31
+        assert len(_a31["groups"]["below_target"]) == 1, _a31
+        _i31 = _a31["groups"]["below_target"][0]
+        # Mismatched ramp pid ignored: computed target, gap, weeks.
+        assert _i31["target_rial"] == 2_500_000 and not _i31["ramp_used"]
+        assert round(_i31["gap_pct"], 1) == 150.0
+        assert _i31["weeks_remaining"] == 19
+        # Ramp-reached row (within 0.5%) is in no group.
+        assert all(i["dkp"] != "301" for g in _a31["groups"].values()
+                   for i in g), _a31
+        assert _a31["ramp_used"] == 1, _a31
+        from handlers.suggest import _group_view as _gv31
+        from handlers.suggest import _overview_text as _ov31
+        _ov31t = _ov31(_a31, "تازه")
+        assert "زیر قیمت هدف" in _ov31t and "رشد هفتگی ۵٪" in _ov31t
+        assert "کف قیمت" not in _ov31t and "۱٫۴" not in _ov31t
+        _t31, _kb31 = _gv31(_a31, "below_floor", 0, "تازه")  # old button
+        assert "قیمت هدف" in _t31 and "فاصله تا هدف" in _t31
+        assert "۱۹ هفته" in _t31 and "ریال" in _t31 and "تومان" in _t31
+        from utils import assert_no_html_leak as _leak31
+        from utils import to_bale_markdown as _bale31
+        _leak31(_bale31(_t31)); _leak31(_bale31(_ov31t))
+        check("price-audit target rule v1.15.1", True,
+              "target=max(2.43x purchase,(purchase+22000T)/0.448) "
+              "ceil100, gap/weeks at 5%, AV01+onakit excluded, "
+              "pricing_ramp read + pid guard, below_floor alias, "
+              f"Bale-safe, audit {_ms31:.1f}ms")
+    except Exception as exc:
+        import traceback as _tb31
+        check("price-audit target rule v1.15.1", False,
+              " | ".join(_tb31.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

@@ -7,6 +7,24 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.15.1 — 2026-12-20 (price audit: purchase-based target + weekly 5% ramp)
+
+- «💡 بررسی قیمت» now audits against the seller target rule
+  (2026-12-20): target = max(2.43 x purchase,
+  (purchase + 22,000 Toman) / 0.448), rounded up to 100 Rial,
+  purchase = 70% of the exact Basalam undiscounted price
+  (javaheri_masih only). The old floor (current Basalam x1.4)
+  is gone. Groups: «زیر قیمت هدف» (gap% + weeks remaining at
+  the weekly 5% step; within 0.5% of target counts as reached,
+  matching pricing_ramp), «حاشیه کم نسبت به خرید»
+  (< purchase x1.2), «خیلی بالاتر از قیمت هدف» (> target x1.25).
+- Target/step/status are read from canonical pricing_ramp when
+  available (pid-guarded, read-only); otherwise the same target
+  is computed from cached Basalam prices. AV01 DKP-23188873 and
+  onakit DKP-14052042 are excluded/guarded and never grouped.
+  Old «زیر کف قیمت» buttons open «زیر قیمت هدف». No price is
+  ever written by the bot. Preflight check 31 covers the rule.
+
 ## v1.15.0 — 2026-12-20 (canonical database)
 
 - Bot catalog/mapping/Basalam/photos materialize from canonical.db
