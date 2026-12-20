@@ -9,3 +9,9 @@
 - dot-catalog: جدول‌های catalog_issue_codes/catalog_issues/catalog_intake_screening_issues در canonical نیستند؛ اسکیمای مشترک و لاگ غربال اعمال می‌شود.
 
 بعد از اعمال: خروجی canonical.sql، شمارش و foreign_key_check، کامیت و پوش و ls-remote.
+
+## نتیجه ۲۰۲۶-۱۲-۲۰ ۱۵:۲۲
+- بچ ۲۶۳ (۱۴ اکشن، شناسه ۱۳۲–۱۴۵، ستون اصلاح‌شده؛ ۱۲ ارسال در حال بررسی + CA76/RQ60 مسدود عکس)، بچ ۲۶۴ (۱۴ اکشن بازسازی‌شده ۱۴۶–۱۵۹)، بچ ۲۶۵ (۱۱۶–۱۲۹) و بچ ۲۶۶ (۱۳۰–۱۳۱) در canonical اعمال شدند؛ ۴۲ کالا in_review/waiting_for_confirm. اکشن‌ها ۱۰۰→۱۴۴، نگاشت ثابت ۱۸۷۰، foreign_key_check تمیز.
+- DB752 در duplicate_cases شماره ۲۳۹ (pending_decision) و لیست تصمیم ثبت شد؛ نگاشت جابه‌جا نشد.
+- مسائل کاتالوگ dot-catalog طبق طراحی دیتابیس مشتق جدا هستند؛ سازنده اجرا و هر ۸۶ ردیف غربال با FK تمیز بارگذاری شد، چیزی به canonical اضافه نشد.
+- canonical.sql بازخروجی شد؛ ربات ری‌استارت و همگام‌سازی canonical آن (basalam_map=1870) در لاگ تأیید شد.
