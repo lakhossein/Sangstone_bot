@@ -1,11 +1,12 @@
 {
- "generated_on": "2026-12-20",
+ "generated_on": "2026-12-21",
  "account": "muse-main",
  "rule": "one-to-one only; delete list = rule-decisive only; undecided cases go to the seller decision list",
  "counts": {
   "decision": 41,
   "delete": 54,
-  "no_action": 15
+  "no_action": 12,
+  "resolved": 3
  },
  "pairs": [
   {
@@ -1366,10 +1367,10 @@
     "order_items": 0,
     "units_sold": 0
    },
-   "action": "no_action",
-   "keeper": "DKP-21508728",
-   "loser": "DKP-23174356",
-   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+   "action": "resolved",
+   "keeper": "DKP-23174356",
+   "loser": "DKP-21508728",
+   "reason": "claimant now holds pid 17550854 (matching-round-2026-12-21, exact unique title, pid was free); holder DKP-21508728 matched to pid 55023941 — case resolved/stale (swept 2026-12-21, was no_action on false keeper-holds-pid premise)"
   },
   {
    "pid": 33247790,
@@ -1424,10 +1425,10 @@
     "order_items": 0,
     "units_sold": 0
    },
-   "action": "no_action",
-   "keeper": "DKP-18089715",
+   "action": "resolved",
+   "keeper": "DKP-22053835",
    "loser": "DKP-23179375",
-   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+   "reason": "stale pair: pid 33247790 held one-to-one by DKP-22053835 (Heydar manual link, moved from DKP-18089715); DKP-18089715 holds no pid; no canonical case for this pair — resolved/stale (swept 2026-12-21, was no_action)"
   },
   {
    "pid": 12831524,
@@ -1569,10 +1570,10 @@
     "order_items": 0,
     "units_sold": 0
    },
-   "action": "no_action",
-   "keeper": "DKP-14052042",
-   "loser": "DKP-23185262",
-   "reason": "loser already deleted/duplicate; keeper holds pid one-to-one"
+   "action": "resolved",
+   "keeper": "DKP-23185262",
+   "loser": "DKP-14052042",
+   "reason": "claimant now holds pid 17319504 (matching-round-2026-12-21, exact unique title, pid was free); holder DKP-14052042 matched to pid 17316831 — case resolved/stale (swept 2026-12-21, was no_action on false keeper-holds-pid premise)"
   },
   {
    "pid": 27555753,

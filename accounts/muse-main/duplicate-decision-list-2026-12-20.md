@@ -276,7 +276,7 @@
 OBS02 (id 25/26) به SO79 برگشت و در بخش ب تصمیم است؛ id 19 با id 20/21 اصلاح شد. بقیه «از»ها یا تطبیق دیگری دارند یا در فهرست تکراری/تصمیم‌اند؛ هیچ‌کدام خودکار جابه‌جا نمی‌شوند.
 
 
-## ز) بدون اقدام پنلی (بازنده از قبل حذف/تکراری) (15)
+## ز) بدون اقدام پنلی (بازنده از قبل حذف/تکراری) (12)
 
 | مدعی | وضعیت | دارنده/نگه‌دارنده | وضعیت | pid باسلام | پیشنهاد/دلیل |
 |---|---|---|---|---:|---|
@@ -286,15 +286,15 @@ OBS02 (id 25/26) به SO79 برگشت و در بخش ب تصمیم است؛ id 1
 | DKP-23168465 | duplicate | DKP-7438838 | approved | [23700846](https://basalam.com/p/23700846) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23169830 | duplicate | DKP-786457 | approved | [23700048](https://basalam.com/p/23700048) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23169841 | duplicate | DKP-9792905 | approved | [22927601](https://basalam.com/p/22927601) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
-| DKP-23174356 | duplicate | DKP-21508728 | approved | [17550854](https://basalam.com/p/17550854) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23179375 | duplicate | DKP-22053835 | approved | [33247790](https://basalam.com/p/33247790) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
-| DKP-23179375 | duplicate | DKP-18089715 | approved | [33247790](https://basalam.com/p/33247790) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23179981 | duplicate | DKP-23182340 | needs_edit | [12831524](https://basalam.com/p/12831524) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | DKP-23184438 | duplicate | DKP-14067741 | approved | [23632457](https://basalam.com/p/23632457) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
-| DKP-23185262 | duplicate | DKP-14052042 | approved | [17319504](https://basalam.com/p/17319504) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
 | draft-8727716 | ? | DKP-23187174 | deleted | [27555753](https://basalam.com/p/27555753) | بدون اقدام پنلی — incomplete draft side; no live duplicate listing to delete |
 | draft-8744472 | ? | DKP-23170291 | approved | [23073851](https://basalam.com/p/23073851) | بدون اقدام پنلی — incomplete draft side; no live duplicate listing to delete |
 | DKP-23179981 | duplicate | DKP-5988037 | approved | [20896435](https://basalam.com/p/20896435) | بدون اقدام پنلی — loser already deleted/duplicate; keeper holds pid one-to-one |
+
+> بازبینی ۲۰۲۶-۱۲-۲۱ هر ۱۵ ردیف بخش ز در برابر canonical: ۱۲ ردیف درست ماند (نگه‌دارنده pid را یک‌به‌یک دارد، مدعی حذف/تکراری/پیش‌نویس). سه ردیف resolved/کهنه شد و از جدول رفت: DKP-23174356 خودش دارنده pid 17550854 شد (دارنده قبلی DKP-21508728 به pid 55023941 تطبیق دارد)؛ DKP-23185262 خودش دارنده pid 17319504 شد (DKP-14052042 به pid 17316831 تطبیق دارد)؛ جفت DKP-23179375/DKP-18089715 برای pid 33247790 کهنه بود (pid دست DKP-22053835 است و DKP-18089715 هیچ pidای ندارد؛ پرونده canonical هم نداشت). پرونده‌های canonical شماره ۴۷ و ۵۴ به `resolved` رفتند؛ هیچ تطبیقی جابه‌جا نشد.
+
 
 ## جمع‌بندی
 
