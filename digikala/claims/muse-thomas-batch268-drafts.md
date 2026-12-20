@@ -1,0 +1,9 @@
+# Batch 268 — incomplete drafts completion (muse-thomas, 2026-12-20)
+Claimed: parked legacy drafts (275 incomplete), first bracelets/earrings with exact Basalam counterpart stock>5, no beads/gems.
+Drafts: 8724440,8724447,8724448,8725845,8725912,8731263,8732393,8732398,8732402,8733521,8733525,8734920,8737024,8737042
+Status: preparing QC studio photos; panel completion after reserve, one writer.
+Prepared: 12 ready, 2 blocked (22792954 photo/size, 21659573 stone names), 0 stock-cancelled. PREP ~/workspace/canonical-batch268/PREP.md
+
+Result 2026-12-20 evening: 12 drafts completed and submitted in review (not final approval), no variant, no tokens: DB20201 DKP-23596369, DB20202 DKP-23596383, DB20203 DKP-23596400, DB20204 DKP-23596419, DB20205 DKP-23596441, DB20206 DKP-23596469, DB20207 DKP-23596496, DB20208 DKP-23596516, DB20209 DKP-23596552, DB20210 DKP-23596573, DB20211 DKP-23596587, DB20212 DKP-23596606. Canonical dk_products/matches/actions/model_codes/legacy_drafts recorded; patch digikala/notes/registrations-2026-12-20-evening-actions.sql. Model-code collisions: DB20204 already issued to DKP-23590124 and DB20208 to DKP-23590139 in model_codes — not overwritten, needs code decision.
+Speedmax bracelets same evening, in review: DB1264 DKP-23596688, DB1187 DKP-23596711, DB1047 DKP-23596736, DB1097 DKP-23596757, DB1273 DKP-23596774, DB1026 DKP-23596789, DB1055 DKP-23596810, DB1245 DKP-23596836, DB1230 DKP-23596857.
+PENDING DKP verification (submitted-pending, panel task still running at last report, 8 published, NS261 photo regranted; no DKP invented, no matches rows yet): GS18495 pid22628608, GS18499 pid14934205, KR19270 pid63745556, NS223 pid21918765, NS227 pid21918528, NS236 pid21659178, NS238 pid24764464, NS249 pid27945636, NS261 pid22629705, NS263 pid21918280, NS264 pid21911871, NS265 pid21512047, NS266 pid21511878, NS267 pid21511869.
