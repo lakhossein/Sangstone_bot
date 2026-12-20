@@ -7,6 +7,13 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.15.0 — 2026-12-20 (canonical database)
+
+- Bot catalog/mapping/Basalam/photos materialize from canonical.db
+  (schema v4: full panel + Basalam + one-to-one matches + photo album
+  archive + actions log + soft delete). Stale rows soft-deleted,
+  never hard-deleted. Manual match/duplicate writes unchanged (outbox).
+
 ## v1.14.2 — 2026-12-20 (no match transfer; duplicates registry + mapping reconciliation)
 
 - Seller rule 2026-12-20 11:57: a Basalam link already matched to

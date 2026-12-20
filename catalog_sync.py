@@ -80,6 +80,13 @@ async def sync_catalog_if_stale(client, db_path: str,
     # never overwritten by apply, this re-asserts basalam_map).
     await apply_manual_matches(db_path)
     await reconcile_catalog_map(db_path)
+    # v1.15.0: canonical DB is source of truth for catalog/mapping/photos
+    try:
+        from canonical_sync import sync_canonical_to_bot
+        sync_canonical_to_bot(db_path)
+        await apply_manual_matches(db_path)
+    except Exception:
+        logger.exception("canonical sync failed; keeping last materialization")
     # Same scan refreshes image URLs for free.
     await upsert_digikala_image_urls(db_path, rows)
     if not client.mock_mode:
