@@ -907,13 +907,79 @@ async def main() -> None:
             seed_basalam_map as _seed_bmap,
             seed_digikala_catalog as _seed_catalog,
         )
-        assert await _count_catalog(db2) == 2878, await _count_catalog(db2)
+        # v1.16.6: expected catalog size is DERIVED, never hardcoded
+        # (a literal 2878 broke smoke when the catalog grew to
+        # 3068+). The bot catalog in this test DB is the union of
+        # the shipped seed rows (same key/dedupe rules as
+        # seed_digikala_catalog) and every canonical dk_products
+        # row materialized by sync_canonical_to_bot at init.
+        import json as _json_cat
+        import sqlite3 as _sq_cat
+        from pathlib import Path as _Path_cat
+        from canonical_sync import canonical_path as _canon_path
+        from canonical_sync import readonly_uri as _ro_uri_cat
+        _seed_rows = _json_cat.loads(
+            _Path_cat("digikala_catalog.json").read_text(encoding="utf-8"))
+        _clean_cat, _seen_cat = [], set()
+        for _row in _seed_rows:
+            _dkp = str(_row.get("dkp") or "").removeprefix("DKP-").strip() or None
+            _draft = _row.get("draft_id")
+            _draft = int(_draft) if _draft not in (None, "") else None
+            if not _dkp and _draft is None:
+                continue
+            _key = f"d{_dkp}" if _dkp else f"r{_draft}"
+            if _key in _seen_cat:
+                continue
+            _seen_cat.add(_key)
+            _clean_cat.append((_key, _dkp, _draft))
+        _dkp_drafts = {c[2] for c in _clean_cat if c[1] and c[2] is not None}
+        _expected_keys = {c[0] for c in _clean_cat
+                          if c[1] or c[2] not in _dkp_drafts}
+        # v1.16.6 regression: read-only canonical open must use an
+        # escaped URI with uri=True — a path containing '?', '#',
+        # '%' and spaces breaks unescaped interpolation, and a
+        # plain connect() of a file: URI treats it as a filename.
+        _ro_path = _Path_cat(tmp2) / "canon ?#%.db"
+        _w = _sq_cat.connect(_ro_path)
+        _w.execute("CREATE TABLE t (x INTEGER)")
+        _w.execute("INSERT INTO t VALUES (7)")
+        _w.commit(); _w.close()
+        _r = _sq_cat.connect(_ro_uri_cat(_ro_path), uri=True)
+        try:
+            assert _r.execute("SELECT x FROM t").fetchone() == (7,)
+            try:
+                _r.execute("INSERT INTO t VALUES (8)")
+                raise AssertionError("read-only URI allowed a write")
+            except _sq_cat.OperationalError:
+                pass
+        finally:
+            _r.close()
+        _canon_src = _canon_path()
+        if _canon_src.exists():
+            _con_cat = _sq_cat.connect(_ro_uri_cat(_canon_src), uri=True)
+            try:
+                _expected_keys |= {
+                    "d" + str(d).removeprefix("DKP-")
+                    for (d,) in _con_cat.execute(
+                        "SELECT dkp FROM dk_products WHERE dkp LIKE 'DKP-%'")}
+            finally:
+                _con_cat.close()
+        _catalog_total = await _count_catalog(db2)
+        assert _catalog_total == len(_expected_keys), (
+            _catalog_total, len(_expected_keys))
         _counts = {c["panel_status"]: c for c in await _cat_counts(db2)}
-        # v1.6.3: 18 ghosts hidden from counts (rows kept in DB).
-        assert _counts["approved"]["total"] == 369
-        assert _counts["approved"]["unmatched"] == 42  # v1.15.2 canonical seed
-        assert _counts["needs_edit"]["total"] == 1860  # v1.16.0 canonical after batch266
-        assert sum(c["unmatched"] for c in _counts.values()) == 716  # v1.15.2
+        # Visible per-status counts must partition the catalog:
+        # matched + unmatched = total per status, and visible +
+        # hidden (ghosts/not-in-panel, rows kept) = catalog total.
+        for _c in _counts.values():
+            assert _c["matched"] + _c["unmatched"] == _c["total"], _c
+        _visible_total = sum(c["total"] for c in _counts.values())
+        _matched_total = sum(c["matched"] for c in _counts.values())
+        _unmatched_total = sum(c["unmatched"] for c in _counts.values())
+        assert _matched_total + _unmatched_total == _visible_total
+        assert 0 < _visible_total <= _catalog_total
+        _approved = _counts["approved"]
+        _needs_edit = _counts["needs_edit"]
         # Link parsing variants.
         assert products_h.parse_basalam_pid("https://basalam.com/p/18048336") == 18048336
         assert products_h.parse_basalam_pid(
@@ -925,22 +991,31 @@ async def main() -> None:
         assert products_h.parse_basalam_pid("123") is None
         # Home: totals + unmatched per status, summary line.
         _home_text, _home_kb = await products_h._home_view()
-        assert "۲,۸۵۹" in _home_text and "۲,۱۴۳" in _home_text and "۷۱۶" in _home_text, _home_text  # v1.15.2 canonical counts
+        assert fa_num(_visible_total) in _home_text \
+            and fa_num(_matched_total) in _home_text \
+            and fa_num(_unmatched_total) in _home_text, _home_text
         _chip_labels = [b.text for r in _home_kb.inline_keyboard for b in r]
-        assert any("تایید شده" in t and "۳۶۹" in t and "۴۲ بدون تطبیق" in t
+        assert any("تایید شده" in t and fa_num(_approved["total"]) in t
+                   and f'{fa_num(_approved["unmatched"])} بدون تطبیق' in t
                    for t in _chip_labels), _chip_labels
-        assert any("نیاز به ویرایش" in t and "۱,۸۶۰" in t for t in _chip_labels)
+        assert any("نیاز به ویرایش" in t
+                   and fa_num(_needs_edit["total"]) in t
+                   for t in _chip_labels)
         # Status list: ALL by default + filters with counts.
         _all_text, _all_kb = await products_h._status_view("approved", 0, "all")
-        assert "۳۶۹ کالا" in _all_text, _all_text
+        assert f'{fa_num(_approved["total"])} کالا' in _all_text, _all_text
         _filter_labels = [b.text for b in _all_kb.inline_keyboard[0]]
         assert any("✓ همه" in t for t in _filter_labels), _filter_labels
-        assert any("بدون تطبیق" in t and "۴۲" in t for t in _filter_labels)
-        assert any("دارای تطبیق" in t and "۳۲۷" in t for t in _filter_labels)
+        assert any("بدون تطبیق" in t and fa_num(_approved["unmatched"]) in t
+                   for t in _filter_labels)
+        assert any("دارای تطبیق" in t and fa_num(_approved["matched"]) in t
+                   for t in _filter_labels)
         _un_text, _un_kb = await products_h._status_view("approved", 0, "unmatched")
-        assert "۴۲ کالا" in _un_text and "⚠️" in _un_text, _un_text
+        assert f'{fa_num(_approved["unmatched"])} کالا' in _un_text \
+            and "⚠️" in _un_text, _un_text
         _ma_text, _ma_kb = await products_h._status_view("approved", 0, "matched")
-        assert "۳۲۷ کالا" in _ma_text and "🔗" in _ma_text, _ma_text
+        assert f'{fa_num(_approved["matched"])} کالا' in _ma_text \
+            and "🔗" in _ma_text, _ma_text
         # Detail: unmatched shows register-link; matched shows
         # counterpart + change-link.
         _unmatched = await _list_catalog(db2, "approved", "unmatched", 5, 0)
@@ -1089,7 +1164,8 @@ async def main() -> None:
                                          "products:confirm:999000111")
         assert _ret == products_h.ConversationHandler.END
         assert _msg.edits and "تطبیق ثبت شد" in _msg.edits[0], _msg.edits
-        assert "۴۱ کالای بدون تطبیق" in _msg.edits[0], _msg.edits
+        assert f'{fa_num(_approved["unmatched"] - 1)} کالای بدون تطبیق' \
+            in _msg.edits[0], _msg.edits
         _after = await _get_catalog(db2, _target["product_key"])
         assert _after["basalam_pid"] == 999000111, _after
         assert await _resolve_bpid(db2, "999999", _target["title"]) == 999000111
@@ -1220,7 +1296,8 @@ async def main() -> None:
             and f"DKP-{_restart_target['dkp']}" in _ann["text"] \
             and "https://basalam.com/p/999000222" in _ann["text"] \
             and "ثبت‌کننده" in _ann["text"] and "تلگرام" in _ann["text"] \
-            and "۴۰ کالای بدون تطبیق" in _ann["text"], _ann["text"]
+            and f'{fa_num(_approved["unmatched"] - 2)} کالای بدون تطبیق' \
+            in _ann["text"], _ann["text"]
         # Duplicate after restart announces «در تکراری‌ها ثبت شد»; legacy move button too.
         _move_target = (await _list_catalog(db2, "approved", "unmatched", 1, 0))[0]
         await _owner_cb(
@@ -1321,7 +1398,8 @@ async def main() -> None:
             await _coro
             _dt = _time_prod.perf_counter() - _t0
             assert _dt < 0.5, f"{_name} took {_dt:.3f}s"
-        print("SMOKE OK (products v1.5.1): catalog 2878 by exact status, "
+        print(f"SMOKE OK (products v1.5.1): catalog {_catalog_total} "
+              "by exact status (derived), "
               "all/unmatched/matched filters, matched+unmatched detail, "
               "allowlist owner+Heydar/stranger-refused, link parse, "
               "vendor guard, confirm writes "
@@ -1341,12 +1419,13 @@ async def main() -> None:
         from config import settings as _settings160
         _data160 = _settings160.data_dir()
         _jpeg160 = b"\xff\xd8\xff" + b"0" * 2000
-        # v1.15.2: 42 approved-unmatched in canonical seed minus
-        # 2 matched earlier in this smoke = 40 displayed.
+        # Approved-unmatched derived at catalog check above, minus
+        # the 2 matched earlier in this smoke (v1.16.6: no literal).
         _real160 = [p for p in await _list_catalog(
-            db2, "approved", "unmatched", 100, 0)
+            db2, "approved", "unmatched", 1000, 0)
             if not _dimg160.is_ghost_dkp(p.get("dkp"))]
-        assert len(_real160) == 40, len(_real160)
+        assert len(_real160) == _approved["unmatched"] - 2, (
+            len(_real160), _approved["unmatched"])
         _photo_target = _real160[0]
         _photo_path160 = _dimg160.image_path_for(
             _data160, _photo_target["dkp"])

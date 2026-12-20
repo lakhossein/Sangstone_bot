@@ -32,12 +32,24 @@ loudly — never silent divergence."""
 from __future__ import annotations
 import logging, os, sqlite3
 from pathlib import Path
+from urllib.parse import quote
 logger = logging.getLogger(__name__)
 
 # bare-number normalization for a bot-side dkp column/expression
 def _bare(expr: str) -> str:
     return (f"CASE WHEN {expr} LIKE 'DKP-%' THEN substr({expr},5) "
             f"ELSE {expr} END")
+
+def readonly_uri(path) -> str:
+    """SQLite read-only URI for a filesystem path (v1.16.6).
+
+    The path must be percent-escaped and the connection opened
+    with uri=True: an unescaped path containing '?', '#' or '%'
+    (or a plain connect() of a 'file:...?mode=ro' string, which
+    treats the URI as a literal filename) fails or opens the
+    wrong file in test environments."""
+    return "file:" + quote(str(Path(path).resolve())) + "?mode=ro"
+
 
 def canonical_path() -> Path:
     return Path(os.environ.get(
@@ -50,7 +62,7 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
         return {"skipped": True, "reason": "canonical missing"}
     db = sqlite3.connect(bot_db)
     try:
-        db.execute("ATTACH DATABASE ? AS canon", (f"file:{src}?mode=ro",))
+        db.execute("ATTACH DATABASE ? AS canon", (readonly_uri(src),))
         db.execute("""CREATE TABLE IF NOT EXISTS basalam_map_soft_deleted(
             dkp TEXT, basalam_pid INTEGER, deleted_at TEXT,
             deleted_reason TEXT, keeper_dkp TEXT)""")
@@ -258,8 +270,8 @@ def sync_health(bot_db: str, canonical_db: str | None = None) -> dict:
     catalog. Drafts counted separately (bot-only by design until
     submitted). Returns {ok, domains:{name:(canon,bot)}, problems}."""
     src = Path(canonical_db) if canonical_db else canonical_path()
-    canon = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
-    bot = sqlite3.connect(f"file:{bot_db}?mode=ro", uri=True)
+    canon = sqlite3.connect(readonly_uri(src), uri=True)
+    bot = sqlite3.connect(readonly_uri(bot_db), uri=True)
     try:
         domains, problems = {}, []
         def cmp(name, c, b):

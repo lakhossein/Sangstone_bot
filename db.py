@@ -1303,7 +1303,8 @@ def load_pricing_ramp(canonical_db: str | None = None) -> dict:
     if not src.exists():
         return {}
     try:
-        conn = sqlite3.connect(f"file:{src}?mode=ro", uri=True, timeout=2)
+        from canonical_sync import readonly_uri as _ro_uri
+        conn = sqlite3.connect(_ro_uri(src), uri=True, timeout=2)
         try:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
@@ -2105,7 +2106,8 @@ def _canonical_pairs() -> set[tuple[str, int]] | None:
             str(_Path(__file__).resolve().parent / "data/canonical.db")))
         if not src.exists():
             return None
-        con = _sq.connect(f"file:{src}?mode=ro", uri=True)
+        from canonical_sync import readonly_uri as _ro_uri
+        con = _sq.connect(_ro_uri(src), uri=True)
         try:
             pairs = {(str(d).removeprefix("DKP-"), int(pid))
                      for d, pid in con.execute(

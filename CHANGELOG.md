@@ -1,3 +1,11 @@
+## 1.16.6 — 2026-12-21
+- Smoke catalog counts derived from seed+canonical union instead of
+  hardcoded literals (2878 broke when catalog grew to 3069); all
+  per-status/home/filter/announcement counts derived likewise.
+- Read-only SQLite opens use escaped readonly_uri() + uri=True
+  everywhere (canonical_sync ATTACH/sync_health, db pricing-ramp
+  and canonical pairs); regression test with '?#% ' in the path.
+
 ## 1.16.5 — 2026-12-21
 - Duplicate-case push is one row per claimant+pid; holder spelling no longer accumulates a row per refresh.
 
