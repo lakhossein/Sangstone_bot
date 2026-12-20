@@ -7,6 +7,27 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 (code + unit + docs, no secrets/tokens/DB), then deploy. Roll back with
 `./rollback.sh <version>`.
 
+## v1.16.4 — 2026-12-21 (sync everything through canonical)
+
+- Seller 02:13 Tehran: «همین الآن یکی کن. چرا باید جلوتر باشه؟!» +
+  «همه رو با هم سینک کن… نباید دیگه این مشکل باشه.» The bot
+  15-minute panel scan wrote digikala_catalog directly while
+  canonical snapshotted 4x/day, so the bot catalog ran 146
+  in-review products ahead of canonical (completed 2,786 vs 2,640
+  visible; map equal 1,937).
+- Root fix: the panel scan now writes THROUGH canonical
+  (push_panel_catalog: upsert dk_products, absence in a complete
+  scan only flags not_in_panel, status history recorded, matches
+  untouched), then the bot catalog materializes from canonical.
+  sync_canonical_to_bot hides bot completed rows canonical does
+  not hold (soft flag, drafts exempt). Mock scans never touch
+  canonical. Sync failure keeps the last complete materialization.
+- sync_health() proves per-status catalog/unmatched/map/Basalam
+  count equality canonical vs bot after every catalog sync;
+  divergence logs loudly and alerts managers once per distinct
+  problem set. Preflight check 35 covers panel->canonical->bot,
+  bot-ahead hiding, draft_id collision, equality, idempotence.
+
 ## v1.16.1 — 2026-12-20 (bidirectional sync audit fixes)
 
 - Manual-match push de-duplicates on the normalized DKP code and

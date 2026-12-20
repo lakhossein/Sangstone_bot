@@ -59,6 +59,10 @@ are consumed — getMe only):
 33. Unprocured list items (v1.16.0): «تأمین‌نشده‌ها» order blocks
     carry each unprocured item's full product name + purchase
     price (Rial, qty/line total, «—» unmatched, cap + remainder).
+35. Sync-everything (v1.16.4): panel scan writes through
+    canonical, bot catalog materializes from canonical, bot-ahead
+    rows hidden, draft_id collision soft-retired, per-status count
+    equality (sync_health) after refresh, idempotent.
 34. Bidirectional flow (v1.16.0): bot-entered procurement marks,
     goals, skips, stock decisions, orders/items, manual matches,
     duplicate cases push to canonical; canonical duplicate cases,
@@ -4328,6 +4332,109 @@ async def main() -> int:
         import traceback as _tb34
         check("bidirectional flow v1.16.0", False,
               " | ".join(_tb34.format_exc().strip().splitlines()[-3:])[:300])
+
+
+    # 35. SYNC-EVERYTHING v1.16.4: panel scan writes through
+    # canonical; bot catalog is a materialization, never ahead.
+    try:
+        import sqlite3 as _sq35
+        import tempfile as _tf35
+        from pathlib import Path as _P35
+        from canonical_sync import (push_panel_catalog as _push35,
+                                    sync_canonical_to_bot as _sync35,
+                                    sync_health as _health35)
+        with _tf35.TemporaryDirectory() as _td35:
+            _bot35 = str(_P35(_td35) / "bot.db")
+            _can35 = str(_P35(_td35) / "canon.db")
+            _c = _sq35.connect(_can35)
+            _c.executescript("""
+              CREATE TABLE dk_products(dkp TEXT PRIMARY KEY,
+                draft_id INT UNIQUE, title_fa TEXT, panel_status TEXT,
+                moderation_status TEXT, main_image_url TEXT,
+                digikala_url TEXT, not_in_panel INT DEFAULT 0,
+                source TEXT, fetched_at TEXT, updated_at TEXT,
+                deleted_at TEXT);
+              INSERT INTO dk_products(dkp,title_fa,panel_status)
+                VALUES('DKP-1001','الف','approved');
+              INSERT INTO dk_products(dkp,draft_id,title_fa,panel_status)
+                VALUES('DKP-1002',77,'ب','in_review');
+              CREATE TABLE matches(dkp TEXT PRIMARY KEY,
+                basalam_pid INT UNIQUE, basalam_url TEXT,
+                digikala_url TEXT, deleted_at TEXT);
+              INSERT INTO matches VALUES('DKP-1001',555,'u','u',NULL);
+              CREATE TABLE basalam_products(pid INT PRIMARY KEY,
+                title TEXT, price_toman INT, original_price_toman INT,
+                stock INT, deleted_at TEXT);
+              INSERT INTO basalam_products VALUES(555,'باسلام',1,2,3,NULL);
+              CREATE TABLE basalam_photos(pid INT, position INT, url TEXT);
+              CREATE TABLE dk_status_history(dkp TEXT, old_status TEXT,
+                new_status TEXT, changed_at TEXT, source TEXT,
+                UNIQUE(dkp,old_status,new_status,changed_at));
+              CREATE TABLE duplicate_cases(claimant_dkp TEXT,
+                holder_dkp TEXT, basalam_pid INT, status TEXT,
+                recorded_by TEXT, recorded_at TEXT);
+            """); _c.commit(); _c.close()
+            _b = _sq35.connect(_bot35)
+            _b.executescript("""
+              CREATE TABLE digikala_catalog(product_key TEXT PRIMARY KEY,
+                dkp TEXT, draft_id INT, title TEXT, panel_status TEXT,
+                basalam_pid INT, not_in_panel INT DEFAULT 0);
+              CREATE UNIQUE INDEX idx_cat_draft ON digikala_catalog(draft_id)
+                WHERE draft_id IS NOT NULL;
+              INSERT INTO digikala_catalog VALUES
+                ('d9999','9999',NULL,'جلوتر از canonical','in_review',NULL,0),
+                ('r77',NULL,77,'پیش‌نویس','incomplete_draft',NULL,0);
+              CREATE TABLE basalam_map(dkp TEXT PRIMARY KEY,
+                basalam_pid INT, title TEXT);
+              CREATE TABLE basalam_catalog(pid INT PRIMARY KEY,
+                title TEXT, price_toman INT, original_price_toman INT,
+                stock INT, photo_url TEXT, vendor TEXT);
+              CREATE TABLE digikala_image_urls(dkp TEXT PRIMARY KEY,
+                image_url TEXT, fetched_at TEXT);
+              CREATE TABLE manual_matches(id INT PRIMARY KEY,
+                product_key TEXT, dkp TEXT, draft_id INT,
+                basalam_pid INT, matched_at TEXT,
+                matched_by_platform TEXT, source TEXT);
+              CREATE TABLE duplicate_cases(id INT PRIMARY KEY,
+                claimant_product_key TEXT, claimant_dkp TEXT,
+                claimant_title TEXT, claimant_status TEXT,
+                holder_product_key TEXT, holder_dkp TEXT,
+                holder_title TEXT, holder_status TEXT,
+                basalam_pid INT, recorded_at TEXT, source TEXT,
+                status TEXT, UNIQUE(claimant_product_key,basalam_pid));
+            """); _b.commit(); _b.close()
+            _res35 = _push35([
+                {"dkp": "1001", "title": "الف",
+                 "panel_status": "approved",
+                 "moderation_status": "approved", "image_url": ""},
+                {"dkp": "1002", "title": "ب",
+                 "panel_status": "in_review",
+                 "moderation_status": "waiting_for_confirm",
+                 "image_url": ""},
+                {"dkp": "1003", "title": "ج تازه",
+                 "panel_status": "in_review",
+                 "moderation_status": "waiting_for_confirm",
+                 "image_url": ""}], complete=False, canonical_db=_can35)
+            assert _res35["added"] == 1, _res35
+            _sync35(_bot35, _can35)
+            _h35 = _health35(_bot35, _can35)
+            assert _h35["ok"], _h35
+            _b = _sq35.connect(_bot35)
+            assert _b.execute("SELECT not_in_panel FROM digikala_catalog"
+                              " WHERE dkp='9999'").fetchone()[0] == 1
+            assert _b.execute("SELECT count(*) FROM digikala_catalog"
+                              " WHERE not_in_panel=0 AND dkp IS NOT NULL"
+                              ).fetchone()[0] == 3
+            _b.close()
+            _sync35(_bot35, _can35)  # refresh again: still equal
+            assert _health35(_bot35, _can35)["ok"]
+        check("sync-everything v1.16.4", True,
+              "panel->canonical->bot, bot-ahead hidden, draft_id "
+              "collision retired, per-status equality, idempotent")
+    except Exception as exc:
+        import traceback as _tb35
+        check("sync-everything v1.16.4", False,
+              " | ".join(_tb35.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

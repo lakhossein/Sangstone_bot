@@ -429,6 +429,22 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                     if not _cat.get("skipped"):
                         counts["catalog_sync"] = _cat.get("seen", 0)
                         logger.info("refresh_all: catalog sync: %s", _cat)
+                    # v1.16.4 sync-health: divergence is a loud
+                    # failure to managers (once per distinct
+                    # problem set), never buried in logs.
+                    _problems = _cat.get("sync_problems") or []
+                    _sig = "; ".join(_problems)
+                    _prev = await get_cache_meta(db_path, "sync_health")
+                    if _sig and (_prev or {}).get("note") != _sig:
+                        await set_cache_meta(db_path, "sync_health", 0,
+                                             "diverged", note=_sig)
+                        if notify and notifier:
+                            await _notify_admins(notifier,
+                                "⚠️ اختلاف همگام‌سازی دیتابیس و ربات:\n"
+                                + "\n".join(_problems))
+                    elif not _sig and (_prev or {}).get("note"):
+                        await set_cache_meta(db_path, "sync_health", 1,
+                                             "ok", note="")
                 except Exception as exc:
                     logger.warning(
                         "refresh_all: catalog sync failed: %s", exc)

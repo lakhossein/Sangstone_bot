@@ -18,7 +18,17 @@ DB. Soft-delete rule (seller 2026-12-20): stale rows are NEVER hard
 deleted — catalog rows are flagged not_in_panel, stale map rows move to
 basalam_map_soft_deleted with reason/keeper. Operational bot data
 (users, procurement, flows) stays bot-local. Missing canonical DB =
-no-op (bot keeps working on its last materialization)."""
+no-op (bot keeps working on its last materialization).
+
+v1.16.4 (seller 2026-12-21 «همه رو با هم سینک کن»): the bot 15-min
+panel scan used to write digikala_catalog directly while canonical
+snapshotted 4x/day, so the bot ran 146 products ahead of canonical.
+Now the scan writes THROUGH canonical (push_panel_catalog) and the
+bot catalog is only a materialization of canonical; sync_canonical_
+to_bot hides bot completed rows canonical does not hold, and
+sync_health() proves per-status count equality after every refresh.
+Sync failure keeps the last complete materialization and is logged
+loudly — never silent divergence."""
 from __future__ import annotations
 import logging, os, sqlite3
 from pathlib import Path
@@ -81,6 +91,14 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
               dkp=excluded.dkp, draft_id=excluded.draft_id,
               title=excluded.title, panel_status=excluded.panel_status,
               basalam_pid=excluded.basalam_pid, not_in_panel=excluded.not_in_panel""")
+        # Bot completed rows canonical does not hold (visible) are
+        # hidden — the bot catalog is a materialization, never ahead
+        # of canonical. Drafts (no DKP) are exempt. Soft flag only.
+        db.execute("""UPDATE digikala_catalog SET not_in_panel=1
+            WHERE dkp IS NOT NULL AND not_in_panel=0 AND NOT EXISTS (
+              SELECT 1 FROM canon.dk_products p
+              WHERE substr(p.dkp,5)=digikala_catalog.dkp
+                AND p.deleted_at IS NULL AND p.not_in_panel=0)""")
         # A bot map row survives only if it IS a canonical pair, or a
         # still-unsynced manual match whose pid and dkp are both free
         # in canonical. Everything else is stale: soft-delete once
@@ -138,6 +156,161 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
     finally:
         db.close()
 
+
+
+def push_panel_catalog(rows: list[dict], complete: bool,
+                       canonical_db: str | None = None) -> dict:
+    """Write one panel /products/seller scan THROUGH canonical.
+
+    rows: [{dkp(bare), title, panel_status, moderation_status,
+    image_url}]. Upserts dk_products (soft rules: absence in a
+    COMPLETE scan only flags not_in_panel=1, never deletes), records
+    dk_status_history, returns counts + status events for the bot
+    daily digest. Matches are never touched."""
+    from datetime import datetime, timezone
+    src = Path(canonical_db) if canonical_db else canonical_path()
+    if not src.exists():
+        raise FileNotFoundError(f"canonical DB missing: {src}")
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    clean = {}
+    for r in rows or []:
+        dkp = str(r.get("dkp") or "").removeprefix("DKP-").strip()
+        if dkp.isdigit():
+            clean[dkp] = r
+    db = sqlite3.connect(src, timeout=30)
+    try:
+        before = {str(r[0])[4:]: (r[1], int(r[2] or 0)) for r in db.execute(
+            "SELECT dkp,panel_status,not_in_panel FROM dk_products")}
+        added = updated = hidden = 0
+        events = []
+        for dkp, r in clean.items():
+            status = str(r.get("panel_status") or "in_review")
+            title = str(r.get("title") or "")
+            img = str(r.get("image_url") or "") or None
+            if dkp in before:
+                old, was_hidden = before[dkp]
+                # API moderation 'in_review' is ambiguous: panel
+                # needs_edit and freshly-submitted in_review both
+                # carry it. Never regress a known canonical panel
+                # status on that value alone.
+                if (r.get("moderation_status") == "in_review"
+                        and old in ("in_review", "needs_edit")):
+                    status = old
+                if was_hidden:
+                    events.append((dkp, "not_in_panel", status))
+                elif old != status:
+                    events.append((dkp, old, status))
+                db.execute(
+                    "UPDATE dk_products SET title_fa=CASE WHEN ?<>''"
+                    " THEN ? ELSE title_fa END, panel_status=?,"
+                    " moderation_status=COALESCE(?,moderation_status),"
+                    " main_image_url=COALESCE(?,main_image_url),"
+                    " not_in_panel=0, source='seller-api', fetched_at=?,"
+                    " updated_at=? WHERE dkp=?",
+                    (title, title, status, r.get("moderation_status"),
+                     img, now, now, f"DKP-{dkp}"))
+                updated += 1
+            else:
+                db.execute(
+                    "INSERT INTO dk_products(dkp,title_fa,panel_status,"
+                    "moderation_status,main_image_url,digikala_url,"
+                    "not_in_panel,source,fetched_at,updated_at)"
+                    " VALUES(?,?,?,?,?,?,0,'seller-api',?,?)",
+                    (f"DKP-{dkp}", title, status,
+                     r.get("moderation_status"), img,
+                     f"https://www.digikala.com/product/dkp-{dkp}/",
+                     now, now))
+                added += 1
+                events.append((dkp, None, status))
+        if complete and len(clean) >= 500:
+            absent = [d for d, (st, hid) in before.items()
+                      if d not in clean and not hid]
+            for dkp in absent:
+                events.append((dkp, before[dkp][0], "not_in_panel"))
+            if absent:
+                cur = db.execute(
+                    "UPDATE dk_products SET not_in_panel=1, updated_at=?"
+                    " WHERE deleted_at IS NULL AND not_in_panel=0"
+                    f" AND dkp IN ({','.join('?' * len(absent))})",
+                    [now] + [f"DKP-{d}" for d in absent])
+                hidden = int(cur.rowcount or 0)
+        if _has(db, "dk_status_history"):
+            db.executemany(
+                "INSERT OR IGNORE INTO dk_status_history"
+                "(dkp,old_status,new_status,changed_at,source)"
+                " VALUES(?,?,?,?, 'seller-api')",
+                [(f"DKP-{d}", o, n, now) for d, o, n in events])
+        db.commit()
+        out = {"seen": len(clean), "added": added, "updated": updated,
+               "hidden": hidden, "complete": bool(complete),
+               "events": events}
+        logger.info("panel catalog -> canonical: %s",
+                    {k: v for k, v in out.items() if k != "events"})
+        return out
+    finally:
+        db.close()
+
+
+def sync_health(bot_db: str, canonical_db: str | None = None) -> dict:
+    """Per-domain canonical vs bot count equality (v1.16.4).
+
+    Completed catalog per status + unmatched, map pairs, Basalam
+    catalog. Drafts counted separately (bot-only by design until
+    submitted). Returns {ok, domains:{name:(canon,bot)}, problems}."""
+    src = Path(canonical_db) if canonical_db else canonical_path()
+    canon = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
+    bot = sqlite3.connect(f"file:{bot_db}?mode=ro", uri=True)
+    try:
+        domains, problems = {}, []
+        def cmp(name, c, b):
+            domains[name] = (int(c), int(b))
+            if int(c) != int(b):
+                problems.append(f"{name}: canonical={c} bot={b}")
+        cstat = dict(canon.execute(
+            "SELECT panel_status,count(*) FROM dk_products"
+            " WHERE deleted_at IS NULL AND not_in_panel=0"
+            " GROUP BY 1").fetchall())
+        bstat = dict(bot.execute(
+            "SELECT panel_status,count(*) FROM digikala_catalog"
+            " WHERE not_in_panel=0 AND dkp IS NOT NULL"
+            " GROUP BY 1").fetchall())
+        for st in sorted(set(cstat) | set(bstat)):
+            cmp(f"catalog:{st}", cstat.get(st, 0), bstat.get(st, 0))
+        cmp("catalog:completed", sum(cstat.values()), sum(bstat.values()))
+        cmp("unmatched",
+            canon.execute(
+                "SELECT count(*) FROM dk_products p WHERE"
+                " p.deleted_at IS NULL AND p.not_in_panel=0 AND NOT EXISTS"
+                " (SELECT 1 FROM matches m WHERE m.dkp=p.dkp"
+                "  AND m.deleted_at IS NULL)").fetchone()[0],
+            bot.execute(
+                "SELECT count(*) FROM digikala_catalog"
+                " WHERE not_in_panel=0 AND dkp IS NOT NULL"
+                " AND basalam_pid IS NULL").fetchone()[0])
+        cmp("matches",
+            canon.execute("SELECT count(*) FROM matches"
+                          " WHERE deleted_at IS NULL").fetchone()[0],
+            bot.execute("SELECT count(*) FROM basalam_map").fetchone()[0])
+        cmp("basalam_catalog",
+            canon.execute("SELECT count(*) FROM basalam_products"
+                          " WHERE deleted_at IS NULL").fetchone()[0],
+            bot.execute("SELECT count(*) FROM basalam_catalog").fetchone()[0])
+        dup = canon.execute(
+            "SELECT count(*) FROM (SELECT basalam_pid FROM matches"
+            " WHERE deleted_at IS NULL GROUP BY 1 HAVING count(*)>1)"
+        ).fetchone()[0]
+        if dup:
+            problems.append(f"matches: {dup} duplicate pids")
+        fk = canon.execute("PRAGMA foreign_key_check").fetchall()
+        if fk:
+            problems.append(f"canonical FK violations: {len(fk)}")
+        domains["drafts_bot_only"] = (0, bot.execute(
+            "SELECT count(*) FROM digikala_catalog"
+            " WHERE not_in_panel=0 AND dkp IS NULL").fetchone()[0])
+        return {"ok": not problems, "domains": domains,
+                "problems": problems}
+    finally:
+        canon.close(); bot.close()
 
 _CANON_OP_TABLES = """
 CREATE TABLE IF NOT EXISTS dk_order_item_procurement(
@@ -316,6 +489,40 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
                          r["image_url"], key))
             stats["order_items_canon"] = canon.execute(
                 "SELECT count(*) FROM dk_order_items").fetchone()[0]
+        # ---- push: variants (bot panel scan -> canonical) ----
+        # v1.16.4: bot products_cache is the 15-min /variants scan;
+        # canonical dk_variants must not lag it (400 vs 404).
+        if _has(bot, "products_cache") and _has(canon, "dk_variants"):
+            _nv = 0
+            for r in bot.execute("SELECT * FROM products_cache"):
+                _dkp = str(r["dkp"] or "").removeprefix("DKP-")
+                _vid = str(r["product_id"] or "")
+                if not (_dkp.isdigit() and _vid.isdigit()):
+                    continue
+                if not canon.execute(
+                        "SELECT 1 FROM dk_products WHERE dkp=?",
+                        (f"DKP-{_dkp}",)).fetchone():
+                    continue
+                canon.execute(
+                    "INSERT INTO dk_variants(variant_id,dkp,title,active,"
+                    "price_sale_rial,buy_box_price_rial,"
+                    "marketplace_stock,image_url,source,fetched_at)"
+                    " VALUES(?,?,?,?,?,?,?,?, 'bot-panel-scan',"
+                    " datetime('now'))"
+                    " ON CONFLICT(variant_id) DO UPDATE SET"
+                    " dkp=excluded.dkp,title=excluded.title,"
+                    " active=excluded.active,"
+                    " price_sale_rial=excluded.price_sale_rial,"
+                    " buy_box_price_rial=excluded.buy_box_price_rial,"
+                    " marketplace_stock=excluded.marketplace_stock,"
+                    " image_url=COALESCE(excluded.image_url,"
+                    " dk_variants.image_url),fetched_at=excluded.fetched_at,"
+                    " deleted_at=NULL",
+                    (int(_vid), f"DKP-{_dkp}", r["title"],
+                     int(r["active"] or 0), r["price"],
+                     r["buybox_price"], r["stock"], r["image_url"]))
+                _nv += 1
+            stats["variants_pushed"] = _nv
         # ---- push: manual matches + duplicate cases ----
         if _has(bot, "manual_matches") and _has(canon, "manual_matches"):
             # v1.16.1: canonical manual rows historically stored the
@@ -347,8 +554,8 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
         if _has(bot, "duplicate_cases") and _has(canon, "duplicate_cases"):
             for r in bot.execute("SELECT * FROM duplicate_cases"):
                 def _p(v):
-                    return (f"DKP-{str(v).removeprefix('DKP-')}"
-                            if v else None)
+                    v = str(v or "").removeprefix("DKP-")
+                    return f"DKP-{v}" if v.isdigit() else None
                 canon.execute(
                     "INSERT OR IGNORE INTO duplicate_cases(claimant_dkp,"
                     "holder_dkp,basalam_pid,status,recorded_by,recorded_at)"
@@ -374,6 +581,8 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
                     " 'deletion_requested')"):
                 cd = str(r["claimant_dkp"] or "").removeprefix("DKP-")
                 hd = str(r["holder_dkp"] or "").removeprefix("DKP-")
+                if not hd.isdigit():
+                    hd = ""
                 if not cd:
                     continue
                 ck, ct, cs = titles.get(cd, (f"d{cd}", "", ""))

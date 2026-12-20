@@ -28,6 +28,27 @@ from datetime import datetime, timedelta, timezone
 
 logger = logging.getLogger(__name__)
 
+
+async def _record_status_events(db_path: str, events: list) -> None:
+    """Bot daily-digest status events from a canonical panel push."""
+    if not events:
+        return
+    import aiosqlite
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("Asia/Tehran")).isoformat(timespec="seconds")
+    async with aiosqlite.connect(db_path) as db:
+        await db.execute(
+            "CREATE TABLE IF NOT EXISTS product_status_events ("
+            " id INTEGER PRIMARY KEY AUTOINCREMENT, dkp TEXT NOT NULL,"
+            " old_status TEXT, new_status TEXT NOT NULL,"
+            " changed_at TEXT NOT NULL)")
+        await db.executemany(
+            "INSERT INTO product_status_events"
+            "(dkp,old_status,new_status,changed_at) VALUES(?,?,?,?)",
+            [(d, o, n, now) for d, o, n in events])
+        await db.commit()
+
 SYNC_MIN_INTERVAL = timedelta(hours=6)
 
 MODERATION_TO_PANEL = {
@@ -35,6 +56,7 @@ MODERATION_TO_PANEL = {
     "waiting_for_confirm": "in_review",
     "in_review": "needs_edit",
     "in_review_after_approved": "needs_reedit",
+    "edit_after_approved": "needs_reedit",
     "duplicate": "duplicate",
     "removed": "deleted",
 }
@@ -83,19 +105,33 @@ async def sync_catalog_if_stale(client, db_path: str,
         "title": r.get("title") or "",
         "panel_status": map_panel_status(
             r.get("moderation_status"), existing.get(str(r["dkp"]))),
+        "moderation_status": r.get("moderation_status"),
+        "image_url": r.get("image_url") or "",
     } for r in rows]
-    result = await apply_catalog_sync(db_path, mapped, complete)
-    # Manual matches keep winning over the sync (basalam_pid is
-    # never overwritten by apply, this re-asserts basalam_map).
-    await apply_manual_matches(db_path)
-    await reconcile_catalog_map(db_path)
-    # v1.15.0: canonical DB is source of truth for catalog/mapping/photos
-    try:
-        from canonical_sync import sync_canonical_to_bot
+    if client.mock_mode:
+        # Mock scans must never pollute canonical.
+        result = await apply_catalog_sync(db_path, mapped, complete)
+    else:
+        # v1.16.4: write THROUGH canonical, then materialize the bot
+        # from canonical. The bot catalog is never written directly
+        # from the panel again (seller 2026-12-21: bot ran 146
+        # products ahead of canonical). On failure keep the last
+        # complete materialization and fail loudly.
+        from canonical_sync import (push_panel_catalog, sync_health,
+                                    sync_canonical_to_bot)
+        result = push_panel_catalog(mapped, complete)
+        await _record_status_events(db_path, result.pop("events", []))
         sync_canonical_to_bot(db_path)
         await apply_manual_matches(db_path)
-    except Exception:
-        logger.exception("canonical sync failed; keeping last materialization")
+        await reconcile_catalog_map(db_path)
+        sync_canonical_to_bot(db_path)
+        await apply_manual_matches(db_path)
+        health = sync_health(db_path)
+        result["sync_ok"] = health["ok"]
+        if not health["ok"]:
+            logger.error("SYNC DIVERGENCE after catalog sync: %s",
+                         health["problems"])
+            result["sync_problems"] = health["problems"]
     # Same scan refreshes image URLs for free.
     await upsert_digikala_image_urls(db_path, rows)
     if not client.mock_mode:
