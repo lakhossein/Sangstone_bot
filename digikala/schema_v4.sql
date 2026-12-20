@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS dk_order_items(
   order_item_id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES dk_orders(order_id),
   variant_id INTEGER, product_title TEXT, quantity INTEGER,
   selling_price_rial INTEGER, total_price_rial INTEGER, image_url TEXT,
-  supplier_code TEXT, fetched_at TEXT);
+  supplier_code TEXT, fetched_at TEXT, bot_item_key TEXT);
 CREATE INDEX IF NOT EXISTS idx_dk_order_items_order ON dk_order_items(order_id);
 CREATE TABLE IF NOT EXISTS dk_packages(
   package_id INTEGER PRIMARY KEY, package_number TEXT, status_key TEXT,
@@ -273,5 +273,6 @@ CREATE TABLE IF NOT EXISTS bot_stock_confirmations(
   variant_id TEXT, result_at TEXT);
 CREATE TABLE IF NOT EXISTS bot_feature_requests(
   id INTEGER PRIMARY KEY, user_id INTEGER, text TEXT, created_at TEXT);
--- history order items without a Digikala order_item_id
--- (bot_item_key added by canonical_sync migration when absent)
+-- history order items without a Digikala order_item_id keep a
+-- deterministic bot_item_key (column in dk_order_items DDL above;
+-- restore bug reported by dot-catalog 2026-12-20, fixed same day)

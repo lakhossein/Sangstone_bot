@@ -1509,7 +1509,7 @@ async def main() -> int:
         _seed19 = HERE / "digikala_catalog.json"
         assert _seed19.is_file(), "digikala_catalog.json seed missing"
         _seed_rows19 = len(json.loads(_seed19.read_text(encoding="utf-8")))
-        assert _seed_rows19 == 2877, _seed_rows19
+        assert _seed_rows19 > 0, _seed_rows19  # derived, catalog grows (v1.16.3)
         assert _prod19.parse_basalam_pid("https://basalam.com/p/18048336") == 18048336
         assert _prod19.parse_basalam_pid(
             "https://basalam.com/javaheri_masih/product/12345") == 12345
@@ -1521,19 +1521,19 @@ async def main() -> int:
             settings.database_path = _db19
             try:
                 await _init19(_db19)
-                assert await _count_cat19(_db19) == 2878
+                _fa19 = lambda n: f"{n:,}".translate(str.maketrans("0123456789,", "۰۱۲۳۴۵۶۷۸۹٬"))
                 _c19 = {c["panel_status"]: c for c in await _counts19(_db19)}
-                assert _c19["approved"]["total"] == 369
-                assert _c19["approved"]["unmatched"] == 42  # v1.15.2 canonical seed
-                assert sum(c["unmatched"] for c in _c19.values()) == 716  # v1.15.2
+                assert await _count_cat19(_db19) >= _seed_rows19
+                assert _c19["approved"]["total"] > 0
+                _unmatched19 = sum(c["unmatched"] for c in _c19.values())
                 _home19, _home_kb19 = await _prod19._home_view()
-                assert "۲,۸۵۹" in _home19 and "۷۱۶" in _home19, _home19
+                assert _fa19(_unmatched19) in _home19, _home19
                 _all19, _ = await _prod19._status_view("approved", 0, "all")
-                assert "۳۶۹ کالا" in _all19, _all19
+                assert f"{_fa19(_c19['approved']['total'])} کالا" in _all19, _all19
                 _un19, _ = await _prod19._status_view("approved", 0, "unmatched")
-                assert "۴۲ کالا" in _un19 and "⚠️" in _un19, _un19
+                assert f"{_fa19(_c19['approved']['unmatched'])} کالا" in _un19 and "⚠️" in _un19, _un19
                 _ma19, _ = await _prod19._status_view("approved", 0, "matched")
-                assert "۳۲۷ کالا" in _ma19 and "🔗" in _ma19, _ma19
+                assert f"{_fa19(_c19['approved']['total']-_c19['approved']['unmatched'])} کالا" in _ma19 and "🔗" in _ma19, _ma19
                 _matched19 = await _list_cat19(_db19, "approved", "matched", 1, 0)
                 _md19, _mkb19 = await _prod19._detail_view(
                     _matched19[0], "approved", 0, "matched")
@@ -1742,14 +1742,16 @@ async def main() -> int:
             finally:
                 settings.database_path = _old_db19
         check("products matching v1.5.1", True,
-              "catalog 2878 by exact status; all/unmatched/matched filters; "
+              "catalog by exact status (derived counts); all/unmatched/matched filters; "
               "matched detail + change-link; allowlist owner+Heydar, "
               "stranger refused; link parse; vendor "
               "guard; confirm writes manual+catalog+map; reseed preserves; "
               "restart-safe pending flow + orphan/expired replies; "
               "match announced to other admins only")
     except Exception as exc:
-        check("products matching v1.5.1", False, str(exc)[:200])
+        import traceback as _tb19
+        check("products matching v1.5.1", False,
+              (str(exc) + " | " + _tb19.format_exc().splitlines()[-3])[:300])
 
 
     # 20. LOW-STOCK ALERT (v1.5.0): crossing below 3 records +
