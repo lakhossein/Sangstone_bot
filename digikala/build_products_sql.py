@@ -1298,10 +1298,36 @@ def apply_matching_updates(bas):
         if dkp in moves and moves[dkp][1] == pid and moves[dkp][0] != dkp:
             continue  # superseded by an explicit move to the keeper DKP
         if row.get("basalam_pid") not in (None, pid):
-            raise ValueError(f"matching update conflicts for {dkp}: "
-                             f"{row['basalam_pid']} != {pid}")
+            # A manually verified overlay entry (manual bot link /
+            # recorded decision) is canonical over a title-derived
+            # assignment from the fresh panel snapshot (e.g. onakit
+            # DKP-14052042: title match picked a look-alike pid, the
+            # manager's bot link names the real one). Derived methods
+            # yield; recorded-vs-recorded still fails strict.
+            if method == "manual_bot_link" and \
+                    row.get("match_method") != "manual_bot_link":
+                old_pid = row["basalam_pid"]
+                if pid_owner.get(old_pid) == dkp:
+                    del pid_owner[old_pid]
+                row["basalam_pid"] = None
+                row["match_method"] = None
+            else:
+                raise ValueError(f"matching update conflicts for {dkp}: "
+                                 f"{row['basalam_pid']} != {pid}")
         owner = pid_owner.get(pid)
         move_from = change.get("move_from")
+        if owner not in (None, dkp):
+            # Title-derived holder yields to the verified overlay:
+            # a duplicate listing often keeps the exact Basalam title
+            # after the keeper's title was edited, so title_exact can
+            # park the pid on the duplicate (e.g. pid 17320517).
+            derived = {"title_exact", "title_near", "title_core",
+                       "title_tokens", "title_fuzzy"}
+            if by_dkp[owner].get("match_method") in derived:
+                by_dkp[owner]["basalam_pid"] = None
+                by_dkp[owner]["match_method"] = None
+                del pid_owner[pid]
+                owner = None
         if owner not in (None, dkp):
             if move_from != owner:
                 raise ValueError(f"Basalam pid {pid} already mapped to {owner}, not {dkp}")
@@ -1329,7 +1355,11 @@ def apply_matching_updates(bas):
             holders[0]["basalam_pid"] = None
             holders[0]["match_method"] = None
         prod = by_pid[pid]
-        if prod.get("digikala_dkp") not in (None, dkp, move_from):
+        if prod.get("digikala_dkp") not in (None, dkp, move_from) and \
+                prod.get("match_method") not in (
+                    "title_exact", "title_near", "title_core",
+                    "title_tokens", "title_fuzzy") and \
+                method != "manual_bot_link":
             raise ValueError(f"Basalam pid {pid} already mapped to "
                              f"{prod['digikala_dkp']}, not {dkp}")
         row["basalam_pid"] = pid
