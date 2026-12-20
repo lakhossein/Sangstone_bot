@@ -3625,7 +3625,18 @@ async def main() -> int:
             settings.database_path = _db29
             try:
                 await _init29(_db29)
-                assert await _seed29(_db29) == 6537
+                # Expected seed size is derived from the seed file
+                # itself (javaheri_masih rows only); a hardcoded
+                # count breaks the start whenever the catalog grows.
+                _seed_rows29 = json.loads(
+                    (Path(__file__).resolve().parent
+                     / "basalam_catalog.json").read_text(
+                         encoding="utf-8"))
+                _expected29 = sum(
+                    1 for _r29 in _seed_rows29
+                    if _r29.get("pid") and _isjv29(_r29))
+                assert _expected29 > 0
+                assert await _seed29(_db29) == _expected29
                 async with _aio29.connect(_db29) as _c29:
                     await _c29.execute("DELETE FROM digikala_catalog")
                     await _c29.executemany(
