@@ -7185,5 +7185,213 @@
   "batch": "matching-root-audit-2026-12-20",
   "title": "دستبند بافت چرمی حدید مرجان سرخ مدل DB20208",
   "panel_status": "in_review"
+ },
+ "DKP-23575668": {
+  "basalam_pid": 31825963,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23575988": {
+  "basalam_pid": 51927163,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576015": {
+  "basalam_pid": 51927673,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576031": {
+  "basalam_pid": 51957313,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576039": {
+  "basalam_pid": 51929235,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576068": {
+  "basalam_pid": 51932359,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576102": {
+  "basalam_pid": 51936480,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576141": {
+  "basalam_pid": 51953755,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576178": {
+  "basalam_pid": 51954961,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576266": {
+  "basalam_pid": 61315737,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576296": {
+  "basalam_pid": 59640091,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576299": {
+  "basalam_pid": 59640402,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576301": {
+  "basalam_pid": 59640893,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576309": {
+  "basalam_pid": 68239040,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576320": {
+  "basalam_pid": 59104948,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576342": {
+  "basalam_pid": 59105301,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576356": {
+  "basalam_pid": 59105593,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576444": {
+  "basalam_pid": 59105898,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576474": {
+  "basalam_pid": 59636275,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576479": {
+  "basalam_pid": 59635514,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576480": {
+  "basalam_pid": 59108242,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576496": {
+  "basalam_pid": 59636793,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576497": {
+  "basalam_pid": 59637290,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23562424": {
+  "basalam_pid": 40346837,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23576092": {
+  "basalam_pid": 54061528,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
+ },
+ "DKP-23577917": {
+  "basalam_pid": 23632558,
+  "method": "recorded",
+  "evidence": "matching advance 2026-12-20 structured claim/price-title",
+  "matched_on": "2026-12-20",
+  "account": "muse-main",
+  "batch": "matching-advance-2026-12-20"
  }
 }
