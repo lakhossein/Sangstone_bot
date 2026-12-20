@@ -1,0 +1,6 @@
+-- Batch266 canonical actions patch (applied to canonical.db; canonical.sql too large for GitHub API blob)
+INSERT INTO actions(action_id,action_type,actor,created_at,external_ref,external_url,summary,payload_json) VALUES(130, 'correction_submitted', 'muse-thomas', '2026-12-20T15:16:34+03:30', 'batch266-23589841', NULL, 'Batch266 TST20132 DKP-23589841 corrected and submitted, in review (not final approval)', '{"batch": 266, "model": "TST20132", "basalam_pid": 58848124, "status": "in_review"}');
+INSERT INTO action_products(action_id,dkp,basalam_pid,role) VALUES(130, 'DKP-23589841', 58848124, 'subject');
+INSERT INTO actions(action_id,action_type,actor,created_at,external_ref,external_url,summary,payload_json) VALUES(131, 'correction_submitted', 'muse-thomas', '2026-12-20T15:16:34+03:30', 'batch266-23589848', NULL, 'Batch266 TST20133 DKP-23589848 corrected and submitted, in review (not final approval)', '{"batch": 266, "model": "TST20133", "basalam_pid": 58847093, "status": "in_review"}');
+INSERT INTO action_products(action_id,dkp,basalam_pid,role) VALUES(131, 'DKP-23589848', 58847093, 'subject');
+UPDATE dk_products SET panel_status='in_review',moderation_status='waiting_for_confirm' WHERE dkp IN (SELECT dkp FROM action_products ap JOIN actions a ON a.action_id=ap.action_id WHERE a.action_type='correction_submitted' AND a.external_ref LIKE 'batch266-%');
