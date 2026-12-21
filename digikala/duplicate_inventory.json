@@ -838,17 +838,17 @@
     "units_sold": 0
    },
    "holder_title": "دستبند فیروزه نیشابوری و فیروزه آفریقایی مدل TU04",
-   "holder_status": "needs_edit",
+   "holder_status": "approved",
    "holder_variant": {
-    "variants": 0,
-    "active_variants": 0,
+    "variants": 1,
+    "active_variants": 1,
     "order_items": 0,
     "units_sold": 0
    },
    "action": "delete",
-   "keeper": "DKP-23578420",
-   "loser": "DKP-23175152",
-   "reason": "neither approved, equal status/model-code; newer registration kept"
+   "keeper": "DKP-23175152",
+   "loser": "DKP-23578420",
+   "reason": "keeper swap seller-approved 2026-12-22 01:30 Tehran: TU04 approved with active variant 93898830 (31,966,800 Rial, stock 10), DB933 needs-edit no variant; match returned to TU04; ticket S-6381370 correction: cancel TU04 deletion, delete DB933 instead (was: neither approved, newer registration kept)"
   },
   {
    "pid": 22342740,

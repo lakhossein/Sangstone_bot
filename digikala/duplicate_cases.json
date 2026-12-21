@@ -425,13 +425,15 @@
   "claimant_status": "needs_edit",
   "holder_dkp": "DKP-23175152",
   "holder_title": "دستبند فیروزه نیشابوری و فیروزه آفریقایی مدل TU04",
-  "holder_status": "in_review",
+  "holder_status": "approved",
   "basalam_pid": 22082532,
   "basalam_url": "https://basalam.com/p/22082532",
   "recorded_at": "2026-12-20",
   "recorded_by_platform": null,
   "source": "bot_duplicate_registry",
   "status": "deletion_requested",
+  "decision": "keeper=DKP-23175152 loser=DKP-23578420; seller approved keeper swap 2026-12-22 01:30 Tehran; match returned to TU04; ticket S-6381370 correction: cancel TU04 deletion, delete DB933 instead",
+  "ticket_code": "S-6381370",
   "bot_case_id": 29
  },
  {
@@ -4316,7 +4318,8 @@
   "recorded_at": "2026-12-21 12:00",
   "recorded_by_platform": "bale",
   "source": "bot_duplicate_registry",
-  "status": "pending_decision",
+  "status": "resolved",
+  "decision": "resolved by seller keeper-swap approval 2026-12-22 01:30 Tehran; TU04 keeper/match holder, DB933 deletion-requested (case 29, ticket S-6381370)",
   "bot_case_id": 73820
  },
  {
