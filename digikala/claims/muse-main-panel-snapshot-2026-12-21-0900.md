@@ -1,4 +1,4 @@
 # Claim: panel snapshot 2026-12-21 09:00 (muse-main)
 - Account: muse-main; scheduled 4x-daily snapshot (09:00 Tehran run).
 - Scope: read-only seller Open API scan of Sangestoon (1948836) completed products; replace digikala/basalam_snapshot/panel_completed.json; rebuild digikala/products.sql; regen bot basalam map seed; canonical update (temp-first, no regression) + archive photos + export digikala/canonical.sql; update digikala/README.md and accounts/muse-main/NEXT.md.
-- Status: in progress 2026-12-21 09:00 run.
+- Status: done 2026-12-21 09:00 run: snapshot 2815 complete (27 new in-review, 27 flipped to needs-edit), products.sql rebuilt (matches 1908, +DKP-23601076 title_tokens), bot seed 1940, canonical push-through verified (0 added/hidden/events; full rebuild skipped — would regress matches 1940->1908 and drop pricing_ramp), 1 photo archived, canonical.sql exported+round-trip identical, sync_health ok. All 53 round-1 deletion losers still present.
