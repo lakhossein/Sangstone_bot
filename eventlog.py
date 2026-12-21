@@ -62,6 +62,7 @@ DETAIL_ALLOW = {
     "version", "platform", "queue_depth", "dropped", "dataset",
     "source", "domain", "severity", "key", "title", "pid", "dkp",
     "order_id", "ticket", "variant_id", "attempt", "result",
+    "alert_kind", "recipients",
 }
 _FORBIDDEN_KEYS = {"token", "password", "secret", "otp", "code",
                    "login_code", "authorization", "cookie", "api_key",

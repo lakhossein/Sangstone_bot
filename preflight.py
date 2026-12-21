@@ -4918,6 +4918,76 @@ async def main() -> int:
         check("monitoring arch v1.18.1", False,
               " | ".join(_tb41.format_exc().strip().splitlines()[-3:])[:300])
 
+    # 42. MILAD ORDER ALERTS v1.18.2: new-order + cancellation go to
+    # managers + Milad (deduped); every other alert managers only;
+    # Milad stays non-manager; monitoring event logged, no chat IDs.
+    try:
+        import sqlite3 as _sq42, tempfile as _tf42, os as _os42
+        import admins as _ad42
+        _mgr42 = (("telegram", 111), ("bale", 222), ("bale", 333))
+        _milad42 = ("bale", 444)
+        _saved42 = (_ad42.ADMIN_CHATS, _ad42.STOCK_USERS,
+                    _ad42.ADMIN_CHAT_SET, _ad42.STOCK_USER_SET)
+        # duplicate manager inside stock list proves dedupe
+        _ad42.ADMIN_CHATS = _mgr42
+        _ad42.STOCK_USERS = (_milad42, ("bale", 333))
+        _ad42.ADMIN_CHAT_SET = frozenset(_mgr42)
+        _ad42.STOCK_USER_SET = frozenset(_ad42.STOCK_USERS)
+        try:
+            assert _ad42.alert_recipients("new_order") == _mgr42 + (_milad42,)
+            assert _ad42.alert_recipients("order_canceled") == _mgr42 + (_milad42,)
+            for _k42 in ("login_code", "low_stock", "match", "sync",
+                         "release", "order_status"):
+                assert _ad42.alert_recipients(_k42) == _mgr42, _k42
+            assert not _ad42.is_admin_chat(*_milad42)
+            assert _ad42.is_stock_chat(*_milad42)
+
+            class _FakeN42:
+                def __init__(self):
+                    self.sent = []
+
+                async def send_telegram(self, cid, text, kb=None):
+                    self.sent.append(("telegram", cid))
+                    return True
+
+                async def send_bale(self, cid, text, kb=None):
+                    self.sent.append(("bale", cid))
+                    return True
+
+            _dir42 = _tf42.mkdtemp(); _os42.makedirs(f"{_dir42}/logs")
+            _sq42.connect(f"{_dir42}/canonical.db").close()
+            _bot42 = f"{_dir42}/bot.db"
+            _n42 = _FakeN42()
+            _r42 = await _ad42.notify_order_alert(
+                _n42, "🛒 سفارش جدید", kind="new_order",
+                order_id="9001", bot_db=_bot42)
+            assert _n42.sent == list(_mgr42) + [_milad42], _n42.sent
+            assert len(_r42) == 4 and all(_r42.values())
+            _n42.sent.clear()
+            await _ad42.notify_order_alert(
+                _n42, "❌ لغو سفارش", kind="order_canceled",
+                order_id="9001", bot_db=_bot42)
+            assert _n42.sent == list(_mgr42) + [_milad42], _n42.sent
+            _n42.sent.clear()
+            await _ad42.notify_admins(_n42, "manager only")
+            assert _n42.sent == list(_mgr42), _n42.sent
+            import eventlog as _el42
+            assert _el42.flush()
+            _ev42 = _el42.query_events(_bot42, entity="9001")
+            assert len(_ev42) == 2, _ev42
+            assert all("alert_kind" in e["detail"] for e in _ev42)
+            assert all("444" not in e["detail"] for e in _ev42)
+        finally:
+            (_ad42.ADMIN_CHATS, _ad42.STOCK_USERS,
+             _ad42.ADMIN_CHAT_SET, _ad42.STOCK_USER_SET) = _saved42
+        check("Milad order alerts v1.18.2", True,
+              "new/canceled = 3 managers + Milad deduped, other alerts "
+              "managers only, Milad non-manager, event logged no IDs")
+    except Exception as exc:
+        import traceback as _tb42
+        check("Milad order alerts v1.18.2", False,
+              " | ".join(_tb42.format_exc().strip().splitlines()[-3:])[:300])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

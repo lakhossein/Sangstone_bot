@@ -1,3 +1,12 @@
+## 1.18.2 — 2026-12-21
+- Milad order alerts (seller: «هشدار ثبت سفارش و لغو رو به کاربر میلاد
+  هم اضافه کن»): new-order and order-cancellation alerts route to
+  managers + stock user Milad (Bale, from secrets config, deduped);
+  cancellation text carries item/quantity/amount/deadline. All other
+  manager alerts unchanged; Milad remains non-manager. Monitoring
+  event bot/alert_sent logged (kind + recipient count, no chat IDs).
+  Preflight check 42.
+
 ## 1.18.1 — 2026-12-21
 - Monitoring architecture (seller approved «معماری تأیید است، اجرا کن»):
   bounded queue (1000) + batch writer thread (50/0.5s), critical

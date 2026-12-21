@@ -19,7 +19,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 
 from charts import render_and_cache_charts
-from admins import notify_admins
+from admins import notify_admins, notify_order_alert
 from config import settings
 from db import (
     add_status_history,
@@ -247,18 +247,35 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                         if notify and notifier and not seeding:
                             _extra = (f" و {order['item_count'] - 1} قلم دیگر"
                                       if order.get("item_count", 1) > 1 else "")
-                            await _notify_admins(notifier, (
+                            # v1.18.2: new-order alert also to Milad.
+                            await notify_order_alert(notifier, (
                                 f"🛒 سفارش جدید\nشناسه: {order_id}\nکالا: {order.get('product_title') or '—'}{_extra}\n"
                                 f"تعداد: {order.get('quantity') or 1} • مبلغ: {fmt_rial(order.get('amount') or order.get('total_price') or 0)}\n"
                                 f"مهلت ارسال: {fmt_jalali(order.get('ship_deadline') or order.get('commitment_date'))}\n"
-                                f"وضعیت: {_status_fa(new_status)}"))
+                                f"وضعیت: {_status_fa(new_status)}"),
+                                kind="new_order", order_id=order_id,
+                                bot_db=db_path)
                     elif prev_status is not None and prev_status != new_status:
                         await add_status_history(db_path, order_id, prev_status, new_status or "", "digikala")
                         if notify and notifier:
-                            await _notify_admins(notifier, (
-                                f"🔄 تغییر وضعیت سفارش {order_id}\n"
-                                f"از: {_status_fa(prev_status)}\nبه: {_status_fa(new_status)}\n"
-                                f"زمان: {tehran_now_jalali()}"))
+                            if new_status == "canceled":
+                                # v1.18.2: cancellation alert also to
+                                # Milad, with item/deadline detail.
+                                _extra = (f" و {order['item_count'] - 1} قلم دیگر"
+                                          if order.get("item_count", 1) > 1 else "")
+                                await notify_order_alert(notifier, (
+                                    f"❌ لغو سفارش\nشناسه: {order_id}\nکالا: {order.get('product_title') or '—'}{_extra}\n"
+                                    f"تعداد: {order.get('quantity') or 1} • مبلغ: {fmt_rial(order.get('amount') or order.get('total_price') or 0)}\n"
+                                    f"مهلت ارسال: {fmt_jalali(order.get('ship_deadline') or order.get('commitment_date'))}\n"
+                                    f"از: {_status_fa(prev_status)}\nبه: {_status_fa(new_status)}\n"
+                                    f"زمان: {tehran_now_jalali()}"),
+                                    kind="order_canceled",
+                                    order_id=order_id, bot_db=db_path)
+                            else:
+                                await _notify_admins(notifier, (
+                                    f"🔄 تغییر وضعیت سفارش {order_id}\n"
+                                    f"از: {_status_fa(prev_status)}\nبه: {_status_fa(new_status)}\n"
+                                    f"زمان: {tehran_now_jalali()}"))
                 counts["orders"] = len(seen)
                 counts["orders_open"] = len(open_orders)
                 counts["orders_history"] = len(history)
