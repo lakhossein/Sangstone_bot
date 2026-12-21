@@ -456,6 +456,10 @@ async def init_db(path: str) -> None:
             if _have_tbl and "purchase_price_rial" not in _have_tbl:
                 await db.execute(
                     f"ALTER TABLE {_tbl} ADD COLUMN purchase_price_rial INTEGER")
+            # v1.21.0: label سایز/رنگ per variant/item.
+            if _have_tbl and "variant_attribute" not in _have_tbl:
+                await db.execute(
+                    f"ALTER TABLE {_tbl} ADD COLUMN variant_attribute TEXT")
         # v1.13.0: buyer-question DKP + date for the readable detail
         # screen (link + Shamsi date); NULL when the API omits them.
         async with db.execute("PRAGMA table_info(buyer_questions)") as cur:
@@ -602,15 +606,17 @@ async def replace_order_items(path: str, order_id: str, items: list[dict]) -> No
         await db.execute("DELETE FROM order_items WHERE order_id=?", (str(order_id),))
         await db.executemany(
             "INSERT INTO order_items(order_id, order_item_id, product_variant_id,"
-            " product_title, quantity, unit_price, amount, status, image_url)"
-            " VALUES(?,?,?,?,?,?,?,?,?)",
+            " product_title, quantity, unit_price, amount, status, image_url,"
+            " variant_attribute)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?)",
             [(str(order_id), it.get("order_item_id") or "",
               it.get("product_variant_id") or "", it.get("product_title") or "",
               int(it.get("quantity") or 1),
               int(it.get("unit_price") or it.get("selling_price") or 0),
               int(it.get("amount") or it.get("total_price") or 0),
               it.get("status") or it.get("order_status") or "",
-              it.get("image_url") or "") for it in items],
+              it.get("image_url") or "",
+              it.get("variant_attribute") or "") for it in items],
         )
         # v1.9.4: refill purchase_price_rial snapshot from the
         # canonical per-variant value (replace-all must not lose it).
@@ -619,6 +625,12 @@ async def replace_order_items(path: str, order_id: str, items: list[dict]) -> No
             " SELECT pc.purchase_price_rial FROM products_cache pc"
             " WHERE pc.product_id = order_items.product_variant_id)"
             " WHERE order_id=?", (str(order_id),))
+        await db.execute(
+            "UPDATE order_items SET variant_attribute = ("
+            " SELECT pc.variant_attribute FROM products_cache pc"
+            " WHERE pc.product_id = order_items.product_variant_id)"
+            " WHERE order_id=? AND (variant_attribute IS NULL"
+            " OR variant_attribute='')", (str(order_id),))
         await db.commit()
 
 
@@ -632,6 +644,8 @@ async def list_order_items(path: str, order_id: str) -> list[dict]:
         await _ensure_procurement_table(db)
         async with db.execute(
                 "SELECT oi.*, pc.dkp AS dkp,"
+                " COALESCE(NULLIF(oi.variant_attribute,''),"
+                " pc.variant_attribute) AS variant_attribute,"
                 " p.procured_at AS procured_at,"
                 " p.procured_by_name AS procured_by_name,"
                 " p.procured_by_platform AS procured_by_platform,"
@@ -1354,8 +1368,9 @@ async def upsert_products_cache(path: str, products: list[dict]) -> int:
         for p in products:
             await db.execute(
                 "INSERT INTO products_cache(product_id, dkp, title, price, stock, buybox_price,"
-                " sales_per_day, cost, commission_rate, image_url, active, updated_at)"
-                " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)"
+                " sales_per_day, cost, commission_rate, image_url, active, updated_at,"
+                " variant_attribute)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)"
                 " ON CONFLICT(product_id) DO UPDATE SET"
                 " dkp=COALESCE(NULLIF(excluded.dkp, ''), products_cache.dkp),"
                 " title=excluded.title, price=excluded.price,"
@@ -1364,6 +1379,8 @@ async def upsert_products_cache(path: str, products: list[dict]) -> int:
                 " commission_rate=excluded.commission_rate,"
                 " image_url=COALESCE(NULLIF(excluded.image_url, ''), products_cache.image_url),"
                 " active=excluded.active,"
+                " variant_attribute=COALESCE(NULLIF(excluded.variant_attribute,''),"
+                " products_cache.variant_attribute),"
                 " updated_at=excluded.updated_at",
                 (str(p.get("product_id") or p.get("id") or ""),
                  str(p.get("dkp") or ""), p.get("title") or "",
@@ -1372,7 +1389,7 @@ async def upsert_products_cache(path: str, products: list[dict]) -> int:
                  float(p.get("sales_per_day") or 0), int(p.get("cost") or 0),
                  float(p.get("commission_rate") or 0.25), p.get("image_url") or "",
                  1 if p.get("active", True) not in (False, 0, "0", "false", "False") else 0,
-                 tehran_now_str()),
+                 tehran_now_str(), p.get("variant_attribute") or ""),
             )
         await _prune_missing(db, "products_cache", "product_id",
                              [str(p.get("product_id") or p.get("id") or "") for p in products])

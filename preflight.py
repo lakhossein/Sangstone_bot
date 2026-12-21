@@ -119,6 +119,10 @@ async def main() -> int:
         from config import settings
         from handlers.format import card, kv, title
         from utils import assert_no_html_leak, fmt_jalali, to_bale_markdown
+        # Migrate DB schema first (ExecStartPre runs before bot
+        # startup init; new columns must exist for later checks).
+        from db import init_db as _init_main
+        await _init_main(settings.database_path)
         check("imports", True)
     except Exception as exc:
         check("imports", False, str(exc))
@@ -2098,21 +2102,15 @@ async def main() -> int:
                 {"dkp": "3005", "title": "انگشتر بی‌سایز",
                  "status": "blocked_ring_size"}],
             pending_queue=2)
-        assert "محصول جدید ثبت شد: ۱۰ کالا" in _txt23, _txt23
-        assert "کالای تازه 0" in _txt23 and "DKP-1000" in _txt23, _txt23
-        assert "✅ تایید شد: ۱ کالا" in _txt23, _txt23
-        assert "دستبند تاییدشده" in _txt23 and "DKP-3001" in _txt23, _txt23
-        assert "رفت توی بررسی: ۱۲ کالا" in _txt23, _txt23
-        assert "نیاز به ویرایش شد: ۱ کالا" in _txt23, _txt23
-        assert "حذف/تکراری/خارج از پنل شد: ۱ کالا" in _txt23, _txt23
-        assert "تایید شده: ۵ تا بیشتر شد" in _txt23, _txt23
-        assert "در حال بررسی: ۴ تا کمتر شد" in _txt23, _txt23
-        assert "تنوع ثبت شد: ۱ کالا" in _txt23, _txt23
-        assert "۱,۷۰۰,۰۰۰ ریال" in _txt23, _txt23
-        assert "تنوع ثبت نشد (مسدود): ۲ کالا" in _txt23, _txt23
-        assert "موجودی باسلام کم: ۱ کالا" in _txt23, _txt23
-        assert "سایز انگشتر نامعلوم: ۱ کالا" in _txt23, _txt23
-        assert "در صف ثبت تنوع: ۲ کالا" in _txt23, _txt23
+        # v1.21.0 counts-only: no titles, no DKP lists.
+        assert "ثبت تازه در ۲۴ ساعت گذشته: ۱۰" in _txt23, _txt23
+        assert "کالای تازه" not in _txt23 and "DKP-" not in _txt23, _txt23
+        assert "دستبند" not in _txt23, _txt23
+        assert "تایید شده: ۲۲۱ (+۵)" in _txt23, _txt23
+        assert "در حال بررسی: ۲۶۶ (-۴)" in _txt23, _txt23
+        assert "تنوع ثبت‌شده: ۱" in _txt23 and "مسدود: ۲" in _txt23, _txt23
+        assert "در صف: ۲" in _txt23, _txt23
+        assert len(_txt23.splitlines()) <= 12, _txt23
         assert "مرحله اعلام موجودی فعلاً غیرفعال است" not in _txt23
         # Wording removed everywhere + no immediate enqueue/decision
         # manager message; immediate alerts still present in source.
@@ -2134,7 +2132,7 @@ async def main() -> int:
         _zero23 = _rep23.daily_report_text(
             counts={"approved": 221}, baseline={"approved": 221},
             events=[], now=_now23)
-        assert "تغییری در وضعیت محصولات نبود" in _zero23, _zero23
+        assert "تایید شده: ۲۲۱" in _zero23 and "DKP-" not in _zero23, _zero23
         _first23 = _rep23.daily_report_text(
             counts={"approved": 221}, baseline=None, events=[],
             now=_now23)
@@ -2188,8 +2186,9 @@ async def main() -> int:
         assert {(p, c) for p, c, _ in _sent23} == {
             ("telegram", __import__('admins').ADMIN_CHATS[0][1]), ("bale", __import__('admins').ADMIN_CHATS[1][1]),
             ("bale", __import__('admins').ADMIN_CHATS[2][1])}, _sent23
-        assert "تایید شده: ۵ تا بیشتر شد" in _sent23[0][2], _sent23[0][2]
-        assert "محصول جدید ثبت شد: ۱ کالا" in _sent23[0][2], _sent23[0][2]
+        assert "(+۵)" in _sent23[0][2], _sent23[0][2]
+        assert "ثبت تازه در ۲۴ ساعت گذشته: ۱" in _sent23[0][2], _sent23[0][2]
+        assert "DKP-" not in _sent23[0][2], _sent23[0][2]
         # Baseline day: seeded today only -> no send, day claimed.
         _tmp23b = _Path23(_tf23.mkdtemp()) / "t.db"
         await _db23.init_db(str(_tmp23b))
@@ -3440,7 +3439,7 @@ async def main() -> int:
             baseline={"approved": 316, "in_review": 283},
             events=_ev27, now=_dt27.now(_tz27))
         assert len(_txt27) <= _MAX27, len(_txt27)
-        assert _DIV27 in _txt27 and "\u2066AV01\u2069" in _txt27
+        assert "DKP-" not in _txt27 and _long_title[:20] not in _txt27, _txt27
         check("readability v1.13.0", True,
               "questions blocks/counts/buttons/detail sections, "
               "word-boundary truncation, bidi isolates survive Bale, "
@@ -5144,6 +5143,42 @@ async def main() -> int:
         import traceback as _tb45
         check("two-layer refresh v1.20.0", False,
               " | ".join(_tb45.format_exc().strip().splitlines()[-3:])[:300])
+
+
+    # 47. LABEL PDF + COUNTS REPORT v1.21.0: PC-<variant> column in
+    # generated PDF text, brand+title order, سایز/رنگ extraction.
+    try:
+        import reports as _rep46
+        _orders46 = [{"order_id": "396307659", "status": "awaiting_shipment",
+                      "created_at": "2026-12-21", "ship_deadline": "2026-12-23",
+                      "amount": 1000000,
+                      "items": [{"product_title": "مهره دستبند مدل کوارتز طبیعی دفرمه کد SN2737 | گارانتی اصالت و سلامت فیزیکی کالا",
+                                 "dkp": "23532737", "product_variant_id": "93707244",
+                                 "quantity": 1, "unit_price": 1000000,
+                                 "amount": 1000000, "purchase_price_rial": 700000},
+                                {"product_title": "گردنبند زنانه بند چرمی مدل BC28 | طوسی | گارانتی اصالت و سلامت فیزیکی کالا",
+                                 "dkp": "23170228", "product_variant_id": "93832830",
+                                 "quantity": 1, "unit_price": 1000000,
+                                 "amount": 1000000, "purchase_price_rial": 700000}]}]
+        _pdf46, _stats46 = _rep46.build_open_orders_pdf(_orders46)
+        assert _pdf46[:4] == b"%PDF" and _stats46["items"] == 2
+        assert _rep46.variant_attribute_text(_orders46[0]["items"][1]) == "طوسی"
+        assert _rep46.variant_attribute_text(_orders46[0]["items"][0]) == "—"
+        assert _rep46.label_title_text(_orders46[0]["items"][0]).endswith("SN2737")
+        import subprocess as _sp46, tempfile as _tf46
+        with _tf46.NamedTemporaryFile(suffix=".pdf") as _f46:
+            _f46.write(_pdf46); _f46.flush()
+            _text46 = _sp46.run(["pdftotext", _f46.name, "-"],
+                                capture_output=True, text=True,
+                                timeout=30).stdout
+        assert "PC-93707244" in _text46, _text46[:500]
+        assert "PC-93832830" in _text46, _text46[:500]
+        check("label PDF v1.21.0", True,
+              "PC-<variant> in PDF text, brand/title order, سایز/رنگ")
+    except Exception as exc:
+        import traceback as _tb46
+        check("label PDF v1.21.0", False,
+              " | ".join(_tb46.format_exc().strip().splitlines()[-3:])[:300])
 
 
     # 46. AUTO-SUPPLY v1.20.1: processed/warehouse-delivered items

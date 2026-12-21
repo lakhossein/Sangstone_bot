@@ -144,37 +144,18 @@ def _list_section(lines: list, heading: str, rows: list,
 
 
 def weekly_sales_lines(weekly: dict | None) -> list[str]:
-    """Saturday weekly-sales section (v1.10.0: the standalone
-    Saturday 09:00 weekly report merged into the daily digest —
-    one message, not two at the same hour)."""
+    """Saturday weekly-sales line, counts only (v1.21.0 seller:
+    «گزارش ساعت ۹ فقط تعدادشون باشه… یه گزارش ساده و خلاصه و چند
+    خطی» — no product lists anywhere in the 09:00 message)."""
     if not weekly:
         return []
-    from utils import fmt_jalali_short
-    from handlers.format import DIVIDER
-    lines = ["", "<b>📅 فروش هفتگی</b>", DIVIDER,
-             f"• بازه: {fmt_jalali_short(weekly['start'])} تا "
-             f"{fmt_jalali_short(weekly['end'])}",
-             f"• فروش ۷ روز گذشته: <b>{fmt_rial(weekly['amount'])}</b>",
-             f"• تعداد اقلام: {fa_num(weekly['quantity'])} قلم"]
+    line = (f"• فروش هفتگی: <b>{fmt_rial(weekly['amount'])}</b> — "
+            f"{fa_num(weekly['quantity'])} قلم")
     if weekly.get("prev_amount"):
         diff = weekly["amount"] - weekly["prev_amount"]
         arrow = "▲" if diff >= 0 else "▼"
-        lines.append(f"• هفته قبل: {fmt_rial(weekly['prev_amount'])}"
-                     f" ({arrow} {fmt_rial(abs(diff))})")
-    top = [r for r in (weekly.get("top") or [])
-           if " ".join(str(r.get("product_title") or "").split())]
-    if top:
-        from handlers.format import join_blocks, rich as _rich
-        lines += ["", "<b>پرفروش‌ترین‌های هفته:</b>"]
-        blocks = []
-        for i, row in enumerate(top, start=1):
-            title = " ".join(str(row.get("product_title") or "").split())
-            blocks.append(
-                f"<b>{fa_num(i)}. {_rich(title)}</b>\n"
-                f"• تعداد: {fa_num(row['quantity'])} قلم\n"
-                f"• مبلغ: {fmt_rial(row['amount'])}")
-        lines.extend(join_blocks(blocks))
-    return lines
+        line += f" ({arrow} {fmt_rial(abs(diff))} نسبت به هفته قبل)"
+    return [line]
 
 
 def daily_report_text(*, counts: dict, baseline: dict | None,
@@ -184,146 +165,51 @@ def daily_report_text(*, counts: dict, baseline: dict | None,
                       pending_queue: int = 0,
                       weekly: dict | None = None,
                       procurement: dict | None = None) -> str:
-    """Persian daily digest (pure; fixture-testable), v1.9.7.
-
-    ONE report a day (user 2026-12-19: «نمی‌خواد تند به تند پیام
-    بدی. یه بار در روز تمام تغییر وضعیت‌ها رو بگو»): newly
-    registered, approved, went to in-review, needs-edit/-reedit,
-    deleted/duplicate/out-of-panel, per-status deltas + current
-    counts, variants created, variants blocked (grouped by
-    reason), pending variant queue. counts/baseline:
-    {panel_status: n}; events: last-24h rows (old_status None =
-    first seen) with title/dkp; baseline None = first run."""
-    from html import escape as _esc
+    """09:00 daily report, COUNTS ONLY (v1.21.0, seller 2026-12-22:
+    «گزارش ساعت ۹ هم فقط تعدادشون باشه. نیازی نیست در ربات لیستی از
+    اینکه چه محصولی تغییر پیدا کرده رو ارائه کن. یه گزارش ساده و
+    خلاصه و چند خطی کفایت می‌کنه.»). A few lines: date, per-status
+    current counts with 24h delta, new registrations, variants
+    created/blocked/queue, supplied/unsupplied, Saturday weekly
+    sales. NO product titles, NO DKP lists, NO per-product sections.
+    """
     variant_created = variant_created or []
     variant_blocked = variant_blocked or []
-    lines = [f"<b>📊 گزارش روزانه وضعیت محصولات</b> — {fmt_jalali(now)}"]
-    new_rows = [e for e in events if not e.get("old_status")]
-    moved = [e for e in events if e.get("old_status")
-             and e.get("old_status") != e.get("new_status")]
-    approved_rows = [e for e in moved if e.get("new_status") == "approved"]
-    review_rows = [e for e in moved if e.get("new_status") == "in_review"]
-    edit_rows = [e for e in moved if e.get("new_status")
-                 in ("needs_edit", "needs_reedit")]
-    gone_rows = [e for e in moved if e.get("new_status")
-                 in ("deleted", "duplicate", "not_in_panel")]
-    covered = {id(e) for e in
-               approved_rows + review_rows + edit_rows + gone_rows}
-    other = Counter((e.get("old_status"), e.get("new_status"))
-                    for e in moved if id(e) not in covered)
-    deltas = []
-    if baseline is not None:
-        for status in STATUS_ORDER:
-            diff = int(counts.get(status, 0)) - int(baseline.get(status, 0))
-            if diff > 0:
-                deltas.append(
-                    f"• {_status_fa(status)}: {fa_num(diff)} تا بیشتر شد")
-            elif diff < 0:
-                deltas.append(
-                    f"• {_status_fa(status)}: {fa_num(-diff)} تا کمتر شد")
-    has_activity = bool(new_rows or moved or deltas or variant_created
-                        or variant_blocked or pending_queue
-                        or (procurement or {}).get("marked_24h"))
+    lines = [f"<b>📊 گزارش روزانه</b> — {fmt_jalali(now)}"]
     if baseline is None:
-        lines.append("این اولین گزارش است؛ مبنای مقایسه از امروز "
-                     "ثبت شد و از فردا تغییرات روزانه گزارش می‌شود.")
-    elif not has_activity:
-        lines.append("در ۲۴ ساعت گذشته تغییری در وضعیت محصولات نبود.")
-    if has_activity and baseline is not None:
-        from handlers.format import DIVIDER as _DIV
-        lines += ["", "<b>تغییرات ۲۴ ساعت گذشته</b>", _DIV]
-    _list_section(
-        lines, "🆕 محصول جدید ثبت شد", new_rows,
-        lambda e: _event_label(e)
-        + f" ({_status_fa(e.get('new_status'))})")
-    _list_section(lines, "✅ تایید شد", approved_rows, _event_label)
-    _list_section(lines, "🔍 رفت توی بررسی", review_rows, _event_label)
-    _list_section(lines, "✏️ نیاز به ویرایش شد", edit_rows,
-                  lambda e: _event_label(e)
-                  + f" ({_status_fa(e.get('new_status'))})")
-    _list_section(lines, "🗑 حذف/تکراری/خارج از پنل شد", gone_rows,
-                  lambda e: _event_label(e)
-                  + f" ({_status_fa(e.get('new_status'))})")
-    if other:
-        lines += ["", "<b>جابه‌جایی‌های دیگر:</b>"]
-        for (old, new), n in other.most_common(8):
-            lines.append(f"• از «{_status_fa(old)}» به «{_status_fa(new)}»: "
-                         f"{fa_num(n)} کالا")
-    if deltas:
-        from handlers.format import DIVIDER as _DIV2
-        lines += ["", "<b>تغییر شمارش وضعیت‌ها</b>", _DIV2]
-        lines.extend(deltas)
-    if variant_created or variant_blocked or pending_queue:
-        from handlers.format import DIVIDER as _DIV3
-        lines += ["", "<b>📦 تنوع‌ها</b>", _DIV3]
-        _list_section(
-            lines, "تنوع ثبت شد", variant_created,
-            lambda r: _event_label(r) + "\n• قیمت: "
-            + fmt_rial(r.get("confirmed_price_rial")
-                       or r.get("proposed_price_rial") or 0))
-        if variant_blocked:
-            lines += ["",
-                      f"<b>تنوع ثبت نشد (مسدود): "
-                      f"{fa_num(len(variant_blocked))} کالا</b>"]
-            groups: dict[str, list] = {}
-            for r in variant_blocked:
-                label = _BLOCK_FA.get(str(r.get("status") or ""),
-                                      str(r.get("status") or "مسدود"))
-                groups.setdefault(label, []).append(r)
-            shown = 0
-            for label, rows in groups.items():
-                lines += ["", f"<b>{_esc(label)}: "
-                          f"{fa_num(len(rows))} کالا</b>"]
-                for r in rows:
-                    if shown >= 10:
-                        break
-                    lines.append(f"{fa_num(shown + 1)}. {_event_label(r)}")
-                    lines.append("")
-                    shown += 1
-            if len(variant_blocked) > shown:
-                lines.append(
-                    f"و {fa_num(len(variant_blocked) - shown)} "
-                    "کالای دیگر")
-        if pending_queue:
-            lines.append(
-                f"• در صف ثبت تنوع: {fa_num(pending_queue)} کالا")
-    if procurement:
-        from handlers.format import DIVIDER as _DIV4
-        lines += ["", "<b>🧺 تأمین اقلام سفارش‌ها</b>", _DIV4]
-        lines.append(
-            f"• در ۲۴ ساعت گذشته تأمین شد: "
-            f"{fa_num(procurement.get('marked_24h', 0))} قلم")
-        lines.append(
-            f"• تأمین‌نشدهٔ سفارش‌های باز: "
-            f"{fa_num(procurement.get('unprocured_items', 0))} قلم در "
-            f"{fa_num(procurement.get('unprocured_orders', 0))} سفارش")
-    from handlers.format import DIVIDER as _DIV5
-    lines += ["", "<b>وضعیت فعلی محصولات</b>", _DIV5]
+        lines.append("اولین گزارش است؛ مبنای مقایسه از امروز ثبت شد.")
     total = 0
     for status in STATUS_ORDER:
         n = int(counts.get(status, 0))
         total += n
-        if n:
-            lines.append(f"• {_status_fa(status)}: {fa_num(n)}")
-    lines.append(f"• مجموع: {fa_num(total)} کالا")
+        if not n and baseline is None:
+            continue
+        delta = ""
+        if baseline is not None:
+            diff = n - int(baseline.get(status, 0))
+            if diff > 0:
+                delta = f" (+{fa_num(diff)})"
+            elif diff < 0:
+                delta = f" ({fa_num(diff)})"
+        if n or delta:
+            lines.append(f"• {_status_fa(status)}: {fa_num(n)}{delta}")
+    lines.append(f"• مجموع محصولات: {fa_num(total)}")
+    new_count = sum(1 for e in events if not e.get("old_status"))
+    if baseline is not None:
+        lines.append(f"• ثبت تازه در ۲۴ ساعت گذشته: {fa_num(new_count)}")
+    lines.append(
+        f"• تنوع ثبت‌شده: {fa_num(len(variant_created))} — "
+        f"مسدود: {fa_num(len(variant_blocked))} — "
+        f"در صف: {fa_num(pending_queue)}")
+    if procurement:
+        lines.append(
+            f"• تأمین در ۲۴ ساعت گذشته: "
+            f"{fa_num(procurement.get('marked_24h', 0))} قلم — "
+            f"تأمین‌نشدهٔ باز: "
+            f"{fa_num(procurement.get('unprocured_items', 0))} قلم در "
+            f"{fa_num(procurement.get('unprocured_orders', 0))} سفارش")
     lines.extend(weekly_sales_lines(weekly))
-    text = "\n".join(lines)
-    # v1.13.0 message-length guard: never one giant message over
-    # the Telegram/Bale limit — drop trailing item blocks (keeping
-    # headings/counts above them) and say so.
-    from handlers.format import MAX_MESSAGE_CHARS
-    if len(text) > MAX_MESSAGE_CHARS:
-        kept = []
-        size = 0
-        for line in lines:
-            if size + len(line) + 1 > MAX_MESSAGE_CHARS - 80:
-                break
-            kept.append(line)
-            size += len(line) + 1
-        kept += ["", "… ادامه فهرست به‌خاطر طولانی‌شدن پیام حذف شد؛ "
-                 "شمارش‌های هر بخش در عنوان آن آمده است."]
-        text = "\n".join(kept)
-    return text
+    return "\n".join(lines)
 
 
 async def build_daily_report(db_path: str, now: datetime | None = None):
@@ -567,7 +453,7 @@ def _photo_flowable(item: dict, data_dir, budget: dict, placeholder):
         thumb = io.BytesIO()
         src.save(thumb, format="JPEG", quality=82)
         thumb.seek(0)
-        box = 26 * mm
+        box = 18 * mm
         scale = min(box / iw, box / ih)
         img = RLImage(thumb, width=iw * scale, height=ih * scale)
         img.hAlign = "CENTER"
@@ -665,6 +551,35 @@ def _subset_totals(orders: list[dict]) -> dict:
                 missing += 1
     return {"orders": len(orders), "items": items, "sale": sale,
             "purchase": purchase, "purchase_missing": missing}
+
+
+
+def variant_attribute_text(item: dict) -> str:
+    """سایز/رنگ as printed on the physical label (v1.21.0): stored
+    variant_attribute first, else the middle «| … |» segment of the
+    variant title (color), else an explicit «سایز X» in the title.
+    Genuinely unavailable -> «—», never guessed."""
+    import re as _re
+    stored = str(item.get("variant_attribute") or "").strip()
+    if stored:
+        return stored
+    title = str(item.get("product_title") or "")
+    parts = [x.strip() for x in title.split("|")]
+    for part in parts[1:]:
+        if part and "گارانتی" not in part:
+            return part
+    m = _re.search(r"سایز\s*([0-9۰-۹]+(?:\s*میل)?|[A-Za-z]{1,3})", parts[0])
+    if m:
+        return f"سایز {m.group(1)}"
+    return "—"
+
+
+def label_title_text(item: dict) -> str:
+    """Title as on the label: brand سنگستوون + full title with the
+    model code at the END (guarantee/attribute segments dropped —
+    attribute has its own column)."""
+    title = str(item.get("product_title") or "—").split("|")[0].strip()
+    return f"سنگستوون\n{title}"
 
 
 def build_order_pdf(order: dict, now: datetime | None = None,
@@ -882,15 +797,21 @@ def build_open_orders_pdf(orders: list[dict],
         story += _index_lines(proc_orders, "فهرست سفارش‌های تأمین‌شده",
                               "تأمین‌شده")
 
+    # v1.21.0 label-matching columns (seller sample a.pdf): کد لیبل
+    # PC-<variant_id> prominent, سایز/رنگ, wider title with brand.
     header = [para("تأمین", cell_bold, bold=True),
               para("جمع خرید", cell_bold, bold=True),
               para("قیمت خرید (۷۰٪ باسلام)", cell_bold, bold=True),
               para("جمع فروش", cell_bold, bold=True),
               para("قیمت فروش", cell_bold, bold=True),
               para("تعداد", cell_bold, bold=True),
-              para("شناسه کالا", cell_bold, bold=True),
+              para("سایز/رنگ", cell_bold, bold=True),
+              para("کد لیبل", cell_bold, bold=True),
               para("عنوان کالا", cell_bold, bold=True),
               para("عکس", cell_bold, bold=True)]
+    label_style = ParagraphStyle(
+        "lbl", fontName=bold, fontSize=11, leading=15,
+        alignment=TA_RIGHT, textColor=colors.HexColor("#1a5276"))
     _no_photo = para("بدون عکس", ParagraphStyle(
         "np", fontName=regular, fontSize=8, leading=12,
         alignment=TA_RIGHT, textColor=colors.HexColor("#808b96")))
@@ -931,17 +852,20 @@ def build_open_orders_pdf(orders: list[dict],
             unit = int(item.get("unit_price") or 0)
             line_total = _item_sale_total(item)
             dkp = str(item.get("dkp") or "").removeprefix("DKP-").strip()
-            ident = f"DKP-{dkp}" if dkp.isdigit() else (
-                f"تنوع {item.get('product_variant_id')}"
-                if item.get("product_variant_id") else "—")
-            title_text = str(item.get("product_title") or "—")
+            _vid = str(item.get("product_variant_id") or "").strip()
+            ident = (f"PC-{_vid}" if _vid else "—") + (
+                f"\nDKP-{dkp}" if dkp.isdigit() else "")
+            # PC first (prominent, as printed), DKP secondary below.
+            title_text = label_title_text(item)
+            _title_markup = "<br/>".join(
+                _fa_markup(_ln) for _ln in title_text.split("\n"))
             if dkp.isdigit():
                 title_para = Paragraph(
                     f'<a href="https://www.digikala.com/product/dkp-{dkp}/" '
-                    f'color="#1a5276">{_fa_markup(title_text)}</a>',
+                    f'color="#1a5276">{_title_markup}</a>',
                     cell_style)
             else:
-                title_para = para(title_text, cell_style)
+                title_para = Paragraph(_title_markup, cell_style)
             photo, has_photo = _photo_flowable(
                 item, data_dir, _photo_budget, _no_photo)
             if has_photo:
@@ -964,13 +888,17 @@ def build_open_orders_pdf(orders: list[dict],
                 para(fmt_rial(line_total), cell_style),
                 para(fmt_rial(unit), cell_style),
                 para(fa_num(qty), cell_style),
-                para(ident, cell_style),
+                para(variant_attribute_text(item), cell_bold, bold=True),
+                Paragraph("<br/>".join(
+                    _fa_markup(_ln, bold=True)
+                    for _ln in ident.split("\n")), label_style),
                 title_para,
                 photo,
             ])
-        table = Table(rows, colWidths=[17 * mm, 19 * mm, 19 * mm,
-                                       19 * mm, 19 * mm, 9 * mm,
-                                       21 * mm, 29 * mm, 28 * mm],
+        table = Table(rows, colWidths=[14 * mm, 16 * mm, 16 * mm,
+                                       16 * mm, 16 * mm, 10 * mm,
+                                       14 * mm, 26 * mm, 36 * mm,
+                                       20 * mm],
                       repeatRows=1)
         table.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#d6eaf8")),
@@ -1069,7 +997,7 @@ def build_open_orders_pdf(orders: list[dict],
     else:
         doc_title = "Sangestoon open orders"
     doc = SimpleDocTemplate(
-        buf, pagesize=A4, rightMargin=15 * mm, leftMargin=15 * mm,
+        buf, pagesize=A4, rightMargin=13 * mm, leftMargin=13 * mm,
         topMargin=15 * mm, bottomMargin=15 * mm,
         title=doc_title, author="Sangstone bot")
     doc.build(story)

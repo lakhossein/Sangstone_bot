@@ -1,3 +1,18 @@
+## 1.21.0 — 2026-12-22
+- Daily 09:00 report counts-only (seller: «گزارش ساعت ۹ هم فقط
+  تعدادشون باشه… یه گزارش ساده و خلاصه و چند خطی کفایت می‌کنه»):
+  per-status counts with 24h delta, new registrations, variants
+  created/blocked/queue, supplied/unsupplied, Saturday weekly
+  sales line. No product titles or DKP lists.
+- Order PDFs match the physical Digikala label (seller sample
+  a.pdf): prominent «کد لیبل» PC-<product_variant_id> column with
+  DKP secondary, brand سنگستوون + full title (model code at end,
+  wider column), «سایز/رنگ» column from stored variant_attribute
+  (new column on products_cache/order_items, filled by refresh
+  from /variants + variant-title segment; «—» when unavailable,
+  never guessed). All three PDFs + single-order share the builder.
+  Preflight check 47.
+
 ## 1.20.1 — 2026-12-22
 - Auto-supply delivered orders (seller: «یه دور کالاهای پردازش شده
   و تحویل انبار داده شده رو به تأمین شده تبدیل کن»): items of

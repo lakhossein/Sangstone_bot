@@ -85,6 +85,8 @@ class Product:
     # v1.5.0 (low-stock alert): /variants `active` flag. Inactive
     # variants never raise a low-stock alert.
     active: bool = True
+    # v1.21.0 label سایز/رنگ from /variants raw fields when present.
+    variant_attribute: str = ""
 
 
 # Deterministic sample catalogue (mock only) — Sangestoon-style items.
@@ -174,6 +176,28 @@ def _parse_token_expiry(value) -> datetime | None:
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone(timedelta(hours=3, minutes=30)))
     return dt
+
+
+def extract_variant_attribute(item: dict) -> str:
+    """سایز/رنگ from a raw variant/order payload (v1.21.0): explicit
+    size/color/attribute fields first, else the middle «| … |»
+    segment of product_variant_title. '' when genuinely absent."""
+    if not isinstance(item, dict):
+        return ""
+    for key, val in item.items():
+        lk = str(key).lower()
+        if any(t in lk for t in ("size", "color", "colour")):
+            if isinstance(val, dict):
+                val = val.get("title") or val.get("value") or val.get("name")
+            if val not in (None, "", 0):
+                return str(val).strip()
+    title = str(item.get("product_variant_title")
+                or item.get("product_title") or "")
+    parts = [x.strip() for x in title.split("|")]
+    for part in parts[1:]:
+        if part and "گارانتی" not in part:
+            return part
+    return ""
 
 
 @dataclass
@@ -464,6 +488,7 @@ class DigikalaClient:
                 image_url=str(item.get("image_src") or ""),
                 dkp=str(item.get("product_id") or ""),
                 active=item.get("active") not in (False, 0, "0", "false", "False"),
+                variant_attribute=extract_variant_attribute(item),
             ))
         return products
 
@@ -508,6 +533,7 @@ class DigikalaClient:
             "order_item_id": str(item.get("order_item_id") or ""),
             "product_variant_id": str(item.get("product_variant_id") or ""),
             "product_title": item.get("product_variant_title") or "",
+            "variant_attribute": extract_variant_attribute(item),
             "quantity": int(item.get("quantity") or 1),
             "selling_price": int(item.get("selling_price") or 0),
             "amount": int(item.get("total_price") or 0),
@@ -539,6 +565,7 @@ class DigikalaClient:
             "shipment_id": str(item.get("shipment_id") or ""),
             "product_variant_id": str(item.get("product_variant_id") or ""),
             "product_title": item.get("product_variant_title") or "",
+            "variant_attribute": extract_variant_attribute(item),
             "quantity": int(item.get("quantity") or 1),
             "unit_price": int(item.get("unit_price") or 0),
             "total_price": int(item.get("total_price") or 0),

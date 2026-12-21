@@ -488,7 +488,8 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                              if per_variant.get(str(p.product_id)) else float(p.sales_per_day or 0),
                              "cost": p.cost, "commission_rate": p.commission_rate,
                              "image_url": p.image_url, "dkp": getattr(p, "dkp", ""),
-                             "active": getattr(p, "active", True)}
+                             "active": getattr(p, "active", True),
+                         "variant_attribute": getattr(p, "variant_attribute", "")}
                         prod_rows.append(d)
                     await upsert_products_cache(db_path, prod_rows)
                     counts["products"] = len(prod_rows)
