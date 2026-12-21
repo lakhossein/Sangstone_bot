@@ -14,4 +14,4 @@ Scope claimed:
   orders), uncovered-item deadline alert managers only, monitoring events.
 - Tests, version bump, deploy, release note, docs, commit/push.
 
-Status: in progress.
+Status: done 2026-12-22 — bot v1.19.0 live, preflight 44/44, 38 shipments/84 items live, sync_health ok, release note sent.

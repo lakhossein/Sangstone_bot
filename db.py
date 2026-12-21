@@ -277,6 +277,30 @@ CREATE TABLE IF NOT EXISTS packages_cache (
     delivery_type TEXT, warehouse TEXT, created_at TEXT, is_shippable_by_dk INTEGER,
     updated_at TEXT
 );
+-- v1.19.0 shipment model (محموله): canonical materialization.
+CREATE TABLE IF NOT EXISTS shipments(
+    shipment_id TEXT PRIMARY KEY, shipment_type TEXT NOT NULL,
+    external_number TEXT, status_key TEXT, status_title TEXT,
+    warehouse_title TEXT, delivery_type TEXT, order_id TEXT,
+    created_at TEXT, delivered_at TEXT, received_at TEXT,
+    shipped_at TEXT, tracking_code TEXT, serials_json TEXT,
+    source TEXT, fetched_at TEXT, deleted_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_shipments_type_status
+    ON shipments(shipment_type, status_key);
+CREATE INDEX IF NOT EXISTS idx_shipments_order ON shipments(order_id);
+CREATE TABLE IF NOT EXISTS shipment_items(
+    id INTEGER PRIMARY KEY, shipment_id TEXT NOT NULL,
+    order_id TEXT, order_item_id TEXT, variant_id TEXT, dkp TEXT,
+    product_title TEXT, quantity INTEGER NOT NULL DEFAULT 0,
+    allocated_quantity INTEGER NOT NULL DEFAULT 0,
+    allocation_method TEXT NOT NULL,
+    confidence TEXT NOT NULL DEFAULT 'derived',
+    ambiguous INTEGER NOT NULL DEFAULT 0,
+    serials_json TEXT, source TEXT, fetched_at TEXT, deleted_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_shipment_items_shipment
+    ON shipment_items(shipment_id);
+CREATE INDEX IF NOT EXISTS idx_shipment_items_order
+    ON shipment_items(order_id);
 CREATE TABLE IF NOT EXISTS shipments_cache (
     shipment_id TEXT PRIMARY KEY, kind TEXT, status TEXT, raw TEXT, updated_at TEXT
 );
@@ -1728,6 +1752,53 @@ async def list_shipments_cache(path: str) -> list[dict]:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM shipments_cache ORDER BY shipment_id") as cur:
             return [dict(r) for r in await cur.fetchall()]
+
+
+
+async def shipments_for_order(path: str, order_id: str) -> list[dict]:
+    """Shipments covering one order (warehouse allocations + parcel)."""
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        try:
+            async with db.execute(
+                    "SELECT s.*, COALESCE(SUM(si.allocated_quantity),0)"
+                    " AS covered_units, COUNT(si.id) AS item_rows"
+                    " FROM shipments s JOIN shipment_items si"
+                    " ON si.shipment_id=s.shipment_id"
+                    " AND si.order_id=? AND si.deleted_at IS NULL"
+                    " WHERE s.deleted_at IS NULL"
+                    " GROUP BY s.shipment_id"
+                    " ORDER BY s.shipment_type, s.created_at, s.shipment_id",
+                    (str(order_id),)) as cur:
+                return [dict(r) for r in await cur.fetchall()]
+        except Exception:
+            return []
+
+
+async def list_shipments(path: str, limit: int = 50,
+                         offset: int = 0) -> tuple[list[dict], int]:
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        try:
+            async with db.execute(
+                    "SELECT count(*) FROM shipments"
+                    " WHERE deleted_at IS NULL") as cur:
+                total = (await cur.fetchone())[0]
+            async with db.execute(
+                    "SELECT s.*, COALESCE(SUM(si.allocated_quantity),0)"
+                    " AS covered_units,"
+                    " COUNT(DISTINCT si.order_id) AS order_count"
+                    " FROM shipments s LEFT JOIN shipment_items si"
+                    " ON si.shipment_id=s.shipment_id"
+                    " AND si.deleted_at IS NULL"
+                    " WHERE s.deleted_at IS NULL"
+                    " GROUP BY s.shipment_id"
+                    " ORDER BY COALESCE(s.received_at,s.shipped_at,"
+                    "s.created_at) DESC, s.shipment_id DESC"
+                    " LIMIT ? OFFSET ?", (limit, offset)) as cur:
+                return [dict(r) for r in await cur.fetchall()], total
+        except Exception:
+            return [], 0
 
 
 async def upsert_promotions_cache(path: str, promotions: list[dict]) -> int:

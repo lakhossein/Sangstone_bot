@@ -365,10 +365,11 @@ async def main() -> int:
         # its PDF, تأمین‌شده‌ها + its PDF, برای ارسال + open PDF,
         # then همه/پردازش, مرجوع/لغو (manager).
         _fcbs = [[b.callback_data for b in r]
-                 for r in _fkb.inline_keyboard[:5]]
+                 for r in _fkb.inline_keyboard[:6]]
         assert _fcbs == [["orders:f:unproc:0", "orders:pdf:unproc"],
                          ["orders:f:procdone:0", "orders:pdf:proc"],
                          ["orders:f:ship:0", "orders:pdf"],
+                         ["orders:shipments:0"],
                          ["orders:f:all:0", "orders:f:proc:0"],
                          ["orders:f:return:0", "orders:f:cancel:0"]], _fcbs
         _flabels5 = [[b.text for b in r]
@@ -5027,6 +5028,87 @@ async def main() -> int:
         import traceback as _tb43
         check("order delivery status v1.18.3", False,
               " | ".join(_tb43.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 44. SHIPMENT MODEL v1.19.0: split item across packages,
+    # multi-order package, partial coverage never delivered,
+    # ambiguous allocation flagged, canonical sync + bot
+    # materialization + detail/list rendering.
+    try:
+        import sqlite3 as _sq44, tempfile as _tf44, time as _time44
+        from shipments import (allocate_warehouse_units as _alloc44,
+                               sync_shipments_canonical as _sync44,
+                               materialize_shipments_to_bot as _mat44)
+        def _i44(vid, qty=1, commit="2026-12-20T00:00:00+03:30"):
+            return {"product_variant_id": vid, "quantity": qty,
+                    "order_created_at": "2026-12-18T10:00:00+03:30",
+                    "commitment_date": commit,
+                    "status": "awaiting_shipment",
+                    "product_title": "کالا " + vid}
+        _open44 = {"1": [_i44("10", 2)], "2": [_i44("10")],
+                   "3": [_i44("11", 2)]}
+        _pkgs44 = [
+            {"package_id": "p1", "package_number": "N1",
+             "status": "received", "status_title": "دریافت شده",
+             "warehouse": "انبار دانش", "delivery_type": "توسط فروشنده",
+             "created_at": "2026-12-20T10:00:00+03:30",
+             "received_at": "2026-12-21T10:00:00+03:30",
+             "products": [{"variant_id": "10", "delivered_count": 1},
+                          {"variant_id": "11", "delivered_count": 1}]},
+            {"package_id": "p2", "package_number": "N2",
+             "status": "received", "status_title": "دریافت شده",
+             "warehouse": "اسلام شهر", "delivery_type": "تحویل به انبار سیار",
+             "created_at": "2026-12-20T11:00:00+03:30",
+             "received_at": "2026-12-21T11:00:00+03:30",
+             "products": [{"variant_id": "10", "delivered_count": 2},
+                          {"variant_id": "99", "delivered_count": 5}]}]
+        _del44, _al44, _unc44 = _alloc44(_open44, {}, _pkgs44)
+        assert _del44 == {"1", "2"}, _del44  # split + multi-order
+        assert _unc44 == {("3", "11"): 1}, _unc44  # partial, not delivered
+        _split44 = [a for a in _al44 if a["order_id"] == "1"]
+        assert {a["shipment_id"] for a in _split44} == {"p1", "p2"}
+        assert all(a["ambiguous"] == 1 for a in _split44)  # variant shared
+        assert any(a["allocation_method"] == "unallocated"
+                   and a["allocated_quantity"] == 5 for a in _al44)
+        with _tf44.TemporaryDirectory() as _td44:
+            _can44 = _sq44.connect(f"{_td44}/canonical.db")
+            _can44.execute("CREATE TABLE dk_orders(order_id INTEGER"
+                           " PRIMARY KEY)")
+            _can44.executemany("INSERT INTO dk_orders VALUES(?)",
+                               [(1,), (2,), (3,), (7,)])
+            _hist44 = [{"order_id": "7", "shipment_id": "s7",
+                        "product_variant_id": "10", "quantity": 1,
+                        "product_title": "کالا 10",
+                        "order_status": "processed",
+                        "order_status_title": "پردازش‌شده",
+                        "serials": [{"serial": "X1",
+                                     "order_shipped_at":
+                                     "2026-12-21T12:00:00+03:30",
+                                     "warehouse_title": "انبار دانش"}]}]
+            _c44 = _sync44(_can44, _pkgs44, _hist44, _al44,
+                           bot_db=f"{_td44}/bot.db")
+            assert _c44["shipments"] == 3, _c44
+            _bot44 = _sq44.connect(f"{_td44}/bot.db")
+            _m44 = _mat44(_bot44, _can44)
+            assert _m44["shipments"] == 3 and _m44["shipment_items"] >= 5
+            from db import shipments_for_order as _sfo44
+            from db import list_shipments as _ls44
+            _t0 = _time44.perf_counter()
+            _rows44 = await _sfo44(f"{_td44}/bot.db", "1")
+            _all44, _tot44 = await _ls44(f"{_td44}/bot.db")
+            assert (_time44.perf_counter() - _t0) < 0.5
+            assert len(_rows44) == 2 and _tot44 == 3
+            from handlers.orders import _shipment_lines as _sl44
+            _txt44 = "\n".join(_sl44(_rows44))
+            assert "محموله‌ها" in _txt44 and "N1" in _txt44
+            _can44.close(); _bot44.close()
+        check("shipment model v1.19.0", True,
+              "split/multi-order/partial/ambiguous allocation, "
+              "canonical+bot sync, detail lines, <500ms")
+    except Exception as exc:
+        import traceback as _tb44
+        check("shipment model v1.19.0", False,
+              " | ".join(_tb44.format_exc().strip().splitlines()[-3:])[:300])
+
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

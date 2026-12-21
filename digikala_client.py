@@ -554,6 +554,16 @@ class DigikalaClient:
             "payment_type": (item.get("payment_type") or {}).get("key") or "",
             "category": item.get("category") or "",
             "cancellation_info": cancel or None,
+            # v1.19.0 customer parcel serials (sanitized fields only)
+            "serials": [
+                {"serial": str(x.get("serial") or ""),
+                 "order_shipped_at": x.get("order_shipped_at") or "",
+                 "warehouse_title": x.get("warehouse_title") or "",
+                 "serial_status": (x.get("serial_status") or {}).get("key")
+                 if isinstance(x.get("serial_status"), dict)
+                 else str(x.get("serial_status") or "")}
+                for x in (item.get("serials") or [])
+                if isinstance(x, dict)],
             "source": "digikala",
         }
 

@@ -47,7 +47,9 @@ TAXONOMY = {
     "match": {"manual", "manual_completed", "duplicate_case", "round"},
     "variant": {"created", "blocked", "activated", "deactivated"},
     "price": {"changed", "ramp_step", "blocked", "reference_request"},
-    "order": {"new", "status", "supply_marked", "pdf"},
+    "order": {"new", "status", "supply_marked", "pdf",
+              "shipment_created", "shipment_received",
+              "shipment_status"},
     "ticket": {"filed", "checked", "reply", "question_answered"},
     "job": {"started", "finished", "failed", "missed"},
     "deploy": {"deployed", "restart", "watchdog"},
@@ -62,7 +64,7 @@ DETAIL_ALLOW = {
     "version", "platform", "queue_depth", "dropped", "dataset",
     "source", "domain", "severity", "key", "title", "pid", "dkp",
     "order_id", "ticket", "variant_id", "attempt", "result",
-    "alert_kind", "recipients",
+    "alert_kind", "recipients", "shipment_id",
 }
 _FORBIDDEN_KEYS = {"token", "password", "secret", "otp", "code",
                    "login_code", "authorization", "cookie", "api_key",
@@ -136,7 +138,8 @@ def _write_batch(items):
         canonical, logfile = _paths(bot_db)
         try:
             if canonical.exists():
-                con = sqlite3.connect(canonical, timeout=10)
+                con = sqlite3.connect(canonical, timeout=30)
+                con.execute("PRAGMA busy_timeout=30000")
                 con.execute("PRAGMA journal_mode=WAL")
                 _ensure(con)
                 con.executemany(

@@ -1,3 +1,18 @@
+## 1.19.0 — 2026-12-22
+- Shipment model (محموله, seller approved «محموله را با همین پیشنهاد
+  پیاده کن»): canonical dk_shipments/dk_shipment_items for both
+  warehouse_delivery packages (variant-aggregated, allocation
+  derived FIFO with method/confidence/ambiguous recorded, partial
+  coverage explicit, unallocated remainder never guessed) and
+  customer_parcel shipments (explicit shipment_id + serials from
+  history). Refresh syncs packages+products and parcels every
+  15 min, canonical first then bot materialization; sync_health
+  content equality includes shipments. Bot: order-detail
+  «محموله‌ها» section and shipments list in orders (managers +
+  Milad), deadline alert at uncovered-item level (managers only),
+  monitoring events shipment_created/received/status. Preflight
+  check 44.
+
 ## 1.18.4 — 2026-12-22
 - Monitoring order_status_stale timezone fix: bot cache_meta is
   Tehran wall time, canonical fetched_at is UTC; normalize before

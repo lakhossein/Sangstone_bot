@@ -120,68 +120,12 @@ def _need(result):
 
 def derive_warehouse_received(open_by: dict, hist_by: dict,
                               received_packages: list[dict]) -> set:
-    """v1.18.3: order_ids delivered to the warehouse.
-
-    /orders keeps listing an order as open after the seller
-    delivers it; it only leaves for /orders/history (processed)
-    after warehouse processing, which can lag a day. The panel
-    delivery signal is a package with status received. Package
-    rows aggregate by variant (dkpc) with delivered_count units,
-    no order_id, so allocate FIFO: processed history orders first
-    (their units are in the same packages), then open orders by
-    commitment_date/created. A package only covers orders created
-    before its received_at. An open order is warehouse_received
-    only when EVERY item unit is covered; partial coverage stays
-    awaiting_shipment (never guessed)."""
-    # pool[variant] = list of [received_at, units_left]
-    pool: dict[str, list] = {}
-    for pkg in received_packages:
-        recv = str(pkg.get("received_at") or "")
-        for row in pkg.get("products") or []:
-            vid = str(row.get("variant_id") or "")
-            units = int(row.get("delivered_count") or 0)
-            if vid and units > 0:
-                pool.setdefault(vid, []).append([recv, units])
-    for entries in pool.values():
-        entries.sort(key=lambda e: e[0])
-
-    def _consume(items, created_at):
-        need = Counter()
-        for i in items:
-            vid = str(i.get("product_variant_id") or "")
-            if vid:
-                need[vid] += int(i.get("quantity") or 1)
-        if not need:
-            return False
-        # check first, consume only on full coverage
-        for vid, qty in need.items():
-            avail = sum(u for recv, u in pool.get(vid, [])
-                        if not created_at or not recv or created_at <= recv)
-            if avail < qty:
-                return False
-        for vid, qty in need.items():
-            for entry in pool.get(vid, []):
-                if qty <= 0:
-                    break
-                if created_at and entry[0] and created_at > entry[0]:
-                    continue
-                take = min(entry[1], qty)
-                entry[1] -= take
-                qty -= take
-        return True
-
-    # processed history first: their delivered units sit in the
-    # same received packages and must not cover newer open orders.
-    for oid, items in hist_by.items():
-        if any((i.get("status") or "") == "processed" for i in items):
-            _consume(items, str(items[0].get("order_created_at") or ""))
-    delivered = set()
-    for oid in sorted(open_by, key=lambda o: (
-            str(open_by[o][0].get("commitment_date") or "9999"),
-            str(open_by[o][0].get("order_created_at") or ""), o)):
-        items = open_by[oid]
-        if _consume(items, str(items[0].get("order_created_at") or "")):
-            delivered.add(oid)
+    """v1.18.3/v1.19.0: order_ids delivered to the warehouse.
+    Allocation logic lives in shipments.allocate_warehouse_units
+    (explicit FIFO rows); delivered = full coverage only."""
+    from shipments import allocate_warehouse_units
+    delivered, _alloc, _unc = allocate_warehouse_units(
+        open_by, hist_by, received_packages)
     return delivered
 
 
@@ -259,6 +203,8 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
             open_orders: list = []
             history: list = []
             received_packages: list = []
+            all_packages: list = []
+            shipment_allocations: list = []
             orders_ok = True
             try:
                 seeding = (await count_orders(db_path)) == 0
@@ -281,12 +227,19 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                         "delivery status not derived this round: %s",
                         _pkgs)
                 else:
+                    all_packages = list(_pkgs)
                     _cutoff = (datetime.now(timezone.utc)
                                - timedelta(days=45)).isoformat()
                     for _p in _pkgs:
-                        if _p.get("status") != "received":
+                        # v1.19.0: products for every live package
+                        # (new/received) + recent received for the
+                        # delivery derivation; deleted packages need
+                        # no detail call.
+                        if _p.get("status") == "deleted":
                             continue
-                        if str(_p.get("received_at") or "") < _cutoff:
+                        if (_p.get("status") == "received"
+                                and str(_p.get("received_at") or "")
+                                < _cutoff):
                             continue
                         try:
                             _prods = await client.get_package_products(
@@ -296,8 +249,9 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                                 "refresh_all: package %s detail failed: %s",
                                 _p.get("package_id"), exc)
                             continue
-                        received_packages.append(
-                            {**_p, "products": _prods})
+                        _p["products"] = _prods
+                        if _p.get("status") == "received":
+                            received_packages.append(_p)
             except Exception as exc:
                 logger.warning("refresh_all: orders fetch failed, keeping cached orders: %s", exc)
                 orders_ok = False
@@ -321,8 +275,10 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 for h in history:
                     _hist_by.setdefault(h["order_id"], []).append(
                         {**h, "status": h.get("order_status") or h.get("status")})
-                _delivered = derive_warehouse_received(
-                    _open_by, _hist_by, received_packages)
+                from shipments import allocate_warehouse_units
+                _delivered, shipment_allocations, _uncovered = \
+                    allocate_warehouse_units(
+                        _open_by, _hist_by, received_packages)
                 if _delivered:
                     logger.info(
                         "refresh_all: warehouse_received orders: %s",
@@ -394,6 +350,37 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 await set_cache_meta(db_path, "orders_history", len(history), "live" if not client.mock_mode else "mock")
                 if seeding:
                     logger.info("refresh_all: seeded %d existing orders silently (first run).", len(seen))
+                # v1.19.0: shipment model — canonical first, then
+                # deterministic bot materialization, every refresh.
+                if not client.mock_mode and all_packages:
+                    try:
+                        import sqlite3 as _sq
+                        from canonical_sync import canonical_path
+                        from shipments import (
+                            materialize_shipments_to_bot,
+                            sync_shipments_canonical)
+                        _canon = _sq.connect(str(canonical_path()))
+                        try:
+                            _sh = sync_shipments_canonical(
+                                _canon, all_packages, history,
+                                shipment_allocations, bot_db=db_path)
+                            _bot = _sq.connect(db_path)
+                            try:
+                                _sh.update(materialize_shipments_to_bot(
+                                    _bot, _canon))
+                            finally:
+                                _bot.close()
+                        finally:
+                            _canon.close()
+                        counts["shipments"] = _sh["shipments"]
+                        counts["shipment_items"] = _sh["shipment_items"]
+                        await set_cache_meta(
+                            db_path, "shipments", _sh["shipments"],
+                            "live")
+                        logger.info("refresh_all: shipments: %s", _sh)
+                    except Exception as exc:
+                        logger.warning(
+                            "refresh_all: shipments sync failed: %s", exc)
 
             # --- sales history (computed from fetched data, no extra calls) ---
             # Skipped when the orders fetch failed: stale data is better
@@ -680,7 +667,7 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 await upsert_shipments_cache(db_path, shipments, "dk")
                 for s in sbs:
                     await upsert_shipments_cache(db_path, [{**s, "shipment_id": s.get("shipment_id") or s.get("order_id")}], "sbs")
-                counts["shipments"] = len(shipments) + len(sbs)
+                counts["shipments_dk_sbs"] = len(shipments) + len(sbs)
                 await set_cache_meta(db_path, "shipments", len(shipments) + len(sbs), "live" if not client.mock_mode else "mock")
 
             except Exception as exc:

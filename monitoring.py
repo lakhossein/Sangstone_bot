@@ -159,14 +159,42 @@ def evaluate(bot_db: str, canonical_db: str | None = None,
             f"{len(old_q)} سؤال بالای ۲۴ ساعت: "
             + "، ".join(str(r[0]) for r in old_q[:5]),
             "پاسخ آماده و تأیید فروشنده")
+    # v1.19.0 deadline alert at uncovered-item level: an awaiting
+    # order whose items are already covered by a received warehouse
+    # shipment is delivered, not urgent; partial coverage lists the
+    # exact uncovered units. Managers only (seller 2026-12-22).
     soon = _q(can, "SELECT order_id,commitment_date FROM dk_orders WHERE "
                    "status IN ('awaiting_shipment','awaited_drop_off') AND commitment_date IS NOT NULL")
     urgent = [r for r in soon if _parse(r[1]) and
               _parse(r[1]) - now < timedelta(hours=T["order_deadline_h"])]
     if urgent:
-        add("business", CRITICAL, "order_deadline", "سفارش نزدیک مهلت ارسال",
-            f"{len(urgent)} سفارش: " + "، ".join(str(r[0]) for r in urgent),
-            "تأمین و ارسال همین امروز")
+        detail_parts = []
+        for oid, _cd in urgent:
+            uncovered = _q(can, """
+                SELECT i.variant_id,
+                       i.quantity - COALESCE(SUM(si.allocated_quantity),0)
+                FROM dk_order_items i
+                LEFT JOIN dk_shipment_items si
+                  ON si.order_id=i.order_id
+                 AND si.variant_id=CAST(i.variant_id AS TEXT)
+                 AND si.deleted_at IS NULL
+                 AND si.allocation_method IN
+                     ('fifo_commitment','fifo_partial')
+                WHERE i.order_id=?
+                GROUP BY i.order_item_id, i.variant_id, i.quantity
+                HAVING i.quantity - COALESCE(
+                    SUM(si.allocated_quantity),0) > 0""", (oid,))
+            if uncovered:
+                detail_parts.append(
+                    f"{oid} ({'، '.join(f'{v}:{q} واحد پوشش‌نداده' for v, q in uncovered)})")
+            elif not _q(can, "SELECT 1 FROM dk_order_items"
+                             " WHERE order_id=?", (oid,)):
+                detail_parts.append(str(oid))
+        if detail_parts:
+            add("business", CRITICAL, "order_deadline",
+                "سفارش نزدیک مهلت ارسال",
+                f"{len(detail_parts)} سفارش: " + "، ".join(detail_parts),
+                "تأمین و ارسال همین امروز")
     # v1.18.3: order status must not lag the refresh — canonical
     # dk_orders fetched_at vs bot orders cache_meta (the delivered
     # orders stayed awaiting_shipment in both while the panel had

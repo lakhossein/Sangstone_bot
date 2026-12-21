@@ -80,6 +80,43 @@ CREATE TABLE IF NOT EXISTS dk_packages(
   package_id INTEGER PRIMARY KEY, package_number TEXT, status_key TEXT,
   status_title TEXT, warehouse_title TEXT, created_at TEXT, received_at TEXT,
   fetched_at TEXT);
+-- v1.19.0 shipment model (محموله, seller approved 2026-12-22):
+-- warehouse_delivery packages aggregate by variant with no
+-- order_id (allocation derived FIFO, confidence recorded);
+-- customer_parcel groups one order's items (explicit shipment_id).
+CREATE TABLE IF NOT EXISTS dk_shipments(
+  shipment_id TEXT PRIMARY KEY,
+  shipment_type TEXT NOT NULL,
+  external_number TEXT,
+  status_key TEXT, status_title TEXT,
+  warehouse_title TEXT, delivery_type TEXT,
+  order_id INTEGER REFERENCES dk_orders(order_id),
+  created_at TEXT, delivered_at TEXT, received_at TEXT,
+  shipped_at TEXT, tracking_code TEXT, serials_json TEXT,
+  source TEXT, raw_hash TEXT, fetched_at TEXT, deleted_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_dk_shipments_type_status
+  ON dk_shipments(shipment_type, status_key);
+CREATE INDEX IF NOT EXISTS idx_dk_shipments_order
+  ON dk_shipments(order_id);
+CREATE TABLE IF NOT EXISTS dk_shipment_items(
+  id INTEGER PRIMARY KEY,
+  shipment_id TEXT NOT NULL REFERENCES dk_shipments(shipment_id),
+  order_id INTEGER, order_item_id TEXT,
+  variant_id TEXT, dkp TEXT, product_title TEXT,
+  quantity INTEGER NOT NULL DEFAULT 0,
+  allocated_quantity INTEGER NOT NULL DEFAULT 0,
+  allocation_method TEXT NOT NULL,
+  confidence TEXT NOT NULL DEFAULT 'derived',
+  ambiguous INTEGER NOT NULL DEFAULT 0,
+  serials_json TEXT, source TEXT, fetched_at TEXT, deleted_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_dk_shipment_items_shipment
+  ON dk_shipment_items(shipment_id);
+CREATE INDEX IF NOT EXISTS idx_dk_shipment_items_order
+  ON dk_shipment_items(order_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dk_shipment_items_unique
+  ON dk_shipment_items(shipment_id, COALESCE(order_id,-1),
+     COALESCE(order_item_id,''), COALESCE(variant_id,''),
+     allocation_method) WHERE deleted_at IS NULL;
 CREATE TABLE IF NOT EXISTS dk_settlements(
   settlement_id INTEGER PRIMARY KEY, start_date TEXT, end_date TEXT,
   cash_sale_date TEXT, credit_sale_date TEXT, total_amount_rial INTEGER,

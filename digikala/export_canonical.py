@@ -2,7 +2,7 @@
 """Deterministic PUBLIC export of canonical.db -> digikala/canonical.sql.
 
 Privacy (review P0, 2026-12-21): operational tables are EXCLUDED —
-orders/items/packages/settlements/procurement/goals/stock
+orders/items/packages/shipments/settlements/procurement/goals/stock
 confirmations/feature requests/match skips and raw source payloads
 stay in the local canonical DB only (chat IDs, names, financial
 rows never enter the public repo). Schema still creates them empty

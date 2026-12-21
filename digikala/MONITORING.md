@@ -19,7 +19,7 @@ daily-digest-only per standing rule.
 | sources | panel complete scan age | >8h | critical |
 | sources | Basalam data age / catalog drop | >26h / <6000 | warning/critical |
 | business | unanswered buyer question | >24h | warning |
-| business | order commitment deadline | <24h | critical |
+| business | order commitment deadline, uncovered items only (v1.19.0; managers only) | <24h | critical |
 | business | variant creation blocked / ramp blocked | >0 | warning |
 | business | ticket no reply | >3d | warning |
 | business | active price below purchase | any | critical |
@@ -69,7 +69,7 @@ RED metrics per subsystem (rate/h, error %, p50/p95 duration) via
 DB/WAL/disk checks. Instrumented: bot updates/errors, refresh
 cycle + panel API status/latency/429/425, sync canonical/catalog/
 health, manual match + completion, supply marking, refresh job,
-monitoring evaluate/alert/recovery.
+monitoring evaluate/alert/recovery, shipment created/received/status (v1.19.0).
 Runbooks: critical alert text carries action; sync divergence →
 complete pair into canonical; refresh stale → panel/API logs
 (`log_query.py --subsystem refresh --level error`); queue stuck →

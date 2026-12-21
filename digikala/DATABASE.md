@@ -28,7 +28,10 @@
 دلیل رد وقتی موجود است)، `dk_variants` (قیمت/مرجع/موجودی/فعال/فروش/لیدتایم)،
 `dk_photos` (آلبوم: جایگاه، عکس اصلی، لینک، هش)، `dk_attributes`،
 `dk_status_history`، `dk_price_history`، `dk_buyer_questions`، `dk_tickets`،
-`dk_orders`، `dk_order_items`، `dk_packages`، `dk_settlements`،
+`dk_orders`، `dk_order_items`، `dk_packages`، `dk_shipments` و
+`dk_shipment_items` (محموله v1.19.0: تحویل به انبار با تخصیص مشتق FIFO و
+اطمینان/ابهام صریح، مرسوله مشتری با شناسه صریح؛ عملیاتی و خارج از خروجی عمومی)،
+`dk_settlements`،
 `dk_promotions`، `dk_seller_performance`.
 باسلام: `basalam_shop`، `basalam_products`، `basalam_photos`،
 `basalam_attributes`، `basalam_options`، `basalam_price_history`.

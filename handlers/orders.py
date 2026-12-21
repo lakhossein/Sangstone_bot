@@ -104,6 +104,8 @@ from db import (
     unprocured_items_by_order,
     orders_summary,
     search_orders_db,
+    shipments_for_order,
+    list_shipments,
 )
 from handlers.format import (
     answer_query,
@@ -346,11 +348,38 @@ def _procurement_label(item: dict, plain: bool = False) -> str:
     return "✅ تأمین‌شده" + (f" ({when}" + (f"، {who_text}" if who else "") + ")")
 
 
+
+def _shipment_lines(shipments: list[dict] | None,
+                    compact: bool = False) -> list[str]:
+    """v1.19.0 «محموله‌ها» section for order detail."""
+    if not shipments:
+        return []
+    type_fa = {"warehouse_delivery": "تحویل به انبار",
+               "customer_parcel": "مرسوله مشتری"}
+    lines = ["", "<b>📦 محموله‌ها:</b>"]
+    for sh in shipments:
+        num = sh.get("external_number") or sh.get("shipment_id")
+        status = sh.get("status_title") or _status_fa(sh.get("status_key"))
+        when = (sh.get("received_at") or sh.get("shipped_at")
+                or sh.get("created_at") or "")
+        parts = [f"{type_fa.get(sh.get('shipment_type'), 'محموله')} {num}",
+                 status]
+        if sh.get("warehouse_title"):
+            parts.append(str(sh["warehouse_title"]))
+        if when and not compact:
+            parts.append(fmt_jalali_dt_weekday(when))
+        if sh.get("covered_units"):
+            parts.append(f"{fa_num(sh['covered_units'])} واحد از این سفارش")
+        lines.append("• " + " — ".join(parts))
+    return lines
+
+
 def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
                  items_total: int | None = None,
                  title_limit: int | None = None,
                  item_page: int = 0, item_pages: int = 1,
-                 item_start: int = 0, compact: bool = False) -> str:
+                 item_start: int = 0, compact: bool = False,
+                 shipments: list[dict] | None = None) -> str:
     # v1.4.2: multi-item order — list every item (title, qty, amount)
     # instead of pretending the order is its first item. Single-item
     # and pre-v1.4.2 rows (no order_items yet) keep the old layout.
@@ -438,6 +467,7 @@ def _detail_text(o: dict, timeline: list[dict], items: list[dict] | None = None,
     # Closed orders (processed / canceled / returned / rejected) show
     # no deadline lines at all — not applicable, and history rows
     # carry no deadline in the API.
+    lines += _shipment_lines(shipments, compact=compact)
     if timeline:
         lines.append("")
         lines.append("<b>🕐 خط زمانی وضعیت:</b>")
@@ -463,7 +493,8 @@ def _detail_caption(o: dict, timeline: list[dict], fresh: str,
                     items: list[dict] | None = None, note: str = "",
                     items_total: int | None = None,
                     item_page: int = 0, item_pages: int = 1,
-                    item_start: int = 0) -> str:
+                    item_start: int = 0,
+                    shipments: list[dict] | None = None) -> str:
     """Order detail as a photo caption under 900 chars.
 
     v1.5.2: `items` is one page (≤5), so trimming only drops the
@@ -480,7 +511,8 @@ def _detail_caption(o: dict, timeline: list[dict], fresh: str,
                             items_total=items_total if items_total is not None else len(items),
                             title_limit=title_limit,
                             item_page=item_page, item_pages=item_pages,
-                            item_start=item_start, compact=compact)
+                            item_start=item_start, compact=compact,
+                            shipments=shipments)
         if note:
             text += f"\n\n<i>{_escape(note)}</i>"
         return text + fresh_suffix
@@ -622,7 +654,8 @@ async def _send_detail_photos(message, order: dict, timeline: list[dict],
                               fresh: str, items: list[dict], kb,
                               context=None, items_total: int | None = None,
                               item_page: int = 0, item_pages: int = 1,
-                              item_start: int = 0) -> bool:
+                              item_start: int = 0,
+                              shipments: list[dict] | None = None) -> bool:
     """Send the order detail with EVERY item photo (v1.4.3).
 
     ≥2 cached photos → album (caption = full detail card on the
@@ -639,7 +672,8 @@ async def _send_detail_photos(message, order: dict, timeline: list[dict],
     note = _photo_note(missing, overflow)
     caption = _detail_caption(order, timeline, fresh, items, note=note,
                               items_total=items_total, item_page=item_page,
-                              item_pages=item_pages, item_start=item_start)
+                              item_pages=item_pages, item_start=item_start,
+                              shipments=shipments)
     chat_id = getattr(getattr(message, "chat", None), "id", None)
     if len(photos) == 1:
         _remember_detail_album(context, order.get("order_id"), chat_id, [], None)
@@ -717,6 +751,8 @@ async def _reply_order_detail(message, order: dict, timeline: list[dict],
     """Send order detail as a NEW message (/order command): this
     item page's photos (album when ≥2 cached) + caption, else text."""
     items = await _detail_items(order)
+    _ships = await shipments_for_order(
+        settings.database_path, order.get("order_id"))
     page_items, item_page, item_pages, item_start = _item_pagination(items, item_page)
     kb = _detail_keyboard(
         filter_key, page, order.get("order_id"), page_items,
@@ -728,14 +764,14 @@ async def _reply_order_detail(message, order: dict, timeline: list[dict],
     if await _send_detail_photos(message, order, timeline, fresh, page_items, kb,
                                  context, items_total=len(items),
                                  item_page=item_page, item_pages=item_pages,
-                                 item_start=item_start):
+                                 item_start=item_start, shipments=_ships):
         return
     from html import escape as _escape
     _, missing, overflow = _detail_photos(order, page_items, len(items))
     note = _photo_note(missing, overflow)
     text = _detail_text(order, timeline, page_items, items_total=len(items),
                         item_page=item_page, item_pages=item_pages,
-                        item_start=item_start)
+                        item_start=item_start, shipments=_ships)
     if note:
         text += f"\n\n<i>{_escape(note)}</i>"
     await message.reply_text(
@@ -755,6 +791,8 @@ async def _edit_order_detail(query, order: dict, timeline: list[dict],
     + keyboard message (v1.4.3/v1.5.2). Single-photo page keeps
     the v1.2.2 transitions. Returns the clamped item page."""
     items = await _detail_items(order)
+    _ships = await shipments_for_order(
+        settings.database_path, order.get("order_id"))
     page_items, item_page, item_pages, item_start = _item_pagination(items, item_page)
     kb = _detail_keyboard(
         filter_key, page, order.get("order_id"), page_items,
@@ -771,7 +809,7 @@ async def _edit_order_detail(query, order: dict, timeline: list[dict],
         await _send_detail_photos(msg, order, timeline, fresh, page_items, kb,
                                   context, items_total=len(items),
                                   item_page=item_page, item_pages=item_pages,
-                                  item_start=item_start)
+                                  item_start=item_start, shipments=_ships)
         return item_page
     await _delete_detail_album(context, query)
     _remember_detail_album(context, order.get("order_id"), None, [], None)
@@ -779,7 +817,8 @@ async def _edit_order_detail(query, order: dict, timeline: list[dict],
         note = _photo_note(missing, overflow)
         caption = _detail_caption(order, timeline, fresh, page_items, note=note,
                                   items_total=len(items), item_page=item_page,
-                                  item_pages=item_pages, item_start=item_start)
+                                  item_pages=item_pages, item_start=item_start,
+                                  shipments=_ships)
         if is_photo_message(msg):
             await query.edit_message_caption(
                 caption=caption, reply_markup=kb, parse_mode="HTML")
@@ -793,7 +832,7 @@ async def _edit_order_detail(query, order: dict, timeline: list[dict],
     note = _photo_note(missing, overflow)
     text = _detail_text(order, timeline, page_items, items_total=len(items),
                         item_page=item_page, item_pages=item_pages,
-                        item_start=item_start)
+                        item_start=item_start, shipments=_ships)
     if note:
         text += f"\n\n<i>{_escape(note)}</i>"
     text += f"\n\n<i>{_escape(fresh)}</i>" if fresh else ""
@@ -892,6 +931,8 @@ def _list_keyboard(rows: list[dict], page: int, has_next: bool, total_pages: int
         [_filter_chip("ship", filter_key, counts),
          InlineKeyboardButton(
              "📄 PDF سفارش‌های باز", callback_data="orders:pdf")],
+        [InlineKeyboardButton(
+            "📦 محموله‌ها", callback_data="orders:shipments:0")],
     ]
     if restricted:
         # v1.9.0 non-manager list: ship scope + procurement views
@@ -1478,11 +1519,88 @@ async def _send_order_pdf(update, context, query, order_id: str,
         caption=caption, parse_mode="HTML")
 
 
+
+async def _show_shipments_list(query, page: int = 0, context=None,
+                               restricted: bool = False) -> None:
+    """v1.19.0 shipments list (managers + Milad within orders)."""
+    page = max(0, page)
+    rows, total = await list_shipments(
+        settings.database_path, limit=PAGE_SIZE,
+        offset=page * PAGE_SIZE)
+    total_pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+    if page >= total_pages:
+        page = total_pages - 1
+        rows, total = await list_shipments(
+            settings.database_path, limit=PAGE_SIZE,
+            offset=page * PAGE_SIZE)
+    type_fa = {"warehouse_delivery": "تحویل به انبار",
+               "customer_parcel": "مرسوله مشتری"}
+    blocks = []
+    for sh in rows:
+        num = sh.get("external_number") or sh.get("shipment_id")
+        status = sh.get("status_title") or _status_fa(sh.get("status_key"))
+        when = (sh.get("received_at") or sh.get("shipped_at")
+                or sh.get("created_at") or "")
+        lines = [f"<b>📦 {type_fa.get(sh.get('shipment_type'), 'محموله')} "
+                 f"{escape(str(num))}</b>",
+                 kv("وضعیت", status)]
+        if sh.get("warehouse_title"):
+            lines.append(kv("انبار", sh["warehouse_title"]))
+        if when:
+            lines.append(kv("زمان", fmt_jalali_dt_weekday(when)))
+        lines.append(kv("پوشش", f"{fa_num(sh.get('covered_units') or 0)} واحد"
+                        + (f" از {fa_num(sh['order_count'])} سفارش"
+                           if sh.get("order_count") else "")))
+        if sh.get("order_id"):
+            lines.append(kv("سفارش", str(sh["order_id"])))
+        blocks.append("\n".join(lines))
+    fresh = await freshness_line(settings.database_path, "shipments")
+    text = card("📦", "محموله‌ها",
+                key=f"مجموع <b>{fa_num(total)}</b> محموله",
+                lines=(join_blocks(blocks) if blocks
+                       else ["محموله‌ای ثبت نشده است."])
+                + ["", page_text(page + 1, total_pages, total)],
+                fresh=fresh, crumb=breadcrumb("home", "سفارش‌ها", "محموله‌ها"))
+    kb_rows = []
+    nav = []
+    if page > 0:
+        nav.append(InlineKeyboardButton(
+            "قبلی ▶", callback_data=f"orders:shipments:{page - 1}"))
+    if page + 1 < total_pages:
+        nav.append(InlineKeyboardButton(
+            "◀ بعدی", callback_data=f"orders:shipments:{page + 1}"))
+    if nav:
+        kb_rows.append(nav)
+    kb_rows.append([InlineKeyboardButton(
+        "🧾 سفارش‌ها", callback_data="orders:f:ship:0")])
+    if restricted:
+        kb_rows.append([InlineKeyboardButton(
+            "🏠 منوی اصلی", callback_data="user:home")])
+    else:
+        kb_rows.append(home_row())
+    kb = InlineKeyboardMarkup(kb_rows)
+    await _delete_detail_album(context, query)
+    if is_photo_message(query.message):
+        await delete_message_quietly(query.message)
+        await query.message.reply_text(text, reply_markup=kb,
+                                       parse_mode="HTML")
+        return
+    await query.edit_message_text(text, reply_markup=kb, parse_mode="HTML")
+
+
 async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     answer_query(query)
     data = query.data or ""
     restricted = _restricted(update, context)
+    if data.startswith("orders:shipments:"):
+        try:
+            _spage = int(data.rsplit(":", 1)[1])
+        except ValueError:
+            _spage = 0
+        await _show_shipments_list(query, _spage, context,
+                                   restricted=restricted)
+        return
     if data == "orders:pdf":
         await _send_open_orders_pdf(update, context, query)
         return

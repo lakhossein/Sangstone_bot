@@ -390,6 +390,40 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
         db.execute("""DELETE FROM basalam_catalog WHERE pid NOT IN
             (SELECT pid FROM canon.basalam_products
              WHERE deleted_at IS NULL)""")
+        # v1.19.0 shipments materialization (canonical -> bot).
+        try:
+            from shipments import ensure_bot_schema as _ebs
+            _ebs(db)
+            if db.execute("SELECT 1 FROM canon.sqlite_master WHERE"
+                          " type='table' AND name='dk_shipments'"
+                          ).fetchone():
+                db.execute("DELETE FROM shipment_items")
+                db.execute("DELETE FROM shipments")
+                db.execute("""INSERT INTO shipments(shipment_id,
+                    shipment_type,external_number,status_key,status_title,
+                    warehouse_title,delivery_type,order_id,created_at,
+                    delivered_at,received_at,shipped_at,tracking_code,
+                    serials_json,source,fetched_at,deleted_at)
+                    SELECT shipment_id,shipment_type,external_number,
+                    status_key,status_title,warehouse_title,delivery_type,
+                    CAST(order_id AS TEXT),created_at,delivered_at,
+                    received_at,shipped_at,tracking_code,serials_json,
+                    source,fetched_at,deleted_at FROM canon.dk_shipments
+                    WHERE deleted_at IS NULL""")
+                db.execute("""INSERT INTO shipment_items(shipment_id,
+                    order_id,order_item_id,variant_id,dkp,product_title,
+                    quantity,allocated_quantity,allocation_method,
+                    confidence,ambiguous,serials_json,source,fetched_at,
+                    deleted_at)
+                    SELECT shipment_id,CAST(order_id AS TEXT),
+                    order_item_id,variant_id,dkp,product_title,quantity,
+                    allocated_quantity,allocation_method,confidence,
+                    ambiguous,serials_json,source,fetched_at,deleted_at
+                    FROM canon.dk_shipment_items
+                    WHERE deleted_at IS NULL""")
+        except Exception as exc:
+            logger.warning("shipments materialization failed: %s", exc)
+            _bidir_error = _bidir_error or f"shipments: {exc}"
         db.execute("""INSERT OR REPLACE INTO digikala_image_urls(dkp,image_url,fetched_at)
             SELECT substr(dkp,5),main_image_url,fetched_at FROM canon.dk_products
             WHERE main_image_url IS NOT NULL AND deleted_at IS NULL""")
@@ -549,6 +583,10 @@ def push_panel_catalog(rows: list[dict], complete: bool,
         db.close()
 
 
+class _SkipShipmentsHealth(Exception):
+    pass
+
+
 def sync_health(bot_db: str, canonical_db: str | None = None) -> dict:
     """Per-domain canonical vs bot count equality (v1.16.4).
 
@@ -661,6 +699,72 @@ def sync_health(bot_db: str, canonical_db: str | None = None) -> dict:
                     problems.append(f"canonical {_t} is empty")
             except Exception as exc:
                 problems.append(f"canonical {_t} unreadable: {exc}")
+        # v1.19.0 shipments content equality. Pre-v1.19 fixtures
+        # have neither table: both absent = 0/0, not divergence;
+        # one side holding rows the other lacks still fails.
+        try:
+            _ct = canon.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table'"
+                " AND name='dk_shipments'").fetchone()
+            _bt = bot.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table'"
+                " AND name='shipments'").fetchone()
+            if not _ct or not _bt:
+                _other = 0
+                if _bt:
+                    _other = bot.execute(
+                        "SELECT count(*) FROM shipments"
+                        " WHERE deleted_at IS NULL").fetchone()[0]
+                elif _ct:
+                    _other = canon.execute(
+                        "SELECT count(*) FROM dk_shipments"
+                        " WHERE deleted_at IS NULL").fetchone()[0]
+                if not _other:
+                    domains["shipments"] = (0, 0)
+                    raise _SkipShipmentsHealth
+                problems.append(
+                    "shipments table missing on one side with"
+                    f" {_other} rows on the other")
+                raise _SkipShipmentsHealth
+            _cs = canon.execute(
+                "SELECT count(*) FROM dk_shipments"
+                " WHERE deleted_at IS NULL").fetchone()[0]
+            _bs = bot.execute(
+                "SELECT count(*) FROM shipments"
+                " WHERE deleted_at IS NULL").fetchone()[0]
+            cmp("shipments", _cs, _bs)
+            cmp_content("shipments",
+                [tuple(r) for r in canon.execute(
+                    "SELECT shipment_id,shipment_type,"
+                    "COALESCE(status_key,''),COALESCE(order_id,0)"
+                    " FROM dk_shipments WHERE deleted_at IS NULL")],
+                [(r[0], r[1], r[2], int(r[3]) if r[3] else 0)
+                 for r in bot.execute(
+                    "SELECT shipment_id,shipment_type,"
+                    "COALESCE(status_key,''),order_id FROM shipments"
+                    " WHERE deleted_at IS NULL")])
+            cmp("shipment_items",
+                canon.execute(
+                    "SELECT count(*) FROM dk_shipment_items"
+                    " WHERE deleted_at IS NULL").fetchone()[0],
+                bot.execute(
+                    "SELECT count(*) FROM shipment_items"
+                    " WHERE deleted_at IS NULL").fetchone()[0])
+            cmp_content("shipment_items",
+                [(r[0], r[1] or 0, r[2] or "", r[3], r[4])
+                 for r in canon.execute(
+                    "SELECT shipment_id,order_id,variant_id,"
+                    "allocated_quantity,allocation_method"
+                    " FROM dk_shipment_items WHERE deleted_at IS NULL")],
+                [(r[0], int(r[1]) if r[1] else 0, r[2] or "", r[3], r[4])
+                 for r in bot.execute(
+                    "SELECT shipment_id,order_id,variant_id,"
+                    "allocated_quantity,allocation_method"
+                    " FROM shipment_items WHERE deleted_at IS NULL")])
+        except _SkipShipmentsHealth:
+            pass
+        except Exception as exc:
+            problems.append(f"shipments health unreadable: {exc}")
         domains["drafts_bot_only"] = (0, bot.execute(
             "SELECT count(*) FROM digikala_catalog"
             " WHERE not_in_panel=0 AND dkp IS NULL").fetchone()[0])
