@@ -4601,6 +4601,157 @@ async def main() -> int:
               " | ".join(_tb36.format_exc().strip().splitlines()[-3:])[:300])
 
 
+    # 37. MANUAL MATCH MISSING BASALAM PID v1.16.9: pid absent from
+    # canonical snapshot is fetched live (vendor-verified) and
+    # inserted with photos/attributes/purchase price, then the
+    # match completes; wrong vendor / fetch failure is loud in
+    # sync_state + sync_health, never a silent skip.
+    try:
+        import sqlite3 as _sq37
+        import tempfile as _tf37
+        from pathlib import Path as _P37
+        import canonical_sync as _cs37
+        def _fixture37(td):
+            bot = str(_P37(td) / "bot.db"); can = str(_P37(td) / "canon.db")
+            c = _sq37.connect(can)
+            c.executescript("""
+              CREATE TABLE dk_products(dkp TEXT PRIMARY KEY, draft_id INT,
+                title_fa TEXT, panel_status TEXT, moderation_status TEXT,
+                main_image_url TEXT, digikala_url TEXT,
+                not_in_panel INT DEFAULT 0, source TEXT, fetched_at TEXT,
+                updated_at TEXT, deleted_at TEXT);
+              INSERT INTO dk_products(dkp,title_fa,panel_status)
+                VALUES('DKP-22055998','دستبند چرمی حدید','approved');
+              CREATE TABLE basalam_products(pid INT PRIMARY KEY,
+                vendor TEXT DEFAULT 'javaheri_masih', title TEXT,
+                price_toman INT, original_price_toman INT,
+                purchase_price_rial INT, stock INT, in_stock INT,
+                description TEXT, url TEXT, fetched_at TEXT,
+                deleted_at TEXT);
+              CREATE TABLE basalam_photos(id INT PRIMARY KEY,
+                pid INT REFERENCES basalam_products(pid),
+                position INT, url TEXT, original_url TEXT,
+                UNIQUE(pid,position,url));
+              CREATE TABLE basalam_attributes(id INT PRIMARY KEY,
+                pid INT REFERENCES basalam_products(pid),
+                name TEXT, value TEXT, UNIQUE(pid,name,value));
+              CREATE TABLE matches(dkp TEXT PRIMARY KEY
+                REFERENCES dk_products(dkp),
+                basalam_pid INT UNIQUE REFERENCES basalam_products(pid),
+                basalam_url TEXT, digikala_url TEXT, match_method TEXT,
+                matched_on TEXT, matched_by TEXT, deleted_at TEXT);
+              CREATE TABLE manual_matches(dkp TEXT, draft_id INT,
+                basalam_pid INT, matched_at TEXT, matched_by TEXT,
+                source TEXT, synced_at TEXT);
+              CREATE TABLE duplicate_cases(claimant_dkp TEXT,
+                holder_dkp TEXT, basalam_pid INT, status TEXT,
+                recorded_by TEXT, recorded_at TEXT);
+              INSERT INTO duplicate_cases VALUES
+                ('DKP-1','DKP-2',1,'pending_decision','t','x');
+              CREATE TABLE dk_photos(id INT PRIMARY KEY, dkp TEXT);
+              INSERT INTO dk_photos VALUES(1,'DKP-22055998');
+              CREATE TABLE dk_buyer_questions(question_id INT PRIMARY KEY);
+              INSERT INTO dk_buyer_questions VALUES(1);
+            """); c.commit(); c.close()
+            b = _sq37.connect(bot)
+            b.executescript("""
+              CREATE TABLE digikala_catalog(product_key TEXT PRIMARY KEY,
+                dkp TEXT, draft_id INT, title TEXT, panel_status TEXT,
+                basalam_pid INT, not_in_panel INT DEFAULT 0);
+              CREATE TABLE basalam_map(dkp TEXT PRIMARY KEY,
+                basalam_pid INT, title TEXT);
+              CREATE TABLE basalam_catalog(pid INT PRIMARY KEY, title TEXT,
+                price_toman INT, original_price_toman INT, stock INT,
+                photo_url TEXT, vendor TEXT);
+              CREATE TABLE digikala_image_urls(dkp TEXT PRIMARY KEY,
+                image_url TEXT, fetched_at TEXT);
+              CREATE TABLE manual_matches(id INT PRIMARY KEY,
+                product_key TEXT, dkp TEXT, draft_id INT,
+                basalam_pid INT, matched_at TEXT,
+                matched_by_platform TEXT, source TEXT);
+              INSERT INTO manual_matches VALUES
+                (30,'d22055998','22055998',NULL,12866628,
+                 '2026-12-21','bale','bot_link');
+              CREATE TABLE duplicate_cases(id INT PRIMARY KEY,
+                claimant_product_key TEXT, claimant_dkp TEXT,
+                claimant_title TEXT, claimant_status TEXT,
+                holder_product_key TEXT, holder_dkp TEXT,
+                holder_title TEXT, holder_status TEXT,
+                basalam_pid INT, recorded_at TEXT, source TEXT,
+                status TEXT, UNIQUE(claimant_product_key,basalam_pid));
+            """); b.commit(); b.close()
+            return bot, can
+        _payload37 = {
+            "id": 12866628, "title": "دستبند حدید بافت چرمی",
+            "price": 4231500, "primary_price": 4650000,
+            "inventory": 15, "is_available": True,
+            "description": "توضیح", "preparation_day": 3,
+            "photos": [{"large": "https://x/1.jpg"},
+                       {"large": "https://x/2.jpg"}],
+            "attributes": [{"key": "ابعاد", "value": "فیری سایز"}],
+            "vendor": {"identifier": "javaheri_masih"}}
+        _orig_fetch37 = _cs37.fetch_basalam_product_sync
+        try:
+            with _tf37.TemporaryDirectory() as _td37:
+                _bot37, _can37 = _fixture37(_td37)
+                _cs37.fetch_basalam_product_sync = lambda pid: \
+                    _cs37.parse_basalam_payload(_payload37, pid)
+                _out37 = _cs37.sync_canonical_to_bot(_bot37, _can37)
+                assert not _out37.get("bidirectional_error"), _out37
+                _c37 = _sq37.connect(_can37)
+                _row37 = _c37.execute(
+                    "SELECT price_toman,original_price_toman,"
+                    "purchase_price_rial,stock FROM basalam_products"
+                    " WHERE pid=12866628").fetchone()
+                assert _row37 == (423150, 465000, 3255000, 15), _row37
+                assert _c37.execute("SELECT count(*) FROM basalam_photos"
+                    " WHERE pid=12866628").fetchone()[0] == 2
+                assert _c37.execute("SELECT count(*) FROM"
+                    " basalam_attributes WHERE pid=12866628"
+                    ).fetchone()[0] == 1
+                assert _c37.execute("SELECT count(*) FROM matches"
+                    " WHERE dkp='DKP-22055998'"
+                    " AND basalam_pid=12866628").fetchone()[0] == 1
+                assert not _c37.execute(
+                    "PRAGMA foreign_key_check").fetchall()
+                _c37.close()
+                assert _cs37.sync_health(_bot37, _can37)["ok"], \
+                    _cs37.sync_health(_bot37, _can37)
+                # idempotent second round, no refetch needed
+                _cs37.fetch_basalam_product_sync = \
+                    lambda pid: (_ for _ in ()).throw(
+                        AssertionError("refetch"))
+                _cs37.sync_canonical_to_bot(_bot37, _can37)
+            with _tf37.TemporaryDirectory() as _td37:
+                _bot37, _can37 = _fixture37(_td37)
+                _bad37 = dict(_payload37,
+                              vendor={"identifier": "other_shop"})
+                _cs37.fetch_basalam_product_sync = lambda pid: \
+                    _cs37.parse_basalam_payload(_bad37, pid)
+                _out37 = _cs37.sync_canonical_to_bot(_bot37, _can37)
+                assert "not javaheri_masih" in \
+                    (_out37.get("bidirectional_error") or ""), _out37
+                _c37 = _sq37.connect(_can37)
+                assert _c37.execute("SELECT count(*) FROM matches"
+                    ).fetchone()[0] == 0
+                assert _c37.execute("SELECT count(*) FROM"
+                    " basalam_products").fetchone()[0] == 0
+                _c37.close()
+                _h37 = _cs37.sync_health(_bot37, _can37)
+                assert not _h37["ok"] and any(
+                    "bidirectional" in p for p in _h37["problems"]), _h37
+        finally:
+            _cs37.fetch_basalam_product_sync = _orig_fetch37
+        check("manual match missing basalam pid v1.16.9", True,
+              "missing pid live-fetched+inserted (photos/attrs/"
+              "purchase 70%), match completed, FK clean, health ok, "
+              "idempotent; wrong vendor loud, nothing inserted")
+    except Exception as exc:
+        import traceback as _tb37
+        check("manual match missing basalam pid v1.16.9", False,
+              " | ".join(_tb37.format_exc().strip().splitlines()[-3:])[:300])
+
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

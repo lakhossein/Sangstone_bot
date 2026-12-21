@@ -28,7 +28,16 @@ bot catalog is only a materialization of canonical; sync_canonical_
 to_bot hides bot completed rows canonical does not hold, and
 sync_health() proves per-status count equality after every refresh.
 Sync failure keeps the last complete materialization and is logged
-loudly — never silent divergence."""
+loudly — never silent divergence.
+
+v1.16.9: a manual match to a Basalam pid missing from canonical
+basalam_products (catalog snapshot lag, e.g. pid 12866628 on
+2026-12-21) was silently skipped by match completion, leaving bot
+1,973 vs canonical 1,972. Completion now fetches the product live
+from Basalam, verifies vendor javaheri_masih, inserts product +
+photos + attributes + purchase price in an FK-checked savepoint,
+then completes the match; fetch/vendor failure is a loud
+bidirectional_error (sync_health alert), never a silent skip."""
 from __future__ import annotations
 import logging, os, sqlite3
 from pathlib import Path
@@ -55,6 +64,205 @@ def canonical_path() -> Path:
     return Path(os.environ.get(
         "CANONICAL_DB_PATH",
         str(Path(__file__).resolve().parent / "data/canonical.db")))
+
+# ---- v1.16.9: live Basalam fetch for manual-match pids missing
+# from canonical basalam_products ----
+def _rial_to_toman(value) -> int:
+    try:
+        return int(round(float(value or 0) / 10))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _photo_urls(data: dict) -> list[str]:
+    urls = []
+    photos = data.get("photos") or []
+    if isinstance(photos, dict):
+        photos = [photos]
+    for photo in photos:
+        url = ""
+        if isinstance(photo, str):
+            url = photo
+        elif isinstance(photo, dict):
+            for key in ("large", "medium", "original", "url", "src"):
+                v = photo.get(key)
+                if isinstance(v, str) and v:
+                    url = v
+                    break
+                if isinstance(v, dict) and (v.get("url") or v.get("src")):
+                    url = str(v.get("url") or v.get("src"))
+                    break
+        if url and url not in urls:
+            urls.append(url)
+    return urls
+
+
+def _attribute_pairs(data: dict) -> list[tuple[str, str]]:
+    pairs = []
+    raw = data.get("attributes")
+    if isinstance(raw, dict):
+        raw = [{"key": k, "value": v} for k, v in raw.items()]
+    for a in raw or []:
+        if not isinstance(a, dict):
+            continue
+        name = str(a.get("key") or a.get("name") or a.get("title") or "").strip()
+        value = a.get("value")
+        if value is None:
+            value = a.get("selected_values") or a.get("selected_values_list")
+        if isinstance(value, (list, tuple)):
+            value = "، ".join(str(x) for x in value)
+        value = str(value or "").strip()
+        if name and value and (name, value) not in pairs:
+            pairs.append((name, value))
+    return pairs
+
+
+def parse_basalam_payload(payload, pid: int) -> dict:
+    """Normalize a live Basalam product payload for canonical insert.
+    Prices arrive in Rial; canonical stores Toman + purchase Rial."""
+    if not isinstance(payload, dict):
+        raise ValueError(f"basalam pid {pid}: payload not an object")
+    data = payload
+    for key in ("data", "product", "result"):
+        nested = data.get(key)
+        if isinstance(nested, dict) and (nested.get("title") or nested.get("price")):
+            data = nested
+            break
+    title = str(data.get("title") or data.get("name") or "").strip()
+    if not title:
+        raise ValueError(f"basalam pid {pid}: no title in payload")
+    vendor = data.get("vendor") if isinstance(data.get("vendor"), dict) else {}
+    nested_v = vendor.get("vendor") if isinstance(vendor.get("vendor"), dict) else {}
+    vendor_id = str(vendor.get("identifier") or nested_v.get("identifier") or "")
+    price_toman = _rial_to_toman(data.get("price"))
+    original_toman = _rial_to_toman(
+        data.get("primary_price") or data.get("original_price")
+        or data.get("price"))
+    discount = data.get("discount") if isinstance(data.get("discount"), dict) else {}
+    category = data.get("category") if isinstance(data.get("category"), dict) else {}
+    unit_type = data.get("unit_type") if isinstance(data.get("unit_type"), dict) else {}
+    status = data.get("status") if isinstance(data.get("status"), dict) else {}
+    try:
+        stock = int(float(data.get("inventory") or data.get("stock") or 0))
+    except (TypeError, ValueError):
+        stock = 0
+    return {
+        "pid": int(pid), "vendor": vendor_id, "title": title,
+        "price_toman": price_toman,
+        "original_price_toman": original_toman,
+        # purchase = 70% of undiscounted, Rial, nearest 100
+        "purchase_price_rial": round(original_toman * 7 / 100) * 100,
+        "discount_pct": discount.get("discount_percent"),
+        "discount_ends": discount.get("rollback_at"),
+        "in_stock": 1 if data.get("is_available", stock > 0) else 0,
+        "stock": stock,
+        "prep_days": data.get("preparation_day"),
+        "weight_g": data.get("net_weight"),
+        "sales_count": data.get("salesCount") or data.get("sales_count"),
+        "free_shipping": 1 if data.get("is_free_shipping") else 0,
+        "rating": data.get("rating"),
+        "review_count": data.get("review_count"),
+        "category_path": category.get("title"),
+        "category_id": category.get("id"),
+        "description": data.get("description"),
+        "url": f"https://basalam.com/p/{int(pid)}",
+        "packaged_weight_g": data.get("packaged_weight"),
+        "unit_type": unit_type.get("title"),
+        "unit_quantity": data.get("unit_quantity"),
+        "basalam_status": status.get("title"),
+        "photos": _photo_urls(data),
+        "attributes": _attribute_pairs(data),
+    }
+
+
+def fetch_basalam_product_sync(pid: int, timeout: float = 15.0) -> dict:
+    """Live-fetch one Basalam product (sync; canonical sync is sync).
+    Raises on any failure — caller surfaces it loudly."""
+    import httpx
+    proxy = os.environ.get("https_proxy") or os.environ.get("HTTPS_PROXY") or None
+    with httpx.Client(
+            proxy=proxy, timeout=timeout, follow_redirects=True,
+            headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) "
+                     "AppleWebKit/537.36 (KHTML, like Gecko) "
+                     "Chrome/126.0 Safari/537.36",
+                     "Accept": "application/json"}) as client:
+        resp = client.get(f"https://core.basalam.com/api_v2/product/{int(pid)}")
+        resp.raise_for_status()
+        return parse_basalam_payload(resp.json(), int(pid))
+
+
+def ensure_basalam_product(canon: sqlite3.Connection, pid: int,
+                           fetcher=None) -> None:
+    """Guarantee a live canonical basalam_products row for pid.
+
+    Missing (or soft-deleted) row: fetch live from Basalam, verify
+    vendor is javaheri_masih (the only shop ever searched/matched),
+    insert product + photos + attributes + purchase price inside an
+    FK-checked savepoint. Any failure raises — never a silent skip
+    (v1.16.9, pid 12866628)."""
+    pid = int(pid)
+    row = canon.execute(
+        "SELECT deleted_at FROM basalam_products WHERE pid=?",
+        (pid,)).fetchone()
+    if row is not None and row[0] is None:
+        return
+    fetch = fetcher or fetch_basalam_product_sync
+    info = fetch(pid)
+    if not isinstance(info, dict) or int(info.get("pid") or 0) != pid:
+        raise RuntimeError(f"basalam pid {pid}: fetch returned no product")
+    if info.get("vendor") != "javaheri_masih":
+        raise RuntimeError(
+            f"basalam pid {pid}: vendor {info.get('vendor')!r} "
+            "is not javaheri_masih; refusing manual-match completion")
+    cols = [c[1] for c in canon.execute("PRAGMA table_info(basalam_products)")]
+    values = {k: v for k, v in info.items() if k in cols}
+    values["pid"] = pid
+    values["vendor"] = "javaheri_masih"
+    if "fetched_at" in cols:
+        from datetime import datetime, timezone
+        values["fetched_at"] = datetime.now(timezone.utc).isoformat(
+            timespec="seconds")
+    for dead in ("deleted_at", "deleted_reason", "deleted_by",
+                 "deleted_ref", "keeper_dkp"):
+        if dead in cols:
+            values[dead] = None
+    canon.execute("SAVEPOINT ensure_basalam_product")
+    try:
+        names = list(values)
+        canon.execute(
+            f"INSERT INTO basalam_products({','.join(names)})"
+            f" VALUES({','.join('?' * len(names))})"
+            " ON CONFLICT(pid) DO UPDATE SET "
+            + ",".join(f"{n}=excluded.{n}" for n in names if n != "pid"),
+            [values[n] for n in names])
+        if _has(canon, "basalam_photos"):
+            pcols = [c[1] for c in canon.execute(
+                "PRAGMA table_info(basalam_photos)")]
+            for i, url in enumerate(info.get("photos") or [], 1):
+                pv = {"pid": pid, "position": i, "url": url,
+                      "photo_url": url, "original_url": url}
+                pv = {k: v for k, v in pv.items() if k in pcols}
+                canon.execute(
+                    f"INSERT OR IGNORE INTO basalam_photos"
+                    f"({','.join(pv)}) VALUES({','.join('?' * len(pv))})",
+                    list(pv.values()))
+        if _has(canon, "basalam_attributes"):
+            for name, value in info.get("attributes") or []:
+                canon.execute(
+                    "INSERT OR IGNORE INTO basalam_attributes"
+                    "(pid,name,value) VALUES(?,?,?)", (pid, name, value))
+        fk = canon.execute("PRAGMA foreign_key_check").fetchall()
+        if fk:
+            raise RuntimeError(
+                f"basalam pid {pid}: FK violations after insert: {fk[:3]}")
+        canon.execute("RELEASE ensure_basalam_product")
+    except Exception:
+        canon.execute("ROLLBACK TO ensure_basalam_product")
+        canon.execute("RELEASE ensure_basalam_product")
+        raise
+    logger.info("basalam pid %s fetched live and inserted into "
+                "canonical (was missing from snapshot)", pid)
+
 
 def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
     src = Path(canonical_db) if canonical_db else canonical_path()
@@ -84,7 +292,9 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
         # restart can never lose or revert either side.
         _bidir_error = None
         try:
-            _bidirectional(db, src)
+            _bstats = _bidirectional(db, src)
+            if _bstats.get("manual_match_errors"):
+                _bidir_error = "; ".join(_bstats["manual_match_errors"])
         except Exception as exc:  # surfaced, never hidden (P0/P1)
             logger.exception("bidirectional bot<->canonical sync failed")
             _bidir_error = f"{type(exc).__name__}: {exc}"
@@ -709,9 +919,17 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
                         "SELECT 1 FROM dk_products WHERE dkp=?",
                         (_full,)).fetchone():
                     continue
-                if not canon.execute(
-                        "SELECT 1 FROM basalam_products WHERE pid=?",
-                        (r["basalam_pid"],)).fetchone():
+                # v1.16.9: pid missing from canonical snapshot is
+                # fetched live + inserted (vendor-verified), never
+                # silently skipped; failure is loud via stats ->
+                # bidirectional_error -> sync_health alert.
+                try:
+                    ensure_basalam_product(canon, int(r["basalam_pid"]))
+                except Exception as exc:
+                    _msg = (f"manual match {_full} <-> basalam "
+                            f"{r['basalam_pid']} not completed: {exc}")
+                    logger.error(_msg)
+                    stats.setdefault("manual_match_errors", []).append(_msg)
                     continue
                 canon.execute(
                     "INSERT INTO matches(dkp,basalam_pid,basalam_url,"

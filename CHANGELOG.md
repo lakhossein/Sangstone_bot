@@ -1,3 +1,13 @@
+## 1.16.9 — 2026-12-21
+- Manual match to a Basalam pid missing from canonical
+  basalam_products (snapshot lag, pid 12866628) no longer silently
+  skips completion: product is fetched live from Basalam, vendor
+  verified javaheri_masih, inserted with photos/attributes and
+  purchase price (70% undiscounted) in an FK-checked savepoint,
+  then the match completes. Fetch/vendor failure surfaces as
+  bidirectional_error -> sync_health manager alert. Preflight
+  check 37 regression fixture (missing pid + wrong vendor).
+
 ## 1.16.6 — 2026-12-21
 - Smoke catalog counts derived from seed+canonical union instead of
   hardcoded literals (2878 broke when catalog grew to 3069); all
