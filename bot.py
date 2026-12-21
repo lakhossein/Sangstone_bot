@@ -86,6 +86,14 @@ async def _error_handler(update, context) -> None:
     Log it, and where possible tell the user to retry."""
     logger.exception("Handler error: %s", context.error)
     try:
+        from eventlog import log_event as _le_err
+        from config import settings as _set_err
+        _le_err("bot", "handler_error", level="error",
+                detail={"error": type(context.error).__name__},
+                bot_db=_set_err.database_path)
+    except Exception:
+        pass
+    try:
         if update is not None and update.effective_message is not None:
             await update.effective_message.reply_text(
                 "خطایی رخ داد؛ لطفاً دوباره تلاش کن.")
@@ -108,6 +116,23 @@ def register_handlers(app: Application) -> None:
     # only, «📦 اعلام موجودی» and typed numbers while a card is
     # open. See handlers/access.py.
     from handlers.access import access_gate, manager_only
+    async def _event_log(update, context):
+        # v1.18.0 structured event log: who/what, never message text.
+        try:
+            from eventlog import log_event
+            from config import settings as _s
+            q = update.callback_query
+            what = (q.data or "").split(":")[0] if q else \
+                ((update.effective_message.text or "").split()[0][:30]
+                 if update.effective_message and
+                 (update.effective_message.text or "").startswith("/")
+                 else "message")
+            log_event("bot", "update", actor=context.bot_data.get(
+                "platform", "unknown"), entity=what,
+                bot_db=_s.database_path)
+        except Exception:
+            pass
+    app.add_handler(TypeHandler(Update, _event_log, block=False), group=-2)
     app.add_handler(TypeHandler(Update, access_gate, block=True), group=-1)
     app.add_handler(CommandHandler("start", menu.start, block=False))
     app.add_handler(CommandHandler("help", menu.help_command, block=False))  # v1.1.1 (audit H6)

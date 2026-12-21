@@ -207,7 +207,7 @@ async def main() -> None:
                 raise AssertionError(f"removed module still importable: {_removed}")
             except ModuleNotFoundError:
                 pass
-        assert analytics.N_PAGES == 10, analytics.N_PAGES  # v1.1.1: returns page removed
+        assert analytics.N_PAGES == 12, analytics.N_PAGES  # v1.18.0: + events page
         from handlers.format import fmt_table
         _tbl = fmt_table(["کالا", "قیمت"], [["تست", "۱۰۰"]])
         assert "<pre>" in _tbl and "تست" in _tbl

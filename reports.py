@@ -359,6 +359,14 @@ async def build_daily_report(db_path: str, now: datetime | None = None):
             db_path, since_dt.strftime("%Y-%m-%d %H:%M"),
             ("awaiting_shipment", "awaited_drop_off",
              "delayed_drop_off", "pending", "processing")))
+    # v1.17.0 monitoring warnings ride the daily digest only.
+    try:
+        from monitoring import load_snapshot, warning_lines
+        _wl = warning_lines(load_snapshot(db_path)[1])
+        if _wl:
+            text += "\n\n<b>🩺 هشدارهای مانیتورینگ</b>\n" + "\n".join(_wl[:15])
+    except Exception:
+        pass
     return text, counts, baseline is not None
 
 

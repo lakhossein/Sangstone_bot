@@ -286,3 +286,14 @@ CREATE TABLE IF NOT EXISTS bot_feature_requests(
 -- history order items without a Digikala order_item_id keep a
 -- deterministic bot_item_key (column in dk_order_items DDL above;
 -- restore bug reported by dot-catalog 2026-12-20, fixed same day)
+
+-- v1.18.0 monitoring event log (local only; excluded from public export)
+CREATE TABLE IF NOT EXISTS monitoring_events(
+  id INTEGER PRIMARY KEY, schema_version INTEGER DEFAULT 1,
+  ts_utc TEXT, ts_tehran TEXT, level TEXT, subsystem TEXT,
+  event_type TEXT, actor TEXT, entity TEXT, correlation_id TEXT,
+  run_id TEXT, duration_ms INTEGER, outcome TEXT, detail TEXT);
+CREATE INDEX IF NOT EXISTS idx_mevents_ts ON monitoring_events(ts_utc);
+CREATE INDEX IF NOT EXISTS idx_mevents_entity ON monitoring_events(entity, ts_utc);
+CREATE INDEX IF NOT EXISTS idx_mevents_sub ON monitoring_events(subsystem, level, ts_utc);
+CREATE INDEX IF NOT EXISTS idx_mevents_corr ON monitoring_events(correlation_id);

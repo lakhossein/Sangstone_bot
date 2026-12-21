@@ -613,7 +613,46 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
 
             except Exception as exc:
                 logger.warning("refresh_all: search_ads fetch failed, keeping cached data: %s", exc)
+            # --- proactive monitoring v1.17.0 (off-loop) ---
+            if not client.mock_mode:
+                try:
+                    from monitoring import run_monitoring
+                    _find, _msgs, _rec = await asyncio.to_thread(
+                        run_monitoring, db_path,
+                        "/home/hatch/workspace/sangstonebot-git")
+                    counts["monitoring"] = len(_find)
+                    from eventlog import log_event as _le_mon
+                    _le_mon("monitoring", "evaluate",
+                            level="error" if _msgs else "info",
+                            outcome=f"{len(_find)} findings",
+                            detail={"alerts": len(_msgs),
+                                    "recovered": len(_rec)},
+                            bot_db=db_path)
+                    if notify and notifier:
+                        for _m in _msgs + _rec:
+                            await _notify_admins(notifier, _m)
+                    try:
+                        from eventlog import log_event as _le_al
+                        for _m in _msgs:
+                            _le_al("monitoring", "alert", level="warning",
+                                   outcome="sent", bot_db=db_path)
+                        for _m in _rec:
+                            _le_al("monitoring", "recovery",
+                                   outcome="sent", bot_db=db_path)
+                    except Exception:
+                        pass
+                except Exception as exc:
+                    logger.warning("monitoring failed: %s", exc)
             logger.info("refresh_all done in %.1fs: %s", time.perf_counter() - _round_t0, counts)
+            try:
+                from eventlog import log_event as _le_ref
+                _le_ref("refresh", "cycle", outcome="ok",
+                        duration_ms=int((time.perf_counter() - _round_t0) * 1000),
+                        detail={k: v for k, v in counts.items()
+                                if isinstance(v, (int, float))},
+                        bot_db=db_path)
+            except Exception:
+                pass
             return counts
         except Exception as exc:
             logger.exception("refresh_all failed: %s", exc)

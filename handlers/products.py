@@ -1341,6 +1341,14 @@ async def _finish_match(update, context, move: bool) -> int:
         settings.database_path, product, pid, _platform(context),
         _chat_id(update) or 0, moved_from=moved_from,
         export_path=export_path)
+    try:
+        from eventlog import log_event as _le
+        _le("match", "manual", actor=_platform(context),
+            entity=product.get("dkp") or product.get("product_key"),
+            outcome="recorded", detail={"pid": pid},
+            bot_db=settings.database_path)
+    except Exception:
+        pass
     await _clear_flow(update, context)
     status = product.get("panel_status") or ""
     counts = {c["panel_status"]: c

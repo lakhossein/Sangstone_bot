@@ -49,7 +49,7 @@ from utils import fa_num, fmt_chart_date, fmt_rial, month_key_today
 ANALYSIS_TITLES = [
     "۱. خلاصه فروش", "۲. فروش روزانه", "۳. پرفروش‌ترین‌ها", "۴. پیش‌بینی ۷ روزه",
     "۵. پیش‌بینی ۳۰ روزه", "۶. سود هر کالا", "۷. کالاهای ترند",
-    "۸. موجودی و شارژ", "۹. تسویه‌ها", "۱۰. هدف ماهانه",
+    "۸. موجودی و شارژ", "۹. تسویه‌ها", "۱۰. هدف ماهانه", "۱۱. سلامت سیستم", "۱۲. رویدادهای سیستم",
 ]
 N_PAGES = len(ANALYSIS_TITLES)
 STOCK_LOW_THRESHOLD = 3  # L5: threshold now labelled in the text
@@ -74,7 +74,7 @@ def _keyboard(page: int) -> InlineKeyboardMarkup:
 
 def _list_keyboard(page: int) -> InlineKeyboardMarkup:
     """Jump list: all 10 analysis pages, 5 per page, single column."""
-    total = 2
+    total = (N_PAGES + 4) // 5
     page = max(1, min(total, page))
     start = (page - 1) * 5
     rows = [[InlineKeyboardButton(ANALYSIS_TITLES[i], callback_data=f"analytics:{i + 1}")]
@@ -92,7 +92,7 @@ def _list_keyboard(page: int) -> InlineKeyboardMarkup:
 
 def _list_text(page: int) -> str:
     return card("📊", "فهرست تحلیل‌ها",
-                lines=[page_text(page, 2, N_PAGES)],
+                lines=[page_text(page, (N_PAGES + 4) // 5, N_PAGES)],
                 crumb=breadcrumb("home", "تحلیل‌ها"))
 
 
@@ -115,6 +115,13 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
     crumb = breadcrumb("home", "تحلیل‌ها")
     page_line = page_text(page, N_PAGES)
 
+    if page == 12:
+        from eventlog import events_text
+        return (events_text(db_path) + "\nآخرین به‌روزرسانی: زنده", None)
+    if page == 11:
+        from monitoring import health_text, load_snapshot
+        _at, _find = load_snapshot(db_path)
+        return (health_text(_find) + f"\nآخرین به‌روزرسانی: {_at or '—'}", None)
     if page == 1:
         total = sum(amounts)
         meta = await get_cache_meta(db_path, "products_seller")

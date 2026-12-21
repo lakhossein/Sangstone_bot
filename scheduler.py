@@ -89,7 +89,24 @@ async def orders_poll(client: DigikalaClient, notifier: DualNotifier) -> None:
 
 async def data_refresh(client: DigikalaClient, notifier: DualNotifier) -> None:
     """The single background refresh job (every 15 min)."""
-    await refresh_all(client, notifier)
+    import time as _time
+    _t0 = _time.perf_counter()
+    try:
+        await refresh_all(client, notifier)
+        _outcome = "ok"
+    except Exception:
+        _outcome = "error"
+        raise
+    finally:
+        try:
+            from eventlog import log_event as _le
+            from config import settings as _s
+            _le("job", "finished", actor="job", entity="data_refresh",
+                duration_ms=int((_time.perf_counter() - _t0) * 1000),
+                outcome=_outcome, detail={"job": "data_refresh"},
+                bot_db=_s.database_path)
+        except Exception:
+            pass
 
 
 async def shipping_reminders(client: DigikalaClient, notifier: DualNotifier) -> None:

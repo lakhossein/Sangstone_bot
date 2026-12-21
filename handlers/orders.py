@@ -1573,6 +1573,14 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             await set_order_procurement(
                 settings.database_path, order_id, procured,
                 platform, chat_id, name)
+            try:
+                from eventlog import log_event as _le
+                _le("order", "supply_marked", actor=platform,
+                    entity=str(order_id),
+                    outcome="supplied" if procured else "unsupplied",
+                    bot_db=settings.database_path)
+            except Exception:
+                pass
         else:
             try:
                 idx = int(parts[3]) if len(parts) > 3 else -1

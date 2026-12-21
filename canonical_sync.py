@@ -398,6 +398,17 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
                for t in ("digikala_catalog","basalam_map","basalam_catalog","digikala_image_urls")}
         out["bidirectional_error"] = _bidir_error
         logger.info("canonical sync: %s", out)
+        try:
+            from eventlog import log_event as _le
+            _le("sync", "canonical",
+                level="error" if out.get("bidirectional_error") else "info",
+                outcome="error" if out.get("bidirectional_error") else "ok",
+                detail={"matches": out.get("basalam_map"),
+                        "rows": out.get("digikala_catalog"),
+                        "count": out.get("basalam_catalog")},
+                bot_db=bot_db)
+        except Exception:
+            pass
         return out
     finally:
         db.close()
@@ -521,6 +532,18 @@ def push_panel_catalog(rows: list[dict], complete: bool,
                "events": events}
         logger.info("panel catalog -> canonical: %s",
                     {k: v for k, v in out.items() if k != "events"})
+        try:
+            from eventlog import log_event as _le
+            from config import settings as _s
+            _le("sync", "catalog",
+                level="info" if complete else "warning",
+                outcome="complete" if complete else "incomplete",
+                detail={"seen": out["seen"], "added": out["added"],
+                        "updated": out["updated"], "hidden": out["hidden"],
+                        "complete": bool(complete)},
+                bot_db=_s.database_path)
+        except Exception:
+            pass
         return out
     finally:
         db.close()
@@ -1068,6 +1091,16 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
                      r["asked_on"]))
         bot.commit()
         logger.info("bidirectional sync: %s", stats)
+        try:
+            if stats.get("manual_matches_completed"):
+                from eventlog import log_event as _le
+                from config import settings as _s
+                _le("match", "manual_completed",
+                    outcome="ok",
+                    detail={"count": stats["manual_matches_completed"]},
+                    bot_db=_s.database_path)
+        except Exception:
+            pass
         return stats
     finally:
         canon.close()

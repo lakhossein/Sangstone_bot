@@ -272,7 +272,7 @@ async def main() -> int:
         from types import SimpleNamespace
         from handlers import analytics as _an
         from handlers import menu as _menu
-        assert _an.N_PAGES == 10, f"analytics pages={_an.N_PAGES} (returns page must be gone)"
+        assert _an.N_PAGES == 12, f"analytics pages={_an.N_PAGES} (v1.18.0 events page)"
         for _p in range(1, _an.N_PAGES + 1):
             _t, _c = await _an._page_text(_p, SimpleNamespace(bot_data={}))
             assert "<pre>" not in _t, f"analytics page {_p} still has a table"
@@ -281,7 +281,7 @@ async def main() -> int:
         _t5, _c5 = await _an._page_text(5, SimpleNamespace(bot_data={}))
         assert _c5 and len(_c5) > 1000, "page 5 (30-day forecast) chart missing"
         assert "۳۰ روز" in _t5, "page 5 is not the 30-day forecast"
-        check("UI design B", True, "analytics 10 pages, no tables, no returns stub, 30-day chart")
+        check("UI design B", True, "analytics 12 pages, no tables, no returns stub, 30-day chart")
     except Exception as exc:
         check("UI design B", False, str(exc)[:200])
 
@@ -4788,6 +4788,135 @@ async def main() -> int:
         check("new-variant target price v1.16.10", False,
               " | ".join(_tb38.format_exc().strip().splitlines()[-3:])[:300])
 
+
+    # 39. MONITORING v1.17.0: divergence/price-anomaly/stale/stuck
+    # detection + dedupe/cooldown/recovery on isolated DBs.
+    try:
+        import sqlite3 as _sq39, tempfile as _tf39
+        from datetime import datetime as _dt39, timezone as _tz39, timedelta as _td39
+        import monitoring as _mon39
+        _dir39 = _tf39.mkdtemp()
+        _bot39, _can39 = f"{_dir39}/bot.db", f"{_dir39}/canonical.db"
+        _b = _sq39.connect(_bot39); _c = _sq39.connect(_can39)
+        _b.executescript("""CREATE TABLE cache_meta(dataset TEXT,last_updated_at TEXT);
+          CREATE TABLE basalam_map(dkp TEXT,basalam_pid INTEGER);
+          CREATE TABLE digikala_catalog(dkp TEXT,not_in_panel INTEGER);
+          CREATE TABLE basalam_catalog(pid INTEGER);
+          CREATE TABLE orders(order_id INTEGER); CREATE TABLE buyer_questions(id INTEGER);
+          CREATE TABLE duplicate_cases(status TEXT);
+          CREATE TABLE stock_confirmations(status TEXT);
+          INSERT INTO basalam_map VALUES ('111',222);""")
+        _now39 = _dt39.now(_tz39.utc)
+        _b.execute("INSERT INTO cache_meta VALUES ('products_seller',?)",
+                   ((_now39 - _td39(hours=2)).isoformat(),)); _b.commit(); _b.close()
+        _c.executescript("""CREATE TABLE dk_products(dkp TEXT,not_in_panel INTEGER,
+            deleted_at TEXT,purchase_price_rial INTEGER);
+          CREATE TABLE matches(dkp TEXT,basalam_pid INTEGER,deleted_at TEXT);
+          CREATE TABLE basalam_products(pid INTEGER,deleted_at TEXT,fetched_at TEXT,
+            title TEXT,original_price_toman INTEGER,stock INTEGER);
+          CREATE TABLE dk_orders(order_id INTEGER,status TEXT,commitment_date TEXT);
+          CREATE TABLE dk_buyer_questions(question_id INTEGER,dkp TEXT,answer_count INTEGER,asked_on TEXT);
+          CREATE TABLE duplicate_cases(status TEXT);
+          CREATE TABLE manual_matches(id INTEGER,dkp TEXT,basalam_pid INTEGER,matched_at TEXT,synced_at TEXT);
+          CREATE TABLE dk_tickets(ticket_code TEXT,status TEXT,created_at TEXT);
+          CREATE TABLE pricing_ramp(status TEXT,deleted_at TEXT);
+          CREATE TABLE dk_variants(dkp TEXT,variant_id INTEGER,active INTEGER,deleted_at TEXT,
+            price_sale_rial INTEGER,marketplace_stock INTEGER);
+          CREATE TABLE model_codes(code TEXT,dkp TEXT); CREATE TABLE meta_kv(key TEXT,value TEXT);
+          CREATE VIEW v_unmatched AS SELECT dkp FROM dk_products WHERE 0;
+          INSERT INTO dk_products VALUES ('DKP-111',0,NULL,1000000);
+          INSERT INTO dk_variants VALUES ('DKP-111',1,1,NULL,90000,10);""")
+        _c.execute("INSERT INTO manual_matches VALUES (1,'DKP-111',222,?,NULL)",
+                   ((_now39 - _td39(hours=1)).isoformat(),)); _c.commit(); _c.close()
+        _f39 = _mon39.evaluate(_bot39, _can39, now=_now39, data_dir=_dir39)
+        _keys39 = {f["key"] for f in _f39 if f["severity"] == "critical"}
+        assert {"matches_diverge", "price_anomaly", "refresh_stale",
+                "manual_queue_stuck"} <= _keys39, _keys39
+        _m1, _r1 = _mon39.process_alerts(_bot39, _f39, now=_now39)
+        _m2, _r2 = _mon39.process_alerts(_bot39, _f39, now=_now39)
+        assert _m1 and not _m2 and not _r1, (_m1, _m2)
+        _m3, _r3 = _mon39.process_alerts(_bot39, [], now=_now39)
+        assert _r3 and not _m3, (_m3, _r3)
+        assert "سلامت سیستم" in _mon39.health_text(_f39)
+        check("monitoring v1.17.0", True,
+              "divergence+price anomaly+stale refresh+stuck queue detected, "
+              "dedupe/cooldown, recovery notice, health view")
+    except Exception as exc:
+        import traceback as _tb39
+        check("monitoring v1.17.0", False,
+              " | ".join(_tb39.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 40. EVENT LOG v1.18.0: write/query/sanitize/retention isolated.
+    try:
+        import sqlite3 as _sq40, tempfile as _tf40, os as _os40
+        import eventlog as _el40
+        _dir40 = _tf40.mkdtemp(); _os40.makedirs(f"{_dir40}/logs")
+        _sq40.connect(f"{_dir40}/canonical.db").close()
+        _bot40 = f"{_dir40}/bot.db"
+        _el40.log_event("sync", "canonical", entity="DKP-111", outcome="ok",
+                        detail={"token": "x", "error": "bot123456:AAE"
+                                "abcdefghijklmnopqrstuvwxyz0123456789"},
+                        bot_db=_bot40)
+        _el40.log_event("bot", "update", actor="bale", entity="/orders",
+                        bot_db=_bot40)
+        assert _el40.flush()
+        _rows40 = _el40.query_events(_bot40, entity="DKP-111")
+        assert len(_rows40) == 1 and "REDACTED" in _rows40[0]["detail"], _rows40
+        assert "token" not in _rows40[0]["detail"]
+        assert _el40.event_counts(_bot40)
+        assert "رویدادهای اخیر" in _el40.events_text(_bot40)
+        assert _os40.path.exists(f"{_dir40}/logs/events.jsonl")
+        check("event log v1.18.0", True,
+              "structured write+entity query, sanitizer redacts secrets, "
+              "rotating JSONL, counts/health text")
+    except Exception as exc:
+        import traceback as _tb40
+        check("event log v1.18.0", False,
+              " | ".join(_tb40.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 41. MONITORING ARCH v1.18.1: queue/batch/RED/taxonomy/alert sim.
+    try:
+        import sqlite3 as _sq41, tempfile as _tf41, os as _os41, time as _t41
+        import eventlog as _el41
+        _dir41 = _tf41.mkdtemp(); _os41.makedirs(f"{_dir41}/logs")
+        _sq41.connect(f"{_dir41}/canonical.db").close()
+        _bot41 = f"{_dir41}/bot.db"
+        _t0 = _t41.perf_counter()
+        for _i in range(300):
+            _el41.log_event("bot", "update", actor="telegram",
+                            entity="products", duration_ms=10, bot_db=_bot41)
+        _burst_ms = (_t41.perf_counter() - _t0) * 1000
+        assert _burst_ms < 500, _burst_ms
+        _el41.log_event("sync", "divergence", level="critical",
+                        entity="DKP-222", correlation_id="corr41",
+                        detail={"count": 1, "chat_id": 123, "text": "hi"},
+                        bot_db=_bot41)
+        assert _el41.flush()
+        _crit = _el41.query_events(_bot41, correlation_id="corr41")
+        assert len(_crit) == 1 and _crit[0]["schema_version"] == 1
+        assert "chat_id" not in _crit[0]["detail"]
+        assert "text" not in _crit[0]["detail"]
+        _red = _el41.red_metrics(_bot41)
+        assert _red["bot"]["count"] == 300 and _red["bot"]["p95_ms"] == 10
+        assert _red["sync"]["error_pct"] == 100.0
+        assert set(_el41.TAXONOMY) == _el41.SUBSYSTEMS
+        assert _el41.saturation()["queue_max"] == 1000
+        # alert state machine: dedupe + recovery (isolated bot db)
+        import monitoring as _mon41
+        _sq41.connect(_bot41).close()
+        _f = [dict(domain="sync", severity="critical", key="k41",
+                   title="t", detail="d", action="a")]
+        _m1, _r1 = _mon41.process_alerts(_bot41, _f)
+        _m2, _r2 = _mon41.process_alerts(_bot41, _f)
+        _m3, _r3 = _mon41.process_alerts(_bot41, [])
+        assert len(_m1) == 1 and not _m2 and len(_r3) == 1, (_m1, _m2, _r3)
+        check("monitoring arch v1.18.1", True,
+              f"queue burst 300 in {_burst_ms:.0f}ms, critical sync, "
+              "schema/correlation, RED, taxonomy, alert dedupe/recovery")
+    except Exception as exc:
+        import traceback as _tb41
+        check("monitoring arch v1.18.1", False,
+              " | ".join(_tb41.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

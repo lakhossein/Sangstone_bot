@@ -1,3 +1,37 @@
+## 1.18.1 — 2026-12-21
+- Monitoring architecture (seller approved «معماری تأیید است، اجرا کن»):
+  bounded queue (1000) + batch writer thread (50/0.5s), critical
+  synchronous, debug drop counter, schema_version + correlation_id,
+  taxonomy registry, detail allowlist, RED metrics (rate/error/p50/p95)
+  + saturation. Instrumented: panel API status/latency/429/425, sync
+  canonical/catalog/manual-match completion, manual match, supply
+  marking, refresh job, alerts/recovery. Extra checks: approved-no-
+  variant queue, unmatched jump, event-log saturation. Preflight 41.
+
+## 1.18.0 — 2026-12-21
+- Monitoring subsystem with structured event logs (seller:
+  «یه زیرسامانه مانیتورینگ داشته باشیم»): eventlog.py writes
+  sanitized events (ts UTC+Tehran, level, subsystem, type, actor,
+  entity, run_id, duration, outcome, detail) to canonical
+  monitoring_events (local only, excluded from public export,
+  90-day retention, indexed) + rotating JSONL data/logs/events.jsonl
+  (10MB x10). Instrumented: bot updates (never message text),
+  handler errors, refresh cycles, monitoring evaluations/alerts.
+  Sanitizer drops secret keys + redacts secret-shaped values.
+  Manager view «تحلیل‌ها ← ۱۲. رویدادهای سیستم»; CLI
+  digikala/log_query.py. Preflight check 40.
+
+## 1.17.0 — 2026-12-21
+- Proactive monitoring (seller order «مانیتورینگ رو توسعه بدی»):
+  monitoring.py evaluates bot health, sync integrity (pair-set +
+  counts + FK), sources, business queues, jobs, infra and data
+  quality every 15-min refresh off-loop. Critical alerts immediate
+  to all manager chats with dedupe/6h cooldown/24h escalation/
+  recovery notice; warnings in the daily 09:00 digest. Manager
+  health view «تحلیل‌ها ← ۱۱. سلامت سیستم» (green/yellow/red per
+  domain from stored snapshot, no click-time scan). Thresholds in
+  digikala/MONITORING.md. Preflight check 39 regression.
+
 ## 1.16.10 — 2026-12-21
 - New variants are created directly at TARGET price (seller
   2026-12-21 «تنوع تازه مستقیم با قیمت هدف ساخته شود»),

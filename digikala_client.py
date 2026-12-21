@@ -307,6 +307,8 @@ class DigikalaClient:
                    "User-Agent": f"DigikalaTrustedBot/SelfToken/{self._seller_code()}"}
         client = self._get_client()
         last_exc: Exception | None = None
+        import time as _time
+        _t0 = _time.perf_counter()
         for attempt in (1, 2):
             try:
                 resp = await client.get(f"{LIVE_BASE}{path}", params=params, headers=headers)
@@ -317,9 +319,35 @@ class DigikalaClient:
                     headers["Authorization"] = f"Bearer {token}"
                     resp = await client.get(f"{LIVE_BASE}{path}", params=params, headers=headers)
                 resp.raise_for_status()
+                try:
+                    from eventlog import log_event as _le
+                    from config import settings as _s
+                    _le("refresh", "source", level="debug",
+                        entity=path.split("?")[0],
+                        duration_ms=int((_time.perf_counter() - _t0) * 1000),
+                        outcome="ok",
+                        detail={"http_status": resp.status_code,
+                                "endpoint": path.split("?")[0]},
+                        bot_db=_s.database_path)
+                except Exception:
+                    pass
                 return resp.json()
             except httpx.HTTPStatusError as exc:
                 code = exc.response.status_code if exc.response is not None else 0
+                try:
+                    from eventlog import log_event as _le
+                    from config import settings as _s
+                    _le("refresh", "source_error",
+                        level="warning" if code in (429, 425) else "error",
+                        entity=path.split("?")[0],
+                        duration_ms=int((_time.perf_counter() - _t0) * 1000),
+                        outcome=f"http_{code}",
+                        detail={"http_status": code,
+                                "endpoint": path.split("?")[0],
+                                "attempt": attempt},
+                        bot_db=_s.database_path)
+                except Exception:
+                    pass
                 if code in (502, 503, 504) and attempt == 1:
                     last_exc = exc
                     logger.warning("Digikala GET %s -> %s (attempt %s/2); retrying.", path, code, attempt)
