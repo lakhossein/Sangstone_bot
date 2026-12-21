@@ -390,3 +390,16 @@ OBS02 (id 25/26) به SO79 برگشت و در بخش ب تصمیم است؛ id 1
 | DKP-23579783 | duplicate | DKP-23180467 (عنوان دقیق) | [18094889](https://basalam.com/p/18094889) | کد pid داخل عنوان؛ pid آزاد — تصمیم فروشنده |
 | DKP-23183591 | duplicate | DKP-23580606 (کد pid در عنوان) | [23699805](https://basalam.com/p/23699805) | عنوان دقیق باسلام؛ pid آزاد — تصمیم فروشنده |
 | DKP-23580606 | duplicate | DKP-23183591 (عنوان دقیق) | [23699805](https://basalam.com/p/23699805) | کد pid داخل عنوان؛ pid آزاد — تصمیم فروشنده |
+
+## افزوده دور صبح تطبیق ۲۰۲۶-۱۲-۲۱ (ثبت‌های تازه تکراری)
+
+- DKP-23600661 (in_review) «تسبیح جید سنتتیک سرمه‌ای رنگ‌شده ۳۳ دانه سایز ۸ مدل TST21605» ↔ pid 15365356 — نگه‌دارنده فعلی DKP-23586848 (in_review) «تسبیح جید سنتتیک سرمه‌ای آبرنگی ۳۳ دانه سایز ۸ مدل TST322»؛ navy jade tasbih title exact; holder in_review TST322, claimant in_review TST21605
+- DKP-23600687 (in_review) «تسبیح جید سنتتیک طرح عقیق زرد ۳۳ دانه سایز ۸ مدل TST21606» ↔ pid 15365600 — نگه‌دارنده فعلی DKP-23579163 (approved) «تسبیح جید سنتتیک مدل TST321 کد 15365600»؛ yellow-agate-pattern jade tasbih title exact; holder approved TST321 with pid in title
+- DKP-23600754 (in_review) «کرکوش سر تسبیح سنگ زمرد زنجیر استیل مدل KR21619» ↔ pid 63997752 — نگه‌دارنده فعلی DKP-23578864 (approved) «آویز تسبیح مدل KR19274 کد 63997752»؛ emerald kerkush filigree leaf photo matches pid 63997752 (not Brazilian 63748520 plain leaf); holder approved KR19274 pid in title
+- DKP-23600853 (in_review) «گردنبند لاجورد چشم ببر طبیعی سایز ۶ مدل GN21710» ↔ pid 28010415 — نگه‌دارنده فعلی DKP-23170034 (approved) «گردنبند زنانه لاجورد و چشم ببر مدل LJ34»؛ lapis+tiger-eye necklace size6 title exact; holder approved LJ34
+- DKP-23601068 (in_review) «ست دستبند گردنبند گوشواره عقیق قرمز طبیعی مدل ST21801» ↔ pid 21659178 — نگه‌دارنده فعلی DKP-23597144 (in_review) «ست گردنبند دستبند و گوشواره عقیق قرمز مدل NS236»؛ red agate set duplicate registration; both in_review; match recorded to earlier holder NS236
+- DKP-23601140 (in_review) «تسبیح یشم آمیتیست سیترین گارنت سرخ کوارتز شفاف لابرادوریت طبیعی ۳۳ دانه آبان مدل TST21838» ↔ pid 27558604 — نگه‌دارنده فعلی DKP-23170052 (needs_edit) «تسبیح سنگ طبیعی یشم، آمیتیست، سیترین، گارنت، کوارتز شفاف و لابرادوریت 33 دانه مدل AB52»؛ Aban tasbih description stone list matches DK title in order; holder needs_edit AB52
+- DKP-23601332 (in_review) «کرکوش سر تسبیح سنگ مرجان سرخ زنجیر استیل مدل KR21919» ↔ pid 63710424 — نگه‌دارنده فعلی DKP-23578770 (approved) «آویز تسبیح مدل KR19269 کد 63710424»؛ red coral kerkush photo exact; holder approved KR19269 pid in title
+- DKP-23601530 (in_review) «دستبند آبسیدین دانه‌برفی سایز ۸ کشی مدل DK22011» ↔ pid 17320455 — نگه‌دارنده فعلی DKP-23167379 (approved) «دستبند آبسیدین دانه برفی اصلی کشی مدل SO79»؛ snowflake obsidian bracelet photo/title exact; holder approved SO79
+- DKP-23601923 (in_review) «دستبند دفرمه سودالیت طبیعی بند چرمی مدل MD22134» ↔ pid 23443119 — نگه‌دارنده فعلی DKP-23596092 (in_review) «دستبند سودالیت دفرمه بند چرمی مدل DB1164»؛ sodalite دفرمه leather-cord series; holder in_review DB1164; همراه pid is different product
+- DKP-23602118 (in_review) «انگشتر زنانه طلاروس طرح پروانه فیروزه‌کوب مدل AN22149» ↔ pid 19241797 — نگه‌دارنده فعلی DKP-23557685 (needs_edit) «انگشتر زنانه طرح پروانه فیروزه مدل ATR14»؛ butterfly turquoise-inlay ring photo exact; holder needs_edit ATR14, claimant in_review
