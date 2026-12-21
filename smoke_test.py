@@ -2897,7 +2897,7 @@ async def main() -> None:
           "pagination/empty, Saturday weekly section")
 
     # v1.8.0/v1.9.0: roles — Milad stock+orders+help, stranger
-    # orders+help, gem exclusion, x1.7 price, typed digits.
+    # orders+help, gem exclusion, target price, typed digits.
     from admins import STOCK_USERS as _stock_users_sm
     from handlers.stock import parse_typed_number as _ptn_sm
     from handlers.stock import stock_keyboard as _skb_sm
@@ -2911,9 +2911,9 @@ async def main() -> None:
         [["🧾 سفارش‌ها", "❓ راهنما"]]
     assert _gem_sm("نگین مرجان") and _gem_sm("سنگ زینتی زمرد")
     assert not _gem_sm("دستبند زینتی آمیتیست")
-    assert _ppr_sm(100000) == 1700000
+    assert _ppr_sm(100000) == 2053600  # target price, not x1.7
     assert _ptn_sm("۱۲") == 12 and _ptn_sm("٧") == 7 and _ptn_sm("20") == 20
-    print("SMOKE OK (v1.9.0): role keyboards, gem exclusion, x1.7, typed digits")
+    print("SMOKE OK (v1.9.0): role keyboards, gem exclusion, target price, typed digits")
 
     # v1.14.0/v1.14.1 match suggestions in product detail (NO
     # «مبهم‌ها» section), javaheri_masih only: scoring fixtures +

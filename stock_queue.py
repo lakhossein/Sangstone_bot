@@ -7,8 +7,10 @@ fills the queue: every 15-minute refresh round (after the catalog
 sync) it enqueues approved + in-panel + Basalam-mapped products that
 have no variant yet and are not single gems / decorative stones
 (confirmed variant rules: single gems get no variant). Proposed
-sale price = Basalam undiscounted price x1.7, Rial, rounded to the
-nearest 100 (confirmed 2026-12-18). A product whose Basalam price
+sale price = target price (seller 2026-12-21, replacing x1.7):
+purchase = 70% of Basalam undiscounted; target =
+max(2.43 x purchase, (purchase + 22,000 Toman)/0.448), Rial,
+rounded UP to nearest 100. A product whose Basalam price
 cannot be read yet is NOT queued — it is retried next round, never
 queued with a guessed price.
 
@@ -21,7 +23,7 @@ v1.9.1: Ekhtesasi disabled the Milad confirmation step for now
 (admins.STOCK_CONFIRMATION_ENABLED=False) — «مثل قبل مستقیم تایید
 شد، تنوع ثبت کنه». With the flag off this module records an AUTO
 decision instead of a pending queue row: default stock 10 (beads
-20), price Basalam undiscounted x1.7, status pending_creation with
+20), price = target price (above), status pending_creation with
 a decision_seq so the sangstone-stock-decision-sync hook hands it
 to the variant-creation pipeline. Basalam stock <=5 records
 blocked_no_variant (PROTOCOL 2026-12-19: live stock must be >5;
@@ -72,9 +74,16 @@ def is_single_gem_title(title: str | None) -> bool:
 
 
 def proposed_price_rial(basalam_primary_toman: int) -> int:
-    """Basalam undiscounted (Toman) x1.7 -> Rial, nearest 100."""
-    rial = int(basalam_primary_toman) * 10 * 17 / 10
-    return int(round(rial / 100.0)) * 100
+    """New-variant sale price = TARGET price, Rial (seller
+    2026-12-21 «تنوع تازه مستقیم با قیمت هدف ساخته شود»,
+    replacing Basalam undiscounted x1.7). Purchase = 70% of the
+    exact javaheri_masih undiscounted price: Toman x10 Rial x0.7
+    = Toman x7 Rial exact. Target = max(2.43 x purchase,
+    (purchase + 22,000 Toman)/0.448), ceil to nearest 100 Rial
+    (pricing.target_sale_rial, same formula as pricing_ramp)."""
+    from pricing import target_sale_rial
+    purchase_rial = int(basalam_primary_toman) * 7
+    return target_sale_rial(purchase_rial)
 
 
 # Stone keywords for the conservative title-contradiction guard.

@@ -480,7 +480,7 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
             # --- stock-confirmation queue (v1.8.0) ---
             # After the catalog sync: approved + mapped + variant-less
             # products (single gems excluded) enter the stock user's
-            # one-by-one queue with proposed price Basalam x1.7.
+            # one-by-one queue with proposed target price.
             # Bounded Basalam fetches; failures never abort the round.
             if not client.mock_mode:
                 try:

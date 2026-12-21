@@ -2412,7 +2412,7 @@ async def main() -> int:
         assert not _sq24.is_single_gem_title("دستبند زینتی آمیتیست و هماتیت")
         assert not _sq24.is_single_gem_title("آویز گردنبند زنانه سنگ زینتی طرح قلبی مدل CB91")
         assert not _sq24.is_single_gem_title("مهره سنگ زینتی چشم ببر")
-        assert _sq24.proposed_price_rial(100000) == 1700000
+        assert _sq24.proposed_price_rial(100000) == 2053600  # target
         # v1.9.1: flag OFF by default; title guard conservative.
         import admins as _admins24
         assert _admins24.STOCK_CONFIRMATION_ENABLED is False
@@ -2812,7 +2812,7 @@ async def main() -> int:
                 assert _seed24["vendor_rejected"] == 1, _seed24
                 assert _seed24["no_price"] == 1, _seed24
                 _row24 = await _db24.get_stock_confirmation(_dbp24, "101")
-                assert _row24["proposed_price_rial"] == 1700000, _row24
+                assert _row24["proposed_price_rial"] == 2053600, _row24
                 assert await _db24.get_stock_confirmation(_dbp24, "102") is None
                 # Two more pending rows for the one-by-one flow.
                 await _db24.enqueue_stock_confirmation(
@@ -2830,8 +2830,8 @@ async def main() -> int:
                 _card24 = _m24.texts[-1]
                 assert "محصول ۱ از ۳" in _card24, _card24
                 assert "موجودی انتخاب‌شده: <b>۱۰ تا</b>" in _card24
-                assert "۱,۷۰۰,۰۰۰ ریال" in _card24
-                assert "۱۷۰,۰۰۰ تومان" in _card24
+                assert "۲,۰۵۳,۶۰۰ ریال" in _card24
+                assert "۲۰۵,۳۶۰ تومان" in _card24
                 assert "digikala.com/product/dkp-101" in _card24
                 assert "basalam.com/p/5001" in _card24
                 from utils import assert_no_html_leak as _leak24
@@ -2990,7 +2990,7 @@ async def main() -> int:
                 assert _r301["status"] == "pending_creation"
                 assert _r301["source"] == "auto"
                 assert _r301["confirmed_stock"] == 10
-                assert _r301["confirmed_price_rial"] == 1700000
+                assert _r301["confirmed_price_rial"] == 2053600  # target
                 assert _r301["decision_seq"] is not None
                 _r302 = await _db24.get_stock_confirmation(_dbp24, "302")
                 assert _r302["confirmed_stock"] == 10
@@ -3084,7 +3084,7 @@ async def main() -> int:
               "manager callbacks, ship-only list/detail no-Basalam, "
               "PDF for non-manager, guides differ, queue "
               "seeding (gem/unmapped/variant/vendor/no-price excluded, "
-              "x1.7 price), one-by-one card photo/links/Rial+Toman, "
+              "target price), one-by-one card photo/links/Rial+Toman, "
               "+/-/±5, typed stock fa/ar/en, price edit+validation, "
               "confirm/no-stock/typed-0/skip-requeue, restart "
               "persistence, no immediate enqueue/decision message "
@@ -4750,6 +4750,43 @@ async def main() -> int:
         import traceback as _tb37
         check("manual match missing basalam pid v1.16.9", False,
               " | ".join(_tb37.format_exc().strip().splitlines()[-3:])[:300])
+
+
+    # 38. NEW-VARIANT TARGET PRICE v1.16.10 (seller 2026-12-21
+    # «تنوع تازه مستقیم با قیمت هدف ساخته شود», replacing x1.7):
+    # purchase=70% undiscounted (Toman x7 Rial exact), target=
+    # max(2.43x purchase,(purchase+22,000T)/0.448) ceil 100 Rial.
+    try:
+        from stock_queue import proposed_price_rial as _pp38
+        from pricing import target_sale_rial as _ts38
+        import importlib.util as _ilu38
+        _spec38 = _ilu38.spec_from_file_location(
+            "pricing_ramp38", "digikala/pricing_ramp.py")
+        _pr38 = _ilu38.module_from_spec(_spec38)
+        _spec38.loader.exec_module(_pr38)
+        # cheap: fixed term dominates
+        assert _pp38(100_000) == 2_053_600, _pp38(100_000)
+        # expensive: 2.43x purchase dominates
+        assert _pp38(2_000_000) == 34_020_000, _pp38(2_000_000)
+        # rounding up to 100 Rial + unit conversion exact
+        assert _pp38(333_333) == 5_699_400, _pp38(333_333)
+        for _primary38 in (2_300, 100_000, 330_300, 632_900,
+                           2_000_000):
+            _purchase38 = _primary38 * 7
+            assert _pp38(_primary38) == _ts38(_purchase38)
+            assert _pp38(_primary38) == _pr38.target_sale(_purchase38)
+            assert _pp38(_primary38) % 100 == 0
+            # never the old x1.7 price
+            assert _pp38(_primary38) != round(
+                _primary38 * 17 / 100) * 100
+        check("new-variant target price v1.16.10", True,
+              "cheap fixed-term 100kT->2,053,600R, expensive "
+              "2.43x 2M T->34,020,000R, ceil100, equals pricing + "
+              "pricing_ramp target, never old x1.7")
+    except Exception as exc:
+        import traceback as _tb38
+        check("new-variant target price v1.16.10", False,
+              " | ".join(_tb38.format_exc().strip().splitlines()[-3:])[:300])
 
 
     failed = [r for r in RESULTS if not r[1]]

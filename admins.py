@@ -47,7 +47,7 @@ STOCK_USER_SET = frozenset(STOCK_USERS)
 # فعلا در فلو غیرفعال کن. یعنی مثل قبل مستقیم تایید شد، تنوع ثبت
 # کنه.» The Milad confirmation step is DISABLED FOR NOW: approved
 # variant-less products go straight to an auto decision (default
-# stock 10, beads 20, Basalam undiscounted x1.7) handed to the
+# stock 10, beads 20, target price) handed to the
 # variant-creation pipeline. All stock code/tables stay intact;
 # re-enable by flipping this ONE flag to True and shipping a patch.
 STOCK_CONFIRMATION_ENABLED = False

@@ -1,3 +1,15 @@
+## 1.16.10 — 2026-12-21
+- New variants are created directly at TARGET price (seller
+  2026-12-21 «تنوع تازه مستقیم با قیمت هدف ساخته شود»),
+  replacing Basalam undiscounted x1.7: purchase = 70% of exact
+  javaheri_masih undiscounted price, target = max(2.43 x
+  purchase, (purchase + 22,000 Toman)/0.448), ceil 100 Rial
+  (stock_queue.proposed_price_rial via pricing.target_sale_rial,
+  identical to digikala/pricing_ramp target). Reference-band
+  rejection = blocked + reference-price request, never forced.
+  Preflight check 38 regression (cheap fixed-term, expensive
+  2.43x, rounding, units, ramp equality).
+
 ## 1.16.9 — 2026-12-21
 - Manual match to a Basalam pid missing from canonical
   basalam_products (snapshot lag, pid 12866628) no longer silently
