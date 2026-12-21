@@ -127,6 +127,7 @@ STATUS_FA = {
     "processing": "در حال پردازش",
     "edited": "ویرایش‌شده",
     "rejected": "ردشده",
+    "warehouse_received": "تحویل انبار شده",
     "awaited_drop_off": "در انتظار تحویل",
     "delayed_drop_off": "تاخیر در تحویل",
 }
@@ -167,7 +168,8 @@ FILTERS: dict[str, dict] = {
     },
     "proc": {
         "label": "پردازش",
-        "statuses": ("pending", "processing", "processed", "edited"),
+        "statuses": ("pending", "processing", "processed", "edited",
+                     "warehouse_received"),
         "crumb": "پردازش", "key_noun": "در پردازش",
         "empty": "سفارشی در حال پردازش نیست.",
     },

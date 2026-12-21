@@ -895,7 +895,8 @@ async def orders_summary(path: str, source: str = "digikala") -> dict:
     orders.item_count, while `total`/`group_orders`/`open_orders`
     count orders (pagination and the «از N سفارش» line)."""
     _ship = "status IN ('awaiting_shipment','awaited_drop_off','delayed_drop_off')"
-    _proc = "status IN ('pending','processing','processed','edited')"
+    _proc = ("status IN ('pending','processing','processed','edited',"
+             "'warehouse_received')")
     _cancel = "status IN ('canceled','rejected')"
     _return = "status = 'returned'"
     _open = "status NOT IN ('canceled','returned')"

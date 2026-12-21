@@ -650,6 +650,7 @@ class DigikalaClient:
                     else str(item.get("delivery_type") or ""),
                 "warehouse": (item.get("warehouse") or {}).get("title") if isinstance(item.get("warehouse"), dict) else (item.get("warehouse") or ""),
                 "created_at": item.get("created_at") or "",
+                "received_at": item.get("received_at") or "",
                 "is_shippable_by_dk": bool(item.get("is_shippable_by_dk")),
             })
         return out
@@ -665,6 +666,33 @@ class DigikalaClient:
         if isinstance(items, list) and items:
             return items[0]
         return data if isinstance(data, dict) else {}
+
+    async def get_package_products(self, package_id: str) -> list[dict]:
+        """GET /packages/{id} -> normalized package_products rows.
+
+        v1.18.3: a delivered order stays in /orders (awaiting
+        shipment) until warehouse processing moves it to
+        /orders/history; the ONLY panel signal that the seller
+        delivered it is a package with status received whose
+        package_products cover the order items (dkpc = variant id,
+        delivered_count = units received)."""
+        if self.mock_mode:
+            return []
+        self._live()
+        body = await self._get(f"/packages/{package_id}")
+        data = body.get("data") or {}
+        items = data.get("items") or {}
+        rows = items.get("package_products") if isinstance(items, dict) else []
+        out = []
+        for r in rows or []:
+            st = r.get("status") or {}
+            out.append({
+                "variant_id": str(r.get("dkpc") or ""),
+                "dkp": str(r.get("dkp") or ""),
+                "delivered_count": int(r.get("delivered_count") or 0),
+                "status": next(iter(st), "") if isinstance(st, dict) else str(st),
+            })
+        return out
 
     async def get_shipments_dk(self) -> list[dict]:
         """GET /shipments/dk — Digikala-pickup shipments.

@@ -58,6 +58,7 @@ ORDER_STATUS_FA = {
     "processing": "در حال پردازش",
     "edited": "ویرایش‌شده",
     "rejected": "ردشده",
+    "warehouse_received": "تحویل انبار شده",
     "awaited_drop_off": "در انتظار تحویل",
     "delayed_drop_off": "تاخیر در تحویل",
 }
@@ -115,6 +116,73 @@ def _need(result):
     if isinstance(result, Exception):
         raise result
     return result
+
+
+def derive_warehouse_received(open_by: dict, hist_by: dict,
+                              received_packages: list[dict]) -> set:
+    """v1.18.3: order_ids delivered to the warehouse.
+
+    /orders keeps listing an order as open after the seller
+    delivers it; it only leaves for /orders/history (processed)
+    after warehouse processing, which can lag a day. The panel
+    delivery signal is a package with status received. Package
+    rows aggregate by variant (dkpc) with delivered_count units,
+    no order_id, so allocate FIFO: processed history orders first
+    (their units are in the same packages), then open orders by
+    commitment_date/created. A package only covers orders created
+    before its received_at. An open order is warehouse_received
+    only when EVERY item unit is covered; partial coverage stays
+    awaiting_shipment (never guessed)."""
+    # pool[variant] = list of [received_at, units_left]
+    pool: dict[str, list] = {}
+    for pkg in received_packages:
+        recv = str(pkg.get("received_at") or "")
+        for row in pkg.get("products") or []:
+            vid = str(row.get("variant_id") or "")
+            units = int(row.get("delivered_count") or 0)
+            if vid and units > 0:
+                pool.setdefault(vid, []).append([recv, units])
+    for entries in pool.values():
+        entries.sort(key=lambda e: e[0])
+
+    def _consume(items, created_at):
+        need = Counter()
+        for i in items:
+            vid = str(i.get("product_variant_id") or "")
+            if vid:
+                need[vid] += int(i.get("quantity") or 1)
+        if not need:
+            return False
+        # check first, consume only on full coverage
+        for vid, qty in need.items():
+            avail = sum(u for recv, u in pool.get(vid, [])
+                        if not created_at or not recv or created_at <= recv)
+            if avail < qty:
+                return False
+        for vid, qty in need.items():
+            for entry in pool.get(vid, []):
+                if qty <= 0:
+                    break
+                if created_at and entry[0] and created_at > entry[0]:
+                    continue
+                take = min(entry[1], qty)
+                entry[1] -= take
+                qty -= take
+        return True
+
+    # processed history first: their delivered units sit in the
+    # same received packages and must not cover newer open orders.
+    for oid, items in hist_by.items():
+        if any((i.get("status") or "") == "processed" for i in items):
+            _consume(items, str(items[0].get("order_created_at") or ""))
+    delivered = set()
+    for oid in sorted(open_by, key=lambda o: (
+            str(open_by[o][0].get("commitment_date") or "9999"),
+            str(open_by[o][0].get("order_created_at") or ""), o)):
+        items = open_by[oid]
+        if _consume(items, str(items[0].get("order_created_at") or "")):
+            delivered.add(oid)
+    return delivered
 
 
 def _daily_sales_from(history: list[dict], open_orders: list[dict], days: int = 30) -> list[dict]:
@@ -190,13 +258,46 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
             # other datasets instead of aborting the whole round.
             open_orders: list = []
             history: list = []
+            received_packages: list = []
             orders_ok = True
             try:
                 seeding = (await count_orders(db_path)) == 0
                 # v1.1.3: the two order fetches are independent — run
                 # them in parallel instead of sequentially.
-                open_orders, history = await asyncio.gather(
-                    client.get_orders(), client.get_order_history())
+                open_orders, history, _pkgs = await asyncio.gather(
+                    client.get_orders(), client.get_order_history(),
+                    client.get_packages(), return_exceptions=True)
+                if isinstance(open_orders, Exception):
+                    raise open_orders
+                if isinstance(history, Exception):
+                    raise history
+                # v1.18.3: received packages = delivery signal.
+                # Package failure never blocks orders; orders then
+                # stay awaiting_shipment and the next round retries.
+                received_packages = []
+                if isinstance(_pkgs, Exception):
+                    logger.warning(
+                        "refresh_all: packages fetch failed, order "
+                        "delivery status not derived this round: %s",
+                        _pkgs)
+                else:
+                    _cutoff = (datetime.now(timezone.utc)
+                               - timedelta(days=45)).isoformat()
+                    for _p in _pkgs:
+                        if _p.get("status") != "received":
+                            continue
+                        if str(_p.get("received_at") or "") < _cutoff:
+                            continue
+                        try:
+                            _prods = await client.get_package_products(
+                                _p["package_id"])
+                        except Exception as exc:
+                            logger.warning(
+                                "refresh_all: package %s detail failed: %s",
+                                _p.get("package_id"), exc)
+                            continue
+                        received_packages.append(
+                            {**_p, "products": _prods})
             except Exception as exc:
                 logger.warning("refresh_all: orders fetch failed, keeping cached orders: %s", exc)
                 orders_ok = False
@@ -220,11 +321,20 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 for h in history:
                     _hist_by.setdefault(h["order_id"], []).append(
                         {**h, "status": h.get("order_status") or h.get("status")})
+                _delivered = derive_warehouse_received(
+                    _open_by, _hist_by, received_packages)
+                if _delivered:
+                    logger.info(
+                        "refresh_all: warehouse_received orders: %s",
+                        sorted(_delivered))
                 seen: dict[str, dict] = {}
                 for order_id in list(_open_by) + [k for k in _hist_by if k not in _open_by]:
                     items = _open_by.get(order_id) or _hist_by[order_id]
                     first = items[0]
                     status = first.get("status")
+                    if order_id in _delivered:
+                        status = "warehouse_received"
+                        items = [{**i, "status": status} for i in items]
                     if order_id not in _open_by:
                         status = _Counter(i.get("status") for i in items).most_common(1)[0][0]
                     seen[order_id] = {

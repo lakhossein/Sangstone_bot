@@ -1,3 +1,20 @@
+## 1.18.4 — 2026-12-22
+- Monitoring order_status_stale timezone fix: bot cache_meta is
+  Tehran wall time, canonical fetched_at is UTC; normalize before
+  comparing so the new check does not false-alert.
+
+## 1.18.3 — 2026-12-22
+- Order delivery status (seller: delivered orders stayed
+  awaiting_shipment in DB/bot): /orders keeps listing a delivered
+  order until warehouse processing moves it to /orders/history;
+  the panel delivery signal is a received package. Refresh now
+  derives warehouse_received (تحویل انبار شده) when received
+  packages (45d) cover every item unit, FIFO by commitment date,
+  processed history consuming first, partial coverage never
+  guessed. Deadline alert therefore clears on delivery.
+  Monitoring: order_status_stale finding + deadline alert lists
+  all order IDs. Preflight check 43.
+
 ## 1.18.2 — 2026-12-21
 - Milad order alerts (seller: «هشدار ثبت سفارش و لغو رو به کاربر میلاد
   هم اضافه کن»): new-order and order-cancellation alerts route to

@@ -2616,7 +2616,8 @@ async def main() -> None:
         await _init_db(_db6)
         await _set_meta(_db6, "orders", 4)
         _fl = await _freshness_line(_db6, "orders")
-        assert "آذر" in _fl, _fl
+        _today_fa = fmt_jalali((_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=3, minutes=30)).date().isoformat())
+        assert _today_fa.split()[1] in _fl, _fl  # current Shamsi month, derived
         assert "2026" not in _fl and "Dec" not in _fl, _fl
     # No Gregorian strftime left in user-facing handler/scheduler code.
     from pathlib import Path as _Path6

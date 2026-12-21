@@ -4988,6 +4988,46 @@ async def main() -> int:
         check("Milad order alerts v1.18.2", False,
               " | ".join(_tb42.format_exc().strip().splitlines()[-3:])[:300])
 
+    # 43. ORDER DELIVERY STATUS v1.18.3: delivered order still in
+    # /orders + received package covering all items ->
+    # warehouse_received; partial coverage / old package / order
+    # created after receipt stay awaiting; FIFO across orders
+    # sharing a variant; processed history consumes first.
+    try:
+        from cache import derive_warehouse_received as _dwr
+        def _it(vid, qty=1, created="2026-12-18T10:00:00+03:30",
+                commit="2026-12-20T00:00:00+03:30", status="awaiting_shipment"):
+            return {"product_variant_id": vid, "quantity": qty,
+                    "order_created_at": created,
+                    "commitment_date": commit, "status": status}
+        _open = {
+            "1": [_it("10"), _it("11")],
+            "2": [_it("10", commit="2026-12-21T00:00:00+03:30")],
+            "3": [_it("12"), _it("13")],          # partial: 13 missing
+            "4": [_it("14", created="2026-12-22T10:00:00+03:30")],  # after receipt
+        }
+        _hist = {"9": [_it("10", status="processed")]}
+        _pkgs = [{"received_at": "2026-12-21T16:54:09+03:30",
+                  "products": [
+                      {"variant_id": "10", "delivered_count": 3},
+                      {"variant_id": "11", "delivered_count": 1},
+                      {"variant_id": "12", "delivered_count": 1},
+                      {"variant_id": "14", "delivered_count": 1}]}]
+        _got = _dwr(_open, _hist, _pkgs)
+        assert _got == {"1", "2"}, _got
+        assert _dwr(_open, _hist, []) == set()
+        from handlers.orders import STATUS_FA as _sfa43, FILTERS as _f43
+        assert _sfa43["warehouse_received"] == "تحویل انبار شده"
+        assert "warehouse_received" in _f43["proc"]["statuses"]
+        assert "warehouse_received" not in _f43["ship"]["statuses"]
+        check("order delivery status v1.18.3", True,
+              "awaiting+received package -> warehouse_received, "
+              "partial/after-receipt stay awaiting, FIFO + history-first")
+    except Exception as exc:
+        import traceback as _tb43
+        check("order delivery status v1.18.3", False,
+              " | ".join(_tb43.format_exc().strip().splitlines()[-3:])[:300])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

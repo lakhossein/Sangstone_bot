@@ -165,8 +165,25 @@ def evaluate(bot_db: str, canonical_db: str | None = None,
               _parse(r[1]) - now < timedelta(hours=T["order_deadline_h"])]
     if urgent:
         add("business", CRITICAL, "order_deadline", "سفارش نزدیک مهلت ارسال",
-            f"{len(urgent)} سفارش: " + "، ".join(str(r[0]) for r in urgent[:5]),
+            f"{len(urgent)} سفارش: " + "، ".join(str(r[0]) for r in urgent),
             "تأمین و ارسال همین امروز")
+    # v1.18.3: order status must not lag the refresh — canonical
+    # dk_orders fetched_at vs bot orders cache_meta (the delivered
+    # orders stayed awaiting_shipment in both while the panel had
+    # them received; derivation now runs every refresh, and any
+    # canonical lag behind the bot refresh is itself a finding).
+    _can_ord = _parse(_one(can, "SELECT max(fetched_at) FROM dk_orders"))
+    _bot_ord = _parse(_one(bot, "SELECT last_updated_at FROM cache_meta "
+                                "WHERE dataset='orders'"))
+    if _bot_ord:
+        # cache_meta timestamps are Tehran wall time stored naive;
+        # canonical fetched_at is UTC. Normalize before comparing.
+        _bot_ord = _bot_ord - timedelta(hours=3, minutes=30)
+    if _can_ord and _bot_ord and _bot_ord - _can_ord > timedelta(minutes=40):
+        add("sync", CRITICAL, "order_status_stale",
+            "وضعیت سفارش‌ها در دیتابیس از رفرش عقب است",
+            f"canonical {int((_bot_ord-_can_ord).total_seconds()//60)} دقیقه عقب‌تر از ربات",
+            "سینک سفارش‌ها را بررسی کنید")
     blocked = _q(bot, "SELECT status,count(*) FROM stock_confirmations "
                       "WHERE status LIKE 'blocked%' OR status LIKE '%fail%' GROUP BY status")
     if blocked:
