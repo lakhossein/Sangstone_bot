@@ -209,22 +209,45 @@ def _save_tokens(tok: dict) -> None:
     os.chmod(tmp, 0o600); os.replace(tmp, TOKENS); os.chmod(TOKENS, 0o600)
 
 def _req(method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
+    # curl, not urllib: urllib responses truncate at ~130KB through the
+    # egress proxy (IncompleteRead on every /variants page, 2026-12-21),
+    # while curl reads the full 174KB page. Token goes via stdin config,
+    # never argv. GETs retry on transport failure; POSTs never retry
+    # (a lost batch response must not become a duplicate job).
+    import subprocess
     tok = _tokens()
-    req = urllib.request.Request(
-        LIVE_BASE + path, method=method,
-        data=json.dumps(body).encode() if body is not None else None,
-        headers={"Authorization": f"Bearer {tok['access_token']}",
-                 "User-Agent": "DigikalaTrustedBot/SelfToken/1948836",
-                 "Accept": "application/json", "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return r.status, json.loads(r.read() or b"{}")
-    except urllib.error.HTTPError as e:
-        raw = e.read() or b"{}"
-        try:
-            return e.code, json.loads(raw)
-        except Exception:
-            return e.code, {"raw": raw.decode(errors="replace")[:500]}
+    cfg = (f'header = "Authorization: Bearer {tok["access_token"]}"\n'
+           'header = "User-Agent: DigikalaTrustedBot/SelfToken/1948836"\n'
+           'header = "Accept: application/json"\n'
+           'header = "Content-Type: application/json"\n')
+    attempts = 3 if method == "GET" else 1
+    last_err = ""
+    for attempt in range(attempts):
+        cmd = ["curl", "-sS", "--max-time", "60", "-K", "-",
+               "-X", method, "-w", "\n%{http_code}"]
+        if body is not None:
+            # body carries no secret (variant ids/prices, or refresh tokens
+            # for /auth/refresh-token -- keep that one off argv too via a
+            # second stdin is impossible, so use --data-binary @/dev/stdin
+            # is also taken; fall back to argv only for non-auth bodies).
+            if "refresh-token" in path:
+                cfg += f'data-binary = {json.dumps(json.dumps(body))}\n'
+            else:
+                cmd += ["--data-binary", json.dumps(body)]
+        payload = cfg
+        r = subprocess.run(cmd + [LIVE_BASE + path], input=payload.encode(),
+                           capture_output=True)
+        out = r.stdout.decode(errors="replace")
+        if r.returncode == 0 and "\n" in out:
+            raw, _, code = out.rpartition("\n")
+            try:
+                return int(code), json.loads(raw or "{}")
+            except Exception:
+                return int(code), {"raw": raw[:500]}
+        last_err = r.stderr.decode(errors="replace")[:300]
+        if attempt + 1 < attempts:
+            time.sleep(10)
+    raise SystemExit(f"seller API {method} {path} transport failed: {last_err}")
 
 def ensure_token() -> None:
     tok = _tokens()
@@ -232,7 +255,13 @@ def ensure_token() -> None:
     need = True
     if exp:
         try:
-            e = datetime.fromisoformat(str(exp).replace("Z", "+00:00"))
+            if isinstance(exp, dict):
+                # {'date': '2026-12-21 10:18:00.073433', 'timezone': 'Asia/Tehran'}
+                from zoneinfo import ZoneInfo
+                e = datetime.fromisoformat(exp["date"]).replace(
+                    tzinfo=ZoneInfo(exp.get("timezone") or "Asia/Tehran"))
+            else:
+                e = datetime.fromisoformat(str(exp).replace("Z", "+00:00"))
             need = e - datetime.now(timezone.utc) < timedelta(minutes=10)
         except Exception:
             need = True
@@ -311,27 +340,40 @@ def apply(db: sqlite3.Connection, ramping: list[dict], limit: int | None) -> dic
     # API deadline is a duration in seconds and must be < 3600 (epoch rejected
     # with HTTP 400 on 2026-12-20); 1800s processing window.
     deadline = 1800
-    # ONE batch job for all items: parallel/sequential chunk jobs are rejected
-    # with HTTP 425 "Too many Jobs are 'in_progress'" (2026-12-20 20:14 Tehran:
-    # first n=1 job accepted, next 4 chunks all 425).
-    chunks = [todo]
+    # Batch API caps items at 50 per job (HTTP 400 validation,
+    # 2026-12-21: n=187 rejected, nothing written) and rejects a new job
+    # while one is in_progress (HTTP 425, 2026-12-20). So: chunks of <=50,
+    # 90s pause between jobs, stop at once on 425/429 (seller rule, no
+    # back-to-back retries) but still read-back-mark submitted chunks.
+    chunks = [todo[i:i + 50] for i in range(0, len(todo), 50)]
     batch_refs = []
-    for chunk in chunks:
+    submitted: list[dict] = []
+    stop_reason = None
+    for idx, chunk in enumerate(chunks):
         body = {"deadline": deadline,
                 "items": [{"variant_id": r["variant_id"],
                            "payload": {"selling_price": r["next_step_rial"]}} for r in chunk]}
         status, data = _req("POST", "/batch/variant/update", body)
-        print(f"batch write n={len(chunk)} HTTP {status}: {str(data)[:300]}")
-        if status == 429:
-            raise SystemExit("seller API 429 on write — stopping, intent logged, resumable")
-        if status == 425:
-            raise SystemExit("seller API 425 job in progress — stopping, intent "
-                             "logged, resumable next run")
+        print(f"batch write chunk {idx + 1}/{len(chunks)} n={len(chunk)} "
+              f"HTTP {status}: {str(data)[:300]}")
+        if status in (429, 425):
+            stop_reason = f"seller API {status} on chunk {idx + 1} — stopped"
+            break
         batch_refs.append(str(data)[:500])
         if status not in (200, 201, 202):
-            for r in chunk:
-                r["result"] = f"blocked: batch HTTP {status}"
-            raise SystemExit(f"batch write failed HTTP {status} — stopping, report")
+            stop_reason = f"batch HTTP {status} on chunk {idx + 1} — stopped"
+            break
+        submitted.extend(chunk)
+        if idx + 1 < len(chunks):
+            time.sleep(90)
+    for r in todo:
+        if r not in submitted:
+            r["result"] = f"not_submitted: {stop_reason}"
+    if stop_reason:
+        print("STOP:", stop_reason, f"submitted={len(submitted)}/{len(todo)}")
+    if not submitted:
+        return {"written": 0, "blocked": todo, "stop_reason": stop_reason}
+    todo_all, todo = todo, submitted
     # Batch jobs process asynchronously: wait, then read-back verify every
     # write. A 429 here means submitted-but-unverified (resumable: next run
     # skips live prices already at/above the step), never "blocked".
@@ -385,14 +427,16 @@ def apply(db: sqlite3.Connection, ramping: list[dict], limit: int | None) -> dic
         "VALUES('pricing_ramp_applied','muse-main',?,?,?,?)",
         (now_iso(), f"ramp-applied-{ts}",
          f"Weekly 5% ramp: raised_verified={raised} reached_target={reached} "
-         f"blocked={len(todo)-raised}",
-         json.dumps({"batch_refs": batch_refs, "rows": todo}, ensure_ascii=False)))
-    for r in todo:
+         f"blocked={len(todo)-raised} not_submitted={len(todo_all)-len(todo)}"
+         + (f" stop={stop_reason}" if stop_reason else ""),
+         json.dumps({"batch_refs": batch_refs, "rows": todo_all,
+                     "stop_reason": stop_reason}, ensure_ascii=False)))
+    for r in todo_all:
         db.execute("INSERT OR IGNORE INTO action_products(action_id, dkp) VALUES(?,?)",
                    (cur.lastrowid, r["dkp"]))
     db.commit()
-    return {"written": raised, "reached": reached,
-            "blocked": [r for r in todo if r.get("result") != "raised_verified"]}
+    return {"written": raised, "reached": reached, "stop_reason": stop_reason,
+            "blocked": [r for r in todo_all if r.get("result") != "raised_verified"]}
 
 def main() -> None:
     ap = argparse.ArgumentParser()
@@ -416,7 +460,7 @@ def main() -> None:
         res = apply(db, ramping, a.limit)
         print(json.dumps({k: (len(v) if isinstance(v, list) else v)
                           for k, v in res.items()}, ensure_ascii=False))
-        for b in res.get("blocked", [])[:30]:
+        for b in res.get("blocked", [])[:250]:
             print("BLOCKED", b["dkp"], b["variant_id"], b.get("result"))
 
 if __name__ == "__main__":
