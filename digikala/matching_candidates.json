@@ -1,25 +1,25 @@
 {
  "generated_on": "2026-12-21",
  "account": "muse-main",
- "round": "matching-2026-12-21-am",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (photo review AM round for new registrations, duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only.",
- "examined_unmatched": 889,
- "new_certain_matches": 32,
- "remaining_unmatched": 857,
+ "round": "matching-2026-12-21-pm",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (photo review PM round for 70 new registrations, duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only.",
+ "examined_unmatched": 926,
+ "new_certain_matches": 38,
+ "remaining_unmatched": 888,
  "remaining_by_status": {
-  "approved": 47,
-  "duplicate": 26,
-  "in_review": 200,
-  "needs_edit": 543,
+  "approved": 52,
+  "duplicate": 28,
+  "in_review": 227,
+  "needs_edit": 540,
   "deleted": 39,
   "needs_reedit": 2
  },
  "remaining_by_reason": {
   "equally_strong_candidates": 131,
-  "pid_held_by_other_identity": 362,
-  "duplicate_claimant_pending_decision": 79,
-  "deleted_or_duplicate_status": 61,
-  "strong_but_not_certain": 58,
+  "duplicate_claimant_pending_decision": 96,
+  "deleted_or_duplicate_status": 63,
+  "pid_held_by_other_identity": 361,
+  "strong_but_not_certain": 71,
   "duplicate_claimant_deletion_requested": 151,
   "weak_generic_title": 15
  },
@@ -98,84 +98,6 @@
        "dkp": "22053852"
       }
      ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-22055998": {
-   "title": "دستبند چرمی مدل حدید",
-   "panel_status": "approved",
-   "reason": "pid_held_by_other_identity",
-   "candidates": [
-    {
-     "pid": 21919960,
-     "title": "دستبند چرمی هفت گوهر پایه حدید بافت چرمی",
-     "probability": 0.205,
-     "score": 1.0,
-     "price_toman": 513877,
-     "original_price_toman": 564700,
-     "stock": 91,
-     "held_by": [
-      {
-       "dkp": "23176629"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 22329209,
-     "title": "دستبند آمیتیست و حدید بافت چرمی مکرومه امیتیست",
-     "probability": 0.205,
-     "score": 1.0,
-     "price_toman": 682045,
-     "original_price_toman": 749500,
-     "stock": 500,
-     "held_by": [
-      {
-       "dkp": "23577347"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 61317493,
-     "title": "دستبند حدید بافت چرمی مدل ماسیکا هماتیت اصل",
-     "probability": 0.205,
-     "score": 1.0,
-     "price_toman": 419419,
-     "original_price_toman": 460900,
-     "stock": 4,
-     "held_by": [
-      {
-       "dkp": "23576255"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 61317968,
-     "title": "دستبند حدید و مرجان بافت چرمی هماتیت",
-     "probability": 0.205,
-     "score": 1.0,
-     "price_toman": 471835,
-     "original_price_toman": 518500,
-     "stock": 5,
-     "held_by": [
-      {
-       "dkp": "23590139"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21605300,
-     "title": "دستبند رز کوارتز رزکوارتز طبیعی بافت چرمی اسپورت",
-     "probability": 0.13,
-     "score": 0.633,
-     "price_toman": 576940,
-     "original_price_toman": 634000,
-     "stock": 5,
-     "held_by": [],
      "reason": "title_similarity"
     }
    ]
@@ -33856,7 +33778,7 @@
   },
   "DKP-23577389": {
    "title": "دستبند بافت چرمی سنگ لاجورد افغانستان و وود جاسپر مدل DB746",
-   "panel_status": "needs_edit",
+   "panel_status": "in_review",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -34300,7 +34222,7 @@
   },
   "DKP-23577507": {
    "title": "دستبند بافت چرمی سنگ لابرادوریت مدل DB759",
-   "panel_status": "needs_edit",
+   "panel_status": "in_review",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -34370,7 +34292,7 @@
   },
   "DKP-23577593": {
    "title": "دستبند گارنت سرخ کشی مدل DB811",
-   "panel_status": "needs_edit",
+   "panel_status": "in_review",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -39818,7 +39740,7 @@
   },
   "DKP-23578970": {
    "title": "نگین زینتی لعل سنتتیک متفرقه مدل NG1020",
-   "panel_status": "in_review",
+   "panel_status": "approved",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -39950,7 +39872,7 @@
   },
   "DKP-23578980": {
    "title": "نگین زینتی لعل سنتتیک متفرقه مدل NG1021",
-   "panel_status": "in_review",
+   "panel_status": "approved",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -40082,7 +40004,7 @@
   },
   "DKP-23578993": {
    "title": "نگین زینتی لعل سنتتیک متفرقه مدل NG1024",
-   "panel_status": "in_review",
+   "panel_status": "approved",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -40148,7 +40070,7 @@
   },
   "DKP-23579004": {
    "title": "نگین زینتی لعل سنتتیک متفرقه مدل NG1026",
-   "panel_status": "in_review",
+   "panel_status": "approved",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -62156,7 +62078,7 @@
   },
   "DKP-23599198": {
    "title": "تسبیح سنگ لاوا ۳۳ دانه سایز ۱۰ میلی‌متر با کرکوش استیل مدل TST221",
-   "panel_status": "in_review",
+   "panel_status": "approved",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -62978,7 +62900,7 @@
   },
   "DKP-23600468": {
    "title": "ست دستبند گردنبند و گوشواره دلربای سرمه‌ای دورج مدل NS21521",
-   "panel_status": "in_review",
+   "panel_status": "approved",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -63803,6 +63725,790 @@
       }
      ],
      "reason": "title_similarity"
+    }
+   ]
+  },
+  "DKP-23602430": {
+   "title": "آویز زنانه زبرجد طبیعی گوی مرداد مدل AV22218",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 21815080,
+     "title": "گردنبند گوی زبرجد متولدین مرداد زبرجد طبیعی ومعدنی",
+     "probability": 0.75,
+     "score": 0.75,
+     "price_toman": 123396,
+     "original_price_toman": 135600,
+     "stock": 90,
+     "held_by": [],
+     "reason": "unique peridot ball pendant listing; DK photo flat disc vs basalam sphere"
+    }
+   ]
+  },
+  "DKP-23603442": {
+   "title": "دستبند حدید مشکی هماتیت طبیعی کشویی مدل DB20230",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 17320618,
+     "title": "دستبند حدید مشکی یا هماتیت اصلی طبیعی کشی",
+     "probability": 0.3,
+     "score": 0.3,
+     "price_toman": 356356,
+     "original_price_toman": 391600,
+     "stock": 9,
+     "held_by": [],
+     "reason": "hematite bracelet title only; chevron form not in basalam titles"
+    },
+    {
+     "pid": 17319727,
+     "title": "دستبند حدید مشکی یا هماتیت اصلی سایز6طبیعی کشی",
+     "probability": 0.25,
+     "score": 0.25,
+     "price_toman": 356356,
+     "original_price_toman": 391600,
+     "stock": 10,
+     "held_by": [],
+     "reason": "hematite size6 elastic"
+    }
+   ]
+  },
+  "DKP-23603498": {
+   "title": "دستبند سیترین دفرمه طبیعی معدنی کشویی مدل DB20341",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 21604557,
+     "title": "دستبند سیترین دفرمه معدنی وطبیعی قفل قابل تنظیم",
+     "probability": 0.55,
+     "score": 0.55,
+     "price_toman": 418327,
+     "original_price_toman": 459700,
+     "stock": 59,
+     "held_by": [],
+     "reason": "citrine chip adjustable"
+    },
+    {
+     "pid": 21861260,
+     "title": "دستبند سیترین دفرمه معدنی وطبیعی Citrine سنگ ثروت",
+     "probability": 0.5,
+     "score": 0.5,
+     "price_toman": 418327,
+     "original_price_toman": 459700,
+     "stock": 54,
+     "held_by": [],
+     "reason": "citrine chip"
+    },
+    {
+     "pid": 22342700,
+     "title": "دستبند سیترین طلایی دفرمه معدنی وطبیعی Citrine سنگ ثروت",
+     "probability": 0.4,
+     "score": 0.4,
+     "price_toman": 461461,
+     "original_price_toman": 507100,
+     "stock": 57,
+     "held_by": [],
+     "reason": "golden citrine chip sliding"
+    }
+   ]
+  },
+  "DKP-23603567": {
+   "title": "دستبند رز کوارتز دفرمه طبیعی کشویی مدل DB20342",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 17317695,
+     "title": "دستبند رز کوارتز دفرمه طبیعی و معدنی کشی",
+     "probability": 0.55,
+     "score": 0.55,
+     "price_toman": 398398,
+     "original_price_toman": 437800,
+     "stock": 50,
+     "held_by": [],
+     "reason": "rose quartz chip elastic"
+    },
+    {
+     "pid": 17317780,
+     "title": "دستبند رزکوارتز دفرمه طبیعی و معدنی کشی",
+     "probability": 0.5,
+     "score": 0.5,
+     "price_toman": 404586,
+     "original_price_toman": 444600,
+     "stock": 50,
+     "held_by": [],
+     "reason": "rose quartz chip elastic duplicate listing"
+    }
+   ]
+  },
+  "DKP-23604232": {
+   "title": "آویز رومانتویی زنانه عقیق سلیمانی و سیترین و آونتورین و چشم ببر و فیروزه و لاجورد و آمیتیست با بند طلایی‌رنگ مدل AV20052",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 21604753,
+     "title": "گردنبند هفت سنگ طبیعی ومعدنی قفل قابل تنظیم ",
+     "probability": 0.5,
+     "score": 0.5,
+     "price_toman": 506324,
+     "original_price_toman": 556400,
+     "stock": 76,
+     "held_by": [],
+     "reason": "7-stone adjustable necklace"
+    },
+    {
+     "pid": 21605097,
+     "title": "گردنبند هفت سنگ طبیعی و معدنی همراه زنجیر ",
+     "probability": 0.4,
+     "score": 0.4,
+     "price_toman": 450450,
+     "original_price_toman": 495000,
+     "stock": 75,
+     "held_by": [],
+     "reason": "7-stone necklace with chain"
+    }
+   ]
+  },
+  "DKP-23604510": {
+   "title": "دستبند حدید تراش جواهر بافت چرمی کشویی مدل DB28501",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 12866628,
+     "title": "دستبند حدید تراش جواهر بافت چرمی سنگ طبیعی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 423150,
+     "original_price_toman": 465000,
+     "stock": 15,
+     "held_by": [
+      {
+       "dkp": "22055998"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23604523": {
+   "title": "ست دو عددی دستبند چشم ببر و لاوا سایز 8 کشی مدل DB28502",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 17320507,
+     "title": "ست دو عددی دستبند لاوا و چشم ببر اصلی ",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 730548,
+     "original_price_toman": 802800,
+     "stock": 10,
+     "held_by": [
+      {
+       "dkp": "23600764"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23604549": {
+   "title": "دستبند حدید مشکی کشویی مدل DB28503",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 17320618,
+     "title": "دستبند حدید مشکی یا هماتیت اصلی طبیعی کشی",
+     "probability": 0.3,
+     "score": 0.3,
+     "price_toman": 356356,
+     "original_price_toman": 391600,
+     "stock": 9,
+     "held_by": [],
+     "reason": "same chevron hematite as DKP-23603442; duplicate pair, no pid"
+    }
+   ]
+  },
+  "DKP-23604556": {
+   "title": "دستبند عقیق خزه‌ای دفرمه کشویی مدل DB28504",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 19709238,
+     "title": "دستبند عقیق خزه ای دفرمه معدنی و طبیعی ",
+     "probability": 0.6,
+     "score": 0.6,
+     "price_toman": 408772,
+     "original_price_toman": 449200,
+     "stock": 5,
+     "held_by": [
+      {
+       "dkp": "23578197"
+      }
+     ],
+     "reason": "moss agate chip; held by DKP-23578197"
+    },
+    {
+     "pid": 17554334,
+     "title": "دستبند عقیق خزه ای دفرمه طبیعی ومعدنی کشی",
+     "probability": 0.5,
+     "score": 0.5,
+     "price_toman": 404586,
+     "original_price_toman": 444600,
+     "stock": 10,
+     "held_by": [],
+     "reason": "moss agate chip elastic"
+    },
+    {
+     "pid": 21436907,
+     "title": "دستبند عقیق خزه ای اسپرت طبیعی و معدنی ",
+     "probability": 0.45,
+     "score": 0.45,
+     "price_toman": 404586,
+     "original_price_toman": 444600,
+     "stock": 10,
+     "held_by": [],
+     "reason": "moss agate sport"
+    }
+   ]
+  },
+  "DKP-23604564": {
+   "title": "دستبند اونیکس سیاه کوارتز آمیتیست عقیق چشم ببر سیترین آونتورین و لاجورد سایز 8 کشویی مدل DB28505",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 18094045,
+     "title": "دستبند هفت سنگ مجمع الخواص + اونیکس سیاه",
+     "probability": 0.65,
+     "score": 0.65,
+     "price_toman": 415233,
+     "original_price_toman": 456300,
+     "stock": 299,
+     "held_by": [],
+     "reason": "7-stone + black onyx"
+    },
+    {
+     "pid": 36085121,
+     "title": "دستبند هفت سنگ قدرت پایه اونیکس سیاه ",
+     "probability": 0.6,
+     "score": 0.6,
+     "price_toman": 387751,
+     "original_price_toman": 426100,
+     "stock": 3,
+     "held_by": [],
+     "reason": "7-stone on black onyx base, photo similar"
+    }
+   ]
+  },
+  "DKP-23604706": {
+   "title": "دستبند آونتورین بند چرمی قفل‌دار مدل DB28509",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 23447696,
+     "title": "دستبند سنگ آونتورین دفرمه با بند چرمی",
+     "probability": 0.6,
+     "score": 0.6,
+     "price_toman": 192556,
+     "original_price_toman": 211600,
+     "stock": 999,
+     "held_by": [],
+     "reason": "aventurine leather-cord series; basalam title says chip, DK photo cylinder"
+    },
+    {
+     "pid": 23443400,
+     "title": "دستبند سنگ آونتورین نارنجی  دفرمه با بند چرمی",
+     "probability": 0.3,
+     "score": 0.3,
+     "price_toman": 192556,
+     "original_price_toman": 211600,
+     "stock": 1000,
+     "held_by": [],
+     "reason": "orange aventurine chip leather"
+    }
+   ]
+  },
+  "DKP-23604752": {
+   "title": "دستبند عقیق سیاه بند چرمی قفل‌دار مدل DB28510",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 23449155,
+     "title": "دستبند سنگ عقیق سیاه همراه بند چرمی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 192556,
+     "original_price_toman": 211600,
+     "stock": 1000,
+     "held_by": [
+      {
+       "dkp": "23602099"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23604864": {
+   "title": "دستبند لاروکیت بند چرمی قفل‌دار مدل DB28514",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 23448563,
+     "title": "دستبند سنگ لاروکیت همراه بند چرمی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 192556,
+     "original_price_toman": 211600,
+     "stock": 1000,
+     "held_by": [
+      {
+       "dkp": "23601808"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23605293": {
+   "title": "دستبند لاوا و اونیکس طبیعی سایز ۸ بند کشویی مدل DK22821",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 23699744,
+     "title": "دستبند لاوا آتشفشانی +اونکیس اصلی سایز8 کشی ",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 200382,
+     "original_price_toman": 220200,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23580530"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23605379": {
+   "title": "دستبند رز کوارتز طبیعی زنجیر استیل طلایی مدل DK22827",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 24059368,
+     "title": "ست دستبند گردنبند رزکوارتز رز کوارتز زنجیر استیل",
+     "probability": 0.65,
+     "score": 0.65,
+     "price_toman": 806169,
+     "original_price_toman": 885900,
+     "stock": 388,
+     "held_by": [],
+     "reason": "rose quartz bracelet+necklace set steel chain"
+    },
+    {
+     "pid": 23325880,
+     "title": "گردنبند رزکوارتز رز کوارتز زنجیر استیل ضد حساسیت ",
+     "probability": 0.45,
+     "score": 0.45,
+     "price_toman": 403039,
+     "original_price_toman": 442900,
+     "stock": 390,
+     "held_by": [],
+     "reason": "rose quartz necklace steel chain"
+    }
+   ]
+  },
+  "DKP-23606021": {
+   "title": "دستبند جاسپر سرخپوستی بند چرمی مدل MD23003",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 23449402,
+     "title": "دستبند سنگ جاسپر سرخپوستی همراه بند چرمی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 192556,
+     "original_price_toman": 211600,
+     "stock": 1000,
+     "held_by": [
+      {
+       "dkp": "23604622"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606132": {
+   "title": "تسبیح لاروکیت طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23031",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51936823,
+     "title": "تسبیح لاروکیت سنگ لاروکیت کرکوش استیل سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 1227499,
+     "original_price_toman": 1348900,
+     "stock": 7,
+     "held_by": [
+      {
+       "dkp": "23170268"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606150": {
+   "title": "تسبیح چری کوارتز سنتتیک ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23032",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51935248,
+     "title": "تسبیح چری کوارتز سنگ کوارتز چری کرکوش استیل سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 1227499,
+     "original_price_toman": 1348900,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23580502"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606296": {
+   "title": "تسبیح سودالیت طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23034",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51930384,
+     "title": "تسبیح سودالیت سنگ سودالیت طبیعی کرکوش استیل سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 1227499,
+     "original_price_toman": 1348900,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23578597"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606312": {
+   "title": "تسبیح دلربا قهوه‌ای سنتتیک ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23035",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51932359,
+     "title": "تسبیح دلربا سنگ دلرباقهوه ای کرکوش استیل سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 1167803,
+     "original_price_toman": 1283300,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23576068"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606359": {
+   "title": "تسبیح چشم ببر بنفش رنگ‌شده ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23036",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51954176,
+     "title": "تسبیح چشم ببر بنفش سنگ تایگر درجه1اصلی سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 2596503,
+     "original_price_toman": 2853300,
+     "stock": 6,
+     "held_by": [
+      {
+       "dkp": "23578636"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606383": {
+   "title": "تسبیح گارنت طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23039",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51956685,
+     "title": "تسبیح گارنت سنگ گارنت اصل کرکوش استیل سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 3104374,
+     "original_price_toman": 3411400,
+     "stock": 10,
+     "held_by": [
+      {
+       "dkp": "23578807"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606394": {
+   "title": "تسبیح هائولیت طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23040",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51929235,
+     "title": "تسبیح هائولیت سنگ هولیت سفید کرکوش استیل سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 1227499,
+     "original_price_toman": 1348900,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23576039"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606414": {
+   "title": "تسبیح پیریت طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23041",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51954961,
+     "title": "تسبیح پریت سنگ پریت کرکوش استیل سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 1227499,
+     "original_price_toman": 1348900,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23576178"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606536": {
+   "title": "دستبند فلوریت دفرمه زنجیردار مدل DB28801",
+   "panel_status": "duplicate",
+   "reason": "deleted_or_duplicate_status",
+   "candidates": [
+    {
+     "pid": 23700193,
+     "title": "دستبند فلورین فلوریت طبیعی دفرمه زنجیر استیل ",
+     "probability": 0.85,
+     "score": 0.85,
+     "price_toman": 342160,
+     "original_price_toman": 376000,
+     "stock": 47,
+     "held_by": [],
+     "reason": "photo exact fluorite chip gold chain; panel status duplicate, not matched"
+    },
+    {
+     "pid": 23700570,
+     "title": "دستبند فلوریت یا فلورین طبیعی دفرمه زنجیر استیل ",
+     "probability": 0.6,
+     "score": 0.6,
+     "price_toman": 342160,
+     "original_price_toman": 376000,
+     "stock": 46,
+     "held_by": [],
+     "reason": "fluorite chip steel chain duplicate listing"
+    }
+   ]
+  },
+  "DKP-23606543": {
+   "title": "دستبند گوی سیترین زنجیردار مدل DB28802",
+   "panel_status": "duplicate",
+   "reason": "deleted_or_duplicate_status",
+   "candidates": [
+    {
+     "pid": 23700914,
+     "title": "دستبند گوی سیترین طلایی مینیمال Citrine سنگ ثروت",
+     "probability": 0.85,
+     "score": 0.85,
+     "price_toman": 260806,
+     "original_price_toman": 286600,
+     "stock": 57,
+     "held_by": [],
+     "reason": "photo exact citrine ball chain bracelet; panel status duplicate, not matched"
+    }
+   ]
+  },
+  "DKP-23606560": {
+   "title": "دستبند کوارتز بند چرمی قفل‌دار مدل DB28803",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 23449439,
+     "title": "دستبند سنگ کوارتز همراه بند چرمی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 192556,
+     "original_price_toman": 211600,
+     "stock": 1000,
+     "held_by": [
+      {
+       "dkp": "23606011"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606579": {
+   "title": "دستبند جاسپر اوشن بند چرمی قفل‌دار مدل DB28804",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 23449252,
+     "title": "دستبند سنگ جاسپر اوشن همراه بند چرمی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 192556,
+     "original_price_toman": 211600,
+     "stock": 1000,
+     "held_by": [
+      {
+       "dkp": "23606036"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606587": {
+   "title": "دستبند بافت چرم در نجف طبیعی مدل DB23106",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 49734184,
+     "title": "دستبند در نجف اصل دُر نجف اصلی چرم",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 824642,
+     "original_price_toman": 906200,
+     "stock": 9,
+     "held_by": [
+      {
+       "dkp": "22056087"
+      }
+     ],
+     "reason": "duplicate_claimant"
+    }
+   ]
+  },
+  "DKP-23606628": {
+   "title": "دستبند چشم ببر طبیعی مدل DK23108",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 22343055,
+     "title": "دستبند چشم ببر تایگرطبیعی سنگ چشم دفرمه",
+     "probability": 0.55,
+     "score": 0.55,
+     "price_toman": 415233,
+     "original_price_toman": 456300,
+     "stock": 5,
+     "held_by": [
+      {
+       "dkp": "23579496"
+      }
+     ],
+     "reason": "tiger eye chip; held, DK half round half chip"
+    }
+   ]
+  },
+  "DKP-23606657": {
+   "title": "دستبند کریستال کوارتز دفرمه زنجیردار مدل DB28808",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 21859936,
+     "title": "دستبند در دفرمه کریستال کوارتز طبیعی تقویت انرژی",
+     "probability": 0.6,
+     "score": 0.6,
+     "price_toman": 394212,
+     "original_price_toman": 433200,
+     "stock": 48,
+     "held_by": [],
+     "reason": "crystal quartz chip bracelet, clasp differs"
+    }
+   ]
+  },
+  "DKP-23606668": {
+   "title": "تسبیح سیترین 33 دانه سایز 8 با منگوله مدل TST28801",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 21512069,
+     "title": "تسبیح سیترین سنگ ثروت سایز هشت 33 عددی",
+     "probability": 0.55,
+     "score": 0.55,
+     "price_toman": 2051504,
+     "original_price_toman": 2254400,
+     "stock": 9,
+     "held_by": [],
+     "reason": "citrine tasbih size8 33"
+    },
+    {
+     "pid": 21320160,
+     "title": "تسبیح آرامش مدل سیترین طبیعی سایز هشت 33عددی",
+     "probability": 0.4,
+     "score": 0.4,
+     "price_toman": 3663387,
+     "original_price_toman": 4025700,
+     "stock": 3,
+     "held_by": [],
+     "reason": "citrine tasbih size8, low stock"
     }
    ]
   }
