@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
-"""Deterministic text export of canonical.db -> digikala/canonical.sql.
-Sorted rows, stable quoting; export->import->export must be identical.
-Excludes nothing canonical (personal data already redacted at ingest)."""
+"""Deterministic PUBLIC export of canonical.db -> digikala/canonical.sql.
+
+Privacy (review P0, 2026-12-21): operational tables are EXCLUDED —
+orders/items/packages/settlements/procurement/goals/stock
+confirmations/feature requests/match skips and raw source payloads
+stay in the local canonical DB only (chat IDs, names, financial
+rows never enter the public repo). Schema still creates them empty
+so a restore works; operational data re-syncs from the bot/panel.
+Sorted rows, stable quoting; export->import->export identical."""
 from __future__ import annotations
 import argparse, sqlite3
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-TABLES = ["schema_migrations","meta_kv","source_raw","dk_products","dk_variants",
+TABLES = ["schema_migrations","meta_kv","dk_products","dk_variants",
  "dk_photos","dk_attributes","dk_status_history","dk_price_history",
- "dk_buyer_questions","dk_tickets","dk_orders","dk_order_items","dk_packages",
- "dk_settlements","dk_promotions","dk_seller_performance","basalam_shop",
+ "dk_buyer_questions","dk_tickets","dk_promotions","dk_seller_performance","basalam_shop",
  "basalam_products","basalam_photos","basalam_attributes","basalam_options",
  "basalam_price_history","matches","duplicate_cases","match_candidates",
  "manual_matches","actions","action_products","batches","legacy_drafts","catalog_joins","approved_titles",
  "data_dictionary","model_codes","rejection_reasons","answer_library","dk_returns",
- "pricing_ramp","dk_order_item_procurement","sales_goals",
- "bot_match_skips","bot_stock_confirmations","bot_feature_requests"]
+ "pricing_ramp"]
+# Actor columns may carry platform/chat identity: export platform only.
+REDACT = {"manual_matches": {"matched_by"}, "duplicate_cases": {"recorded_by"},
+          "actions": {"actor"}}
 def q(v):
     if v is None: return "NULL"
     if isinstance(v,(int,float)): return repr(v)
@@ -31,7 +38,16 @@ def main():
     for t in TABLES:
         cols=sorted(r[1] for r in db.execute(f"PRAGMA table_info({t})"))
         order=",".join(f'"{c}"' for c in cols)
-        rows=[f"INSERT INTO {t}({','.join(cols)}) VALUES({','.join(q(v) for v in row)});"
+        def _vals(row):
+            out=[]
+            for c,v in zip(cols,row):
+                if c in REDACT.get(t,set()) and v:
+                    v=str(v).split(":")[0].split()[0]
+                    if v not in ("telegram","bale","muse-main","seller","system"):
+                        v="redacted"
+                out.append(q(v))
+            return ",".join(out)
+        rows=[f"INSERT INTO {t}({','.join(cols)}) VALUES({_vals(row)});"
               for row in db.execute(f"SELECT {order} FROM {t}")]
         lines.extend(sorted(rows))
     lines += ["COMMIT;","PRAGMA foreign_keys=ON;"]

@@ -129,7 +129,7 @@ async def shipping_reminders(client: DigikalaClient, notifier: DualNotifier) -> 
 
 
 async def settlements_reminder(client: DigikalaClient, notifier: DualNotifier) -> None:
-    today = datetime.now().date()
+    today = datetime.now(TEHRAN_TZ).date()
     for s in await list_settlements_cache(settings.database_path):
         try:
             due = datetime.fromisoformat(s["due_date"]).date()
@@ -254,11 +254,11 @@ def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOSc
     # and broadcasts the arrival alert via
     # login_code_watcher.send_arrival_alert (v1.2.7).
     sched.add_job(shipping_reminders, "interval", minutes=30, args=[client, notifier], id="shipping_reminders")
-    sched.add_job(settlements_reminder, CronTrigger(hour=8, minute=0), args=[client, notifier], id="settlements")
-    sched.add_job(daily_goal_check, CronTrigger(hour=20, minute=0), args=[client, notifier], id="daily_goal")
+    sched.add_job(settlements_reminder, CronTrigger(hour=8, minute=0, timezone="Asia/Tehran"), args=[client, notifier], id="settlements")
+    sched.add_job(daily_goal_check, CronTrigger(hour=20, minute=0, timezone="Asia/Tehran"), args=[client, notifier], id="daily_goal")
     # v1.7.0: daily 09:00 product-status report + 15-min catch-up
     # tick (same-day send if the bot was down at 09:00; the DB
     # marker keeps it to once per day).
-    sched.add_job(daily_status_report, CronTrigger(hour=9, minute=0), args=[client, notifier], id="daily_status_report")
+    sched.add_job(daily_status_report, CronTrigger(hour=9, minute=0, timezone="Asia/Tehran"), args=[client, notifier], id="daily_status_report")
     sched.add_job(daily_status_report, "interval", minutes=15, args=[client, notifier], id="daily_status_catchup")
     return sched

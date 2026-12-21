@@ -3,7 +3,7 @@
 Usage: python seed_admin.py bale <chat_id> [username]
 The Bale admin (chat id recorded 2026-12-07 from Bale getUpdates: two
 /start updates from the store owner) is seeded with:
-  python seed_admin.py bale 2128791021 hossein_lak
+  python seed_admin.py bale __import__('admins').ADMIN_CHATS[1][1] hossein_lak
 Telegram admin is NOT seeded: Telegram getUpdates was empty on
 2026-12-07, so the owner must send /start to @sangstonebot on Telegram
 first; menu.start then records them automatically.

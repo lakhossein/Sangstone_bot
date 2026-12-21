@@ -12,6 +12,7 @@ from handlers.format import answer_query
 
 from config import settings
 from db import add_feature_request
+from handlers.access import deny_non_manager
 
 ASK_TEXT = 1
 
@@ -20,6 +21,8 @@ CANCEL_KB = InlineKeyboardMarkup([[
 
 
 async def feature_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    if await deny_non_manager(update, context):
+        return ConversationHandler.END
     # v1.1.2 (audit P1-5): the prompt now has a Cancel button — the
     # old prompt had no keyboard and any main-menu tap while waiting
     # was swallowed as the feature text.
@@ -38,6 +41,8 @@ async def feature_cancel_callback(update: Update, context: ContextTypes.DEFAULT_
 
 
 async def feature_received(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    if await deny_non_manager(update, context):
+        return ConversationHandler.END
     text = (update.message.text or "").strip()
     if not text:
         await update.message.reply_text("متن خالی است؛ دوباره بنویس یا /cancel را بزن.")

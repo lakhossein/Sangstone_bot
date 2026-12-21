@@ -112,6 +112,42 @@ def is_manager(update, context) -> bool:
     return role_of(update, context) == "manager"
 
 
+async def deny_non_manager(update, context) -> bool:
+    """Internal sensitive-handler check (v1.16.7 review P0).
+
+    Defense in depth behind access_gate: returns True (caller must
+    stop) for every non-manager, answering only the generic denial
+    with the role's own keyboard — never manager data."""
+    if is_manager(update, context):
+        return False
+    role = role_of(update, context)
+    query = getattr(update, "callback_query", None)
+    if query is not None:
+        answer_query(query, "این بخش برای شما فعال نیست.")
+    else:
+        message = getattr(update, "effective_message", None)
+        if message is not None:
+            try:
+                await message.reply_text(
+                    "این بخش برای شما فعال نیست؛ از دکمه‌های پایین استفاده کن.",
+                    reply_markup=keyboard_for_role(role))
+            except Exception:
+                pass
+    return True
+
+
+def manager_only(fn):
+    """Wrap a sensitive handler: non-managers never reach it."""
+    import functools
+
+    @functools.wraps(fn)
+    async def _wrapped(update, context, *args, **kwargs):
+        if await deny_non_manager(update, context):
+            return None
+        return await fn(update, context, *args, **kwargs)
+    return _wrapped
+
+
 def can_mark_procurement(update, context) -> bool:
     """v1.11.0: managers + Milad (STOCK_USERS) may mark order
     items procured; other non-managers only see the status.

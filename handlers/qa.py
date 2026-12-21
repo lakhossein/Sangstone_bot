@@ -20,6 +20,23 @@ from handlers.format import answer_query
 from utils import fmt_rial
 
 
+def _next_settlement_text(settlements, fresh):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from handlers.settlement import classify_settlements
+    today = datetime.now(ZoneInfo("Asia/Tehran")).date().isoformat()
+    cls = classify_settlements(settlements, today)
+    if cls["next"] is not None:
+        s = cls["next"]
+        return (f"💰 <b>تسویه بعدی: {fmt_jalali(s['due_date'])}</b>\n"
+                f"مبلغ: {fmt_rial(s['amount'])} — وضعیت: {s['status']}\n\n{fresh}")
+    if cls["overdue"]:
+        s = cls["overdue"][0]
+        return (f"💰 <b>تسویه معوق: {fmt_jalali(s['due_date'])}</b>\n"
+                f"مبلغ: {fmt_rial(s['amount'])} — وضعیت: {s['status']}\n\n{fresh}")
+    return f"تسویه‌ای در راه نیست.\n\n{fresh}"
+
+
 async def qa_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
     """Return True if the message was a known Q&A question (handled)."""
     text = (update.message.text or "").strip()
@@ -32,9 +49,8 @@ async def qa_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool
                 f"تسویه‌ای در راه نیست.\n\n{fresh}",
                 reply_markup=InlineKeyboardMarkup([home_row()]))
         else:
-            s = settlements[0]
             await update.message.reply_text(
-                f"💰 <b>تسویه بعدی: {fmt_jalali(s['due_date'])}</b>\nمبلغ: {fmt_rial(s['amount'])} — وضعیت: {s['status']}\n\n{fresh}",
+                _next_settlement_text(settlements, fresh),
                 reply_markup=InlineKeyboardMarkup([home_row()]), parse_mode="HTML",
             )
         return True
@@ -70,9 +86,7 @@ async def qa_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if not settlements:
             text = f"تسویه‌ای در راه نیست.\n\n{fresh}"
         else:
-            s = settlements[0]
-            text = (f"💰 <b>تسویه بعدی: {fmt_jalali(s['due_date'])}</b>\n"
-                    f"مبلغ: {fmt_rial(s['amount'])} — وضعیت: {s['status']}\n\n{fresh}")
+            text = _next_settlement_text(settlements, fresh)
         await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup([home_row()]), parse_mode="HTML")
         return
     if data == "qa:reorder":

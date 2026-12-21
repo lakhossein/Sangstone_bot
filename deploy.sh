@@ -60,7 +60,7 @@ fi
 # 1. Snapshot live first, so a failed deploy is reversible.
 SNAP="releases/.pre-deploy-v$CURRENT-$(date +%Y%m%dT%H%M%S)"
 mkdir -p "$SNAP"
-rsync -a --exclude='releases/' --exclude='data/' --exclude='secrets/' --exclude='.env' --exclude='.venv/' --exclude='__pycache__/' --exclude='work/' ./ "$SNAP/" \
+rsync -a --exclude='releases/' --exclude='data/' --exclude='secrets/' --exclude='.env' --exclude='.venv/' --exclude='__pycache__/' --exclude='work/' --exclude='fonts/' --exclude='fonts' ./ "$SNAP/" \
     || fail "live snapshot failed"
 echo "Live snapshot: $SNAP"
 
@@ -80,15 +80,23 @@ fi
 # own secrets/ and data/ were refused above, so link them in, test,
 # then remove the links again — the copy stays secret-free.
 ln -sfn ../../secrets "$FROM/secrets"
-ln -sfn ../../data "$FROM/data"
-cleanup_links() { rm -f "$FROM/secrets" "$FROM/data"; }
+# Test isolation (review P0): gates run on TEMP copies of both DBs,
+# never the live data/ dir; live canonical checksum asserted after.
+TEST_DATA="$(mktemp -d /tmp/sangstone-deploy-test.XXXXXX)"
+cleanup_links() { rm -f "$FROM/secrets" "$FROM/data"; rm -rf "$TEST_DATA"; }
 trap cleanup_links EXIT
+mkdir -p "$FROM/data"
+sqlite3 data/sangstone.db ".backup '$TEST_DATA/bot.db'"
+sqlite3 data/canonical.db ".backup '$TEST_DATA/canonical.db'"
+LIVE_CANON_SUM="$(sha256sum data/canonical.db | cut -d' ' -f1)"
 # Smoke runs WITHOUT vault tokens (its no-token test needs that);
 # preflight runs WITH them (its getMe checks need real tokens).
-(cd "$FROM" && DATABASE_PATH=data/sangstone.db ../../.venv/bin/python smoke_test.py) \
+(cd "$FROM" && DATABASE_PATH="$TEST_DATA/bot.db" CANONICAL_DB_PATH="$TEST_DATA/canonical.db" ../../.venv/bin/python smoke_test.py) \
     || fail "smoke_test.py failed in the copy"
-(cd "$FROM" && DATABASE_PATH=data/sangstone.db USE_VAULT_TOKENS=1 ../../.venv/bin/python preflight.py) \
+(cd "$FROM" && DATABASE_PATH="$TEST_DATA/bot.db" CANONICAL_DB_PATH="$TEST_DATA/canonical.db" USE_VAULT_TOKENS=1 ../../.venv/bin/python preflight.py) \
     || fail "preflight.py failed in the copy"
+[ "$(sha256sum data/canonical.db | cut -d' ' -f1)" = "$LIVE_CANON_SUM" ] \
+    || fail "live canonical changed during deploy gates (test isolation breach or concurrent refresh) — retry"
 cleanup_links
 trap - EXIT
 echo "Gates passed in copy: smoke + preflight OK."
@@ -98,7 +106,7 @@ echo "Gates passed in copy: smoke + preflight OK."
 # above refuses to deploy over an unsnapshotted live tree.
 rm -rf "releases/v$VERSION"
 mkdir -p "releases/v$VERSION"
-rsync -a --exclude='releases/' --exclude='data/' --exclude='secrets/' --exclude='.env' --exclude='.venv/' --exclude='__pycache__/' --exclude='work/' "$FROM/" "releases/v$VERSION/" \
+rsync -a --exclude='releases/' --exclude='data/' --exclude='secrets/' --exclude='.env' --exclude='.venv/' --exclude='__pycache__/' --exclude='work/' --exclude='fonts/' --exclude='fonts' "$FROM/" "releases/v$VERSION/" \
     || fail "release snapshot failed"
 [ "$(cat "releases/v$VERSION/VERSION")" = "$VERSION" ] || fail "snapshot VERSION mismatch"
 ./rollback.sh "$VERSION" --dry-run >/dev/null || fail "rollback dry-run failed for v$VERSION"
@@ -110,7 +118,7 @@ systemctl stop sangstonebot || fail "could not stop sangstonebot"
 sleep 2
 pgrep -f 'sangstonebot/.venv/bin/python bot.py' >/dev/null && fail "bot process still alive after stop"
 diff -q /etc/systemd/system/sangstonebot.service "$FROM/sangstonebot.service" >/dev/null 2>&1 || fail "installed unit changed between gates and promotion — refusing"
-rsync -a --delete --exclude='releases/' --exclude='data/' --exclude='secrets/' --exclude='.env' --exclude='.venv/' --exclude='__pycache__/' --exclude='work/' "$FROM/" ./ \
+rsync -a --delete --exclude='releases/' --exclude='data/' --exclude='secrets/' --exclude='.env' --exclude='.venv/' --exclude='__pycache__/' --exclude='work/' --exclude='fonts/' --exclude='fonts' "$FROM/" ./ \
     || fail "promotion rsync failed"
 [ "$(cat VERSION)" = "$VERSION" ] || fail "VERSION after promotion is not $VERSION"
 

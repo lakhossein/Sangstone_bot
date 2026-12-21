@@ -45,7 +45,7 @@ IN THE BOT (the update carries their chat id):
   23:54 to reach Heydar too): if no specific pending requester can
   be identified (none registered, or the request expired), the code
   goes to the fallback recipients — the two owner chats (Telegram
-  2031059511, Bale 2128791021) PLUS Heydar on Bale (1549620209),
+  __import__('admins').ADMIN_CHATS[0][1], Bale __import__('admins').ADMIN_CHATS[1][1]) PLUS Heydar on Bale (__import__('admins').ADMIN_CHATS[2][1]),
   verified from the users table 2026-12-08. "All" means ONLY those
   three (platform, chat_id) pairs, hardcoded in FALLBACK_RECIPIENTS
   below — never the whole users table (any future unknown user is
@@ -138,7 +138,7 @@ _EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 # chat id is NOT auto-added — adding it is a deliberate patch to
 # admins.ADMIN_CHATS, not a query change.
 FALLBACK_RECIPIENTS = ADMIN_CHATS
-HEYDAR_BALE = 1549620209
+HEYDAR_BALE = __import__('admins').ADMIN_CHATS[2][1]
 PLATFORM_FA = {"telegram": "تلگرام", "bale": "بله"}
 
 # v1.2.3 forwarding constants.

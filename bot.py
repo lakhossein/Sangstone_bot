@@ -107,14 +107,14 @@ def register_handlers(app: Application) -> None:
     # ارسال + PDF) and «❓ راهنما» — plus, for the stock user
     # only, «📦 اعلام موجودی» and typed numbers while a card is
     # open. See handlers/access.py.
-    from handlers.access import access_gate
-    app.add_handler(TypeHandler(Update, access_gate, block=False), group=-1)
+    from handlers.access import access_gate, manager_only
+    app.add_handler(TypeHandler(Update, access_gate, block=True), group=-1)
     app.add_handler(CommandHandler("start", menu.start, block=False))
     app.add_handler(CommandHandler("help", menu.help_command, block=False))  # v1.1.1 (audit H6)
     app.add_handler(CommandHandler("orders", orders.orders_command, block=False))
     app.add_handler(CommandHandler("order", orders.order_command, block=False))
     app.add_handler(CallbackQueryHandler(orders.orders_callback, pattern=r"^orders:", block=False))
-    app.add_handler(CommandHandler("products", products.products_command, block=False))
+    app.add_handler(CommandHandler("products", manager_only(products.products_command), block=False))
     # v1.4.0: link-matching conversation claims products:link /
     # products:orderlink entries before the generic products handler.
     app.add_handler(products.products_conversation())
@@ -122,18 +122,18 @@ def register_handlers(app: Application) -> None:
     # restarted mid-flow) resume from pending_link_flows in the DB,
     # or answer «منقضی شده» — never silence.
     app.add_handler(CallbackQueryHandler(
-        products.products_orphan_callback,
+        manager_only(products.products_orphan_callback),
         pattern=r"^products:(confirm|move|cancel)(:\d+)?$", block=False))
-    app.add_handler(CallbackQueryHandler(products.products_callback, pattern=r"^products:", block=False))
-    app.add_handler(CommandHandler("questions", buyer_questions.questions_command, block=False))
-    app.add_handler(CommandHandler("settlement", settlement.settlement_command, block=False))
-    app.add_handler(CommandHandler("goal", goal.goal_command, block=False))
-    app.add_handler(CommandHandler("priceaudit", suggest.price_audit_command, block=False))
-    app.add_handler(CommandHandler("suggest", suggest.suggest_command, block=False))
-    app.add_handler(CallbackQueryHandler(suggest.price_audit_callback, pattern=r"^priceaudit:", block=False))
-    app.add_handler(CommandHandler("analytics", analytics.analytics_command, block=False))
-    app.add_handler(CommandHandler("refresh", refresh.refresh_command, block=False))
-    app.add_handler(CommandHandler("logincode", logincode.logincode_command, block=False))
+    app.add_handler(CallbackQueryHandler(manager_only(products.products_callback), pattern=r"^products:", block=False))
+    app.add_handler(CommandHandler("questions", manager_only(buyer_questions.questions_command), block=False))
+    app.add_handler(CommandHandler("settlement", manager_only(settlement.settlement_command), block=False))
+    app.add_handler(CommandHandler("goal", manager_only(goal.goal_command), block=False))
+    app.add_handler(CommandHandler("priceaudit", manager_only(suggest.price_audit_command), block=False))
+    app.add_handler(CommandHandler("suggest", manager_only(suggest.suggest_command), block=False))
+    app.add_handler(CallbackQueryHandler(manager_only(suggest.price_audit_callback), pattern=r"^priceaudit:", block=False))
+    app.add_handler(CommandHandler("analytics", manager_only(analytics.analytics_command), block=False))
+    app.add_handler(CommandHandler("refresh", manager_only(refresh.refresh_command), block=False))
+    app.add_handler(CommandHandler("logincode", manager_only(logincode.logincode_command), block=False))
     # v1.2.3: the send-code ConversationHandler must come BEFORE the
     # generic logincode: callback handler below, so «logincode:send» /
     # «logincode:confirm» / «logincode:cancel» are claimed here and
@@ -149,17 +149,17 @@ def register_handlers(app: Application) -> None:
         "cancel", stock.stock_cancel, block=False))
     app.add_handler(CallbackQueryHandler(
         stock.stock_callback, pattern=r"^stock:", block=False))
-    app.add_handler(CallbackQueryHandler(menu.more_callback, pattern=r"^more:", block=False))
+    app.add_handler(CallbackQueryHandler(manager_only(menu.more_callback), pattern=r"^more:", block=False))
     app.add_handler(CallbackQueryHandler(menu.user_callback, pattern=r"^user:", block=False))
-    app.add_handler(CallbackQueryHandler(refresh.refresh_callback, pattern=r"^refresh:", block=False))
-    app.add_handler(CallbackQueryHandler(logincode.logincode_callback, pattern=r"^logincode:", block=False))
-    app.add_handler(CallbackQueryHandler(feature_request.feature_cancel_callback, pattern=r"^feature:cancel$", block=False))
-    app.add_handler(CallbackQueryHandler(buyer_questions.question_callback, pattern=r"^(q|draft):", block=False))
-    app.add_handler(CallbackQueryHandler(analytics.analytics_callback, pattern=r"^analytics:", block=False))
-    app.add_handler(CallbackQueryHandler(qa.qa_callback, pattern=r"^qa:", block=False))
+    app.add_handler(CallbackQueryHandler(manager_only(refresh.refresh_callback), pattern=r"^refresh:", block=False))
+    app.add_handler(CallbackQueryHandler(manager_only(logincode.logincode_callback), pattern=r"^logincode:", block=False))
+    app.add_handler(CallbackQueryHandler(manager_only(feature_request.feature_cancel_callback), pattern=r"^feature:cancel$", block=False))
+    app.add_handler(CallbackQueryHandler(manager_only(buyer_questions.question_callback), pattern=r"^(q|draft):", block=False))
+    app.add_handler(CallbackQueryHandler(manager_only(analytics.analytics_callback), pattern=r"^analytics:", block=False))
+    app.add_handler(CallbackQueryHandler(manager_only(qa.qa_callback), pattern=r"^qa:", block=False))
     # v1.1.2: the dead noop handler is gone (no button emits noop).
     # Voice: downloaded and queued for Muse transcription (handlers/voice.py).
-    app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, voice.voice_handler, block=False))
+    app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, manager_only(voice.voice_handler), block=False))
     # v1.5.1: DB-backed pending-link text routing wraps the text
     # menu (admins with a live awaiting_link flow send the link;
     # everyone else gets the normal menu/Q&A behaviour).

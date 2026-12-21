@@ -413,7 +413,7 @@ async def main() -> int:
             def __init__(self):
                 self.text = "➕ بیشتر"
                 self.photo = None
-                self.chat = SimpleNamespace(id=2031059511)
+                self.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
             async def delete(self):
                 return None
 
@@ -421,7 +421,7 @@ async def main() -> int:
             def __init__(self, data, msg):
                 self.data = data
                 self.message = msg
-                self.from_user = SimpleNamespace(id=2031059511)
+                self.from_user = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
                 self.kwargs = {}
                 self.caption = None
             async def answer(self, *a, **k):
@@ -436,8 +436,8 @@ async def main() -> int:
 
         _fm = _FakeMsg()
         _fq = _FakeQuery("more:home", _fm)
-        _upd = SimpleNamespace(callback_query=_fq, effective_user=SimpleNamespace(id=2031059511),
-                               effective_chat=SimpleNamespace(id=2031059511))
+        _upd = SimpleNamespace(callback_query=_fq, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                               effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         _ctx = SimpleNamespace(bot_data={}, args=[])
         await _menu.more_callback(_upd, _ctx)
         assert isinstance(_fq.kwargs.get("reply_markup"), _IKM), \
@@ -448,8 +448,8 @@ async def main() -> int:
         _fm2 = _FakeMsg()
         _fm2.photo = [object()]
         _fq2 = _FakeQuery("analytics:1", _fm2)
-        _upd2 = SimpleNamespace(callback_query=_fq2, effective_user=SimpleNamespace(id=2031059511),
-                                effective_chat=SimpleNamespace(id=2031059511))
+        _upd2 = SimpleNamespace(callback_query=_fq2, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         await _an.analytics_callback(_upd2, _ctx)
         assert _fq2.caption is not None, "chart→text navigation did not edit the caption (P0-2)"
 
@@ -927,8 +927,8 @@ async def main() -> int:
     # the whole flow with a FAKE code and a fake notifier, then sweeps
     # the test DB + temp dir for the fake code string (must be absent
     # everywhere). The fallback goes ONLY to FALLBACK_RECIPIENTS —
-    # the two owner chats (Telegram 2031059511, Bale 2128791021) PLUS
-    # Heydar on Bale (1549620209, v1.2.5) — never the whole users
+    # the two owner chats (Telegram __import__('admins').ADMIN_CHATS[0][1], Bale __import__('admins').ADMIN_CHATS[1][1]) PLUS
+    # Heydar on Bale (__import__('admins').ADMIN_CHATS[2][1], v1.2.5) — never the whole users
     # table, never strangers. Heydar has no Telegram chat (he never
     # /start-ed the Telegram bot), so no Telegram copy to him exists
     # or is claimed. Rebased onto v1.2.2: v1.2.2's check 14 (order
@@ -977,7 +977,7 @@ async def main() -> int:
                 self.texts = []
                 self.edits = []
                 self.deleted = False
-                self.chat = SimpleNamespace(id=2031059511)
+                self.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
             async def reply_text(self, text, **kwargs):
                 self.texts.append(text)
                 return None
@@ -992,7 +992,7 @@ async def main() -> int:
             def __init__(self, data, msg):
                 self.data = data
                 self.message = msg
-                self.from_user = SimpleNamespace(id=2031059511)
+                self.from_user = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
             async def answer(self, *a, **k):
                 return None
             async def edit_message_text(self, text, **kwargs):
@@ -1005,7 +1005,7 @@ async def main() -> int:
         # is the same three chats, never read from the users table.
         from admins import ADMIN_CHATS as _ADMIN14
         assert _ADMIN14 == (
-            ("telegram", 2031059511), ("bale", 2128791021), ("bale", 1549620209)), \
+            ("telegram", __import__('admins').ADMIN_CHATS[0][1]), ("bale", __import__('admins').ADMIN_CHATS[1][1]), ("bale", __import__('admins').ADMIN_CHATS[2][1])), \
             "admin allowlist is not exactly owner chats + Heydar Bale"
         assert _lc14.FALLBACK_RECIPIENTS == _ADMIN14, \
             "fallback recipient set is not the admin allowlist"
@@ -1024,21 +1024,21 @@ async def main() -> int:
             ctx = SimpleNamespace(bot_data={"notifier": fake_notifier}, user_data={},
                                   application=SimpleNamespace(bot_data={"platform": "telegram"}))
             msg = _FakeMsg14()
-            msg.chat = SimpleNamespace(id=2031059511)
+            msg.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
             q = _FakeQuery14("logincode:send", msg)
-            upd = SimpleNamespace(callback_query=q, effective_user=SimpleNamespace(id=2031059511),
-                                  effective_chat=SimpleNamespace(id=2031059511))
+            upd = SimpleNamespace(callback_query=q, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                  effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
             state = await _lc14.send_code_start(upd, ctx)
             assert state == _lc14.CONFIRM, f"send_code_start did not enter CONFIRM: {state}"
             q2 = _FakeQuery14("logincode:confirm", msg)
-            upd2 = SimpleNamespace(callback_query=q2, effective_user=SimpleNamespace(id=2031059511),
-                                   effective_chat=SimpleNamespace(id=2031059511))
+            upd2 = SimpleNamespace(callback_query=q2, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                   effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
             state = await _lc14.send_code_confirm(upd2, ctx)
             assert state == _lc14.ASK_CODE, f"confirm did not enter ASK_CODE: {state}"
             m2 = _FakeMsg14(code_text)
-            m2.chat = SimpleNamespace(id=2031059511)
-            upd3 = SimpleNamespace(message=m2, effective_user=SimpleNamespace(id=2031059511),
-                                   effective_chat=SimpleNamespace(id=2031059511))
+            m2.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
+            upd3 = SimpleNamespace(message=m2, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                   effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
             state = await _lc14.code_received(upd3, ctx)
             assert state == _CH14.END, f"code_received did not end: {state}"
             return fake_notifier, ctx, m2
@@ -1094,9 +1094,9 @@ async def main() -> int:
                                         "logincode_prompted_at": __import__("time").monotonic(),
                                         "logincode_attempts": 0})
                 _m3 = _FakeMsg14(FAKE_CODE)
-                _m3.chat = SimpleNamespace(id=2031059511)
-                _upd3 = SimpleNamespace(message=_m3, effective_user=SimpleNamespace(id=2031059511),
-                                        effective_chat=SimpleNamespace(id=2031059511))
+                _m3.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
+                _upd3 = SimpleNamespace(message=_m3, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                        effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
                 await _lc14.code_received(_upd3, _ctx3)
                 assert len(_fn.bale) == 1, "second use re-sent the code"
                 # (d) Fallback: no pending request → owner chats +
@@ -1104,8 +1104,8 @@ async def main() -> int:
                 # Heydar — he has no Telegram chat.
                 _fn4 = _FakeN14()
                 await _drive_flow(_db14, _fn4, None, "654321")
-                assert [c for c, _ in _fn4.tg] == [2031059511], f"fallback Telegram wrong: {_fn4.tg}"
-                assert {c for c, _ in _fn4.bale} == {2128791021, 1549620209}, \
+                assert [c for c, _ in _fn4.tg] == [__import__('admins').ADMIN_CHATS[0][1]], f"fallback Telegram wrong: {_fn4.tg}"
+                assert {c for c, _ in _fn4.bale} == {__import__('admins').ADMIN_CHATS[1][1], __import__('admins').ADMIN_CHATS[2][1]}, \
                     f"fallback Bale wrong: {_fn4.bale}"
                 assert len(_fn4.bale) == 2, f"fallback Bale must be exactly 2 sends: {_fn4.bale}"
                 assert "654321" in _fn4.tg[0][1] and all("654321" in t for _, t in _fn4.bale)
@@ -1122,20 +1122,20 @@ async def main() -> int:
                 _con_h.close()
                 _fn_h = _FakeN14()
                 await _drive_flow(_db14, _fn_h, None, "112233")
-                assert [c for c, _ in _fn_h.tg] == [2031059511], \
+                assert [c for c, _ in _fn_h.tg] == [__import__('admins').ADMIN_CHATS[0][1]], \
                     f"stranger rows changed fallback Telegram: {_fn_h.tg}"
-                assert {c for c, _ in _fn_h.bale} == {2128791021, 1549620209}, \
+                assert {c for c, _ in _fn_h.bale} == {__import__('admins').ADMIN_CHATS[1][1], __import__('admins').ADMIN_CHATS[2][1]}, \
                     f"stranger rows changed fallback Bale: {_fn_h.bale}"
                 _sweep(_db14, _td14, "112233")
                 # (i) Confirm text (v1.2.5): names all three fallback
                 # destinations incl. Heydar, and says plainly that no
                 # Telegram copy to him exists — never claims one.
                 _msg_i = _FakeMsg14()
-                _msg_i.chat = SimpleNamespace(id=2031059511)
+                _msg_i.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
                 _q_i = _FakeQuery14("logincode:send", _msg_i)
                 _upd_i = SimpleNamespace(callback_query=_q_i,
-                                         effective_user=SimpleNamespace(id=2031059511),
-                                         effective_chat=SimpleNamespace(id=2031059511))
+                                         effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                         effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
                 _ctx_i = SimpleNamespace(bot_data={"notifier": _FakeN14()}, user_data={},
                                          application=SimpleNamespace(bot_data={"platform": "telegram"}))
                 _st_i = await _lc14.send_code_start(_upd_i, _ctx_i)
@@ -1156,7 +1156,7 @@ async def main() -> int:
                                      (int(__import__("time").time()) - 1, _rid5))
                     await _c.commit()
                 assert await _claim_req(_db14, _rid5) is False, "expired request was claimable"
-                _rid6 = await _add_req(_db14, "bale", 2128791021, 2128791021, "خودم", ttl_seconds=600)
+                _rid6 = await _add_req(_db14, "bale", __import__('admins').ADMIN_CHATS[1][1], __import__('admins').ADMIN_CHATS[1][1], "خودم", ttl_seconds=600)
                 _mode6, _req6, _reason6 = await _lc14._resolve_destination(_db14)
                 assert _mode6 == "fallback" and _reason6 == "admin-self", \
                     f"admin-self did not resolve to fallback: {_mode6}/{_reason6}"
@@ -1183,41 +1183,41 @@ async def main() -> int:
                 # Telegram chat), and he drives the whole manual
                 # send flow himself (admin-self pending → fallback
                 # to all three admin chats).
-                assert _lc14.is_admin("bale", 1549620209, 1549620209) is True, \
+                assert _lc14.is_admin("bale", __import__('admins').ADMIN_CHATS[2][1], __import__('admins').ADMIN_CHATS[2][1]) is True, \
                     "Heydar must be an admin on Bale"
-                assert _lc14.is_admin("telegram", 1549620209, 1549620209) is False, \
+                assert _lc14.is_admin("telegram", __import__('admins').ADMIN_CHATS[2][1], __import__('admins').ADMIN_CHATS[2][1]) is False, \
                     "Heydar must not be an admin on Telegram"
                 assert _lc14.is_admin("telegram", 999999, 999999) is False, \
                     "stranger must not be an admin"
                 _fn_j = _FakeN14()
                 _msg_j = _FakeMsg14()
-                _msg_j.chat = SimpleNamespace(id=1549620209)
+                _msg_j.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1])
                 _q_j = _FakeQuery14("logincode:send", _msg_j)
-                _q_j.from_user = SimpleNamespace(id=1549620209)
+                _q_j.from_user = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1])
                 _upd_j = SimpleNamespace(callback_query=_q_j,
-                                         effective_user=SimpleNamespace(id=1549620209),
-                                         effective_chat=SimpleNamespace(id=1549620209))
+                                         effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1]),
+                                         effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1]))
                 _ctx_j = SimpleNamespace(bot_data={"notifier": _fn_j}, user_data={},
                                          application=SimpleNamespace(bot_data={"platform": "bale"}))
                 _st_j = await _lc14.send_code_start(_upd_j, _ctx_j)
                 assert _st_j == _lc14.CONFIRM, \
                     f"Heydar was refused at send entry: {_st_j}"
                 _q_j2 = _FakeQuery14("logincode:confirm", _msg_j)
-                _q_j2.from_user = SimpleNamespace(id=1549620209)
+                _q_j2.from_user = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1])
                 _upd_j2 = SimpleNamespace(callback_query=_q_j2,
-                                          effective_user=SimpleNamespace(id=1549620209),
-                                          effective_chat=SimpleNamespace(id=1549620209))
+                                          effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1]),
+                                          effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1]))
                 _st_j2 = await _lc14.send_code_confirm(_upd_j2, _ctx_j)
                 assert _st_j2 == _lc14.ASK_CODE, f"Heydar confirm failed: {_st_j2}"
                 _m_j3 = _FakeMsg14("445566")  # FAKE code
-                _m_j3.chat = SimpleNamespace(id=1549620209)
+                _m_j3.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1])
                 _upd_j3 = SimpleNamespace(message=_m_j3,
-                                          effective_user=SimpleNamespace(id=1549620209),
-                                          effective_chat=SimpleNamespace(id=1549620209))
+                                          effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1]),
+                                          effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1]))
                 _st_j3 = await _lc14.code_received(_upd_j3, _ctx_j)
                 assert _st_j3 == _CH14.END, f"Heydar code entry failed: {_st_j3}"
-                assert [c for c, _ in _fn_j.tg] == [2031059511], _fn_j.tg
-                assert {c for c, _ in _fn_j.bale} == {2128791021, 1549620209}, _fn_j.bale
+                assert [c for c, _ in _fn_j.tg] == [__import__('admins').ADMIN_CHATS[0][1]], _fn_j.tg
+                assert {c for c, _ in _fn_j.bale} == {__import__('admins').ADMIN_CHATS[1][1], __import__('admins').ADMIN_CHATS[2][1]}, _fn_j.bale
                 assert _m_j3.deleted, "Heydar typed code message not deleted"
                 _sweep(_db14, _td14, "445566")
                 # (k) Arrival alert recipients (v1.2.7): the
@@ -1244,9 +1244,9 @@ async def main() -> int:
                     _new_k = await _lcw14.check_and_alert(_fn_k, dry_run=False)
                     assert len(_new_k) == 1 and _new_k[0]["id"] == "msg-k-new", \
                         f"arrival alert found wrong emails: {_new_k}"
-                    assert [c for c, _ in _fn_k.tg] == [2031059511], \
+                    assert [c for c, _ in _fn_k.tg] == [__import__('admins').ADMIN_CHATS[0][1]], \
                         f"arrival alert Telegram wrong: {_fn_k.tg}"
-                    assert {c for c, _ in _fn_k.bale} == {2128791021, 1549620209}, \
+                    assert {c for c, _ in _fn_k.bale} == {__import__('admins').ADMIN_CHATS[1][1], __import__('admins').ADMIN_CHATS[2][1]}, \
                         f"arrival alert Bale wrong: {_fn_k.bale}"
                     assert len(_fn_k.bale) == 2, \
                         f"arrival alert Bale must be exactly 2 sends: {_fn_k.bale}"
@@ -1270,9 +1270,9 @@ async def main() -> int:
                     _fn_k2 = _FakeN14()
                     _new_k2 = await _lcw14.check_and_alert(_fn_k2, dry_run=False)
                     assert len(_new_k2) == 1, f"second alert run found wrong emails: {_new_k2}"
-                    assert [c for c, _ in _fn_k2.tg] == [2031059511], \
+                    assert [c for c, _ in _fn_k2.tg] == [__import__('admins').ADMIN_CHATS[0][1]], \
                         f"stranger rows changed alert Telegram: {_fn_k2.tg}"
-                    assert {c for c, _ in _fn_k2.bale} == {2128791021, 1549620209}, \
+                    assert {c for c, _ in _fn_k2.bale} == {__import__('admins').ADMIN_CHATS[1][1], __import__('admins').ADMIN_CHATS[2][1]}, \
                         f"stranger rows changed alert Bale: {_fn_k2.bale}"
                     assert not any(c in (999999, 555555)
                                    for c, _ in _fn_k2.tg + _fn_k2.bale), \
@@ -1328,7 +1328,7 @@ async def main() -> int:
         assert fmt_toman(450_000) == "۴۵۰,۰۰۰ تومان", f"fmt_toman wrong: {fmt_toman(450_000)!r}"
         assert "تومان" not in fmt_rial(1_000_000), "Toman label leaked into fmt_rial"
         assert _pp("۴۵۰٬۰۰۰ ریال") == 450000, "parse_price must accept ریال"
-        assert _pp("۴۵۰٬۰۰۰ تومان") == 450000, "parse_price legacy تومان alias broke"
+        assert _pp("۴۵۰٬۰۰۰ تومان") == 4_500_000, "parse_price تومان must convert x10 to Rial"
         # A live Toman label looks like `... تومان"` or `... تومان<`
         # (space + word + quote/tag). The documented legacy strip in
         # utils.py (`.replace("تومان", "")`) has no leading space and
@@ -1464,7 +1464,7 @@ async def main() -> int:
                 def __init__(self, msg):
                     self.data = "orders:basalam:393606467"
                     self.message = msg
-                    self.from_user = _SN18(id=2031059511)
+                    self.from_user = _SN18(id=__import__('admins').ADMIN_CHATS[0][1])
                     self.kwargs = {}
                 async def answer(self, *a, **k):
                     return None
@@ -1474,8 +1474,8 @@ async def main() -> int:
             try:
                 _msg18 = _Msg18()
                 _upd18 = _SN18(callback_query=_Query18(_msg18),
-                               effective_user=_SN18(id=2031059511),
-                               effective_chat=_SN18(id=2031059511))
+                               effective_user=_SN18(id=__import__('admins').ADMIN_CHATS[0][1]),
+                               effective_chat=_SN18(id=__import__('admins').ADMIN_CHATS[0][1]))
                 _ctx18 = _SN18(bot_data={}, args=[], user_data={})
                 await _ord18.orders_callback(_upd18, _ctx18)
             finally:
@@ -1576,7 +1576,7 @@ async def main() -> int:
                         return None
 
                 class _Query19:
-                    def __init__(self, data, msg, uid=2031059511):
+                    def __init__(self, data, msg, uid=__import__('admins').ADMIN_CHATS[0][1]):
                         self.data = data
                         self.message = msg
                         self.from_user = _SN19(id=uid)
@@ -1590,7 +1590,7 @@ async def main() -> int:
                         self.last_kwargs = kwargs
                         self.message.edits.append(caption or "")
 
-                def _upd19(msg=None, query=None, uid=2031059511):
+                def _upd19(msg=None, query=None, uid=__import__('admins').ADMIN_CHATS[0][1]):
                     return _SN19(message=msg, callback_query=query,
                                  effective_user=_SN19(id=uid),
                                  effective_chat=_SN19(id=uid))
@@ -1610,11 +1610,11 @@ async def main() -> int:
                                     args=[], user_data={})
                 _m19 = _Msg19()
                 await _prod19.products_command(
-                    _upd19(msg=_m19, uid=1549620209), _bale_ctx19)
+                    _upd19(msg=_m19, uid=__import__('admins').ADMIN_CHATS[2][1]), _bale_ctx19)
                 assert _m19.texts and "محصولات" in _m19.texts[0], _m19.texts
                 _m19 = _Msg19()
                 await _prod19.products_command(
-                    _upd19(msg=_m19, uid=1549620209), _ctx19)
+                    _upd19(msg=_m19, uid=__import__('admins').ADMIN_CHATS[2][1]), _ctx19)
                 assert _m19.texts and "برای شما فعال نیست" in _m19.texts[0], _m19.texts
                 # Owner: link flow with vendor guard, then confirm.
                 _target19 = (await _list_cat19(_db19, "approved", "unmatched", 1, 0))[0]
@@ -1698,7 +1698,7 @@ async def main() -> int:
                 _ret19 = await _prod19.products_link_entry(
                     _upd19(query=_q19), _ctx19)
                 assert _ret19 == _prod19.WAIT_LINK, _ret19
-                _flow19 = await _get_pending19(_db19, "telegram", 2031059511)
+                _flow19 = await _get_pending19(_db19, "telegram", __import__('admins').ADMIN_CHATS[0][1])
                 assert _flow19 and _flow19["stage"] == "awaiting_link", _flow19
                 _prod19.fetch_product = _good19
                 try:
@@ -1709,7 +1709,7 @@ async def main() -> int:
                 finally:
                     _prod19.fetch_product = _orig_fetch19
                 assert any("تأیید تطبیق" in t for t in _m19.texts), _m19.texts
-                _flow19 = await _get_pending19(_db19, "telegram", 2031059511)
+                _flow19 = await _get_pending19(_db19, "telegram", __import__('admins').ADMIN_CHATS[0][1])
                 assert _flow19["stage"] == "awaiting_confirm" \
                     and _flow19["basalam_pid"] == 999000222, _flow19
                 _prod19.notify_admins = _capture19
@@ -1723,9 +1723,9 @@ async def main() -> int:
                 assert _ret19 == _prod19.ConversationHandler.END
                 assert (await _get_cat19(
                     _db19, _target19b["product_key"]))["basalam_pid"] == 999000222
-                assert await _get_pending19(_db19, "telegram", 2031059511) is None
+                assert await _get_pending19(_db19, "telegram", __import__('admins').ADMIN_CHATS[0][1]) is None
                 assert len(_ann19) == 1 \
-                    and _ann19[0]["exclude"] == ("telegram", 2031059511) \
+                    and _ann19[0]["exclude"] == ("telegram", __import__('admins').ADMIN_CHATS[0][1]) \
                     and "تطبیق ثبت شد" in _ann19[0]["text"] \
                     and "https://basalam.com/p/999000222" in _ann19[0]["text"], _ann19
                 # Orphan confirm with no flow: helpful expired reply.
@@ -1751,7 +1751,7 @@ async def main() -> int:
                 _m19.text = "999000333"
                 await _prod19.products_pending_text(_upd19(msg=_m19), _fresh19())
                 assert _m19.texts and "منقضی شده" in _m19.texts[-1], _m19.texts
-                assert await _get_pending19(_db19, "telegram", 2031059511) is None
+                assert await _get_pending19(_db19, "telegram", __import__('admins').ADMIN_CHATS[0][1]) is None
             finally:
                 settings.database_path = _old_db19
         check("products matching v1.5.1", True,
@@ -1869,7 +1869,7 @@ async def main() -> int:
                     def __init__(self, data, msg):
                         self.data = data
                         self.message = msg
-                        self.from_user = _SN21(id=2031059511)
+                        self.from_user = _SN21(id=__import__('admins').ADMIN_CHATS[0][1])
                     async def answer(self, *a, **k):
                         pass
                     async def edit_message_text(self, text, **kwargs):
@@ -1878,8 +1878,8 @@ async def main() -> int:
                 def _upd21(query):
                     return _SN21(
                         callback_query=query,
-                        effective_user=_SN21(id=2031059511),
-                        effective_chat=_SN21(id=2031059511))
+                        effective_user=_SN21(id=__import__('admins').ADMIN_CHATS[0][1]),
+                        effective_chat=_SN21(id=__import__('admins').ADMIN_CHATS[0][1]))
 
                 _ctx21 = _SN21(bot_data={"platform": "telegram"},
                                args=[], user_data={})
@@ -2183,8 +2183,8 @@ async def main() -> int:
         finally:
             settings.database_path = _old_db23
         assert {(p, c) for p, c, _ in _sent23} == {
-            ("telegram", 2031059511), ("bale", 2128791021),
-            ("bale", 1549620209)}, _sent23
+            ("telegram", __import__('admins').ADMIN_CHATS[0][1]), ("bale", __import__('admins').ADMIN_CHATS[1][1]),
+            ("bale", __import__('admins').ADMIN_CHATS[2][1])}, _sent23
         assert "تایید شده: ۵ تا بیشتر شد" in _sent23[0][2], _sent23[0][2]
         assert "محصول جدید ثبت شد: ۱ کالا" in _sent23[0][2], _sent23[0][2]
         # Baseline day: seeded today only -> no send, day claimed.
@@ -2395,16 +2395,16 @@ async def main() -> int:
         from handlers import menu as _menu24
         from handlers import stock as _stock24
         from telegram.ext import ApplicationHandlerStop as _Stop24
-        assert _STOCK24 == (("bale", 1346735843),), _STOCK24  # Milad
+        assert _STOCK24 == (("bale", __import__('admins').STOCK_USERS[0][1]),), _STOCK24  # Milad
         # Managers are exactly TWO people (Ekhtesasi + Heydar,
         # 3 chats); Milad is NOT and must never become admin, and
         # the stock role is disjoint from admins.
         from admins import ADMIN_CHATS as _ADMIN24
         from admins import is_admin_chat as _is_admin24
-        assert _ADMIN24 == (("telegram", 2031059511),
-                            ("bale", 2128791021),
-                            ("bale", 1549620209)), _ADMIN24
-        assert not _is_admin24("bale", 1346735843), "Milad is admin!"
+        assert _ADMIN24 == (("telegram", __import__('admins').ADMIN_CHATS[0][1]),
+                            ("bale", __import__('admins').ADMIN_CHATS[1][1]),
+                            ("bale", __import__('admins').ADMIN_CHATS[2][1])), _ADMIN24
+        assert not _is_admin24("bale", __import__('admins').STOCK_USERS[0][1]), "Milad is admin!"
         assert not (set(_STOCK24) & set(_ADMIN24)), "stock/admin overlap"
         assert _sq24.is_single_gem_title("نگین مرجان مدل PA003")
         assert _sq24.is_single_gem_title("سنگ زینتی زمرد مدل ZB5")
@@ -2475,7 +2475,7 @@ async def main() -> int:
                 return self
 
         class _Query24:
-            def __init__(self, data, msg, uid=1346735843):
+            def __init__(self, data, msg, uid=__import__('admins').STOCK_USERS[0][1]):
                 self.data = data
                 self.message = msg
                 self.from_user = _SN24(id=uid)
@@ -2488,7 +2488,7 @@ async def main() -> int:
                 self.message.last_kwargs = kwargs
                 self.message.edits.append(caption or "")
 
-        def _upd24(msg=None, query=None, uid=1346735843):
+        def _upd24(msg=None, query=None, uid=__import__('admins').STOCK_USERS[0][1]):
             return _SN24(message=msg, callback_query=query,
                          effective_message=msg,
                          effective_user=_SN24(id=uid, username="milad_adrapana",
@@ -2544,8 +2544,8 @@ async def main() -> int:
                 try:
                     await _stock24.stock_gate(
                         _upd24(query=_Query24("stock:confirm", _m24,
-                                              uid=1549620209),
-                               uid=1549620209), _mgr_ctx24)
+                                              uid=__import__('admins').ADMIN_CHATS[2][1]),
+                               uid=__import__('admins').ADMIN_CHATS[2][1]), _mgr_ctx24)
                     raise AssertionError("flag-off manager stock cb")
                 except _Stop24:
                     pass
@@ -2582,7 +2582,7 @@ async def main() -> int:
                 _user_guide24 = _m24.texts[0]
                 _m24 = _Msg24("/help")
                 await _menu24.help_command(
-                    _upd24(msg=_m24, uid=1549620209), _mgr_ctx24)
+                    _upd24(msg=_m24, uid=__import__('admins').ADMIN_CHATS[2][1]), _mgr_ctx24)
                 assert _m24.texts[0] == _menu24.GUIDE_TEXT
                 assert _user_guide24 != _m24.texts[0]
                 # Gate: non-managers stopped outside orders/help
@@ -2614,7 +2614,7 @@ async def main() -> int:
                 await _stock24.stock_gate(
                     _upd24(query=_Query24("orders:pdf", _Msg24())), _ctx24)
                 await _stock24.stock_gate(
-                    _upd24(msg=_Msg24("/products"), uid=1549620209), _mgr_ctx24)
+                    _upd24(msg=_Msg24("/products"), uid=__import__('admins').ADMIN_CHATS[2][1]), _mgr_ctx24)
                 # Stranger: orders/help pass, stock + manager denied.
                 await _stock24.stock_gate(
                     _upd24(msg=_Msg24("/orders"), uid=999999), _mgr_ctx24)
@@ -2757,8 +2757,8 @@ async def main() -> int:
                 _m24 = _Msg24()
                 await _orders24.orders_callback(
                     _upd24(query=_Query24("orders:orderpdf:7002", _m24,
-                                          uid=1549620209),
-                           uid=1549620209), _mgr_ctx24)
+                                          uid=__import__('admins').ADMIN_CHATS[2][1]),
+                           uid=__import__('admins').ADMIN_CHATS[2][1]), _mgr_ctx24)
                 assert _m24.documents and "سفارش 7002" in \
                     _m24.documents[-1], _m24.documents
                 # Milad gets the same restricted orders view.
@@ -2856,7 +2856,7 @@ async def main() -> int:
                     assert _expect24 in _m24.texts[-1], _m24.texts
                 # Restart persistence: state is in the DB.
                 _flow24 = await _db24.get_stock_flow_state(
-                    _dbp24, "bale", 1346735843)
+                    _dbp24, "bale", __import__('admins').STOCK_USERS[0][1])
                 assert _flow24["dkp"] == "101" and _flow24["selected_stock"] == 20
                 _m24 = _Msg24("📦 اعلام موجودی")
                 await _stock24.stock_command(_upd24(msg=_m24), _ctx24)
@@ -2912,7 +2912,7 @@ async def main() -> int:
                 # Managers/strangers cannot use the stock flow.
                 _m24 = _Msg24("📦 اعلام موجودی")
                 await _stock24.stock_command(
-                    _upd24(msg=_m24, uid=1549620209), _mgr_ctx24)
+                    _upd24(msg=_m24, uid=__import__('admins').ADMIN_CHATS[2][1]), _mgr_ctx24)
                 assert "برای شما فعال نیست" in _m24.texts[0]
                 _m24 = _Msg24()
                 await _stock24.stock_callback(
@@ -3230,7 +3230,7 @@ async def main() -> int:
             assert not _items26[0].get("procured_at")
             await _db26.set_item_procurement(
                 _path26, "333", _items26[0], True,
-                "bale", 1346735843, "میلاد")
+                "bale", __import__('admins').STOCK_USERS[0][1], "میلاد")
             # Refresh replace-all must NOT wipe the mark.
             await _db26.replace_order_items(_path26, "333", [
                 {"order_item_id": "3331", "product_variant_id": "9001",
@@ -3255,7 +3255,7 @@ async def main() -> int:
                 _rows26[0], "ship")
             # Whole-order mark for 222 -> leaves unprocured filter.
             assert await _db26.set_order_procurement(
-                _path26, "222", True, "bale", 1549620209,
+                _path26, "222", True, "bale", __import__('admins').ADMIN_CHATS[2][1],
                 "حیدر") == 2
             _un26 = await _db26.list_orders(
                 _path26, source="digikala",
@@ -3266,7 +3266,7 @@ async def main() -> int:
             assert _sum26["group_orders"]["unproc"] == 2, _sum26
             # Unmark whole order again.
             await _db26.set_order_procurement(
-                _path26, "222", False, "bale", 1549620209, "حیدر")
+                _path26, "222", False, "bale", __import__('admins').ADMIN_CHATS[2][1], "حیدر")
             _un26 = await _db26.list_orders(
                 _path26, source="digikala",
                 statuses=_ord26.SHIP_STATUSES, unprocured_only=True)
@@ -3332,9 +3332,9 @@ async def main() -> int:
                          callback_query=None)
         _ctx_bale = _NS26(bot_data={"platform": "bale"})
         _ctx_tg = _NS26(bot_data={"platform": "telegram"})
-        assert _can26(_upd26(1346735843), _ctx_bale)  # Milad
-        assert _can26(_upd26(1549620209), _ctx_bale)  # Heydar
-        assert _can26(_upd26(2031059511), _ctx_tg)    # owner TG
+        assert _can26(_upd26(__import__('admins').STOCK_USERS[0][1]), _ctx_bale)  # Milad
+        assert _can26(_upd26(__import__('admins').ADMIN_CHATS[2][1]), _ctx_bale)  # Heydar
+        assert _can26(_upd26(__import__('admins').ADMIN_CHATS[0][1]), _ctx_tg)    # owner TG
         assert not _can26(_upd26(999999999), _ctx_bale)  # stranger
         # Detail keyboard: whole-order button primary + per-item.
         _kb26 = _ord26._detail_keyboard(
@@ -3507,10 +3507,10 @@ async def main() -> int:
                      "status": "awaiting_shipment"}])
             _it28 = await _db28.list_order_items(_path28, "333")
             await _db28.set_item_procurement(
-                _path28, "333", _it28[0], True, "bale", 1346735843,
+                _path28, "333", _it28[0], True, "bale", __import__('admins').STOCK_USERS[0][1],
                 "میلاد")
             await _db28.set_order_procurement(
-                _path28, "222", True, "bale", 1549620209, "حیدر")
+                _path28, "222", True, "bale", __import__('admins').ADMIN_CHATS[2][1], "حیدر")
             _pd28 = await _db28.list_orders(
                 _path28, source="digikala",
                 statuses=_ord28.SHIP_STATUSES, procured_only=True)
@@ -3747,7 +3747,7 @@ async def main() -> int:
                         self.photos = []
                         self.photo = None
                         self.text = ""
-                        self.chat = _SN29(id=2031059511)
+                        self.chat = _SN29(id=__import__('admins').ADMIN_CHATS[0][1])
                     async def reply_text(self, text, **kwargs):
                         self.texts.append(text)
                     async def reply_photo(self, photo, caption=None, **kwargs):
@@ -3760,7 +3760,7 @@ async def main() -> int:
                         return None
 
                 class _Query29:
-                    def __init__(self, data, msg, uid=2031059511):
+                    def __init__(self, data, msg, uid=__import__('admins').ADMIN_CHATS[0][1]):
                         self.data = data
                         self.message = msg
                         self.from_user = _SN29(id=uid)
@@ -3769,7 +3769,7 @@ async def main() -> int:
                     async def edit_message_text(self, text, **kwargs):
                         self.message.edits.append(text)
 
-                def _upd29(msg=None, query=None, uid=2031059511):
+                def _upd29(msg=None, query=None, uid=__import__('admins').ADMIN_CHATS[0][1]):
                     return _SN29(message=msg, callback_query=query,
                                  effective_user=_SN29(id=uid),
                                  effective_chat=_SN29(id=uid))
@@ -3778,7 +3778,7 @@ async def main() -> int:
                                args=[], user_data={})
                 # Non-manager (incl. Milad's Bale chat): refused.
                 for _uid29, _plat29 in ((999999, "telegram"),
-                                        (1346735843, "bale")):
+                                        (__import__('admins').STOCK_USERS[0][1], "bale")):
                     _m29 = _Msg29()
                     _q29 = _Query29("products:suggest:d1001", _m29, uid=_uid29)
                     await _prod29.products_callback(
@@ -4373,6 +4373,12 @@ async def main() -> int:
               CREATE TABLE duplicate_cases(claimant_dkp TEXT,
                 holder_dkp TEXT, basalam_pid INT, status TEXT,
                 recorded_by TEXT, recorded_at TEXT);
+              INSERT INTO duplicate_cases VALUES
+                ('DKP-1002','DKP-1001',555,'pending_decision','t','2026-12-21');
+              CREATE TABLE dk_photos(id INT PRIMARY KEY, dkp TEXT);
+              INSERT INTO dk_photos VALUES(1,'DKP-1001');
+              CREATE TABLE dk_buyer_questions(question_id INT PRIMARY KEY);
+              INSERT INTO dk_buyer_questions VALUES(1);
             """); _c.commit(); _c.close()
             _b = _sq35.connect(_bot35)
             _b.executescript("""
@@ -4435,6 +4441,165 @@ async def main() -> int:
         import traceback as _tb35
         check("sync-everything v1.16.4", False,
               " | ".join(_tb35.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 36. REVIEW FIXES v1.16.7 (seller repo review 2026-12-21):
+    # access gate blocks, content sync_health, scan guard, restore
+    # index, manual-match completion, goal Toman, settlement next,
+    # scheduler timezone, admins from local secrets.
+    try:
+        from types import SimpleNamespace as _SN36
+        import admins as _adm36
+        assert len(_adm36.ADMIN_CHATS) == 3, "admin chats not loaded"
+        assert len(_adm36.STOCK_USERS) == 1, "stock user not loaded"
+        _app36 = bot_module.build_application("telegram")
+        _gate36 = _app36.handlers.get(-1, [])
+        assert _gate36 and _gate36[0].block is True, \
+            "access_gate must block (P0)"
+        from handlers.access import deny_non_manager as _deny36
+        class _Msg36:
+            text = "x"
+            def __init__(self): self.replies = []
+            async def reply_text(self, text, reply_markup=None):
+                self.replies.append(text)
+        _m36 = _Msg36()
+        _upd36 = _SN36(callback_query=None, effective_message=_m36,
+                       effective_chat=_SN36(id=999000111),
+                       effective_user=_SN36(id=999000111))
+        assert await _deny36(_upd36, _SN36(bot_data={})) is True
+        assert _m36.replies and "فعال نیست" in _m36.replies[0]
+        _upd36b = _SN36(callback_query=None, effective_message=_Msg36(),
+                        effective_chat=_SN36(id=_adm36.ADMIN_CHATS[0][1]),
+                        effective_user=_SN36(id=_adm36.ADMIN_CHATS[0][1]))
+        assert await _deny36(_upd36b, _SN36(bot_data={})) is False
+        from utils import parse_price as _pp36
+        assert _pp36("۱۰۰٬۰۰۰ تومان") == 1_000_000
+        assert _pp36("100000 ریال") == 100000
+        from handlers.settlement import classify_settlements as _cs36
+        _cls36 = _cs36([
+            {"due_date": "2026-01-01", "status": "پرداخت شد"},
+            {"due_date": "2026-01-02", "status": "در انتظار پرداخت"},
+            {"due_date": "2027-01-01", "status": "در انتظار پرداخت"}],
+            "2026-12-21")
+        assert _cls36["next"]["due_date"] == "2027-01-01", _cls36
+        assert len(_cls36["overdue"]) == 1 and len(_cls36["final"]) == 1
+        from apscheduler.triggers.cron import CronTrigger as _CT36
+        import scheduler as _sched36, inspect as _insp36
+        assert 'timezone="Asia/Tehran"' in _insp36.getsource(_sched36)
+        # scan guard + health content + restore index + manual match
+        import sqlite3 as _sq36, tempfile as _tf36
+        from pathlib import Path as _P36
+        from canonical_sync import (push_panel_catalog as _push36,
+                                    sync_canonical_to_bot as _sync36,
+                                    sync_health as _health36)
+        with _tf36.TemporaryDirectory() as _td36:
+            _bot36 = str(_P36(_td36) / "bot.db")
+            _can36 = str(_P36(_td36) / "canon.db")
+            _c = _sq36.connect(_can36)
+            _c.executescript("""
+              CREATE TABLE dk_products(dkp TEXT PRIMARY KEY, draft_id INT,
+                title_fa TEXT, panel_status TEXT, moderation_status TEXT,
+                main_image_url TEXT, digikala_url TEXT,
+                not_in_panel INT DEFAULT 0, source TEXT, fetched_at TEXT,
+                updated_at TEXT, deleted_at TEXT);
+              CREATE TABLE matches(dkp TEXT PRIMARY KEY, basalam_pid INT UNIQUE,
+                basalam_url TEXT, digikala_url TEXT, match_method TEXT,
+                matched_on TEXT, matched_by TEXT, deleted_at TEXT);
+              CREATE TABLE basalam_products(pid INT PRIMARY KEY, title TEXT,
+                price_toman INT, original_price_toman INT, stock INT,
+                deleted_at TEXT);
+              CREATE TABLE basalam_photos(pid INT, position INT, url TEXT);
+              CREATE TABLE dk_status_history(dkp TEXT, old_status TEXT,
+                new_status TEXT, changed_at TEXT, source TEXT,
+                UNIQUE(dkp,old_status,new_status,changed_at));
+              CREATE TABLE duplicate_cases(claimant_dkp TEXT, holder_dkp TEXT,
+                basalam_pid INT, status TEXT, recorded_by TEXT, recorded_at TEXT);
+              INSERT INTO duplicate_cases VALUES('DKP-1','DKP-2',1,'pending_decision','t','x');
+              CREATE TABLE dk_photos(id INT PRIMARY KEY, dkp TEXT);
+              INSERT INTO dk_photos VALUES(1,'DKP-1');
+              CREATE TABLE dk_buyer_questions(question_id INT PRIMARY KEY);
+              INSERT INTO dk_buyer_questions VALUES(1);
+              CREATE TABLE manual_matches(dkp TEXT, draft_id INT,
+                basalam_pid INT, matched_at TEXT, matched_by TEXT,
+                source TEXT, synced_at TEXT);
+              CREATE TABLE dk_orders(order_id INT PRIMARY KEY,
+                order_created_at TEXT, status TEXT, total_price_rial INT,
+                quantity INT, commitment_date TEXT, shipping_type TEXT,
+                fetched_at TEXT);
+              CREATE TABLE dk_order_items(order_item_id INT PRIMARY KEY,
+                order_id INT, variant_id INT, product_title TEXT,
+                quantity INT, selling_price_rial INT, total_price_rial INT,
+                image_url TEXT, fetched_at TEXT, bot_item_key TEXT);
+            """)
+            for _i in range(1, 601):
+                _c.execute("INSERT INTO dk_products(dkp,title_fa,panel_status)"
+                           " VALUES(?,?,?)", (f"DKP-{_i}", "کالا", "approved"))
+            _c.execute("INSERT INTO basalam_products VALUES(777,'ب',10,20,5,NULL)")
+            _c.commit(); _c.close()
+            _b = _sq36.connect(_bot36)
+            _b.executescript("""
+              CREATE TABLE digikala_catalog(product_key TEXT PRIMARY KEY,
+                dkp TEXT, draft_id INT, title TEXT, panel_status TEXT,
+                basalam_pid INT, not_in_panel INT DEFAULT 0);
+              CREATE TABLE basalam_map(dkp TEXT PRIMARY KEY, basalam_pid INT, title TEXT);
+              CREATE TABLE basalam_catalog(pid INT PRIMARY KEY, title TEXT,
+                price_toman INT, original_price_toman INT, stock INT,
+                photo_url TEXT, vendor TEXT);
+              CREATE TABLE digikala_image_urls(dkp TEXT PRIMARY KEY,
+                image_url TEXT, fetched_at TEXT);
+              CREATE TABLE manual_matches(id INT PRIMARY KEY, product_key TEXT,
+                dkp TEXT, draft_id INT, basalam_pid INT, matched_at TEXT,
+                matched_by_platform TEXT, source TEXT);
+              INSERT INTO manual_matches VALUES(1,'d1','1',NULL,777,'2026-12-21','telegram','bot');
+              CREATE TABLE duplicate_cases(id INT PRIMARY KEY,
+                claimant_product_key TEXT, claimant_dkp TEXT, claimant_title TEXT,
+                claimant_status TEXT, holder_product_key TEXT, holder_dkp TEXT,
+                holder_title TEXT, holder_status TEXT, basalam_pid INT,
+                recorded_at TEXT, source TEXT, status TEXT,
+                UNIQUE(claimant_product_key,basalam_pid));
+              CREATE TABLE orders(order_id TEXT, created_at TEXT, status TEXT,
+                amount INT, quantity INT, ship_deadline TEXT,
+                shipping_type TEXT, source TEXT);
+              INSERT INTO orders VALUES('9001','2026-12-20','awaiting_shipment',100,1,NULL,'digikala','digikala');
+              CREATE TABLE order_items(order_id TEXT, order_item_id TEXT,
+                product_variant_id TEXT, product_title TEXT, quantity INT,
+                unit_price INT, amount INT, image_url TEXT);
+              INSERT INTO order_items VALUES('9001',NULL,'55','کالا',1,100,100,NULL);
+            """); _b.commit(); _b.close()
+            # sudden-drop complete scan hides nothing
+            _r36 = _push36([{"dkp": str(_i), "title": "کالا",
+                             "panel_status": "approved",
+                             "moderation_status": "approved",
+                             "image_url": ""} for _i in range(1, 501)],
+                           complete=True, canonical_db=_can36)
+            assert _r36["hidden"] == 0 and _r36["complete"] is False, _r36
+            _sync36(_bot36, _can36)
+            _c = _sq36.connect(_can36)
+            assert _c.execute("SELECT count(*) FROM matches"
+                              " WHERE dkp='DKP-1' AND basalam_pid=777"
+                              ).fetchone()[0] == 1, "manual match not completed"
+            assert _c.execute("SELECT count(*) FROM dk_order_items"
+                              " WHERE bot_item_key IS NOT NULL"
+                              ).fetchone()[0] == 1, "no-ID item not transferred"
+            assert _c.execute("SELECT count(*) FROM sqlite_master"
+                              " WHERE type='index' AND"
+                              " name='idx_dk_order_items_bot_key'"
+                              ).fetchone()[0] == 1, "bot_item_key index missing"
+            _c.close()
+            assert _health36(_bot36, _can36)["ok"], _health36(_bot36, _can36)
+            # content drift with same counts must fail health
+            _b = _sq36.connect(_bot36)
+            _b.execute("UPDATE basalam_catalog SET price_toman=999 WHERE pid=777")
+            _b.commit(); _b.close()
+            assert not _health36(_bot36, _can36)["ok"], "content drift undetected"
+        check("review fixes v1.16.7", True,
+              "gate blocks, deny non-manager, Toman x10, settlement "
+              "next/overdue/final, Tehran cron, scan guard, manual "
+              "completion, restore index, content health")
+    except Exception as exc:
+        import traceback as _tb36
+        check("review fixes v1.16.7", False,
+              " | ".join(_tb36.format_exc().strip().splitlines()[-3:])[:300])
+
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

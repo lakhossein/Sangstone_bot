@@ -314,24 +314,27 @@ def fmt_toman(amount) -> str:
 
 
 def parse_price(text: str) -> int | None:
-    """Parse a user-typed price in Rial (Persian/Arabic digits, commas, spaces).
-    «تومان» is still stripped for backward compatibility and taken at face
-    value as Rial — the bot never converts; goals/prompts now say ریال."""
+    """Parse a user-typed price to Rial (Persian/Arabic digits).
+
+    Explicit «تومان» converts x10 to Rial (review 2026-12-21: goal
+    «۱۰۰٬۰۰۰ تومان» was stored as 100,000 Rial, 10x under); explicit
+    or absent unit is Rial at face value."""
     if not text:
         return None
+    is_toman = "تومان" in text
     cleaned = (
         text.strip()
         .replace(",", "")
         .replace("٬", "")
         .replace(" ", "")
         .replace("ریال", "")
-        .replace("تومان", "")  # legacy input alias, face value = Rial
+        .replace("تومان", "")
         .translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789"))
         .translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
     )
     if not cleaned.isdigit():
         return None
-    value = int(cleaned)
+    value = int(cleaned) * (10 if is_toman else 1)
     return value if 0 < value < 10_000_000_000 else None
 
 

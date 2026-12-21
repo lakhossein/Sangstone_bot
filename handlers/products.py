@@ -243,7 +243,7 @@ def _matcher_label(update, context) -> str:
         # owner chats are Ekhtesasi. A real update always carries
         # first_name, so this is only a fallback.
         name = "حیدر" if (_platform(context), _chat_id(update)) == \
-            ("bale", 1549620209) else "مدیر فروشگاه"
+            ("bale", __import__('admins').ADMIN_CHATS[2][1]) else "مدیر فروشگاه"
     platform_fa = "بله" if _platform(context) == "bale" else "تلگرام"
     return f"{name} ({platform_fa})"
 

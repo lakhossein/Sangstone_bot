@@ -466,6 +466,12 @@ async def init_db(path: str) -> None:
     await seed_digikala_catalog(path)
     await apply_manual_matches(path)
     await reconcile_catalog_map(path)
+    # v1.14.0: Basalam catalog snapshot for match suggestions
+    # (hash-idempotent; candidates recompute in the refresh round).
+    # Seed FIRST, canonical after (review P1: seed after canonical
+    # overwrote fresh canonical Basalam prices on restart).
+    from match_suggest import seed_basalam_catalog
+    await seed_basalam_catalog(path)
     # v1.15.2: canonical materialization at startup too — the bot
     # must show canonical matches from the first screen, not only
     # after a successful panel catalog sync round.
@@ -475,10 +481,6 @@ async def init_db(path: str) -> None:
         await apply_manual_matches(path)
     except Exception:
         pass
-    # v1.14.0: Basalam catalog snapshot for match suggestions
-    # (hash-idempotent; candidates recompute in the refresh round).
-    from match_suggest import seed_basalam_catalog
-    await seed_basalam_catalog(path)
     # v1.6.3: verified not-in-panel rows are hidden from the UI
     # from the first screen, before the first catalog sync runs.
     await flag_ghost_products_hidden(path)

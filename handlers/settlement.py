@@ -21,6 +21,28 @@ from handlers.format import (
 from utils import fa_num
 from utils import fmt_rial
 
+_FINAL_MARKERS = ("پرداخت شد", "پرداخت‌شده", "تسویه شد", "تسویه‌شده",
+                  "paid", "final", "لغو", "cancel")
+
+
+def classify_settlements(rows: list[dict], today: str) -> dict:
+    """Split settlements for display (review 2026-12-21).
+
+    Final (paid/cancelled) rows are never «next»; non-final rows
+    past due are overdue and shown separately; «next» is the
+    earliest non-final row due today or later."""
+    final, overdue, upcoming = [], [], []
+    for r in sorted(rows, key=lambda x: str(x.get("due_date") or "")):
+        status = str(r.get("status") or "").lower()
+        if any(m in status for m in _FINAL_MARKERS):
+            final.append(r)
+        elif str(r.get("due_date") or "") < today:
+            overdue.append(r)
+        else:
+            upcoming.append(r)
+    return {"final": final, "overdue": overdue, "upcoming": upcoming,
+            "next": upcoming[0] if upcoming else None}
+
 
 async def settlement_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     settlements = await list_settlements_cache(settings.database_path)
@@ -32,10 +54,18 @@ async def settlement_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
             empty_state("💰", "تسویه‌ها", "تسویه‌ای ثبت نشده است.", fresh),
             reply_markup=kb, parse_mode="HTML")
         return
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    _today = datetime.now(ZoneInfo("Asia/Tehran")).date().isoformat()
+    _cls = classify_settlements(settlements, _today)
+    _ordered = ([("معوق", s) for s in _cls["overdue"]]
+                + [("بعدی" if i == 0 else "", s)
+                   for i, s in enumerate(_cls["upcoming"])]
+                + [("", s) for s in _cls["final"]])
     blocks = []
-    for i, s in enumerate(settlements[:PAGE_SIZE], start=1):
-        head = (f"<b>{fa_num(i)}. تسویه بعدی — {fmt_jalali(s['due_date'])}</b>"
-                if i == 1 else
+    for i, (_tag, s) in enumerate(_ordered[:PAGE_SIZE], start=1):
+        head = (f"<b>{fa_num(i)}. تسویه {_tag} — {fmt_jalali(s['due_date'])}</b>"
+                if _tag else
                 f"<b>{fa_num(i)}. تسویه {fmt_jalali(s['due_date'])}</b>")
         blocks.append("\n".join([
             head,

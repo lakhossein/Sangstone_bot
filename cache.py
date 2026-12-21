@@ -467,6 +467,10 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 from match_suggest import (refresh_match_candidates,
                                            seed_basalam_catalog)
                 await seed_basalam_catalog(db_path)
+                # Canonical-fresh Basalam data wins over the seed.
+                if not client.mock_mode:
+                    from canonical_sync import sync_canonical_to_bot
+                    sync_canonical_to_bot(db_path)
                 _mc = await refresh_match_candidates(db_path)
                 counts["match_candidates"] = _mc["candidates"]
                 logger.info("refresh_all: match candidates: %s", _mc)

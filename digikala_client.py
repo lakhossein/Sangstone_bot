@@ -782,8 +782,20 @@ class DigikalaClient:
                 break
             data = body.get("data") or {}
             items = data.get("items") or []
+            _pager = data.get("pager") or {}
+            _tp = int(_pager.get("total_pages") or 0)
+            _tr = int(_pager.get("total_rows") or 0)
             if not items:
-                complete = True
+                # Empty page is complete ONLY past the reported last
+                # page (review 2026-12-21: empty page 11 of 57 was
+                # treated complete and hid 2,314 rows).
+                complete = bool(_tp and page > _tp
+                                and (not _tr or len(rows) >= _tr))
+                if not complete:
+                    logger.warning(
+                        "seller products sync: empty page %d of %s "
+                        "(%d/%s rows); incomplete", page, _tp or "?",
+                        len(rows), _tr or "?")
                 break
             for item in items:
                 dkp = str(item.get("product_id") or "").strip()
@@ -798,9 +810,9 @@ class DigikalaClient:
                         or item.get("status_data") or ""),
                     "image_url": str(item.get("image_src") or "").strip(),
                 }
-            total_pages = int((data.get("pager") or {}).get("total_pages") or 0)
+            total_pages = _tp
             if total_pages and page >= total_pages:
-                complete = True
+                complete = (not _tr or len(rows) >= _tr)
                 break
             page += 1
             if pace_seconds:

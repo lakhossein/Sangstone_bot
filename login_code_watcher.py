@@ -14,8 +14,8 @@ the 2026-11-16 email). No code running on this machine through that
 connector can see the digits, so this watcher CANNOT forward the code
 itself. What it does: it detects a NEW code email within minutes of
 arrival and alerts ALL recipients (v1.2.7: the two owner chats
-Telegram 2031059511 + Bale 2128791021, PLUS Heydar on Bale
-1549620209 — the same hardcoded FALLBACK_RECIPIENTS set as the
+Telegram __import__('admins').ADMIN_CHATS[0][1] + Bale __import__('admins').ADMIN_CHATS[1][1], PLUS Heydar on Bale
+__import__('admins').ADMIN_CHATS[2][1] — the same hardcoded FALLBACK_RECIPIENTS set as the
 v1.2.3/v1.2.5 code-forwarding fallback, never the users table) with
 the sender and time, so the user knows to open Gmail. The code itself
 is never read, stored, logged or sent anywhere by this module — by
@@ -131,7 +131,7 @@ async def send_arrival_alert(notifier, email: dict) -> dict:
 
     v1.2.7 (user decision 2026-12-09 00:05, «هشدار رو به همه ارسال
     کن»): the alert goes to everyone — the two owner chats (Telegram
-    2031059511, Bale 2128791021) PLUS Heydar on Bale (1549620209).
+    __import__('admins').ADMIN_CHATS[0][1], Bale __import__('admins').ADMIN_CHATS[1][1]) PLUS Heydar on Bale (__import__('admins').ADMIN_CHATS[2][1]).
     The recipient set is the SAME hardcoded constant as the
     v1.2.3/v1.2.5 code-forwarding fallback, imported lazily here
     (handlers/logincode imports this module at top level, so a

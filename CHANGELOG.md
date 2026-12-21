@@ -541,9 +541,9 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
   Persian/English digits), may correct the price, sees photo /
   title / Digikala link / sale price, and whose access is ONLY
   that one button. The user is Milad (Bale @milad_adrapana,
-  chat 1346735843) — NOT an admin; managers stay exactly two
+  chat <chat-id>) — NOT an admin; managers stay exactly two
   people (Ekhtesasi + Heydar, 3 chats), asserted in preflight.
-- **Role:** `admins.STOCK_USERS = (("bale", 1346735843),)`, disjoint
+- **Role:** `admins.STOCK_USERS = (("bale", <chat-id>),)`, disjoint
   from `ADMIN_CHATS`. `handlers/stock.py` + a group -1 gate in
   bot.py stop every other update from a stock chat (commands,
   menus, callbacks, voice, text) with the one-button keyboard;
@@ -871,8 +871,8 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 
 - **Access:** Ekhtesasi ruled «هر دو مدیر هستیم» — Heydar is
   co-manager. A single hardcoded admin allowlist (`admins.py`:
-  owner Telegram 2031059511, owner Bale 2128791021, Heydar Bale
-  1549620209; never read from the users table) now gates every
+  owner Telegram <chat-id>, owner Bale <chat-id>, Heydar Bale
+  <chat-id>; never read from the users table) now gates every
   restricted flow: the «🗂 محصولات» section (browse/filters/
   detail/Basalam-link matching incl. change-link and the order
   not-found entry point) and the login-code send flow (request,
@@ -988,7 +988,7 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 
 - **User decision 2026-12-09 00:05 («هشدار رو به همه ارسال کن»):
   the "code arrived" alert now goes to ALL bot users** — owner
-  Telegram 2031059511, owner Bale 2128791021, Heydar Bale 1549620209.
+  Telegram <chat-id>, owner Bale <chat-id>, Heydar Bale <chat-id>.
 - **Bug fixed (two layers):** (1) recipients — `check_and_alert`
   picked the first user per platform from the users table, and by
   numeric-id order the first Bale row was Heydar, so the owner Bale
@@ -1065,7 +1065,7 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
 
 - **User decision 2026-12-08 23:54: the login-code fallback must reach
   Heydar too, on both Telegram and Bale.** Verified from the users
-  table: Heydar exists ONLY on Bale (1549620209, username
+  table: Heydar exists ONLY on Bale (<chat-id>, username
   mjavadmasoumi) — there is NO Telegram row for him, because he never
   sent /start to @sangstonebot on Telegram, and Telegram forbids
   messaging a user who never started the bot. So the honest scope is:
@@ -1074,7 +1074,7 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
   plainly instead of claiming it was sent.
 - **Change is recipient-set only:** new hardcoded constant
   `FALLBACK_RECIPIENTS` in `handlers/logincode.py` — (telegram,
-  2031059511), (bale, 2128791021), (bale, 1549620209). The owner set
+  <chat-id>), (bale, <chat-id>), (bale, <chat-id>). The owner set
   `OWNER_CHATS` is unchanged and still gates who may enter/confirm a
   code; Heydar is a fallback recipient only, never an owner. The set
   is hardcoded on purpose — the users table is an open registry
@@ -1092,7 +1092,7 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
   single-use, and the no-storage/no-logging of codes are unchanged.
 - **Regression guard:** preflight check 15 now asserts
   `FALLBACK_RECIPIENTS` exactly, drives the fallback (Telegram
-  [2031059511], Bale {2128791021, 1549620209}), proves the fallback
+  [<chat-id>], Bale {<chat-id>, <chat-id>}), proves the fallback
   ignores the users table (stranger + fake-Heydar-Telegram rows
   inserted, destinations unchanged), asserts the confirm text names
   Heydar and the Telegram limitation, and asserts Heydar is not
@@ -1151,8 +1151,8 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
   their chat id). Flow: any bot user taps `/logincode` (or the «🔐 کد
   ورود دیجی‌کالا» button) → the bot records a pending request
   (requester chat id + platform + time + 10-minute expiry) AND
-  forwards a notification to the owner chats (Telegram 2031059511,
-  Bale 2128791021) saying who requested and when. The owner taps
+  forwards a notification to the owner chats (Telegram <chat-id>,
+  Bale <chat-id>) saying who requested and when. The owner taps
   «📤 ارسال کد» on the result card, confirms the destination, types
   the code, and the bot delivers it ONCE to the recorded requester's
   chat. If the requester is the owner themself, the bot says so
@@ -1160,8 +1160,8 @@ CHANGELOG entry, snapshot the release under `releases/vX.Y.Z/`
   exists or it expired, the code is rejected with a clear reply.
 - **Fallback (user instruction 2026-12-08 23:38):** if no specific
   pending requester can be identified, the code goes to ALL bot users
-  — and "all" means ONLY the two owner chats (Telegram 2031059511,
-  Bale 2128791021), never the whole users table (Bale 1549620209 حیدر
+  — and "all" means ONLY the two owner chats (Telegram <chat-id>,
+  Bale <chat-id>), never the whole users table (Bale <chat-id> حیدر
   and any future unknown user are NOT included) and never strangers.
   The fallback is used only when no specific requester exists, only
   after the owner explicitly confirms it on the confirm screen, and

@@ -5,8 +5,8 @@ announcements). Tokens come from the Secure Vault (USE_VAULT_TOKENS=1)
 — never put a real token here or in any argument.
 
 Usage:
-  python tools/send_bot_message.py --platform both --telegram-id 2031059511 \
-      --bale-id 2128791021 --text-file /tmp/msg.txt
+  python tools/send_bot_message.py --platform both --telegram-id __import__('admins').ADMIN_CHATS[0][1] \
+      --bale-id __import__('admins').ADMIN_CHATS[1][1] --text-file /tmp/msg.txt
   python tools/send_bot_message.py --platform telegram --telegram-id 1 --text "hi" --dry-run
 """
 from __future__ import annotations

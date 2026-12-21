@@ -22,6 +22,17 @@ async def main() -> None:
     for var in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy",
               "NO_PROXY", "no_proxy"):
         os.environ.pop(var, None)
+    # Test isolation (review P0): BOTH DB paths temp, always —
+    # init_db's canonical sync must never touch live canonical.
+    _iso = tempfile.mkdtemp(prefix="sangstone-smoke-")
+    os.environ["DATABASE_PATH"] = os.path.join(_iso, "bot.db")
+    os.environ["CANONICAL_DB_PATH"] = os.path.join(_iso, "canonical.db")
+    _live_canon = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "data", "canonical.db")
+    _live_before = None
+    if os.path.exists(_live_canon):
+        import hashlib as _hl
+        _live_before = _hl.sha256(open(_live_canon, "rb").read()).hexdigest()
     os.environ["TELEGRAM_BOT_TOKEN"] = ""
     os.environ["DIGIKALA_MOCK_MODE"] = "true"
     from config import settings
@@ -48,7 +59,8 @@ async def main() -> None:
     from utils import fa_num, fmt_rial, parse_price
 
     assert fa_num(1234567) == "۱,۲۳۴,۵۶۷", fa_num(1234567)
-    assert parse_price("۴۵۰٬۰۰۰ تومان") == 450000  # legacy alias, face value = Rial
+    assert parse_price("۴۵۰٬۰۰۰ تومان") == 4_500_000  # Toman converts x10 to Rial
+    assert parse_price("۱۰۰٬۰۰۰ تومان") == 1_000_000
     assert parse_price("۴۵۰٬۰۰۰ ریال") == 450000
     assert fmt_rial(1_000_000) == "۱,۰۰۰,۰۰۰ ریال"
     assert "تومان" not in fmt_rial(1_000_000), "Toman label leaked into fmt_rial"
@@ -226,7 +238,7 @@ async def main() -> None:
                 self.last_kwargs = {}
             def _sent(self):
                 sent = FakeMsg()
-                sent.chat = SimpleNamespace(id=2031059511)
+                sent.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
                 sent.texts = self.texts
                 sent.edits = self.edits
                 sent.photos = self.photos
@@ -268,7 +280,7 @@ async def main() -> None:
             def __init__(self, data, msg):
                 self.data = data
                 self.message = msg
-                self.from_user = SimpleNamespace(id=2031059511)
+                self.from_user = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
                 self.answered = False
                 self.last_kwargs = {}
                 self.caption_edits = []
@@ -289,8 +301,8 @@ async def main() -> None:
         async def call_handler(fn, text="", args=None):
             msg = FakeMsg()
             msg.text = text
-            upd = SimpleNamespace(message=msg, effective_user=SimpleNamespace(id=2031059511),
-                                  effective_chat=SimpleNamespace(id=2031059511))
+            upd = SimpleNamespace(message=msg, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                  effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
             ctx = SimpleNamespace(bot_data={"digikala": client, "notifier": notifier}, args=args or [])
             await fn(upd, ctx)
             return msg
@@ -298,8 +310,8 @@ async def main() -> None:
         async def call_callback(fn, data):
             msg = FakeMsg()
             query = FakeQuery(data, msg)
-            upd = SimpleNamespace(callback_query=query, effective_user=SimpleNamespace(id=2031059511),
-                                  effective_chat=SimpleNamespace(id=2031059511))
+            upd = SimpleNamespace(callback_query=query, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                  effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
             ctx = SimpleNamespace(bot_data={"digikala": client, "notifier": notifier}, args=[])
             await fn(upd, ctx)
             return msg
@@ -379,8 +391,8 @@ async def main() -> None:
         async def _call_cb_shared(fn, data, ctx):
             _m = FakeMsg()
             _q = FakeQuery(data, _m)
-            _u = SimpleNamespace(callback_query=_q, effective_user=SimpleNamespace(id=2031059511),
-                                 effective_chat=SimpleNamespace(id=2031059511))
+            _u = SimpleNamespace(callback_query=_q, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                 effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
             await fn(_u, ctx)
             return _m, _q
 
@@ -459,8 +471,8 @@ async def main() -> None:
         _m2 = FakeMsg()
         _m2.photo = [object()]
         _q2 = FakeQuery(f"orders:detail:{_oid}", _m2)
-        _u2 = SimpleNamespace(callback_query=_q2, effective_user=SimpleNamespace(id=2031059511),
-                              effective_chat=SimpleNamespace(id=2031059511))
+        _u2 = SimpleNamespace(callback_query=_q2, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                              effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         await orders_h.orders_callback(_u2, _shared_ctx)
         assert len(_q2.caption_edits) == 1 and _oid in _q2.caption_edits[0], _q2.caption_edits
         assert not _m2.deleted and not _m2.photos, "photo→photo must edit the caption in place"
@@ -562,11 +574,11 @@ async def main() -> None:
         _back_cb = [c for c in _acbs if c.startswith("orders:f:")][0]
         _buttons_msg = FakeMsg()
         _buttons_msg.message_id = _album_state["buttons_message_id"]
-        _buttons_msg.chat = SimpleNamespace(id=2031059511)
+        _buttons_msg.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
         _bq = FakeQuery(_back_cb, _buttons_msg)
         _bu = SimpleNamespace(callback_query=_bq,
-                              effective_user=SimpleNamespace(id=2031059511),
-                              effective_chat=SimpleNamespace(id=2031059511))
+                              effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                              effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         await orders_h.orders_callback(_bu, _shared_ctx)
         assert _deleted_ids == _album_state["message_ids"], \
             (_deleted_ids, _album_state)
@@ -576,8 +588,8 @@ async def main() -> None:
         # List → Home in one tap.
         _hq = FakeQuery("more:home", _buttons_msg)
         _hu = SimpleNamespace(callback_query=_hq,
-                              effective_user=SimpleNamespace(id=2031059511),
-                              effective_chat=SimpleNamespace(id=2031059511))
+                              effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                              effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         await menu_h.more_callback(_hu, _shared_ctx)
         assert "منوی اصلی" in _buttons_msg.edits[-1], _buttons_msg.edits
         # /order command: same album as a new message.
@@ -597,8 +609,8 @@ async def main() -> None:
         _photo_msg.photo = [object()]
         _pq = FakeQuery("orders:f:ship:0", _photo_msg)
         _pu = SimpleNamespace(callback_query=_pq,
-                              effective_user=SimpleNamespace(id=2031059511),
-                              effective_chat=SimpleNamespace(id=2031059511))
+                              effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                              effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         await orders_h.orders_callback(_pu, _shared_ctx)
         assert _photo_msg.deleted and _photo_msg.texts \
             and "سفارش‌ها" in _photo_msg.texts[-1] \
@@ -721,11 +733,11 @@ async def main() -> None:
         # Page 2 via nav tap on the buttons message: old album deleted.
         _state = _shared_ctx.user_data.get("order_detail_album") or {}
         _btn = FakeMsg(); _btn.message_id = _state["buttons_message_id"]
-        _btn.chat = SimpleNamespace(id=2031059511)
+        _btn.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
         _nq = FakeQuery("orders:items:999000777:1", _btn)
         _nu = SimpleNamespace(callback_query=_nq,
-                              effective_user=SimpleNamespace(id=2031059511),
-                              effective_chat=SimpleNamespace(id=2031059511))
+                              effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                              effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         await orders_h.orders_callback(_nu, _shared_ctx)
         assert _deleted_ids == _state["message_ids"], (_deleted_ids, _state)
         assert len(_btn.media_groups) == 1 and len(_btn.media_groups[0]) == 5
@@ -741,11 +753,11 @@ async def main() -> None:
         # Refresh-reopen keeps the current item page.
         _state = _shared_ctx.user_data.get("order_detail_album") or {}
         _btn2 = FakeMsg(); _btn2.message_id = _state["buttons_message_id"]
-        _btn2.chat = SimpleNamespace(id=2031059511)
+        _btn2.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
         _rq = FakeQuery("refresh:reopen", _btn2)
         _ru = SimpleNamespace(callback_query=_rq,
-                              effective_user=SimpleNamespace(id=2031059511),
-                              effective_chat=SimpleNamespace(id=2031059511))
+                              effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                              effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         await refresh_h.refresh_callback(_ru, _shared_ctx)
         assert _btn2.media_groups and "قلم‌های ۶ تا ۱۰" in _btn2.media_groups[0][0].caption, \
             _btn2.media_groups
@@ -765,13 +777,13 @@ async def main() -> None:
         _state = _shared_ctx.user_data.get("order_detail_album") or {}
         _deleted_ids.clear()
         _btn3 = FakeMsg(); _btn3.message_id = _state["buttons_message_id"]
-        _btn3.chat = SimpleNamespace(id=2031059511)
+        _btn3.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
         _back = [b.callback_data for r in _m.last_kwargs["reply_markup"].inline_keyboard
                  for b in r if b.callback_data.startswith("orders:f:")][0]
         _bq2 = FakeQuery(_back, _btn3)
         _bu2 = SimpleNamespace(callback_query=_bq2,
-                               effective_user=SimpleNamespace(id=2031059511),
-                               effective_chat=SimpleNamespace(id=2031059511))
+                               effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                               effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         await orders_h.orders_callback(_bu2, _shared_ctx)
         assert _deleted_ids == _state["message_ids"], (_deleted_ids, _state)
         assert _btn3.edits and "سفارش‌ها" in _btn3.edits[0], _btn3.edits
@@ -1040,8 +1052,8 @@ async def main() -> None:
         # Allowlist (v1.4.1): owner Telegram/Bale + Heydar Bale;
         # a stranger is refused on command + callback.
         assert products_h.PRODUCTS_ALLOWED_CHATS == {
-            ("telegram", 2031059511), ("bale", 2128791021),
-            ("bale", 1549620209)}, products_h.PRODUCTS_ALLOWED_CHATS
+            ("telegram", __import__('admins').ADMIN_CHATS[0][1]), ("bale", __import__('admins').ADMIN_CHATS[1][1]),
+            ("bale", __import__('admins').ADMIN_CHATS[2][1])}, products_h.PRODUCTS_ALLOWED_CHATS
         _stranger_ctx = SimpleNamespace(
             bot_data={"digikala": client, "notifier": notifier,
                       "platform": "bale"}, args=[], user_data={})
@@ -1067,36 +1079,36 @@ async def main() -> None:
         _hm = FakeMsg()
         await products_h.products_command(
             SimpleNamespace(message=_hm,
-                            effective_user=SimpleNamespace(id=1549620209),
-                            effective_chat=SimpleNamespace(id=1549620209)),
+                            effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1]),
+                            effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1])),
             _heydar_ctx)
         assert _hm.texts and "محصولات" in _hm.texts[0], _hm.texts
         _hm = FakeMsg()
         _hq = FakeQuery("products:home", _hm)
-        _hq.from_user = SimpleNamespace(id=1549620209)
+        _hq.from_user = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1])
         await products_h.products_callback(
             SimpleNamespace(callback_query=_hq,
-                            effective_user=SimpleNamespace(id=1549620209),
-                            effective_chat=SimpleNamespace(id=1549620209)),
+                            effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1]),
+                            effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1])),
             _heydar_ctx)
         assert _hm.edits and "محصولات" in _hm.edits[0], _hm.edits
         _hm = FakeMsg()
         _hq = FakeQuery(
             f"products:link:approved:unmatched:0:{_unmatched[0]['product_key']}",
             _hm)
-        _hq.from_user = SimpleNamespace(id=1549620209)
+        _hq.from_user = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1])
         _hret = await products_h.products_link_entry(
             SimpleNamespace(callback_query=_hq,
-                            effective_user=SimpleNamespace(id=1549620209),
-                            effective_chat=SimpleNamespace(id=1549620209)),
+                            effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1]),
+                            effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1])),
             _heydar_ctx)
         assert _hret == products_h.WAIT_LINK, _hret
         # Heydar's id on Telegram is NOT allowlisted (Bale only).
         _hm = FakeMsg()
         await products_h.products_command(
             SimpleNamespace(message=_hm,
-                            effective_user=SimpleNamespace(id=1549620209),
-                            effective_chat=SimpleNamespace(id=1549620209)),
+                            effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1]),
+                            effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[2][1])),
             SimpleNamespace(bot_data={"platform": "telegram"},
                             args=[], user_data={}))
         assert _hm.texts and "برای شما فعال نیست" in _hm.texts[0], _hm.texts
@@ -1108,11 +1120,11 @@ async def main() -> None:
         async def _owner_cb(fn, data, ctx=None):
             _m = FakeMsg()
             _q = FakeQuery(data, _m)
-            _q.from_user = SimpleNamespace(id=2031059511)
+            _q.from_user = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
             _u = SimpleNamespace(
                 callback_query=_q,
-                effective_user=SimpleNamespace(id=2031059511),
-                effective_chat=SimpleNamespace(id=2031059511))
+                effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
             _ret = await fn(_u, ctx or _owner_ctx)
             return _m, _q, _ret
 
@@ -1120,8 +1132,8 @@ async def main() -> None:
             _m = FakeMsg()
             _m.text = text
             _u = SimpleNamespace(
-                message=_m, effective_user=SimpleNamespace(id=2031059511),
-                effective_chat=SimpleNamespace(id=2031059511))
+                message=_m, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
             _ret = await fn(_u, ctx or _owner_ctx)
             return _m, _ret
 
@@ -1180,7 +1192,7 @@ async def main() -> None:
                     "SELECT matched_by_platform, matched_by_chat_id"
                     " FROM manual_matches ORDER BY id DESC LIMIT 1") as _cur:
                 _attr = await _cur.fetchone()
-        assert _attr == ("telegram", 2031059511), _attr
+        assert _attr == ("telegram", __import__('admins').ADMIN_CHATS[0][1]), _attr
         # Conflict: NO transfer (v1.14.2) — duplicate case recorded.
         _target2 = (await _list_catalog(db2, "approved", "unmatched", 1, 0))[0]
         await _owner_cb(products_h.products_link_entry,
@@ -1254,7 +1266,7 @@ async def main() -> None:
         async def _capture_notify(notifier, text, reply_markup=None,
                                   exclude=None):
             _announcements.append({"text": text, "exclude": exclude})
-            return {("bale", 2128791021): True, ("bale", 1549620209): True}
+            return {("bale", __import__('admins').ADMIN_CHATS[1][1]): True, ("bale", __import__('admins').ADMIN_CHATS[2][1]): True}
         def _fresh_ctx():
             return SimpleNamespace(
                 bot_data={"digikala": client, "notifier": notifier,
@@ -1265,14 +1277,14 @@ async def main() -> None:
         await _owner_cb(
             products_h.products_link_entry,
             f"products:link:approved:unmatched:0:{_restart_target['product_key']}")
-        _flow = await _get_pending(db2, "telegram", 2031059511)
+        _flow = await _get_pending(db2, "telegram", __import__('admins').ADMIN_CHATS[0][1])
         assert _flow and _flow["stage"] == "awaiting_link", _flow
         assert _flow["dkp"] == _restart_target["dkp"], _flow
         _msg, _ret = await _owner_text(
             products_h.products_pending_text,
             "https://basalam.com/p/999000222", ctx=_fresh_ctx())
         assert any("تأیید تطبیق" in t for t in _msg.texts), _msg.texts
-        _flow = await _get_pending(db2, "telegram", 2031059511)
+        _flow = await _get_pending(db2, "telegram", __import__('admins').ADMIN_CHATS[0][1])
         assert _flow["stage"] == "awaiting_confirm" \
             and _flow["basalam_pid"] == 999000222, _flow
         # Stage 2 restart: confirm tap in a third fresh context.
@@ -1287,10 +1299,10 @@ async def main() -> None:
         assert _msg.edits and "تطبیق ثبت شد" in _msg.edits[0], _msg.edits
         assert (await _get_catalog(
             db2, _restart_target["product_key"]))["basalam_pid"] == 999000222
-        assert await _get_pending(db2, "telegram", 2031059511) is None
+        assert await _get_pending(db2, "telegram", __import__('admins').ADMIN_CHATS[0][1]) is None
         assert len(_announcements) == 1, _announcements
         _ann = _announcements[0]
-        assert _ann["exclude"] == ("telegram", 2031059511), _ann
+        assert _ann["exclude"] == ("telegram", __import__('admins').ADMIN_CHATS[0][1]), _ann
         assert "تطبیق ثبت شد" in _ann["text"] \
             and "کالای نمونه باسلام" in _ann["text"] \
             and f"DKP-{_restart_target['dkp']}" in _ann["text"] \
@@ -1320,7 +1332,7 @@ async def main() -> None:
             db2, _restart_target["product_key"]))["basalam_pid"] == 999000222
         assert len(_announcements) == 2 \
             and "در تکراری‌ها ثبت شد" in _announcements[1]["text"] \
-            and _announcements[1]["exclude"] == ("telegram", 2031059511), \
+            and _announcements[1]["exclude"] == ("telegram", __import__('admins').ADMIN_CHATS[0][1]), \
             _announcements
         # Expired awaiting_link: link text gets the expired reply,
         # flow cleared, nothing matched.
@@ -1335,7 +1347,7 @@ async def main() -> None:
             products_h.products_pending_text,
             "https://basalam.com/p/999000333", ctx=_fresh_ctx())
         assert _msg.texts and "منقضی شده" in _msg.texts[-1], _msg.texts
-        assert await _get_pending(db2, "telegram", 2031059511) is None
+        assert await _get_pending(db2, "telegram", __import__('admins').ADMIN_CHATS[0][1]) is None
         assert (await _get_catalog(
             db2, _restart_target["product_key"]))["basalam_pid"] == 999000222
         # Orphan confirm with no flow at all: helpful, not silence.
@@ -1358,7 +1370,7 @@ async def main() -> None:
             products_h.products_orphan_callback,
             "products:confirm:999000333", ctx=_fresh_ctx())
         assert _msg.texts and "منقضی شده" in _msg.texts[-1], _msg.texts
-        assert await _get_pending(db2, "telegram", 2031059511) is None
+        assert await _get_pending(db2, "telegram", __import__('admins').ADMIN_CHATS[0][1]) is None
         assert (await _get_catalog(
             db2, _restart_target["product_key"]))["basalam_pid"] == 999000222
         # Orphan cancel of a live flow clears it.
@@ -1369,7 +1381,7 @@ async def main() -> None:
             products_h.products_orphan_callback,
             "products:cancel", ctx=_fresh_ctx())
         assert _msg.edits and "لغو شد" in _msg.edits[0], _msg.edits
-        assert await _get_pending(db2, "telegram", 2031059511) is None
+        assert await _get_pending(db2, "telegram", __import__('admins').ADMIN_CHATS[0][1]) is None
         # Announcement failure never rolls back the match.
         await _owner_cb(
             products_h.products_link_entry,
@@ -1708,8 +1720,8 @@ async def main() -> None:
                 assert _c["low_stock_new"] == 2 and _c["low_stock_open"] == 2, _c
                 assert len(_low_sent150()) == 3, _cap150.sent
                 assert {(p, cid) for p, cid, _ in _low_sent150()} == {
-                    ("telegram", 2031059511), ("bale", 2128791021),
-                    ("bale", 1549620209)}, _cap150.sent
+                    ("telegram", __import__('admins').ADMIN_CHATS[0][1]), ("bale", __import__('admins').ADMIN_CHATS[1][1]),
+                    ("bale", __import__('admins').ADMIN_CHATS[2][1])}, _cap150.sent
                 _alert_text = _low_sent150()[0][2]
                 assert "هشدار موجودی کم" in _alert_text
                 assert "دستبند کم‌موجودی الف" in _alert_text
@@ -1817,8 +1829,8 @@ async def main() -> None:
         # Q&A free text + fallback.
         _qa_msg = FakeMsg()
         _qa_msg.text = "تسویه بعدی کیه؟"
-        _qa_upd = SimpleNamespace(message=_qa_msg, effective_user=SimpleNamespace(id=2031059511),
-                                   effective_chat=SimpleNamespace(id=2031059511))
+        _qa_upd = SimpleNamespace(message=_qa_msg, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                   effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         assert await qa_h.qa_message(_qa_upd, SimpleNamespace(bot_data={}, args=[])) is True
         assert _qa_msg.texts and "تسویه" in _qa_msg.texts[0]
         msg = await call_handler(text_menu.text_menu_handler, "سلام")
@@ -1865,8 +1877,8 @@ async def main() -> None:
         async def call_callback_q(fn, data, msg=None):
             msg = msg or FakeMsg()
             query = FakeQuery(data, msg)
-            upd = SimpleNamespace(callback_query=query, effective_user=SimpleNamespace(id=2031059511),
-                                  effective_chat=SimpleNamespace(id=2031059511))
+            upd = SimpleNamespace(callback_query=query, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                  effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
             ctx = SimpleNamespace(bot_data={"digikala": client, "notifier": notifier}, args=[])
             await fn(upd, ctx)
             return msg, query
@@ -2163,8 +2175,8 @@ async def main() -> None:
         assert len(fn.sent) == 0  # v1.2.7: per-recipient sends, not notify_all
         # v1.2.7: the arrival alert goes to ALL recipients — owner
         # chats + Heydar on Bale — never the users table.
-        assert [c for c, _ in fn.tg] == [2031059511], f"alert Telegram wrong: {fn.tg}"
-        assert {c for c, _ in fn.bale} == {2128791021, 1549620209}, \
+        assert [c for c, _ in fn.tg] == [__import__('admins').ADMIN_CHATS[0][1]], f"alert Telegram wrong: {fn.tg}"
+        assert {c for c, _ in fn.bale} == {__import__('admins').ADMIN_CHATS[1][1], __import__('admins').ADMIN_CHATS[2][1]}, \
             f"alert Bale wrong: {fn.bale}"
         assert len(fn.bale) == 2, f"alert Bale must be exactly 2 sends: {fn.bale}"
         assert all("کد ورود دیجی‌کالا" in t for _, t in fn.tg + fn.bale)
@@ -2191,8 +2203,8 @@ async def main() -> None:
         fn2 = FakeNotifier()
         new = await lcw.check_and_alert(fn2, dry_run=False)
         assert len(new) == 1 and new[0]["id"] == "msg-new2"
-        assert [c for c, _ in fn2.tg] == [2031059511], f"stranger rows changed alert Telegram: {fn2.tg}"
-        assert {c for c, _ in fn2.bale} == {2128791021, 1549620209}, \
+        assert [c for c, _ in fn2.tg] == [__import__('admins').ADMIN_CHATS[0][1]], f"stranger rows changed alert Telegram: {fn2.tg}"
+        assert {c for c, _ in fn2.bale} == {__import__('admins').ADMIN_CHATS[1][1], __import__('admins').ADMIN_CHATS[2][1]}, \
             f"stranger rows changed alert Bale: {fn2.bale}"
         assert not any(c in (999999, 555555) for c, _ in fn2.tg + fn2.bale), \
             "stranger/fake-Heydar-Telegram got the arrival alert"
@@ -2211,15 +2223,15 @@ async def main() -> None:
              "from": "Digikala Info <info@digikala.com>"},
         ]
         msg = FakeMsg()
-        upd = SimpleNamespace(message=msg, effective_user=SimpleNamespace(id=2031059511),
-                              effective_chat=SimpleNamespace(id=2031059511))
+        upd = SimpleNamespace(message=msg, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                              effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         ctx = SimpleNamespace(bot_data={"digikala": client, "notifier": notifier}, args=[])
         await logincode_h.logincode_command(upd, ctx)
         assert any("کد ورود دیجی‌کالا رسید" in t for t in msg.texts), msg.texts
         assert "code-msg-1" in lcw._load_seen()
         msg2 = FakeMsg()
-        upd2 = SimpleNamespace(message=msg2, effective_user=SimpleNamespace(id=2031059511),
-                               effective_chat=SimpleNamespace(id=2031059511))
+        upd2 = SimpleNamespace(message=msg2, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                               effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         await logincode_h.logincode_command(upd2, ctx)
         assert any("کد جدیدی نرسیده" in t for t in msg2.texts), msg2.texts
         print("SMOKE OK (logincode on-demand): alert + dedup + no-new-code")
@@ -2227,9 +2239,9 @@ async def main() -> None:
         # v1.1.2 (audit P1-8): logincode retry button re-runs the check.
         from handlers.logincode import logincode_callback as _lc_retry
         _rq = FakeQuery("logincode:retry", FakeMsg())
-        _rq.message.chat = SimpleNamespace(id=2031059511)
-        _upd3 = SimpleNamespace(callback_query=_rq, effective_user=SimpleNamespace(id=2031059511),
-                                effective_chat=SimpleNamespace(id=2031059511))
+        _rq.message.chat = SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1])
+        _upd3 = SimpleNamespace(callback_query=_rq, effective_user=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]),
+                                effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
         await _lc_retry(_upd3, SimpleNamespace(bot_data={"digikala": client, "notifier": notifier}, args=[]))
         assert any("کد جدیدی نرسیده" in t for t in _rq.message.texts), _rq.message.texts
         print("SMOKE OK (logincode retry): retry button re-runs the on-demand check")
@@ -2240,7 +2252,7 @@ async def main() -> None:
     # only) + other admins notified; an admin confirms the destination,
     # types the code, and the bot delivers it ONCE to the recorded
     # requester. FAKE codes only. The fallback goes ONLY to the two
-    # owner chats PLUS Heydar on Bale (1549620209) — never the whole
+    # owner chats PLUS Heydar on Bale (__import__('admins').ADMIN_CHATS[2][1]) — never the whole
     # users table, never strangers; Heydar has no Telegram chat.
     with tempfile.TemporaryDirectory() as tmp6:
         from db import (
@@ -2272,8 +2284,8 @@ async def main() -> None:
                         self.bale.append((bale, text))
                     return {"telegram": bool(tg), "bale": bool(bale)}
 
-            _OWNER_TG, _OWNER_BALE = 2031059511, 2128791021
-            _HEYDAR_BALE = 1549620209  # v1.2.5: fallback recipient, Bale only
+            _OWNER_TG, _OWNER_BALE = __import__('admins').ADMIN_CHATS[0][1], __import__('admins').ADMIN_CHATS[1][1]
+            _HEYDAR_BALE = __import__('admins').ADMIN_CHATS[2][1]  # v1.2.5: fallback recipient, Bale only
             _FAKE6 = "123456"  # FAKE — test constant only, never a real code
 
             def _ctx6(fn6):
@@ -2674,7 +2686,7 @@ async def main() -> None:
             _msg = FakeMsg()
             _upd = SimpleNamespace(message=_msg,
                                    effective_user=SimpleNamespace(id=1, username="t", first_name="T"),
-                                   effective_chat=SimpleNamespace(id=2031059511))
+                                   effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
             _ctx = SimpleNamespace(bot_data={}, args=[],
                                    application=SimpleNamespace(bot_data={"platform": "telegram"}))
             await _start(_upd, _ctx)
@@ -2685,7 +2697,7 @@ async def main() -> None:
             _msg2 = FakeMsg()
             _upd2 = SimpleNamespace(message=_msg2,
                                     effective_user=SimpleNamespace(id=1, username="t", first_name="T"),
-                                    effective_chat=SimpleNamespace(id=2031059511))
+                                    effective_chat=SimpleNamespace(id=__import__('admins').ADMIN_CHATS[0][1]))
             await _start(_upd2, _ctx)
             assert _msg2.texts and _msg2.texts[0] == WELCOME_TEXT
         finally:
@@ -2891,7 +2903,7 @@ async def main() -> None:
     from handlers.stock import stock_keyboard as _skb_sm
     from stock_queue import is_single_gem_title as _gem_sm
     from stock_queue import proposed_price_rial as _ppr_sm
-    assert _stock_users_sm == (("bale", 1346735843),)
+    assert _stock_users_sm == (("bale", __import__('admins').STOCK_USERS[0][1]),)
     assert [[b.text for b in r] for r in _skb_sm().keyboard] == \
         [["📦 اعلام موجودی"], ["🧾 سفارش‌ها", "❓ راهنما"]]
     from handlers.access import user_keyboard as _ukb_sm
@@ -2954,6 +2966,10 @@ async def main() -> None:
     app = bot_module.build_application()
     handler_count = len(app.handlers.get(0, []))
     assert handler_count >= 15, handler_count
+    if _live_before is not None:
+        import hashlib as _hl2
+        _live_after = _hl2.sha256(open(_live_canon, "rb").read()).hexdigest()
+        assert _live_after == _live_before, "smoke test touched live canonical!"
     print(f"SMOKE OK: handlers={handler_count} mock_mode={settings.mock_mode}")
 
 

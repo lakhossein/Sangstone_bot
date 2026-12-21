@@ -60,9 +60,19 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
     src = Path(canonical_db) if canonical_db else canonical_path()
     if not src.exists():
         return {"skipped": True, "reason": "canonical missing"}
-    db = sqlite3.connect(bot_db)
+    # uri=True is required or the ATTACH URI is a literal filename
+    # and canon.* silently points at an empty DB (review P1).
+    db = sqlite3.connect("file:" + quote(str(Path(bot_db).resolve())),
+                         uri=True, timeout=30)
     try:
         db.execute("ATTACH DATABASE ? AS canon", (readonly_uri(src),))
+        # Prove the attach really is canonical before touching data.
+        _probe = db.execute(
+            "SELECT count(*) FROM canon.dk_products").fetchone()[0]
+        if not _probe:
+            raise RuntimeError("canonical attach probe: dk_products empty")
+        db.execute("CREATE TABLE IF NOT EXISTS sync_state("
+                   "key TEXT PRIMARY KEY, value TEXT, updated_at TEXT)")
         db.execute("""CREATE TABLE IF NOT EXISTS basalam_map_soft_deleted(
             dkp TEXT, basalam_pid INTEGER, deleted_at TEXT,
             deleted_reason TEXT, keeper_dkp TEXT)""")
@@ -72,10 +82,17 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
         # Bot-entered operational data pushes to canonical first,
         # then canonical operational rows pull back — refresh and
         # restart can never lose or revert either side.
+        _bidir_error = None
         try:
             _bidirectional(db, src)
-        except Exception:
+        except Exception as exc:  # surfaced, never hidden (P0/P1)
             logger.exception("bidirectional bot<->canonical sync failed")
+            _bidir_error = f"{type(exc).__name__}: {exc}"
+        db.execute(
+            "INSERT INTO sync_state(key,value,updated_at) VALUES"
+            "('bidirectional_error',?,datetime('now'))"
+            " ON CONFLICT(key) DO UPDATE SET value=excluded.value,"
+            " updated_at=excluded.updated_at", (_bidir_error,))
         # A submitted draft becomes a DKP product in canonical with
         # the same draft_id, while the bot still holds the old
         # incomplete_draft row (r<draft_id>). The unique draft index
@@ -163,6 +180,7 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
         db.commit()
         out = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
                for t in ("digikala_catalog","basalam_map","basalam_catalog","digikala_image_urls")}
+        out["bidirectional_error"] = _bidir_error
         logger.info("canonical sync: %s", out)
         return out
     finally:
@@ -234,7 +252,20 @@ def push_panel_catalog(rows: list[dict], complete: bool,
                      now, now))
                 added += 1
                 events.append((dkp, None, status))
-        if complete and len(clean) >= 500:
+        _visible_before = sum(1 for _st, _hid in before.values()
+                              if not _hid)
+        _guard_ok = (len(clean) >= 500
+                     and len(clean) >= 0.9 * max(_visible_before, 1))
+        if complete and not _guard_ok:
+            # Sudden-drop guard: a "complete" scan far below the
+            # last visible catalog is treated incomplete — seen
+            # rows upsert, absent rows are NOT hidden.
+            logger.error(
+                "panel scan guard: complete scan %d vs visible %d; "
+                "treating as incomplete, hiding nothing",
+                len(clean), _visible_before)
+            complete = False
+        if complete and _guard_ok:
             absent = [d for d, (st, hid) in before.items()
                       if d not in clean and not hid]
             for dkp in absent:
@@ -252,6 +283,22 @@ def push_panel_catalog(rows: list[dict], complete: bool,
                 "(dkp,old_status,new_status,changed_at,source)"
                 " VALUES(?,?,?,?, 'seller-api')",
                 [(f"DKP-{d}", o, n, now) for d, o, n in events])
+        # Record attempt vs last complete scan separately.
+        try:
+            db.execute("CREATE TABLE IF NOT EXISTS meta_kv("
+                       "key TEXT PRIMARY KEY, value TEXT)")
+            db.execute("INSERT INTO meta_kv VALUES"
+                       "('panel_scan_last_attempt',?) ON CONFLICT(key)"
+                       " DO UPDATE SET value=excluded.value",
+                       (f"{now} seen={len(clean)} complete={bool(complete)}",))
+            if complete:
+                db.execute("INSERT INTO meta_kv VALUES"
+                           "('panel_scan_last_complete',?)"
+                           " ON CONFLICT(key) DO UPDATE SET"
+                           " value=excluded.value",
+                           (f"{now} seen={len(clean)}",))
+        except Exception:
+            logger.exception("panel scan meta record failed")
         db.commit()
         out = {"seen": len(clean), "added": added, "updated": updated,
                "hidden": hidden, "complete": bool(complete),
@@ -316,6 +363,65 @@ def sync_health(bot_db: str, canonical_db: str | None = None) -> dict:
         fk = canon.execute("PRAGMA foreign_key_check").fetchall()
         if fk:
             problems.append(f"canonical FK violations: {len(fk)}")
+        # Content equality, not counts only (review P1: one changed
+        # match/price/ID left health ok). Pair-set + row hashes.
+        import hashlib as _hl
+        def _hash(rows):
+            h = _hl.sha256()
+            for row in sorted(rows):
+                h.update(repr(row).encode())
+            return h.hexdigest()[:16]
+        def cmp_content(name, crows, brows):
+            ch, bh = _hash(crows), _hash(brows)
+            domains[name + ":hash"] = (ch, bh)
+            if ch != bh:
+                _cs, _bs = set(crows), set(brows)
+                problems.append(
+                    f"{name} content differs: canonical-only "
+                    f"{len(_cs - _bs)}, bot-only {len(_bs - _cs)}")
+        cmp_content("matches",
+            [(str(r[0])[4:], r[1]) for r in canon.execute(
+                "SELECT dkp,basalam_pid FROM matches"
+                " WHERE deleted_at IS NULL")],
+            [(str(r[0]).removeprefix("DKP-"), r[1]) for r in bot.execute(
+                "SELECT dkp,basalam_pid FROM basalam_map")])
+        cmp_content("catalog",
+            [(str(r[0])[4:], r[1], r[2]) for r in canon.execute(
+                "SELECT p.dkp,p.panel_status,m.basalam_pid"
+                " FROM dk_products p LEFT JOIN matches m"
+                "  ON m.dkp=p.dkp AND m.deleted_at IS NULL"
+                " WHERE p.deleted_at IS NULL AND p.not_in_panel=0")],
+            [(str(r[0]), r[1], r[2]) for r in bot.execute(
+                "SELECT dkp,panel_status,basalam_pid"
+                " FROM digikala_catalog"
+                " WHERE not_in_panel=0 AND dkp IS NOT NULL")])
+        cmp_content("basalam_catalog",
+            [tuple(r) for r in canon.execute(
+                "SELECT pid,COALESCE(price_toman,0),"
+                "COALESCE(original_price_toman,0),COALESCE(stock,0)"
+                " FROM basalam_products WHERE deleted_at IS NULL")],
+            [tuple(r) for r in bot.execute(
+                "SELECT pid,price_toman,original_price_toman,stock"
+                " FROM basalam_catalog")])
+        # Attach/transfer failure must fail health loudly.
+        try:
+            _err = bot.execute(
+                "SELECT value FROM sync_state"
+                " WHERE key='bidirectional_error'").fetchone()
+            if _err and _err[0]:
+                problems.append(f"bidirectional sync incomplete: {_err[0]}")
+        except Exception:
+            pass  # no sync_state yet (pre-v1.16.7 bot DB)
+        # Canonical-side completeness probes (attach failure zeroes).
+        for _t in ("dk_photos", "dk_buyer_questions", "duplicate_cases"):
+            try:
+                _n = canon.execute(
+                    f"SELECT count(*) FROM {_t}").fetchone()[0]
+                domains[f"canonical:{_t}"] = (int(_n), int(_n))
+                if not _n:
+                    problems.append(f"canonical {_t} is empty")
+            except Exception as exc:
+                problems.append(f"canonical {_t} unreadable: {exc}")
         domains["drafts_bot_only"] = (0, bot.execute(
             "SELECT count(*) FROM digikala_catalog"
             " WHERE not_in_panel=0 AND dkp IS NULL").fetchone()[0])
@@ -460,11 +566,25 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
             if "bot_item_key" not in cols:
                 canon.execute(
                     "ALTER TABLE dk_order_items ADD COLUMN bot_item_key TEXT")
+            # Index must exist even when the column came from a SQL
+            # restore (review P0: restored schema had column, no
+            # index, first no-ID item rolled back the whole sync).
+            _dup_keys = canon.execute(
+                "SELECT bot_item_key, count(*) c FROM dk_order_items"
+                " WHERE bot_item_key IS NOT NULL"
+                " GROUP BY 1 HAVING c>1").fetchall()
+            for _k, _c in _dup_keys:
                 canon.execute(
-                    "CREATE UNIQUE INDEX IF NOT EXISTS"
-                    " idx_dk_order_items_bot_key"
-                    " ON dk_order_items(bot_item_key)"
-                    " WHERE bot_item_key IS NOT NULL")
+                    "UPDATE dk_order_items SET bot_item_key="
+                    " bot_item_key||'#dup'||rowid"
+                    " WHERE bot_item_key=? AND rowid NOT IN"
+                    " (SELECT min(rowid) FROM dk_order_items"
+                    "  WHERE bot_item_key=?)", (_k, _k))
+            canon.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS"
+                " idx_dk_order_items_bot_key"
+                " ON dk_order_items(bot_item_key)"
+                " WHERE bot_item_key IS NOT NULL")
             for r in bot.execute("SELECT * FROM order_items"):
                 variant = (int(r["product_variant_id"])
                            if str(r["product_variant_id"] or "").isdigit()
@@ -561,8 +681,42 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
                     "  WHERE dkp IS ? AND basalam_pid=?"
                     "  AND matched_at IS ?)",
                     (dkp, r["draft_id"], r["basalam_pid"], r["matched_at"],
-                     r["matched_by_platform"], r["source"],
+                     (r["matched_by_platform"] if "matched_by_platform" in r.keys() else None), r["source"],
                      dkp, r["basalam_pid"], r["matched_at"]))
+        # Complete free manual matches into canon.matches so sync
+        # finishes them observably (review P1: queued manual match
+        # stayed bot-only, bot 1941 vs canonical 1940). Conflicts
+        # (pid/dkp held elsewhere) stay queued + duplicate case.
+        if _has(bot, "manual_matches") and _has(canon, "matches"):
+            _completed = 0
+            for r in bot.execute("SELECT * FROM manual_matches"):
+                _dkp = str(r["dkp"] or "").removeprefix("DKP-")
+                if not _dkp.isdigit() or not r["basalam_pid"]:
+                    continue
+                _full = f"DKP-{_dkp}"
+                if canon.execute(
+                        "SELECT 1 FROM matches WHERE deleted_at IS NULL"
+                        " AND (dkp=? OR basalam_pid=?)",
+                        (_full, r["basalam_pid"])).fetchone():
+                    continue
+                if not canon.execute(
+                        "SELECT 1 FROM dk_products WHERE dkp=?",
+                        (_full,)).fetchone():
+                    continue
+                if not canon.execute(
+                        "SELECT 1 FROM basalam_products WHERE pid=?",
+                        (r["basalam_pid"],)).fetchone():
+                    continue
+                canon.execute(
+                    "INSERT INTO matches(dkp,basalam_pid,basalam_url,"
+                    "digikala_url,match_method,matched_on,matched_by)"
+                    " VALUES(?,?,?,?, 'bot-manual', date('now'), ?)",
+                    (_full, r["basalam_pid"],
+                     f"https://basalam.com/p/{r["basalam_pid"]}",
+                     f"https://www.digikala.com/product/dkp-{_dkp}/",
+                     (r["matched_by_platform"] if "matched_by_platform" in r.keys() else None)))
+                _completed += 1
+            stats["manual_matches_completed"] = _completed
         if _has(bot, "duplicate_cases") and _has(canon, "duplicate_cases"):
             for r in bot.execute("SELECT * FROM duplicate_cases"):
                 def _p(v):
@@ -578,7 +732,7 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
                     "  AND basalam_pid=?)",
                     (_p(r["claimant_dkp"]), _p(r["holder_dkp"]),
                      r["basalam_pid"], r["status"] or "pending_decision",
-                     r["recorded_by_platform"], r["recorded_at"],
+                     (r["recorded_by_platform"] if "recorded_by_platform" in r.keys() else None), r["recorded_at"],
                      _p(r["claimant_dkp"]), r["basalam_pid"]))
         canon.commit()
 

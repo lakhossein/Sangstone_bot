@@ -6,8 +6,7 @@ v1.15.2 root fix: this script used to read the legacy products.sql
 seed stayed stale and reconcile kept reverting canonical transfers
 (seller 2026-12-20: aventurine DKP-23578584 showed unmatched in the
 bot). Source of truth is now canonical.db matches (one-to-one,
-FK-checked) + dk_products for the catalog seed. products.sql is
-only a fallback when canonical.db is missing.
+FK-checked) + dk_products for the catalog seed. canonical.db missing = hard failure, no legacy fallback.
 
 Writes basalam_map.json and digikala_catalog.json (repo root + live
 bot tree when present). The bot reseeds automatically when a seed
@@ -73,17 +72,9 @@ def main() -> int:
                 " ORDER BY b.pid")]
         con.close()
     else:
-        with tempfile.TemporaryDirectory() as td:
-            db = Path(td) / "products.db"
-            con = sqlite3.connect(db)
-            con.executescript(Path(args.products_sql).read_text(encoding="utf-8"))
-            fk = con.execute("PRAGMA foreign_key_check").fetchall()
-            if fk:
-                raise SystemExit(f"foreign_key_check failed: {fk[:5]}")
-            rows = con.execute(
-                "SELECT m.dkp, m.basalam_pid, d.title FROM digikala_basalam_matches m "
-                "JOIN digikala_products d ON d.dkp = m.dkp ORDER BY m.dkp").fetchall()
-            con.close()
+        # No legacy fallback (review P1): a stale products.sql seed
+        # silently reverts canonical matches. Fail loudly instead.
+        raise SystemExit(f"canonical DB missing: {canon}; seed NOT regenerated")
     seed = [{"dkp": dkp.removeprefix("DKP-"), "basalam_pid": pid, "title": title or ""}
             for dkp, pid, title in rows]
     if len({r["dkp"] for r in seed}) != len(seed) or \

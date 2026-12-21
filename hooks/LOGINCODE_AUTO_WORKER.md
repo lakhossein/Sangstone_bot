@@ -71,7 +71,7 @@
 #    digits not visible, send provably failed): resolve the request as
 #    `failed` (same one-liner as step 3 with 'failed' and no receipt),
 #    then notify BOTH the requester (same send tool, code-free text)
-#    and the owner chats (Telegram 2031059511, Bale 2128791021) in
+#    and the owner chats (Telegram <chat-id>, Bale <chat-id>) in
 #    Persian: automatic delivery failed, no code was sent or stored,
 #    the owner should send the code manually via /logincode → «📤 ارسال
 #    کد» (the v1.2.3 manual flow). If the send outcome is UNKNOWN,
@@ -79,8 +79,8 @@
 #
 # 5. FALLBACK RECIPIENTS (only when NO pending requester can be
 #    identified — not the normal path): the code goes to the owner
-#    chats (Telegram 2031059511, Bale 2128791021) and Heydar on Bale
-#    (1549620209). Verify the set from the users table at runtime;
+#    chats (Telegram <chat-id>, Bale <chat-id>) and Heydar on Bale
+#    (<chat-id>). Verify the set from the users table at runtime;
 #    Heydar has NO Telegram row, so no Telegram copy to him exists
 #    until he starts the Telegram bot — never claim it was sent there.
 #    Never send to strangers or to anyone outside this set.

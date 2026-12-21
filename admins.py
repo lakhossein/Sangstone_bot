@@ -1,27 +1,38 @@
-"""Admin allowlist — the single source of truth (v1.4.1).
+"""Admin allowlist (v1.16.7 privacy fix).
 
-Ekhtesasi ruled 2026-12-18: «هر دو مدیر هستیم. باید به تمام
-قابلیت‌ها جفت‌مون دسترسی داشته باشیم» — Heydar is co-manager with
-access to ALL bot features. The admins are exactly three hardcoded
-(platform, chat_id) pairs: the owner on Telegram + Bale, and Heydar
-on Bale. Heydar has NO Telegram chat with the bot (he never sent
-/start to @sangstonebot on Telegram, and Telegram forbids messaging
-a user who never started the bot); if he ever does, his Telegram id
-is NOT auto-added here — adding it is a deliberate one-line patch.
-
-Authorization is NEVER read from the users table: that table is an
-open registry (every /start adds a row), so a table query would
-grant admin access to any future stranger who starts the bot.
+Manager/stock chat IDs are NOT in source (public repo): they load
+from secrets/admin_chats.json (local, gitignored, 0600) or the
+SANGSTONE_ADMIN_CHATS / SANGSTONE_STOCK_USERS env vars
+("telegram:123,bale:456"). Managers are exactly Ekhtesasi
+(Telegram+Bale) + Heydar (Bale); stock user is Milad (Bale).
+Authorization is NEVER read from the users table.
 """
 from __future__ import annotations
 
 import asyncio
+import json
+import os
+from pathlib import Path
 
-ADMIN_CHATS = (
-    ("telegram", 2031059511),  # owner (Ekhtesasi)
-    ("bale", 2128791021),      # owner (Ekhtesasi)
-    ("bale", 1549620209),      # Heydar (co-manager) — Bale only
-)
+
+def _load_chats(env_name: str, key: str) -> tuple:
+    raw = os.environ.get(env_name, "").strip()
+    if raw:
+        out = []
+        for part in raw.split(","):
+            platform, _, cid = part.strip().partition(":")
+            if platform and cid.strip().lstrip("-").isdigit():
+                out.append((platform.strip(), int(cid)))
+        return tuple(out)
+    path = Path(__file__).resolve().parent / "secrets" / "admin_chats.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return tuple((str(a), int(b)) for a, b in data.get(key, []))
+    except Exception:
+        return ()
+
+
+ADMIN_CHATS = _load_chats("SANGSTONE_ADMIN_CHATS", "admin_chats")
 ADMIN_CHAT_SET = frozenset(ADMIN_CHATS)
 
 
@@ -29,21 +40,7 @@ def is_admin_chat(platform: str | None, chat_id: int | None) -> bool:
     return (platform, chat_id) in ADMIN_CHAT_SET
 
 
-# v1.8.0: restricted stock-confirmation role. Ekhtesasi 2026-12-19:
-# a new user who, after a product is approved on Digikala and before
-# its variant is created, confirms stock (and may correct the price)
-# one product at a time. v1.9.0: like every non-manager he also
-# sees «🧾 سفارش‌ها» (برای ارسال + PDF) and «❓ راهنما»; the stock
-# button itself stays his alone. No alert or release note.
-# The stock user is Milad (Bale @milad_adrapana, identified by
-# Ekhtesasi 2026-12-19; he had already /start-ed the bot, so his
-# chat id is known). To change/add a stock user: they /start the
-# bot once (so their chat id is known), then edit ONE line here,
-# e.g. ("bale", 123456789) or ("telegram", 123456789), and ship a
-# patch release. Never read this from the users table.
-STOCK_USERS = (
-    ("bale", 1346735843),  # Milad (@milad_adrapana) — stock role only
-)
+STOCK_USERS = _load_chats("SANGSTONE_STOCK_USERS", "stock_users")
 STOCK_USER_SET = frozenset(STOCK_USERS)
 
 # v1.9.1: Ekhtesasi 2026-12-19 «اینکه کاربر میلاد بیاد تایید کنه رو

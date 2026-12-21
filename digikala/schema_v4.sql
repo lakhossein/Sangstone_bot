@@ -72,6 +72,10 @@ CREATE TABLE IF NOT EXISTS dk_order_items(
   selling_price_rial INTEGER, total_price_rial INTEGER, image_url TEXT,
   supplier_code TEXT, fetched_at TEXT, bot_item_key TEXT);
 CREATE INDEX IF NOT EXISTS idx_dk_order_items_order ON dk_order_items(order_id);
+-- Conditional unique index (review P0 restore): ON CONFLICT(bot_item_key)
+-- in the bot sync requires it even after a SQL restore.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dk_order_items_bot_key
+  ON dk_order_items(bot_item_key) WHERE bot_item_key IS NOT NULL;
 CREATE TABLE IF NOT EXISTS dk_packages(
   package_id INTEGER PRIMARY KEY, package_number TEXT, status_key TEXT,
   status_title TEXT, warehouse_title TEXT, created_at TEXT, received_at TEXT,
@@ -140,14 +144,20 @@ CREATE TABLE IF NOT EXISTS catalog_joins(payload_json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS approved_titles(payload_json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS data_dictionary(table_name TEXT, column_name TEXT, data_type TEXT, description TEXT, allowed_values TEXT, source TEXT, notes TEXT, PRIMARY KEY(table_name, column_name));
 
-CREATE VIEW IF NOT EXISTS v_unmatched AS
-  SELECT p.* FROM dk_products p LEFT JOIN matches m ON m.dkp=p.dkp
-  WHERE m.dkp IS NULL AND p.not_in_panel=0 AND p.deleted_at IS NULL;
+DROP VIEW IF EXISTS v_unmatched;
+CREATE VIEW v_unmatched AS
+  SELECT p.* FROM dk_products p
+  WHERE p.not_in_panel=0 AND p.deleted_at IS NULL
+  AND NOT EXISTS (SELECT 1 FROM matches m
+                  WHERE m.dkp=p.dkp AND m.deleted_at IS NULL);
 CREATE VIEW IF NOT EXISTS v_duplicates_pending AS
   SELECT * FROM duplicate_cases WHERE status='pending_decision';
-CREATE VIEW IF NOT EXISTS v_approved_no_variant AS
-  SELECT p.* FROM dk_products p WHERE p.panel_status='approved' AND p.deleted_at IS NULL
-  AND NOT EXISTS (SELECT 1 FROM dk_variants v WHERE v.dkp=p.dkp);
+DROP VIEW IF EXISTS v_approved_no_variant;
+CREATE VIEW v_approved_no_variant AS
+  SELECT p.* FROM dk_products p WHERE p.panel_status='approved'
+  AND p.deleted_at IS NULL AND p.not_in_panel=0
+  AND NOT EXISTS (SELECT 1 FROM dk_variants v
+                  WHERE v.dkp=p.dkp AND v.deleted_at IS NULL);
 CREATE VIEW IF NOT EXISTS v_low_stock AS
   SELECT * FROM dk_variants WHERE active=1 AND marketplace_stock<3 AND deleted_at IS NULL;
 CREATE VIEW IF NOT EXISTS v_product_detail AS

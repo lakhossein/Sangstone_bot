@@ -28,9 +28,18 @@ def main() -> int:
     ap.add_argument("--out", default=str(BOT / "data/canonical.db"))
     ap.add_argument("--bot-db", default=str(BOT / "data/sangstone.db"))
     ap.add_argument("--live", action="store_true")
+    ap.add_argument("--force-overwrite-live", action="store_true",
+                    help="required to replace an existing canonical.db "
+                         "(review P1: offline rebuild regressed matches "
+                         "and dropped operational tables)")
     ap.add_argument("--albums", action="store_true")
     a = ap.parse_args()
     out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists() and not a.force_overwrite_live:
+        print(f"REFUSED: {out} exists; rebuild would overwrite live "
+              "canonical. Use --out <temp> or --force-overwrite-live "
+              "after a verified backup.", file=sys.stderr)
+        return 2
     tmp = out.with_suffix(".building.db")
     if tmp.exists(): tmp.unlink()
     db = sqlite3.connect(tmp)
