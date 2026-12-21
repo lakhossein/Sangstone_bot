@@ -733,6 +733,100 @@ async def set_order_procurement(path: str, order_id: str,
     return len(items)
 
 
+async def auto_mark_delivered_procurement(path: str) -> dict:
+    """v1.20.1 (seller 2026-12-22): an order that is processed
+    (پردازش‌شده) or warehouse-delivered (تحویل انبار شده) was by
+    definition supplied — mark every such item تأمین‌شده. Backfills
+    orders from before the shipment feature and auto-marks future
+    transitions on every refresh. An existing manual supplied mark
+    for the same order+variant under an older item key keeps its
+    actor/date (copied to the current key, never overwritten);
+    genuinely new marks are attributed to the system. Cancelled /
+    returned orders are never touched. Idempotent."""
+    now = tehran_now_str()
+    converted = preserved = system = 0
+    orders: set[str] = set()
+    async with aiosqlite.connect(path) as db:
+        db.row_factory = aiosqlite.Row
+        await _ensure_procurement_table(db)
+        async with db.execute(
+                "SELECT oi.order_id, oi.order_item_id,"
+                " oi.product_variant_id, oi.product_title,"
+                f" {_ITEM_KEY_SQL} AS item_key"
+                " FROM order_items oi JOIN orders o"
+                "   ON o.order_id = oi.order_id"
+                " LEFT JOIN order_item_procurement p"
+                "   ON p.order_id = oi.order_id"
+                f"  AND p.item_key = {_ITEM_KEY_SQL}"
+                " WHERE o.source='digikala'"
+                " AND o.status IN ('processed','warehouse_received')"
+                " AND p.procured_at IS NULL"
+                " ORDER BY oi.order_id, oi.id") as cur:
+            todo = [dict(r) for r in await cur.fetchall()]
+        for it in todo:
+            manual = None
+            if it.get("product_variant_id"):
+                async with db.execute(
+                        "SELECT procured_at, procured_by_platform,"
+                        " procured_by_chat_id, procured_by_name"
+                        " FROM order_item_procurement"
+                        " WHERE order_id=? AND product_variant_id=?"
+                        " AND procured_at IS NOT NULL"
+                        " ORDER BY procured_at LIMIT 1",
+                        (it["order_id"],
+                         it["product_variant_id"])) as cur:
+                    row = await cur.fetchone()
+                    manual = dict(row) if row else None
+            if manual:
+                procured_at = manual["procured_at"]
+                platform = manual["procured_by_platform"]
+                chat_id = manual["procured_by_chat_id"]
+                name = manual["procured_by_name"]
+                preserved += 1
+            else:
+                procured_at = now
+                platform = "system"
+                chat_id = None
+                name = "خودکار (تحویل‌شده)"
+                system += 1
+            await db.execute(
+                "INSERT INTO order_item_procurement(order_id, item_key,"
+                " order_item_id, product_variant_id, product_title,"
+                " procured_at, procured_by_platform,"
+                " procured_by_chat_id, procured_by_name, updated_at)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?)"
+                " ON CONFLICT(order_id, item_key) DO UPDATE SET"
+                " order_item_id=excluded.order_item_id,"
+                " product_variant_id=excluded.product_variant_id,"
+                " product_title=excluded.product_title,"
+                " procured_at=excluded.procured_at,"
+                " procured_by_platform=excluded.procured_by_platform,"
+                " procured_by_chat_id=excluded.procured_by_chat_id,"
+                " procured_by_name=excluded.procured_by_name,"
+                " updated_at=excluded.updated_at"
+                " WHERE order_item_procurement.procured_at IS NULL",
+                (it["order_id"], it["item_key"],
+                 it.get("order_item_id") or "",
+                 it.get("product_variant_id") or "",
+                 it.get("product_title") or "",
+                 procured_at, platform, chat_id, name, now))
+            converted += 1
+            orders.add(str(it["order_id"]))
+        await db.commit()
+    if converted:
+        try:
+            from eventlog import log_event
+            log_event("order", "supply_marked", actor="system",
+                      outcome="auto_delivered",
+                      detail={"count": converted,
+                              "source": "processed/warehouse_received"},
+                      bot_db=path)
+        except Exception:
+            pass
+    return {"converted": converted, "preserved_manual": preserved,
+            "system": system, "orders": len(orders)}
+
+
 async def procurement_digest(path: str, since_tehran: str,
                              open_statuses: tuple[str, ...]) -> dict:
     """Daily-digest procurement numbers: items marked procured in

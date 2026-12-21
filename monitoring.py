@@ -21,7 +21,7 @@ CRITICAL, WARNING = "critical", "warning"
 COOLDOWN_H, ESCALATE_H = 6, 24
 
 # thresholds (see MONITORING.md)
-T = dict(poll_age_s=300, refresh_stale_min=40, panel_scan_stale_h=8,
+T = dict(poll_age_s=300, refresh_stale_min=15, heavy_stale_min=70, panel_scan_stale_h=8,
          basalam_stale_h=26, manual_queue_min=10, question_h=24,
          order_deadline_h=24, ticket_no_reply_d=3, ref_price_d=7,
          disk_free_gb=5, wal_mb=64, backup_age_d=2, export_stale_h=8)
@@ -87,10 +87,16 @@ def evaluate(bot_db: str, canonical_db: str | None = None,
         except Exception:
             add("bot", WARNING, "poll_health_bad", "فایل سلامت پولینگ خوانا نیست", str(ph))
     meta = {r[0]: r[1] for r in _q(bot, "SELECT dataset,last_updated_at FROM cache_meta")}
-    ref = _parse(meta.get("products_seller") or meta.get("catalog_sync"))
+    # v1.20.0: light بررسی سبک پنل every 5 min; heavy catalog 30 min.
+    ref = _parse(meta.get("light_panel_check") or meta.get("orders"))
     if ref and (now - ref) > timedelta(minutes=T["refresh_stale_min"]):
-        add("bot", CRITICAL, "refresh_stale", "رفرش ۱۵ دقیقه‌ای عقب افتاده",
-            f"آخرین رفرش موفق {int((now-ref).total_seconds()//60)} دقیقه پیش",
+        add("bot", CRITICAL, "refresh_stale", "بررسی سبک پنل عقب افتاده",
+            f"آخرین بررسی سبک موفق {int((now-ref).total_seconds()//60)} دقیقه پیش",
+            "لاگ ربات و دسترسی پنل را چک کنید")
+    href = _parse(meta.get("heavy_refresh") or meta.get("catalog_sync"))
+    if href and (now - href) > timedelta(minutes=T["heavy_stale_min"]):
+        add("bot", WARNING, "heavy_refresh_stale", "رفرش سنگین کاتالوگ عقب افتاده",
+            f"آخرین اسکن کاتالوگ {int((now-href).total_seconds()//60)} دقیقه پیش",
             "لاگ ربات و دسترسی پنل را چک کنید")
 
     # 2 sync integrity ---------------------------------------------
@@ -140,7 +146,7 @@ def evaluate(bot_db: str, canonical_db: str | None = None,
     if scan and now - scan > timedelta(hours=T["panel_scan_stale_h"]):
         add("sources", CRITICAL, "panel_scan_stale", "اسنپ‌شات پنل عقب افتاده",
             f"آخرین اسکن کامل {int((now-scan).total_seconds()//3600)} ساعت پیش",
-            "جاب اسنپ‌شات ۶ ساعته را چک کنید")
+            "اسکن کاتالوگ ۳۰ دقیقه‌ای و اسنپ‌شات‌های ۰۴:۰۰/۲۱:۰۰ را چک کنید")
     bmax = _parse(_one(can, "SELECT max(fetched_at) FROM basalam_products"))
     if bmax and now - bmax > timedelta(hours=T["basalam_stale_h"]):
         add("sources", WARNING, "basalam_stale", "داده باسلام کهنه است",
@@ -260,9 +266,13 @@ def evaluate(bot_db: str, canonical_db: str | None = None,
     if reg.exists():
         try:
             jobs = json.loads(reg.read_text())
-            expect = {"matching_am": 26, "matching_pm": 26, "snapshot": 8,
-                      "ticket_check": 26, "basalam_weekly": 192,
-                      "pricing_ramp": 192, "reference_weekly": 192}
+            # v1.20.0 schedule: snapshot 04:00+21:00 (17h gap),
+            # Basalam daily 03:00, tickets Mon/Wed/Sat, reference
+            # Tue+Sat.
+            expect = {"matching_am": 26, "matching_pm": 26, "snapshot": 20,
+                      "ticket_check": 80, "basalam_weekly": 26,
+                      "basalam_daily": 26,
+                      "pricing_ramp": 192, "reference_weekly": 110}
             for name, max_h in expect.items():
                 last = _parse((jobs.get(name) or {}).get("last_ok"))
                 if last and now - last > timedelta(hours=max_h):
@@ -382,7 +392,8 @@ def process_alerts(bot_db: str, findings: list[dict],
     return msgs, recovered
 
 
-def health_text(findings: list[dict], now: datetime | None = None) -> str:
+def health_text(findings: list[dict], now: datetime | None = None,
+                bot_db: str | None = None) -> str:
     domains = [("bot", "ربات"), ("sync", "همگام‌سازی"), ("sources", "منابع"),
                ("business", "صف‌های کاری"), ("jobs", "جاب‌ها"),
                ("infra", "زیرساخت"), ("quality", "کیفیت داده")]
@@ -394,6 +405,26 @@ def health_text(findings: list[dict], now: datetime | None = None) -> str:
         lines.append(f"{icon} {fa}" + (f" — {len(fs)} مورد" if fs else " — سالم"))
         for f in fs[:6]:
             lines.append(f"• {f['title']}: {f['detail']}")
+    # v1.20.0: بررسی سبک پنل as its own visible line (last run +
+    # change counts), between the 04:00/21:00 full snapshots.
+    if bot_db:
+        try:
+            con = _ro(bot_db)
+            r = con.execute(
+                "SELECT last_updated_at,note FROM cache_meta"
+                " WHERE dataset='light_panel_check'").fetchone()
+            con.close()
+            if r:
+                _c = json.loads(r[1] or "{}")
+                lines.append(
+                    "🔎 بررسی سبک پنل (هر ۵ دقیقه): آخرین اجرا "
+                    f"{r[0]} — سفارش تازه {_c.get('new_orders', 0)}، "
+                    f"تغییر وضعیت سفارش {_c.get('order_status_flips', 0)}، "
+                    f"سؤال تازه {_c.get('questions_new', 0)}")
+            else:
+                lines.append("🔎 بررسی سبک پنل: هنوز اجرایی ثبت نشده")
+        except Exception:
+            pass
     return "\n".join(lines)
 
 

@@ -1,3 +1,25 @@
+## 1.20.1 — 2026-12-22
+- Auto-supply delivered orders (seller: «یه دور کالاهای پردازش شده
+  و تحویل انبار داده شده رو به تأمین شده تبدیل کن»): items of
+  processed / warehouse_received orders are marked تأمین‌شده on
+  every refresh (backfill + future transitions); existing manual
+  marks keep actor/date, new marks attributed «خودکار (تحویل‌شده)»;
+  cancelled/returned untouched. Preflight check 46.
+
+## 1.20.0 — 2026-12-22
+- Two-layer refresh / بررسی سبک پنل (seller approved optimal
+  schedule «همه پیشنهادها را اعمال کن» + «یه بررسی سبک وجود داشته
+  باشه و در مورد سفارش‌ها و استاتوس‌ها بررسی رو انجام بده»):
+  light check every 5 min (orders, shipments, order statuses,
+  buyer questions; new-order/cancellation alerts managers+Milad,
+  deadline managers-only; never touches catalog visibility, no
+  repo export/backup/photo archiving) and heavy layer every
+  30 min (catalog status scan canonical-first, variants,
+  settlements/promotions/performance, sync_health). Manual
+  «تازه‌کردن» stays a full round. Named light_panel_check
+  monitoring events + cache_meta with change counts, health-view
+  line; monitoring stale thresholds updated. Preflight check 45.
+
 ## 1.19.0 — 2026-12-22
 - Shipment model (محموله, seller approved «محموله را با همین پیشنهاد
   پیاده کن»): canonical dk_shipments/dk_shipment_items for both

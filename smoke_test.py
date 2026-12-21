@@ -164,7 +164,28 @@ async def main() -> None:
         assert (await get_cache_meta(db2, "products"))["row_count"] == 4
         assert len(await list_cache_meta(db2)) >= 10
         counts2 = await refresh_all(client, notifier, db_path=db2, notify=False)
-        assert counts2 == counts1, (counts1, counts2)
+        _chg = {"new_orders", "order_status_flips", "questions_new",
+                "auto_supplied"}
+        assert {k: v for k, v in counts2.items() if k not in _chg} == \
+            {k: v for k, v in counts1.items() if k not in _chg}, (counts1, counts2)
+        assert counts2["new_orders"] == 0 and counts2["questions_new"] == 0
+        # v1.20.0 light بررسی سبک پنل: no catalog endpoints called.
+        async def _catalog_boom(*a, **k):
+            raise AssertionError("light layer called a catalog endpoint")
+        _orig_gp, _orig_gsp = client.get_products, client.get_seller_products
+        _orig_total = client.get_products_seller_total
+        client.get_products = _catalog_boom
+        client.get_seller_products = _catalog_boom
+        client.get_products_seller_total = _catalog_boom
+        try:
+            _light_counts = await refresh_all(
+                client, notifier, db_path=db2, notify=False, layer="light")
+        finally:
+            client.get_products, client.get_seller_products = _orig_gp, _orig_gsp
+            client.get_products_seller_total = _orig_total
+        assert _light_counts["layer"] == "light" and "products" not in _light_counts
+        assert (await get_cache_meta(db2, "light_panel_check")) is not None
+        print("SMOKE OK (light panel check): orders/questions only, no catalog calls")
         assert len(await list_orders(db2)) == counts1["orders"]
         assert len(await list_products_cache(db2)) == 4
         assert len(await list_questions_cache(db2)) == 2
@@ -2114,10 +2135,11 @@ async def main() -> None:
         from scheduler import build_scheduler as _build_sched
         _sched = _build_sched(client, notifier)
         _job_ids = {j.id for j in _sched.get_jobs()}
-        assert _job_ids == {"data_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup"}, _job_ids
-        _dr = _sched.get_job("data_refresh")
-        assert _dr.trigger.interval == __import__("datetime").timedelta(minutes=15), _dr.trigger
-        print("SMOKE OK (scheduler): 6 jobs, data_refresh 15min, daily status 09:00, no weekly_report/login_code_watch")
+        assert _job_ids == {"light_panel_check", "heavy_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup"}, _job_ids
+        _td = __import__("datetime").timedelta
+        assert _sched.get_job("light_panel_check").trigger.interval == _td(minutes=5)
+        assert _sched.get_job("heavy_refresh").trigger.interval == _td(minutes=30)
+        print("SMOKE OK (scheduler): 7 jobs, light 5min, heavy 30min, daily status 09:00, no weekly_report/login_code_watch")
 
         # Config: Digikala tokens file present + structured (values never printed).
         import json as _json

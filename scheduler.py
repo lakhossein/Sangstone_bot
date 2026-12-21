@@ -1,17 +1,18 @@
 """Scheduled jobs (APScheduler, Asia/Tehran) — DB-first (2026-12-07).
 
 All jobs read from SQLite, never from Digikala directly, except the
-single background refresh job (data_refresh, every 15 min) which polls
-every live Digikala read endpoint and upserts into the DB (see cache.py).
+two-layer refresh (v1.20.0, seller 2026-12-22): بررسی سبک پنل
+(light_panel_check, 5 min: orders/shipments/statuses/questions) and
+heavy_refresh (30 min: catalog statuses/variants/settlements/…).
 Order status changes are REPORT-ONLY: the refresh detects them, records
 them in order_status_history and notifies the admin. Nothing here writes
 to Digikala.
 
 Jobs:
-- data_refresh (15 min): full refresh incl. new-order / status-change alerts
-- (v1.6.3, user 2026-12-18 23:28: no separate daily job — the
-  15-minute data_refresh updates EVERYTHING, incl. catalog sync
-  with the panel)
+- light_panel_check (5 min): orders/shipments/statuses/questions,
+  new-order/cancellation alerts; never touches catalog visibility
+- heavy_refresh (30 min, offset +17 min): catalog status scan
+  (canonical first), variants, settlements, sync_health
 - shipping_reminders (30 min): 24h / 6h deadlines, from stored orders
 - settlements_reminder (daily 08:00): tomorrow/today + amount mismatch, from DB
 - (v1.10.0: no standalone weekly_report — Saturday's daily
@@ -87,13 +88,12 @@ async def orders_poll(client: DigikalaClient, notifier: DualNotifier) -> None:
     await refresh_all(client, notifier)
 
 
-async def data_refresh(client: DigikalaClient, notifier: DualNotifier) -> None:
-    """The single background refresh job (every 15 min)."""
+async def _refresh_layer(client, notifier, layer: str, job_id: str) -> None:
     import time as _time
     _t0 = _time.perf_counter()
+    _outcome = "ok"
     try:
-        await refresh_all(client, notifier)
-        _outcome = "ok"
+        await refresh_all(client, notifier, layer=layer)
     except Exception:
         _outcome = "error"
         raise
@@ -101,12 +101,31 @@ async def data_refresh(client: DigikalaClient, notifier: DualNotifier) -> None:
         try:
             from eventlog import log_event as _le
             from config import settings as _s
-            _le("job", "finished", actor="job", entity="data_refresh",
+            _le("job", "finished", actor="job", entity=job_id,
                 duration_ms=int((_time.perf_counter() - _t0) * 1000),
-                outcome=_outcome, detail={"job": "data_refresh"},
+                outcome=_outcome,
+                detail={"job": job_id, "layer": layer,
+                        "name_fa": "بررسی سبک پنل"},
                 bot_db=_s.database_path)
         except Exception:
             pass
+
+
+async def light_panel_check(client: DigikalaClient,
+                            notifier: DualNotifier) -> None:
+    """بررسی سبک پنل (5 min): orders/shipments/statuses/questions."""
+    await _refresh_layer(client, notifier, "light", "light_panel_check")
+
+
+async def heavy_refresh(client: DigikalaClient,
+                        notifier: DualNotifier) -> None:
+    """Heavy layer (30 min): catalog statuses/variants/settlements."""
+    await _refresh_layer(client, notifier, "heavy", "heavy_refresh")
+
+
+async def data_refresh(client: DigikalaClient, notifier: DualNotifier) -> None:
+    """Backwards-compatible full refresh."""
+    await _refresh_layer(client, notifier, "full", "data_refresh")
 
 
 async def shipping_reminders(client: DigikalaClient, notifier: DualNotifier) -> None:
@@ -261,8 +280,18 @@ def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOSc
     # APScheduler defaults. Make them explicit — a Digikala-slow round
     # (45 s timeout x retries) must never overlap itself or silently
     # misfire; coalesce collapses a backlog into one run.
-    sched.add_job(data_refresh, "interval", minutes=15, args=[client, notifier], id="data_refresh",
+    # v1.20.0 two-layer refresh: light بررسی سبک پنل every 5 min;
+    # heavy catalog layer every 30 min offset +17 min so its start
+    # never collides with a light tick (single refresh lock).
+    from datetime import datetime as _dt, timezone as _tz
+    _now = _dt.now(_tz.utc)
+    sched.add_job(light_panel_check, "interval", minutes=5,
+                  args=[client, notifier], id="light_panel_check",
                   max_instances=1, coalesce=True, misfire_grace_time=60)
+    sched.add_job(heavy_refresh, "interval", minutes=30,
+                  args=[client, notifier], id="heavy_refresh",
+                  next_run_time=_now + timedelta(minutes=17),
+                  max_instances=1, coalesce=True, misfire_grace_time=120)
     # NO login_code_watch job here: on-demand only (user decision
     # 2026-12-07 17:07, «هر وقت خودم در ربات گفتم»). No automatic
     # Gmail polling at any interval — neither 2 min nor 15 min.

@@ -1,13 +1,14 @@
-"""DB-first cache refresh (2026-12-07).
+"""DB-first cache refresh — two layers (v1.20.0, seller 2026-12-22).
 
-One background job polls every live Digikala read endpoint, upserts the
-results into SQLite, and records cache_meta per dataset. Handlers never
-call Digikala on a click — they read only from db.py cache accessors.
-
-Rate limit: Digikala allows 221 calls/hour. One refresh round makes
-~15 calls, staggered ~1.5s apart, every 15 minutes (~60/hour), well
-inside the limit. Orders are part of the same round: new-order and
-status-change notifications are REPORT-ONLY (no writes to Digikala).
+«بررسی سبک پنل» (light panel check) between the two full snapshots
+(04:00/21:00): orders + shipments + order statuses + buyer questions
+every 5 minutes; product statuses (catalog scan) + variants +
+settlements/promotions/performance every 30 minutes (heavy layer).
+Manual «تازه‌کردن» still runs a full round. Canonical-first writes;
+the light layer never touches catalog visibility and does no repo
+export, backup or photo archiving (full snapshots own those).
+Handlers never call Digikala on a click — they read db.py accessors.
+Status-change notifications are REPORT-ONLY (no Digikala writes).
 """
 from __future__ import annotations
 
@@ -160,13 +161,20 @@ def _daily_sales_from(history: list[dict], open_orders: list[dict], days: int = 
 
 
 async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = None,
-                      db_path: str | None = None, notify: bool = True) -> dict[str, int]:
-    """One refresh round — EVERYTHING, every 15 minutes (v1.6.3,
-    user 2026-12-18 23:28: «همین ۱۵ دقیقه یکبار که به‌روز می‌کنی،
-    همه چی رو به‌روز کن»): orders/history, variants, catalog sync
-    with the panel, image URLs + prefetch, Basalam cache/map seed
-    check, questions, settlements, … Returns {dataset: row_count}.
-    Safe to call concurrently — concurrent calls are skipped."""
+                      db_path: str | None = None, notify: bool = True,
+                      layer: str = "full") -> dict[str, int]:
+    """One refresh round. layer="light" (بررسی سبک پنل, 5 min):
+    orders/history/packages/shipments + buyer questions only — no
+    catalog endpoints, no catalog-visibility changes. layer="heavy"
+    (30 min): catalog status scan (canonical first) + variants +
+    settlements/promotions/performance + sync_health. layer="full"
+    (manual «تازه‌کردن» + startup): both. Returns {dataset: count}
+    incl. change counters (new_orders, order_status_flips,
+    questions_new, product_status_changes). Concurrent calls skip."""
+    if layer not in ("light", "heavy", "full"):
+        raise ValueError(f"unknown refresh layer: {layer}")
+    _light = layer in ("light", "full")
+    _heavy = layer in ("heavy", "full")
     global _refresh_running, _last_refresh_started
     if _refresh_lock.locked():
         logger.info("refresh_all: already running, skipping.")
@@ -178,7 +186,7 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
         db_path = db_path or settings.database_path
         counts: dict[str, int] = {}
         try:
-            if not client.mock_mode:
+            if _heavy and not client.mock_mode:
                 # Seed re-checks (hash-idempotent) before the
                 # catalog sync, every round.
                 try:
@@ -205,8 +213,12 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
             received_packages: list = []
             all_packages: list = []
             shipment_allocations: list = []
-            orders_ok = True
+            orders_ok = _light
+            counts["new_orders"] = 0
+            counts["order_status_flips"] = 0
             try:
+                if not _light:
+                    raise RuntimeError("heavy layer: orders are light-layer")
                 seeding = (await count_orders(db_path)) == 0
                 # v1.1.3: the two order fetches are independent — run
                 # them in parallel instead of sequentially.
@@ -253,7 +265,8 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                         if _p.get("status") == "received":
                             received_packages.append(_p)
             except Exception as exc:
-                logger.warning("refresh_all: orders fetch failed, keeping cached orders: %s", exc)
+                if _light:
+                    logger.warning("refresh_all: orders fetch failed, keeping cached orders: %s", exc)
                 orders_ok = False
                 open_orders, history = [], []
             if orders_ok:
@@ -309,6 +322,7 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                     await replace_order_items(db_path, order_id, order["_items"])
                     new_status = order.get("status")
                     if is_new:
+                        counts["new_orders"] += 1
                         await add_status_history(db_path, order_id, None, new_status or "", "digikala")
                         if notify and notifier and not seeding:
                             _extra = (f" و {order['item_count'] - 1} قلم دیگر"
@@ -322,6 +336,7 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                                 kind="new_order", order_id=order_id,
                                 bot_db=db_path)
                     elif prev_status is not None and prev_status != new_status:
+                        counts["order_status_flips"] += 1
                         await add_status_history(db_path, order_id, prev_status, new_status or "", "digikala")
                         if notify and notifier:
                             if new_status == "canceled":
@@ -382,6 +397,25 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                         logger.warning(
                             "refresh_all: shipments sync failed: %s", exc)
 
+            # v1.20.1: processed / warehouse-delivered orders were
+            # by definition supplied — auto-mark their items
+            # تأمین‌شده (backfill + future transitions; manual
+            # marks keep actor/date). Canonical push happens in
+            # the heavy-layer bidirectional sync.
+            if orders_ok:
+                try:
+                    from db import auto_mark_delivered_procurement
+                    _am = await auto_mark_delivered_procurement(db_path)
+                    counts["auto_supplied"] = _am["converted"]
+                    if _am["converted"]:
+                        logger.info(
+                            "refresh_all: auto-supplied delivered "
+                            "items: %s", _am)
+                except Exception as exc:
+                    logger.warning(
+                        "refresh_all: auto-supply marking failed: %s",
+                        exc)
+
             # --- sales history (computed from fetched data, no extra calls) ---
             # Skipped when the orders fetch failed: stale data is better
             # than overwriting 30 days with zeros.
@@ -418,108 +452,119 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
             # _need() re-raises it inside that dataset's own block
             # below, which keeps the cached data. Rate limit: ~15
             # calls/round, ~60/hour vs 221/hour allowed.
-            _fetch_names = ("products", "products_seller_total", "questions",
-                            "packages", "shipments_dk", "sbs_orders",
-                            "settlements", "performance", "promotions",
-                            "returns", "search_ads")
-            _fetched = dict(zip(_fetch_names, await asyncio.gather(
-                client.get_products(), client.get_products_seller_total(),
-                client.get_buyer_questions(), client.get_packages(),
-                client.get_shipments_dk(), client.get_sbs_orders(),
-                client.get_settlements(), client.get_seller_level(),
-                client.get_promotions(), client.get_returns(),
-                client.get_search_ads(), return_exceptions=True)))
+            _fetch_tasks = {}
+            if _heavy:
+                _fetch_tasks.update({
+                    "products": client.get_products(),
+                    "products_seller_total": client.get_products_seller_total(),
+                    "settlements": client.get_settlements(),
+                    "performance": client.get_seller_level(),
+                    "promotions": client.get_promotions(),
+                    "returns": client.get_returns(),
+                    "search_ads": client.get_search_ads()})
+            if _light:
+                _fetch_tasks.update({
+                    "questions": client.get_buyer_questions(),
+                    "packages": client.get_packages(),
+                    "shipments_dk": client.get_shipments_dk(),
+                    "sbs_orders": client.get_sbs_orders()})
+            _fetched = dict(zip(_fetch_tasks, await asyncio.gather(
+                *_fetch_tasks.values(), return_exceptions=True)))
 
-            # --- products / variants (sales/day from 30d history per variant) ---
-            try:
-                products = _need(_fetched["products"])
-                per_variant = Counter()
-                for h in history:
-                    vid = str(h.get("product_variant_id") or "")
-                    if vid:
-                        per_variant[vid] += int(h.get("quantity") or 1)
-                prod_rows = []
-                for p in products:
-                    d = {"product_id": p.product_id, "title": p.title, "price": p.price,
-                         "stock": p.stock, "buybox_price": p.buybox_price,
-                         "sales_per_day": round(per_variant.get(str(p.product_id), 0) / 30, 2)
-                         if per_variant.get(str(p.product_id)) else float(p.sales_per_day or 0),
-                         "cost": p.cost, "commission_rate": p.commission_rate,
-                         "image_url": p.image_url, "dkp": getattr(p, "dkp", ""),
-                         "active": getattr(p, "active", True)}
-                    prod_rows.append(d)
-                await upsert_products_cache(db_path, prod_rows)
-                counts["products"] = len(prod_rows)
-                await set_cache_meta(db_path, "products", len(prod_rows), "live" if not client.mock_mode else "mock")
-                # v1.5.0 low-stock alert: crossing below 3 records an
-                # alert + one batched admin message; staying low never
-                # repeats; back at >=3 resolves (re-arms) + a short
-                # «موجودی برگشت» message. Inactive variants never alert.
-                _low = await evaluate_low_stock_alerts(db_path, prod_rows)
-                counts["low_stock_open"] = _low["open_count"]
-                counts["low_stock_new"] = len(_low["new"])
-                counts["low_stock_resolved"] = len(_low["resolved"])
-                await set_cache_meta(db_path, "low_stock", _low["open_count"],
-                                     "live" if not client.mock_mode else "mock",
-                                     note="active variants with stock < 3, alert open")
-                if notify and notifier and _low["new"]:
-                    await _notify_admins(notifier, format_low_stock_alert(_low["new"]))
-                if notify and notifier and _low["resolved"]:
-                    await _notify_admins(notifier, format_low_stock_resolved(_low["resolved"]))
+            if _heavy:
+                # --- products / variants (sales/day from 30d history per variant) ---
+                try:
+                    products = _need(_fetched["products"])
+                    per_variant = Counter()
+                    for h in history:
+                        vid = str(h.get("product_variant_id") or "")
+                        if vid:
+                            per_variant[vid] += int(h.get("quantity") or 1)
+                    prod_rows = []
+                    for p in products:
+                        d = {"product_id": p.product_id, "title": p.title, "price": p.price,
+                             "stock": p.stock, "buybox_price": p.buybox_price,
+                             "sales_per_day": round(per_variant.get(str(p.product_id), 0) / 30, 2)
+                             if per_variant.get(str(p.product_id)) else float(p.sales_per_day or 0),
+                             "cost": p.cost, "commission_rate": p.commission_rate,
+                             "image_url": p.image_url, "dkp": getattr(p, "dkp", ""),
+                             "active": getattr(p, "active", True)}
+                        prod_rows.append(d)
+                    await upsert_products_cache(db_path, prod_rows)
+                    counts["products"] = len(prod_rows)
+                    await set_cache_meta(db_path, "products", len(prod_rows), "live" if not client.mock_mode else "mock")
+                    # v1.5.0 low-stock alert: crossing below 3 records an
+                    # alert + one batched admin message; staying low never
+                    # repeats; back at >=3 resolves (re-arms) + a short
+                    # «موجودی برگشت» message. Inactive variants never alert.
+                    _low = await evaluate_low_stock_alerts(db_path, prod_rows)
+                    counts["low_stock_open"] = _low["open_count"]
+                    counts["low_stock_new"] = len(_low["new"])
+                    counts["low_stock_resolved"] = len(_low["resolved"])
+                    await set_cache_meta(db_path, "low_stock", _low["open_count"],
+                                         "live" if not client.mock_mode else "mock",
+                                         note="active variants with stock < 3, alert open")
+                    if notify and notifier and _low["new"]:
+                        await _notify_admins(notifier, format_low_stock_alert(_low["new"]))
+                    if notify and notifier and _low["resolved"]:
+                        await _notify_admins(notifier, format_low_stock_resolved(_low["resolved"]))
 
-            except Exception as exc:
-                logger.warning("refresh_all: products fetch failed, keeping cached data: %s", exc)
-            # --- order product images (v1.2.2) ---
-            # Background only, after orders AND variants are stored:
-            # one display-size download per distinct variant in the
-            # orders set. A failure here never aborts the round and
-            # never blocks a tap — handlers fall back to text detail.
-            # Skipped in mock mode (smoke tests are offline; mock
-            # image URLs are never fetched).
-            if not client.mock_mode:
-                try:
-                    from order_images import download_order_images
-                    _img = await download_order_images(
-                        db_path, settings.data_dir())
-                    counts["order_images"] = _img["downloaded"] + _img["kept"]
-                    await set_cache_meta(db_path, "order_images", counts["order_images"],
-                                         "live")
-                    logger.info("refresh_all: order images: %s", _img)
                 except Exception as exc:
-                    logger.warning("refresh_all: order image download failed: %s", exc)
-            # --- Basalam listing prefetch (v1.3.0) ---
-            # After orders AND variants are stored: resolve each
-            # distinct open-order variant to its Basalam pid and
-            # prefetch listing + photo, so the «اطلاعات در باسلام»
-            # tap answers instantly from cache. Sequential, bounded,
-            # stale/missing only; failures never abort the round.
-            # Skipped in mock mode (offline smoke).
-            if not client.mock_mode:
-                try:
-                    from basalam_live import prefetch_basalam_for_open_orders
-                    from handlers.orders import OPEN_STATUSES as _OPEN_STATUSES
-                    _bas = await prefetch_basalam_for_open_orders(
-                        db_path, settings.data_dir(), _OPEN_STATUSES)
-                    counts["basalam"] = _bas["resolved"]
-                    counts["basalam_open_variants"] = _bas["open_variants"]
-                    await set_cache_meta(
-                        db_path, "basalam", _bas["resolved"], "live",
-                        note=(f"open variants {_bas['open_variants']}, "
-                              f"resolved {_bas['resolved']}, fetched {_bas['fetched']}"))
-                    logger.info("refresh_all: basalam prefetch: %s", _bas)
-                except Exception as exc:
-                    logger.warning("refresh_all: basalam prefetch failed: %s", exc)
-            # v1.10.0: price-audit Basalam prefetch — active mapped
-            # variants, stalest first, bounded 30/round, so «بررسی
-            # قیمت» coverage fills in over a few rounds.
-            if not client.mock_mode:
-                try:
-                    from basalam_live import prefetch_basalam_for_price_audit
-                    _pa = await prefetch_basalam_for_price_audit(db_path)
-                    counts["price_audit_basalam"] = _pa["fetched"]
-                    logger.info("refresh_all: price-audit prefetch: %s", _pa)
-                except Exception as exc:
-                    logger.warning("refresh_all: price-audit prefetch failed: %s", exc)
+                    logger.warning("refresh_all: products fetch failed, keeping cached data: %s", exc)
+            if _heavy:
+                # --- order product images (v1.2.2) ---
+                # Background only, after orders AND variants are stored:
+                # one display-size download per distinct variant in the
+                # orders set. A failure here never aborts the round and
+                # never blocks a tap — handlers fall back to text detail.
+                # Skipped in mock mode (smoke tests are offline; mock
+                # image URLs are never fetched).
+                if not client.mock_mode:
+                    try:
+                        from order_images import download_order_images
+                        _img = await download_order_images(
+                            db_path, settings.data_dir())
+                        counts["order_images"] = _img["downloaded"] + _img["kept"]
+                        await set_cache_meta(db_path, "order_images", counts["order_images"],
+                                             "live")
+                        logger.info("refresh_all: order images: %s", _img)
+                    except Exception as exc:
+                        logger.warning("refresh_all: order image download failed: %s", exc)
+            if _heavy:
+                # --- Basalam listing prefetch (v1.3.0) ---
+                # After orders AND variants are stored: resolve each
+                # distinct open-order variant to its Basalam pid and
+                # prefetch listing + photo, so the «اطلاعات در باسلام»
+                # tap answers instantly from cache. Sequential, bounded,
+                # stale/missing only; failures never abort the round.
+                # Skipped in mock mode (offline smoke).
+                if not client.mock_mode:
+                    try:
+                        from basalam_live import prefetch_basalam_for_open_orders
+                        from handlers.orders import OPEN_STATUSES as _OPEN_STATUSES
+                        _bas = await prefetch_basalam_for_open_orders(
+                            db_path, settings.data_dir(), _OPEN_STATUSES)
+                        counts["basalam"] = _bas["resolved"]
+                        counts["basalam_open_variants"] = _bas["open_variants"]
+                        await set_cache_meta(
+                            db_path, "basalam", _bas["resolved"], "live",
+                            note=(f"open variants {_bas['open_variants']}, "
+                                  f"resolved {_bas['resolved']}, fetched {_bas['fetched']}"))
+                        logger.info("refresh_all: basalam prefetch: %s", _bas)
+                    except Exception as exc:
+                        logger.warning("refresh_all: basalam prefetch failed: %s", exc)
+            if _heavy:
+                # v1.10.0: price-audit Basalam prefetch — active mapped
+                # variants, stalest first, bounded 30/round, so «بررسی
+                # قیمت» coverage fills in over a few rounds.
+                if not client.mock_mode:
+                    try:
+                        from basalam_live import prefetch_basalam_for_price_audit
+                        _pa = await prefetch_basalam_for_price_audit(db_path)
+                        counts["price_audit_basalam"] = _pa["fetched"]
+                        logger.info("refresh_all: price-audit prefetch: %s", _pa)
+                    except Exception as exc:
+                        logger.warning("refresh_all: price-audit prefetch failed: %s", exc)
             # v1.9.4: purchase_price_rial (70% Basalam undiscounted)
             # recomputed from the fresh Basalam cache every round, so
             # a Basalam price/mapping change flows into the PDF.
@@ -530,240 +575,299 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 logger.info("refresh_all: purchase prices: %s", _pp)
             except Exception as exc:
                 logger.warning("refresh_all: purchase prices failed: %s", exc)
-            # --- catalog freshness sync with the panel (v1.6.3) ---
-            # EVERY round: titles/statuses/presence from
-            # /products/seller (paced pages); rows absent from a
-            # COMPLETE scan are hidden from Products; a partial
-            # scan (429) hides nothing and completes next round.
-            if not client.mock_mode:
-                try:
-                    from catalog_sync import sync_catalog_if_stale
-                    _cat = await sync_catalog_if_stale(
-                        client, db_path, force=True)
-                    if not _cat.get("skipped"):
-                        counts["catalog_sync"] = _cat.get("seen", 0)
-                        logger.info("refresh_all: catalog sync: %s", _cat)
-                    # v1.16.4 sync-health: divergence is a loud
-                    # failure to managers (once per distinct
-                    # problem set), never buried in logs.
-                    _problems = _cat.get("sync_problems") or []
-                    _sig = "; ".join(_problems)
-                    _prev = await get_cache_meta(db_path, "sync_health")
-                    if _sig and (_prev or {}).get("note") != _sig:
-                        await set_cache_meta(db_path, "sync_health", 0,
-                                             "diverged", note=_sig)
-                        if notify and notifier:
-                            await _notify_admins(notifier,
-                                "⚠️ اختلاف همگام‌سازی دیتابیس و ربات:\n"
-                                + "\n".join(_problems))
-                    elif not _sig and (_prev or {}).get("note"):
-                        await set_cache_meta(db_path, "sync_health", 1,
-                                             "ok", note="")
-                except Exception as exc:
-                    logger.warning(
-                        "refresh_all: catalog sync failed: %s", exc)
-            # v1.15.2: purchase prices again AFTER the catalog/
-            # canonical sync, so a match recorded since the last
-            # round fills order purchase prices in the same round
-            # (the pre-sync computation above used the old map).
-            try:
-                from db import update_purchase_prices
-                await update_purchase_prices(db_path)
-            except Exception as exc:
-                logger.warning(
-                    "refresh_all: post-sync purchase prices failed: %s", exc)
-            # --- guided ambiguous matching (v1.14.0) ---
-            # After the catalog sync: seed the Basalam snapshot if
-            # it changed and recompute match candidates for every
-            # unmatched product, so «💡 پیشنهادهای تطبیق» taps only
-            # read the DB. Failures never abort the round.
-            try:
-                from match_suggest import (refresh_match_candidates,
-                                           seed_basalam_catalog)
-                await seed_basalam_catalog(db_path)
-                # Canonical-fresh Basalam data wins over the seed.
+            if _heavy:
+                # --- catalog freshness sync with the panel (v1.6.3) ---
+                # EVERY round: titles/statuses/presence from
+                # /products/seller (paced pages); rows absent from a
+                # COMPLETE scan are hidden from Products; a partial
+                # scan (429) hides nothing and completes next round.
                 if not client.mock_mode:
-                    from canonical_sync import sync_canonical_to_bot
-                    sync_canonical_to_bot(db_path)
-                _mc = await refresh_match_candidates(db_path)
-                counts["match_candidates"] = _mc["candidates"]
-                logger.info("refresh_all: match candidates: %s", _mc)
-            except Exception as exc:
-                logger.warning(
-                    "refresh_all: match candidates failed: %s", exc)
-            # --- stock-confirmation queue (v1.8.0) ---
-            # After the catalog sync: approved + mapped + variant-less
-            # products (single gems excluded) enter the stock user's
-            # one-by-one queue with proposed target price.
-            # Bounded Basalam fetches; failures never abort the round.
-            if not client.mock_mode:
-                try:
-                    from stock_queue import enqueue_stock_confirmations
-                    _sq = await enqueue_stock_confirmations(
-                        db_path, notifier if notify else None)
-                    counts["stock_queue_new"] = _sq["enqueued"]
-                    if _sq["enqueued"] or _sq["deferred"]:
-                        logger.info("refresh_all: stock queue: %s", _sq)
-                except Exception as exc:
-                    logger.warning(
-                        "refresh_all: stock queue failed: %s", exc)
-            # --- Digikala product photos (v1.6.0) ---
-            # Image-URL sync from /products/seller at most every 6h
-            # (43 paced pages), then a bounded prefetch of unmatched
-            # product photos (approved first, <=10 downloads/round)
-            # so the Products detail opens with the photo cached.
-            # Failures never abort the round. Skipped in mock mode.
-            if not client.mock_mode:
-                try:
-                    from digikala_images import prefetch_unmatched_images
-                    _synced = counts.get("catalog_sync", 0)
-                    _dimg = await prefetch_unmatched_images(
-                        db_path, settings.data_dir())
-                    counts["digikala_images"] = (
-                        _dimg["downloaded"] + _dimg["kept"])
-                    await set_cache_meta(
-                        db_path, "digikala_images", counts["digikala_images"],
-                        "live",
-                        note=(f"url sync {_synced}, downloaded "
-                              f"{_dimg['downloaded']}, kept {_dimg['kept']}, "
-                              f"candidates {_dimg['candidates']}"))
-                    logger.info("refresh_all: digikala images: synced=%s %s",
-                                _synced, _dimg)
-                except Exception as exc:
-                    logger.warning(
-                        "refresh_all: digikala image prefetch failed: %s", exc)
-            # --- products/seller total (count only, one page) ---
-            try:
-                total = _need(_fetched["products_seller_total"])
-                counts["products_seller"] = total
-                await set_cache_meta(db_path, "products_seller", total, "live" if not client.mock_mode else "mock",
-                                     note="total count only, one page")
-            except Exception as exc:
-                logger.warning("products/seller total failed: %s", exc)
-                counts["products_seller"] = 0
-
-            # --- buyer questions ---
-            try:
-                questions = _need(_fetched["questions"])
-                await upsert_questions_cache(db_path, questions)
-                counts["questions"] = len(questions)
-                await set_cache_meta(db_path, "questions", len(questions), "live" if not client.mock_mode else "mock")
-
-            except Exception as exc:
-                logger.warning("refresh_all: questions fetch failed, keeping cached data: %s", exc)
-            # --- packages ---
-            try:
-                packages = _need(_fetched["packages"])
-                await upsert_packages_cache(db_path, packages)
-                counts["packages"] = len(packages)
-                await set_cache_meta(db_path, "packages", len(packages), "live" if not client.mock_mode else "mock")
-
-            except Exception as exc:
-                logger.warning("refresh_all: packages fetch failed, keeping cached data: %s", exc)
-            # --- shipments (DK pickup + ship-by-seller) ---
-            try:
-                shipments = _need(_fetched["shipments_dk"])
-                sbs = _need(_fetched["sbs_orders"])
-                await upsert_shipments_cache(db_path, shipments, "dk")
-                for s in sbs:
-                    await upsert_shipments_cache(db_path, [{**s, "shipment_id": s.get("shipment_id") or s.get("order_id")}], "sbs")
-                counts["shipments_dk_sbs"] = len(shipments) + len(sbs)
-                await set_cache_meta(db_path, "shipments", len(shipments) + len(sbs), "live" if not client.mock_mode else "mock")
-
-            except Exception as exc:
-                logger.warning("refresh_all: shipments fetch failed, keeping cached data: %s", exc)
-            # --- settlements / invoices ---
-            try:
-                settlements = _need(_fetched["settlements"])
-                await upsert_settlements_cache(db_path, settlements)
-                counts["settlements"] = len(settlements)
-                await set_cache_meta(db_path, "settlements", len(settlements), "live" if not client.mock_mode else "mock")
-
-            except Exception as exc:
-                logger.warning("refresh_all: settlements fetch failed, keeping cached data: %s", exc)
-            # --- seller performance / level snapshot ---
-            try:
-                perf = _need(_fetched["performance"])
-                await upsert_seller_performance(db_path, perf)
-                counts["performance"] = 1
-                await set_cache_meta(db_path, "performance", 1, "live" if not client.mock_mode else "mock")
-
-            except Exception as exc:
-                logger.warning("refresh_all: performance fetch failed, keeping cached data: %s", exc)
-            # --- promotions (lightening deals) ---
-            try:
-                promos = _need(_fetched["promotions"])
-            except Exception as exc:
-                logger.warning("promotions fetch failed: %s", exc)
-                promos = []
-            await upsert_promotions_cache(db_path, promos)
-            counts["promotions"] = len(promos)
-            await set_cache_meta(db_path, "promotions", len(promos), "live" if not client.mock_mode else "mock")
-
-            # --- returns: no API route (404) — cache the known-empty state ---
-            try:
-                before = {r["return_id"]: r.get("status") for r in await list_returns_cache(db_path)}
-                returns = _need(_fetched["returns"])
-                await upsert_returns_cache(db_path, returns)
-                counts["returns"] = len(returns)
-                note = "Digikala Open API has no returns route (404); empty is the known state, see panel" if not client.mock_mode else ""
-                await set_cache_meta(db_path, "returns", len(returns), "live" if not client.mock_mode else "mock", note=note)
-                if notify and notifier and returns:
-                    for r in returns:
-                        if before.get(r["return_id"]) is None:
-                            await _notify_admins(notifier, f"↩️ مرجوعی جدید: {r['product_title']} — {r['status']}")
-                        elif before.get(r["return_id"]) != r.get("status"):
-                            await _notify_admins(notifier, f"↩️ تغییر وضعیت مرجوعی {r['return_id']}: {r['status']}")
-
-            except Exception as exc:
-                logger.warning("refresh_all: returns fetch failed, keeping cached data: %s", exc)
-            # --- search ads: no API route (404) — cache the known-empty state ---
-            try:
-                ads = _need(_fetched["search_ads"])
-                await upsert_search_ads_cache(db_path, ads)
-                counts["search_ads"] = len(ads)
-                note_ads = "Digikala Open API has no search-ads route (404); empty is the known state" if not client.mock_mode else ""
-                await set_cache_meta(db_path, "search_ads", len(ads), "live" if not client.mock_mode else "mock", note=note_ads)
-
-            except Exception as exc:
-                logger.warning("refresh_all: search_ads fetch failed, keeping cached data: %s", exc)
-            # --- proactive monitoring v1.17.0 (off-loop) ---
-            if not client.mock_mode:
-                try:
-                    from monitoring import run_monitoring
-                    _find, _msgs, _rec = await asyncio.to_thread(
-                        run_monitoring, db_path,
-                        "/home/hatch/workspace/sangstonebot-git")
-                    counts["monitoring"] = len(_find)
-                    from eventlog import log_event as _le_mon
-                    _le_mon("monitoring", "evaluate",
-                            level="error" if _msgs else "info",
-                            outcome=f"{len(_find)} findings",
-                            detail={"alerts": len(_msgs),
-                                    "recovered": len(_rec)},
-                            bot_db=db_path)
-                    if notify and notifier:
-                        for _m in _msgs + _rec:
-                            await _notify_admins(notifier, _m)
                     try:
-                        from eventlog import log_event as _le_al
-                        for _m in _msgs:
-                            _le_al("monitoring", "alert", level="warning",
-                                   outcome="sent", bot_db=db_path)
-                        for _m in _rec:
-                            _le_al("monitoring", "recovery",
-                                   outcome="sent", bot_db=db_path)
-                    except Exception:
-                        pass
+                        from catalog_sync import sync_catalog_if_stale
+                        _cat = await sync_catalog_if_stale(
+                            client, db_path, force=True)
+                        if not _cat.get("skipped"):
+                            counts["catalog_sync"] = _cat.get("seen", 0)
+                            counts["product_status_changes"] = _cat.get("updated", 0)
+                            counts["catalog_added"] = _cat.get("added", 0)
+                            counts["catalog_hidden"] = _cat.get("hidden", 0)
+                            logger.info("refresh_all: catalog sync: %s", _cat)
+                        # v1.16.4 sync-health: divergence is a loud
+                        # failure to managers (once per distinct
+                        # problem set), never buried in logs.
+                        _problems = _cat.get("sync_problems") or []
+                        _sig = "; ".join(_problems)
+                        _prev = await get_cache_meta(db_path, "sync_health")
+                        if _sig and (_prev or {}).get("note") != _sig:
+                            await set_cache_meta(db_path, "sync_health", 0,
+                                                 "diverged", note=_sig)
+                            if notify and notifier:
+                                await _notify_admins(notifier,
+                                    "⚠️ اختلاف همگام‌سازی دیتابیس و ربات:\n"
+                                    + "\n".join(_problems))
+                        elif not _sig and (_prev or {}).get("note"):
+                            await set_cache_meta(db_path, "sync_health", 1,
+                                                 "ok", note="")
+                    except Exception as exc:
+                        logger.warning(
+                            "refresh_all: catalog sync failed: %s", exc)
+            if _heavy:
+                # v1.15.2: purchase prices again AFTER the catalog/
+                # canonical sync, so a match recorded since the last
+                # round fills order purchase prices in the same round
+                # (the pre-sync computation above used the old map).
+                try:
+                    from db import update_purchase_prices
+                    await update_purchase_prices(db_path)
                 except Exception as exc:
-                    logger.warning("monitoring failed: %s", exc)
-            logger.info("refresh_all done in %.1fs: %s", time.perf_counter() - _round_t0, counts)
+                    logger.warning(
+                        "refresh_all: post-sync purchase prices failed: %s", exc)
+            if _heavy:
+                # --- guided ambiguous matching (v1.14.0) ---
+                # After the catalog sync: seed the Basalam snapshot if
+                # it changed and recompute match candidates for every
+                # unmatched product, so «💡 پیشنهادهای تطبیق» taps only
+                # read the DB. Failures never abort the round.
+                try:
+                    from match_suggest import (refresh_match_candidates,
+                                               seed_basalam_catalog)
+                    await seed_basalam_catalog(db_path)
+                    # Canonical-fresh Basalam data wins over the seed.
+                    if not client.mock_mode:
+                        from canonical_sync import sync_canonical_to_bot
+                        sync_canonical_to_bot(db_path)
+                    _mc = await refresh_match_candidates(db_path)
+                    counts["match_candidates"] = _mc["candidates"]
+                    logger.info("refresh_all: match candidates: %s", _mc)
+                except Exception as exc:
+                    logger.warning(
+                        "refresh_all: match candidates failed: %s", exc)
+            if _heavy:
+                # --- stock-confirmation queue (v1.8.0) ---
+                # After the catalog sync: approved + mapped + variant-less
+                # products (single gems excluded) enter the stock user's
+                # one-by-one queue with proposed target price.
+                # Bounded Basalam fetches; failures never abort the round.
+                if not client.mock_mode:
+                    try:
+                        from stock_queue import enqueue_stock_confirmations
+                        _sq = await enqueue_stock_confirmations(
+                            db_path, notifier if notify else None)
+                        counts["stock_queue_new"] = _sq["enqueued"]
+                        if _sq["enqueued"] or _sq["deferred"]:
+                            logger.info("refresh_all: stock queue: %s", _sq)
+                    except Exception as exc:
+                        logger.warning(
+                            "refresh_all: stock queue failed: %s", exc)
+            if _heavy:
+                # --- Digikala product photos (v1.6.0) ---
+                # Image-URL sync from /products/seller at most every 6h
+                # (43 paced pages), then a bounded prefetch of unmatched
+                # product photos (approved first, <=10 downloads/round)
+                # so the Products detail opens with the photo cached.
+                # Failures never abort the round. Skipped in mock mode.
+                if not client.mock_mode:
+                    try:
+                        from digikala_images import prefetch_unmatched_images
+                        _synced = counts.get("catalog_sync", 0)
+                        _dimg = await prefetch_unmatched_images(
+                            db_path, settings.data_dir())
+                        counts["digikala_images"] = (
+                            _dimg["downloaded"] + _dimg["kept"])
+                        await set_cache_meta(
+                            db_path, "digikala_images", counts["digikala_images"],
+                            "live",
+                            note=(f"url sync {_synced}, downloaded "
+                                  f"{_dimg['downloaded']}, kept {_dimg['kept']}, "
+                                  f"candidates {_dimg['candidates']}"))
+                        logger.info("refresh_all: digikala images: synced=%s %s",
+                                    _synced, _dimg)
+                    except Exception as exc:
+                        logger.warning(
+                            "refresh_all: digikala image prefetch failed: %s", exc)
+            if _heavy:
+                # --- products/seller total (count only, one page) ---
+                try:
+                    total = _need(_fetched["products_seller_total"])
+                    counts["products_seller"] = total
+                    await set_cache_meta(db_path, "products_seller", total, "live" if not client.mock_mode else "mock",
+                                         note="total count only, one page")
+                except Exception as exc:
+                    logger.warning("products/seller total failed: %s", exc)
+                    counts["products_seller"] = 0
+
+            if _light:
+                # --- buyer questions ---
+                try:
+                    questions = _need(_fetched["questions"])
+                    from db import list_questions_cache as _lqc
+                    _prev_q = {str(r["question_id"]) for r in await _lqc(db_path)}
+                    counts["questions_new"] = sum(
+                        1 for q in questions
+                        if str(q.get("question_id") or q.get("id") or "")
+                        not in _prev_q)
+                    await upsert_questions_cache(db_path, questions)
+                    counts["questions"] = len(questions)
+                    await set_cache_meta(db_path, "questions", len(questions), "live" if not client.mock_mode else "mock")
+
+                except Exception as exc:
+                    logger.warning("refresh_all: questions fetch failed, keeping cached data: %s", exc)
+            if _light:
+                # --- packages ---
+                try:
+                    packages = _need(_fetched["packages"])
+                    await upsert_packages_cache(db_path, packages)
+                    counts["packages"] = len(packages)
+                    await set_cache_meta(db_path, "packages", len(packages), "live" if not client.mock_mode else "mock")
+
+                except Exception as exc:
+                    logger.warning("refresh_all: packages fetch failed, keeping cached data: %s", exc)
+            if _light:
+                # --- shipments (DK pickup + ship-by-seller) ---
+                try:
+                    shipments = _need(_fetched["shipments_dk"])
+                    sbs = _need(_fetched["sbs_orders"])
+                    await upsert_shipments_cache(db_path, shipments, "dk")
+                    for s in sbs:
+                        await upsert_shipments_cache(db_path, [{**s, "shipment_id": s.get("shipment_id") or s.get("order_id")}], "sbs")
+                    counts["shipments_dk_sbs"] = len(shipments) + len(sbs)
+                    await set_cache_meta(db_path, "shipments", len(shipments) + len(sbs), "live" if not client.mock_mode else "mock")
+
+                except Exception as exc:
+                    logger.warning("refresh_all: shipments fetch failed, keeping cached data: %s", exc)
+            if _heavy:
+                # --- settlements / invoices ---
+                try:
+                    settlements = _need(_fetched["settlements"])
+                    await upsert_settlements_cache(db_path, settlements)
+                    counts["settlements"] = len(settlements)
+                    await set_cache_meta(db_path, "settlements", len(settlements), "live" if not client.mock_mode else "mock")
+
+                except Exception as exc:
+                    logger.warning("refresh_all: settlements fetch failed, keeping cached data: %s", exc)
+            if _heavy:
+                # --- seller performance / level snapshot ---
+                try:
+                    perf = _need(_fetched["performance"])
+                    await upsert_seller_performance(db_path, perf)
+                    counts["performance"] = 1
+                    await set_cache_meta(db_path, "performance", 1, "live" if not client.mock_mode else "mock")
+
+                except Exception as exc:
+                    logger.warning("refresh_all: performance fetch failed, keeping cached data: %s", exc)
+            if _heavy:
+                # --- promotions (lightening deals) ---
+                try:
+                    promos = _need(_fetched["promotions"])
+                except Exception as exc:
+                    logger.warning("promotions fetch failed: %s", exc)
+                    promos = []
+                await upsert_promotions_cache(db_path, promos)
+                counts["promotions"] = len(promos)
+                await set_cache_meta(db_path, "promotions", len(promos), "live" if not client.mock_mode else "mock")
+
+            if _heavy:
+                # --- returns: no API route (404) — cache the known-empty state ---
+                try:
+                    before = {r["return_id"]: r.get("status") for r in await list_returns_cache(db_path)}
+                    returns = _need(_fetched["returns"])
+                    await upsert_returns_cache(db_path, returns)
+                    counts["returns"] = len(returns)
+                    note = "Digikala Open API has no returns route (404); empty is the known state, see panel" if not client.mock_mode else ""
+                    await set_cache_meta(db_path, "returns", len(returns), "live" if not client.mock_mode else "mock", note=note)
+                    if notify and notifier and returns:
+                        for r in returns:
+                            if before.get(r["return_id"]) is None:
+                                await _notify_admins(notifier, f"↩️ مرجوعی جدید: {r['product_title']} — {r['status']}")
+                            elif before.get(r["return_id"]) != r.get("status"):
+                                await _notify_admins(notifier, f"↩️ تغییر وضعیت مرجوعی {r['return_id']}: {r['status']}")
+
+                except Exception as exc:
+                    logger.warning("refresh_all: returns fetch failed, keeping cached data: %s", exc)
+            if _heavy:
+                # --- search ads: no API route (404) — cache the known-empty state ---
+                try:
+                    ads = _need(_fetched["search_ads"])
+                    await upsert_search_ads_cache(db_path, ads)
+                    counts["search_ads"] = len(ads)
+                    note_ads = "Digikala Open API has no search-ads route (404); empty is the known state" if not client.mock_mode else ""
+                    await set_cache_meta(db_path, "search_ads", len(ads), "live" if not client.mock_mode else "mock", note=note_ads)
+
+                except Exception as exc:
+                    logger.warning("refresh_all: search_ads fetch failed, keeping cached data: %s", exc)
+            if _heavy:
+                # --- proactive monitoring v1.17.0 (off-loop) ---
+                if not client.mock_mode:
+                    try:
+                        from monitoring import run_monitoring
+                        _find, _msgs, _rec = await asyncio.to_thread(
+                            run_monitoring, db_path,
+                            "/home/hatch/workspace/sangstonebot-git")
+                        counts["monitoring"] = len(_find)
+                        from eventlog import log_event as _le_mon
+                        _le_mon("monitoring", "evaluate",
+                                level="error" if _msgs else "info",
+                                outcome=f"{len(_find)} findings",
+                                detail={"alerts": len(_msgs),
+                                        "recovered": len(_rec)},
+                                bot_db=db_path)
+                        if notify and notifier:
+                            for _m in _msgs + _rec:
+                                await _notify_admins(notifier, _m)
+                        try:
+                            from eventlog import log_event as _le_al
+                            for _m in _msgs:
+                                _le_al("monitoring", "alert", level="warning",
+                                       outcome="sent", bot_db=db_path)
+                            for _m in _rec:
+                                _le_al("monitoring", "recovery",
+                                       outcome="sent", bot_db=db_path)
+                        except Exception:
+                            pass
+                    except Exception as exc:
+                        logger.warning("monitoring failed: %s", exc)
+            _dur_ms = int((time.perf_counter() - _round_t0) * 1000)
+            counts["layer"] = layer
+            logger.info("refresh_all[%s] done in %.1fs: %s", layer,
+                        time.perf_counter() - _round_t0, counts)
+            # v1.20.0 بررسی سبک پنل: named, visible last-run + change
+            # counts for the health view; no export/backup/photos here.
+            try:
+                _changes = {k: counts.get(k, 0) for k in (
+                    "new_orders", "order_status_flips", "questions_new",
+                    "product_status_changes", "catalog_added",
+                    "catalog_hidden", "orders", "questions",
+                    "shipments", "catalog_sync")}
+                if _light:
+                    await set_cache_meta(
+                        db_path, "light_panel_check",
+                        counts.get("orders", 0),
+                        "live" if not client.mock_mode else "mock",
+                        note=json.dumps({**_changes,
+                                         "duration_ms": _dur_ms},
+                                        ensure_ascii=False))
+                if _heavy:
+                    await set_cache_meta(
+                        db_path, "heavy_refresh",
+                        counts.get("catalog_sync", 0),
+                        "live" if not client.mock_mode else "mock",
+                        note=json.dumps({**_changes,
+                                         "duration_ms": _dur_ms},
+                                        ensure_ascii=False))
+            except Exception:
+                pass
             try:
                 from eventlog import log_event as _le_ref
-                _le_ref("refresh", "cycle", outcome="ok",
-                        duration_ms=int((time.perf_counter() - _round_t0) * 1000),
-                        detail={k: v for k, v in counts.items()
-                                if isinstance(v, (int, float))},
+                _ev = {"light": "light_panel_check",
+                       "heavy": "heavy_cycle",
+                       "full": "cycle"}[layer]
+                _le_ref("refresh", _ev, outcome="ok",
+                        entity="بررسی سبک پنل" if layer == "light" else layer,
+                        duration_ms=_dur_ms,
+                        detail={**{k: v for k, v in counts.items()
+                                   if isinstance(v, (int, float))},
+                                "layer": layer,
+                                "name_fa": "بررسی سبک پنل"},
                         bot_db=db_path)
             except Exception:
                 pass

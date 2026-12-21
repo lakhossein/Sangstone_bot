@@ -23,7 +23,7 @@ are consumed — getMe only):
  5. DB readable: SQLite opens, cache_meta table exists (warn if empty)
  6. Both PTB applications build (no network): handler counts, Bale app
     uses BaleBot, no removed commands, feature conversation present
- 7. Scheduler jobs: exactly the 5 expected jobs, data_refresh 15 min,
+ 7. Scheduler jobs: light_panel_check 5 min + heavy_refresh 30 min,
     NO login_code_watch (on-demand only)
 10. Speed gate (v1.1.3, 500 ms KPI): handler-side time of the core
     handlers (incl. chart pages p2/p5) under 500 ms, every stateless
@@ -259,11 +259,11 @@ async def main() -> int:
         client = DigikalaClient(mock_mode=True)
         sched = scheduler_mod.build_scheduler(client, notifier.DualNotifier("", ""))
         ids = {j.id for j in sched.get_jobs()}
-        assert ids == {"data_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup"}, str(ids)
-        interval = sched.get_job("data_refresh").trigger.interval
+        assert ids == {"light_panel_check", "heavy_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup"}, str(ids)
         from datetime import timedelta
-        assert interval == timedelta(minutes=15), str(interval)
-        check("scheduler jobs", True, "6 jobs, data_refresh 15min, daily status 09:00+catchup, no weekly_report/login_code_watch")
+        assert sched.get_job("light_panel_check").trigger.interval == timedelta(minutes=5)
+        assert sched.get_job("heavy_refresh").trigger.interval == timedelta(minutes=30)
+        check("scheduler jobs", True, "7 jobs, light_panel_check 5min, heavy_refresh 30min, daily status 09:00+catchup, no weekly_report/login_code_watch")
     except Exception as exc:
         check("scheduler jobs", False, str(exc)[:200])
 
@@ -673,11 +673,13 @@ async def main() -> int:
         # (this exact bug blocked the first v1.2.1 start). The cron
         # definition lives in persistent home; use the absolute path.
         # (Deriving it from _root fails in a dev copy under work/.)
-        _cron_files = _glob.glob("/home/hatch/workspace/goals/sangstone-bot-rebuild/crons/*/sangstone-bot-watchdog-5min*")
-        assert _cron_files, "5-minute watchdog cron definition not found under the goal's crons/"
+        # v1.20.0: watchdog is a lightweight 5-min hook (seller
+        # approved optimal schedule), no longer an agent cron.
+        _hook_files = _glob.glob("/home/hatch/hooks/scripts/sangstone-bot-watchdog.sh")
+        assert _hook_files, "5-minute watchdog hook script not found"
         check("reliability v1.2.1", True,
               "unit installed + matches canonical; StartLimit in [Unit]; MemoryMax 512M; "
-              "poll-health logging present; deploy.sh + fixed rollback.sh; 5-min watchdog cron registered")
+              "poll-health logging present; deploy.sh + fixed rollback.sh; 5-min watchdog hook registered")
     except Exception as exc:
         check("reliability v1.2.1", False, str(exc)[:200])
 
@@ -4808,7 +4810,7 @@ async def main() -> int:
           CREATE TABLE stock_confirmations(status TEXT);
           INSERT INTO basalam_map VALUES ('111',222);""")
         _now39 = _dt39.now(_tz39.utc)
-        _b.execute("INSERT INTO cache_meta VALUES ('products_seller',?)",
+        _b.execute("INSERT INTO cache_meta VALUES ('light_panel_check',?)",
                    ((_now39 - _td39(hours=2)).isoformat(),)); _b.commit(); _b.close()
         _c.executescript("""CREATE TABLE dk_products(dkp TEXT,not_in_panel INTEGER,
             deleted_at TEXT,purchase_price_rial INTEGER);
@@ -5108,6 +5110,100 @@ async def main() -> int:
         import traceback as _tb44
         check("shipment model v1.19.0", False,
               " | ".join(_tb44.format_exc().strip().splitlines()[-3:])[:300])
+
+
+    # 45. TWO-LAYER REFRESH v1.20.0 (بررسی سبک پنل): light layer
+    # never calls catalog endpoints, records named meta + health
+    # line; heavy layer owns catalog/settlements.
+    try:
+        import tempfile as _tf45
+        from cache import refresh_all as _ra45
+        from db import get_cache_meta as _gcm45, init_db as _init45
+        from digikala_client import DigikalaClient as _DC45
+        from monitoring import health_text as _ht45
+        from notifier import DualNotifier as _DN45
+        with _tf45.TemporaryDirectory() as _td45:
+            _db45 = f"{_td45}/bot.db"
+            await _init45(_db45)
+            _cl45 = _DC45(mock_mode=True)
+            async def _boom45(*a, **k):
+                raise AssertionError("light layer called catalog endpoint")
+            _cl45.get_products = _boom45
+            _cl45.get_seller_products = _boom45
+            _cl45.get_products_seller_total = _boom45
+            _c45 = await _ra45(_cl45, _DN45("", ""), db_path=_db45,
+                               notify=False, layer="light")
+            assert _c45["layer"] == "light" and "products" not in _c45, _c45
+            assert "new_orders" in _c45 and "order_status_flips" in _c45
+            _meta45 = await _gcm45(_db45, "light_panel_check")
+            assert _meta45 and "new_orders" in (_meta45.get("note") or "")
+            assert "بررسی سبک پنل" in _ht45([], bot_db=_db45)
+        check("two-layer refresh v1.20.0", True,
+              "light 5min no catalog calls + named meta/health, heavy 30min")
+    except Exception as exc:
+        import traceback as _tb45
+        check("two-layer refresh v1.20.0", False,
+              " | ".join(_tb45.format_exc().strip().splitlines()[-3:])[:300])
+
+
+    # 46. AUTO-SUPPLY v1.20.1: processed/warehouse-delivered items
+    # become تأمین‌شده (backfill + future), manual actor/date kept,
+    # cancelled/awaiting untouched, idempotent.
+    try:
+        import sqlite3 as _sq46
+        import tempfile as _tf46
+        from db import (auto_mark_delivered_procurement as _am46,
+                        init_db as _init46)
+        with _tf46.TemporaryDirectory() as _td46:
+            _db46 = f"{_td46}/bot.db"
+            await _init46(_db46)
+            _c46 = _sq46.connect(_db46)
+            for _oid, _st in (("1", "processed"),
+                              ("2", "warehouse_received"),
+                              ("3", "canceled"),
+                              ("4", "awaiting_shipment")):
+                _c46.execute(
+                    "INSERT INTO orders(order_id,status,source)"
+                    " VALUES(?,?,'digikala')", (_oid, _st))
+                _c46.execute(
+                    "INSERT INTO order_items(order_id,order_item_id,"
+                    "product_variant_id,product_title,quantity)"
+                    " VALUES(?,'',?, 't',1)", (_oid, f"v{_oid}"))
+            _c46.execute(
+                "CREATE TABLE IF NOT EXISTS order_item_procurement("
+                "order_id TEXT NOT NULL, item_key TEXT NOT NULL,"
+                "order_item_id TEXT, product_variant_id TEXT,"
+                "product_title TEXT, procured_at TEXT,"
+                "procured_by_platform TEXT,"
+                "procured_by_chat_id INTEGER, procured_by_name TEXT,"
+                "updated_at TEXT, PRIMARY KEY(order_id,item_key))")
+            # manual mark under old i: key for processed order 1
+            _c46.execute(
+                "INSERT INTO order_item_procurement VALUES"
+                "('1','i:old','old','v1','t','2026-12-20 01:53',"
+                "'telegram',123,'Manual','2026-12-20 01:53')")
+            _c46.commit(); _c46.close()
+            _r46 = await _am46(_db46)
+            assert _r46["converted"] == 2, _r46
+            assert _r46["preserved_manual"] == 1, _r46
+            assert _r46["system"] == 1, _r46
+            _r46b = await _am46(_db46)
+            assert _r46b["converted"] == 0, _r46b
+            _c46 = _sq46.connect(_db46)
+            _rows46 = dict(_c46.execute(
+                "SELECT order_id, procured_by_name"
+                " FROM order_item_procurement"
+                " WHERE item_key LIKE 'v:%'").fetchall())
+            assert _rows46 == {"1": "Manual",
+                               "2": "خودکار (تحویل‌شده)"}, _rows46
+            _c46.close()
+        check("auto-supply delivered v1.20.1", True,
+              "processed+warehouse marked, manual kept, "
+              "cancelled/awaiting untouched, idempotent")
+    except Exception as exc:
+        import traceback as _tb46
+        check("auto-supply delivered v1.20.1", False,
+              " | ".join(_tb46.format_exc().strip().splitlines()[-3:])[:300])
 
 
     failed = [r for r in RESULTS if not r[1]]

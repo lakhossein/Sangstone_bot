@@ -121,7 +121,7 @@ async def _page_text(page: int, context: ContextTypes.DEFAULT_TYPE) -> tuple[str
     if page == 11:
         from monitoring import health_text, load_snapshot
         _at, _find = load_snapshot(db_path)
-        return (health_text(_find) + f"\nآخرین به‌روزرسانی: {_at or '—'}", None)
+        return (health_text(_find, bot_db=db_path) + f"\nآخرین به‌روزرسانی: {_at or '—'}", None)
     if page == 1:
         total = sum(amounts)
         meta = await get_cache_meta(db_path, "products_seller")
