@@ -1,4 +1,4 @@
 # Claim: panel snapshot 2026-12-21 15:00 (muse-main)
 - Account: muse-main; scheduled 4x-daily snapshot (15:00 Tehran run).
 - Scope: read-only seller Open API scan of Sangestoon (1948836) completed products; bot manual-match reconciliation (--apply); replace digikala/basalam_snapshot/panel_completed.json; rebuild digikala/products.sql; regen bot basalam map seed; canonical update (no regression) + archive photos + export digikala/canonical.sql; update digikala/README.md and accounts/muse-main/NEXT.md.
-- Status: in progress 2026-12-21 15:00 run.
+- Status: done 2026-12-21 15:00 run: snapshot 2843 complete = pager total_rows (28 new vs 09:00, 0 gone, 19 title changes), manual-match reconciliation clean (30 rows, 0 applied, duplicate_cases 288 unsynced 0), products.sql rebuilt from canonical (matches 1973, no pair removed/changed), bot seed 1973, canonical push-through (1 added DKP-23604429, 0 hidden; full build_canonical --live skipped — requires --force-overwrite-live and would regress matches/operational tables), 3 photos archived, canonical.sql exported+round-trip identical, sync_health ok. All 53 round-1 deletion losers still present.
