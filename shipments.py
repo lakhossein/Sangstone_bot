@@ -91,15 +91,26 @@ CREATE INDEX IF NOT EXISTS idx_shipment_items_order
     ON shipment_items(order_id);
 """
 
-SHIPMENT_STATUS_FA = {
-    "new": "آماده ارسال/تحویل",
-    "received": "دریافت شده",
-    "deleted": "حذف شده",
-    "processed": "پردازش‌شده",
-    "canceled": "لغوشده",
-    "returned": "مرجوع‌شده",
-    "awaiting_shipment": "در انتظار ارسال",
-}
+# Full Digikala status set, labels exactly as panel/API wording.
+# Warehouse packages: panel meta_data.filters.package_statuses
+# (live-verified 2026-12-22) + "error" from the Seller API spec
+# enum (new/received/partially_received/rejected/error/deleted),
+# which the panel filter list omits. Customer parcels derive from
+# /orders/history order_type enum (processed/returned/canceled)
+# with live status_title wording.
+SHIPMENT_STATUS_FILTERS = [
+    ("new", "اماده ارسال/تحویل", "warehouse_delivery"),
+    ("received", "دریافت شده", "warehouse_delivery"),
+    ("partially_received", "دریافت ناقص", "warehouse_delivery"),
+    ("rejected", "دریافت نشده", "warehouse_delivery"),
+    ("error", "خطا", "warehouse_delivery"),
+    ("deleted", "حذف شده", "warehouse_delivery"),
+    ("processed", "فروخته‌شده", "customer_parcel"),
+    ("canceled", "لغوشده", "customer_parcel"),
+    ("returned", "مرجوعی", "customer_parcel"),
+]
+SHIPMENT_STATUS_FA = {k: fa for k, fa, _t in SHIPMENT_STATUS_FILTERS}
+SHIPMENT_STATUS_FA["awaiting_shipment"] = "در انتظار ارسال"
 
 
 def _now() -> str:

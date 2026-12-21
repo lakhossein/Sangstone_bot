@@ -1886,14 +1886,35 @@ async def shipments_for_order(path: str, order_id: str) -> list[dict]:
             return []
 
 
+async def shipment_status_counts(path: str) -> dict[str, int]:
+    """Live count per status_key (v1.22.0 filter buttons)."""
+    async with aiosqlite.connect(path) as db:
+        try:
+            async with db.execute(
+                    "SELECT status_key, count(*) FROM shipments"
+                    " WHERE deleted_at IS NULL"
+                    " GROUP BY status_key") as cur:
+                return {r[0]: r[1] for r in await cur.fetchall()
+                        if r[0]}
+        except Exception:
+            return {}
+
+
 async def list_shipments(path: str, limit: int = 50,
-                         offset: int = 0) -> tuple[list[dict], int]:
+                         offset: int = 0,
+                         status: str | None = None
+                         ) -> tuple[list[dict], int]:
     async with aiosqlite.connect(path) as db:
         db.row_factory = aiosqlite.Row
         try:
+            where = "s.deleted_at IS NULL"
+            params: tuple = ()
+            if status:
+                where += " AND s.status_key=?"
+                params = (status,)
             async with db.execute(
-                    "SELECT count(*) FROM shipments"
-                    " WHERE deleted_at IS NULL") as cur:
+                    f"SELECT count(*) FROM shipments s WHERE {where}",
+                    params) as cur:
                 total = (await cur.fetchone())[0]
             async with db.execute(
                     "SELECT s.*, COALESCE(SUM(si.allocated_quantity),0)"
@@ -1902,11 +1923,11 @@ async def list_shipments(path: str, limit: int = 50,
                     " FROM shipments s LEFT JOIN shipment_items si"
                     " ON si.shipment_id=s.shipment_id"
                     " AND si.deleted_at IS NULL"
-                    " WHERE s.deleted_at IS NULL"
+                    f" WHERE {where}"
                     " GROUP BY s.shipment_id"
                     " ORDER BY COALESCE(s.received_at,s.shipped_at,"
                     "s.created_at) DESC, s.shipment_id DESC"
-                    " LIMIT ? OFFSET ?", (limit, offset)) as cur:
+                    " LIMIT ? OFFSET ?", params + (limit, offset)) as cur:
                 return [dict(r) for r in await cur.fetchall()], total
         except Exception:
             return [], 0

@@ -106,6 +106,7 @@ from db import (
     search_orders_db,
     shipments_for_order,
     list_shipments,
+    shipment_status_counts,
 )
 from handlers.format import (
     answer_query,
@@ -1520,19 +1521,41 @@ async def _send_order_pdf(update, context, query, order_id: str,
 
 
 
+def _shipment_filter_rows(counts: dict, current: str | None) -> list:
+    """v1.22.0 status filter buttons: همه + full Digikala status
+    set (zero-count included) with live counts, 2 per row."""
+    from shipments import SHIPMENT_STATUS_FILTERS
+    total = sum(counts.values())
+    btns = [InlineKeyboardButton(
+        ("✅ " if not current else "") + f"همه ({fa_num(total)})",
+        callback_data="orders:shipments:all:0")]
+    for key, label, _type in SHIPMENT_STATUS_FILTERS:
+        btns.append(InlineKeyboardButton(
+            ("✅ " if current == key else "")
+            + f"{label} ({fa_num(counts.get(key, 0))})",
+            callback_data=f"orders:shipments:{key}:0"))
+    return [btns[i:i + 2] for i in range(0, len(btns), 2)]
+
+
 async def _show_shipments_list(query, page: int = 0, context=None,
-                               restricted: bool = False) -> None:
-    """v1.19.0 shipments list (managers + Milad within orders)."""
+                               restricted: bool = False,
+                               status: str | None = None) -> None:
+    """Shipments list (managers + Milad), v1.22.0 status filter."""
+    from shipments import SHIPMENT_STATUS_FILTERS
+    valid = {k for k, _l, _t in SHIPMENT_STATUS_FILTERS}
+    if status not in valid:
+        status = None
     page = max(0, page)
     rows, total = await list_shipments(
         settings.database_path, limit=PAGE_SIZE,
-        offset=page * PAGE_SIZE)
+        offset=page * PAGE_SIZE, status=status)
     total_pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
     if page >= total_pages:
         page = total_pages - 1
         rows, total = await list_shipments(
             settings.database_path, limit=PAGE_SIZE,
-            offset=page * PAGE_SIZE)
+            offset=page * PAGE_SIZE, status=status)
+    counts = await shipment_status_counts(settings.database_path)
     type_fa = {"warehouse_delivery": "تحویل به انبار",
                "customer_parcel": "مرسوله مشتری"}
     blocks = []
@@ -1558,17 +1581,20 @@ async def _show_shipments_list(query, page: int = 0, context=None,
     text = card("📦", "محموله‌ها",
                 key=f"مجموع <b>{fa_num(total)}</b> محموله",
                 lines=(join_blocks(blocks) if blocks
-                       else ["محموله‌ای ثبت نشده است."])
+                       else ["محموله‌ای با این وضعیت نیست."])
                 + ["", page_text(page + 1, total_pages, total)],
                 fresh=fresh, crumb=breadcrumb("home", "سفارش‌ها", "محموله‌ها"))
-    kb_rows = []
+    kb_rows = _shipment_filter_rows(counts, status)
+    _flt = status or "all"
     nav = []
     if page > 0:
         nav.append(InlineKeyboardButton(
-            "قبلی ▶", callback_data=f"orders:shipments:{page - 1}"))
+            "قبلی ▶",
+            callback_data=f"orders:shipments:{_flt}:{page - 1}"))
     if page + 1 < total_pages:
         nav.append(InlineKeyboardButton(
-            "◀ بعدی", callback_data=f"orders:shipments:{page + 1}"))
+            "◀ بعدی",
+            callback_data=f"orders:shipments:{_flt}:{page + 1}"))
     if nav:
         kb_rows.append(nav)
     kb_rows.append([InlineKeyboardButton(
@@ -1594,12 +1620,17 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     data = query.data or ""
     restricted = _restricted(update, context)
     if data.startswith("orders:shipments:"):
+        _parts = data.split(":")
+        _sstatus = None
         try:
-            _spage = int(data.rsplit(":", 1)[1])
+            _spage = int(_parts[-1])
         except ValueError:
             _spage = 0
+        if len(_parts) >= 4 and _parts[2] != "all":
+            _sstatus = _parts[2]
         await _show_shipments_list(query, _spage, context,
-                                   restricted=restricted)
+                                   restricted=restricted,
+                                   status=_sstatus)
         return
     if data == "orders:pdf":
         await _send_open_orders_pdf(update, context, query)

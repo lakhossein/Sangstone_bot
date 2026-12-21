@@ -1,3 +1,16 @@
+## 1.22.0 — 2026-12-22
+- Shipment status filter (seller: «امکان اینکه روی محموله‌ها بشه
+  فیلتر انجام داد رو اضافه کن. برحسب استاتوسش» + «اول تو
+  دیجی‌کالا ببین چه وضعیت‌هایی برای محموله در نظر می‌گیره»):
+  shipments list filters by the full Digikala status set with
+  live counts, zero-count included — warehouse packages اماده
+  ارسال/تحویل، دریافت شده، دریافت ناقص، دریافت نشده، خطا،
+  حذف شده (panel package_statuses + Seller API spec enum) and
+  customer parcels فروخته‌شده، لغوشده، مرجوعی (/orders/history
+  enum). Pagination stays inside the filter. Merges parallel
+  v1.21.0 (label PDF + counts-only report) on top of v1.20.1
+  (auto-supply). Preflight check 48.
+
 ## 1.21.0 — 2026-12-22
 - Daily 09:00 report counts-only (seller: «گزارش ساعت ۹ هم فقط
   تعدادشون باشه… یه گزارش ساده و خلاصه و چند خطی کفایت می‌کنه»):

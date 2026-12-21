@@ -5145,42 +5145,6 @@ async def main() -> int:
               " | ".join(_tb45.format_exc().strip().splitlines()[-3:])[:300])
 
 
-    # 47. LABEL PDF + COUNTS REPORT v1.21.0: PC-<variant> column in
-    # generated PDF text, brand+title order, سایز/رنگ extraction.
-    try:
-        import reports as _rep46
-        _orders46 = [{"order_id": "396307659", "status": "awaiting_shipment",
-                      "created_at": "2026-12-21", "ship_deadline": "2026-12-23",
-                      "amount": 1000000,
-                      "items": [{"product_title": "مهره دستبند مدل کوارتز طبیعی دفرمه کد SN2737 | گارانتی اصالت و سلامت فیزیکی کالا",
-                                 "dkp": "23532737", "product_variant_id": "93707244",
-                                 "quantity": 1, "unit_price": 1000000,
-                                 "amount": 1000000, "purchase_price_rial": 700000},
-                                {"product_title": "گردنبند زنانه بند چرمی مدل BC28 | طوسی | گارانتی اصالت و سلامت فیزیکی کالا",
-                                 "dkp": "23170228", "product_variant_id": "93832830",
-                                 "quantity": 1, "unit_price": 1000000,
-                                 "amount": 1000000, "purchase_price_rial": 700000}]}]
-        _pdf46, _stats46 = _rep46.build_open_orders_pdf(_orders46)
-        assert _pdf46[:4] == b"%PDF" and _stats46["items"] == 2
-        assert _rep46.variant_attribute_text(_orders46[0]["items"][1]) == "طوسی"
-        assert _rep46.variant_attribute_text(_orders46[0]["items"][0]) == "—"
-        assert _rep46.label_title_text(_orders46[0]["items"][0]).endswith("SN2737")
-        import subprocess as _sp46, tempfile as _tf46
-        with _tf46.NamedTemporaryFile(suffix=".pdf") as _f46:
-            _f46.write(_pdf46); _f46.flush()
-            _text46 = _sp46.run(["pdftotext", _f46.name, "-"],
-                                capture_output=True, text=True,
-                                timeout=30).stdout
-        assert "PC-93707244" in _text46, _text46[:500]
-        assert "PC-93832830" in _text46, _text46[:500]
-        check("label PDF v1.21.0", True,
-              "PC-<variant> in PDF text, brand/title order, سایز/رنگ")
-    except Exception as exc:
-        import traceback as _tb46
-        check("label PDF v1.21.0", False,
-              " | ".join(_tb46.format_exc().strip().splitlines()[-3:])[:300])
-
-
     # 46. AUTO-SUPPLY v1.20.1: processed/warehouse-delivered items
     # become تأمین‌شده (backfill + future), manual actor/date kept,
     # cancelled/awaiting untouched, idempotent.
@@ -5239,7 +5203,93 @@ async def main() -> int:
         import traceback as _tb46
         check("auto-supply delivered v1.20.1", False,
               " | ".join(_tb46.format_exc().strip().splitlines()[-3:])[:300])
+    # 47. LABEL PDF + COUNTS REPORT v1.21.0: PC-<variant> column in
+    # generated PDF text, brand+title order, سایز/رنگ extraction.
+    try:
+        import reports as _rep46
+        _orders46 = [{"order_id": "396307659", "status": "awaiting_shipment",
+                      "created_at": "2026-12-21", "ship_deadline": "2026-12-23",
+                      "amount": 1000000,
+                      "items": [{"product_title": "مهره دستبند مدل کوارتز طبیعی دفرمه کد SN2737 | گارانتی اصالت و سلامت فیزیکی کالا",
+                                 "dkp": "23532737", "product_variant_id": "93707244",
+                                 "quantity": 1, "unit_price": 1000000,
+                                 "amount": 1000000, "purchase_price_rial": 700000},
+                                {"product_title": "گردنبند زنانه بند چرمی مدل BC28 | طوسی | گارانتی اصالت و سلامت فیزیکی کالا",
+                                 "dkp": "23170228", "product_variant_id": "93832830",
+                                 "quantity": 1, "unit_price": 1000000,
+                                 "amount": 1000000, "purchase_price_rial": 700000}]}]
+        _pdf46, _stats46 = _rep46.build_open_orders_pdf(_orders46)
+        assert _pdf46[:4] == b"%PDF" and _stats46["items"] == 2
+        assert _rep46.variant_attribute_text(_orders46[0]["items"][1]) == "طوسی"
+        assert _rep46.variant_attribute_text(_orders46[0]["items"][0]) == "—"
+        assert _rep46.label_title_text(_orders46[0]["items"][0]).endswith("SN2737")
+        import subprocess as _sp46, tempfile as _tf46
+        with _tf46.NamedTemporaryFile(suffix=".pdf") as _f46:
+            _f46.write(_pdf46); _f46.flush()
+            _text46 = _sp46.run(["pdftotext", _f46.name, "-"],
+                                capture_output=True, text=True,
+                                timeout=30).stdout
+        assert "PC-93707244" in _text46, _text46[:500]
+        assert "PC-93832830" in _text46, _text46[:500]
+        check("label PDF v1.21.0", True,
+              "PC-<variant> in PDF text, brand/title order, سایز/رنگ")
+    except Exception as exc:
+        import traceback as _tb46
+        check("label PDF v1.21.0", False,
+              " | ".join(_tb46.format_exc().strip().splitlines()[-3:])[:300])
 
+
+
+    # 48. SHIPMENT STATUS FILTER v1.22.0: full Digikala status set
+    # (panel package_statuses + spec error + parcel history enum),
+    # zero-count buttons, filtered list/counts, pagination callback.
+    try:
+        import sqlite3 as _sq48
+        import tempfile as _tf48
+        from db import (init_db as _init48, list_shipments as _ls48,
+                        shipment_status_counts as _sc48)
+        from shipments import SHIPMENT_STATUS_FILTERS as _F48
+        from handlers.orders import _shipment_filter_rows as _rows48
+        _keys48 = [k for k, _l, _t in _F48]
+        assert _keys48 == ["new", "received", "partially_received",
+                           "rejected", "error", "deleted",
+                           "processed", "canceled", "returned"], _keys48
+        with _tf48.TemporaryDirectory() as _td48:
+            _db48 = f"{_td48}/bot.db"
+            await _init48(_db48)
+            _c48 = _sq48.connect(_db48)
+            _c48.execute("DELETE FROM shipment_items")
+            _c48.execute("DELETE FROM shipments")
+            for _i, (_k, _l, _t) in enumerate(_F48):
+                for _j in range(_i % 3):
+                    _c48.execute(
+                        "INSERT INTO shipments(shipment_id,"
+                        "shipment_type,status_key,status_title)"
+                        " VALUES(?,?,?,?)",
+                        (f"s{_i}-{_j}", _t, _k, _l))
+            _c48.commit(); _c48.close()
+            _counts48 = await _sc48(_db48)
+            for _i, (_k, _l, _t) in enumerate(_F48):
+                assert _counts48.get(_k, 0) == _i % 3, (_k, _counts48)
+                _r48, _tot48 = await _ls48(_db48, limit=2, offset=0,
+                                            status=_k)
+                assert _tot48 == _i % 3, (_k, _tot48)
+                assert all(r["status_key"] == _k for r in _r48)
+            _all48, _tall48 = await _ls48(_db48, limit=50, offset=0)
+            assert _tall48 == sum(_counts48.values())
+        _btns48 = [b for row in _rows48({"received": 7}, "received")
+                   for b in row]
+        assert len(_btns48) == 10, len(_btns48)
+        assert any("دریافت ناقص" in b.text and "۰" in b.text
+                   for b in _btns48)
+        assert any(b.callback_data == "orders:shipments:received:0"
+                   and b.text.startswith("✅") for b in _btns48)
+        check("shipment status filter v1.22.0", True,
+              "9 Digikala statuses + همه, counts/filter/pagination")
+    except Exception as exc:
+        import traceback as _tb48
+        check("shipment status filter v1.22.0", False,
+              " | ".join(_tb48.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
