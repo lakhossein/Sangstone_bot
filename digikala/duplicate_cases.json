@@ -4573,5 +4573,20 @@
   "source": "matching_round_2026-12-21-pm",
   "status": "pending_decision",
   "evidence": "new registration is same product as holder DKP-22056087; basalam title: دستبند در نجف اصل دُر نجف اصلی چرم"
+ },
+ {
+  "claimant_dkp": "DKP-22056026",
+  "claimant_title": "دستبند چرمی،مهره‌ای مدل حدید تراش",
+  "claimant_status": "approved",
+  "holder_dkp": "DKP-22055998",
+  "holder_title": "دستبند چرمی مدل حدید",
+  "holder_status": "approved",
+  "basalam_pid": 12866628,
+  "basalam_url": "https://basalam.com/p/12866628",
+  "recorded_at": "2026-12-21 23:35",
+  "recorded_by_platform": "bale",
+  "source": "bot_duplicate_registry",
+  "status": "pending_decision",
+  "bot_case_id": 143806
  }
 ]
