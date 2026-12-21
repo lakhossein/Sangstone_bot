@@ -4303,5 +4303,20 @@
   "source": "matching_round_2026-12-21-am",
   "status": "pending_decision",
   "evidence": "butterfly turquoise-inlay ring photo exact; holder needs_edit ATR14, claimant in_review"
+ },
+ {
+  "claimant_dkp": "DKP-23175152",
+  "claimant_title": "دستبند فیروزه نیشابوری و فیروزه آفریقایی مدل TU04",
+  "claimant_status": "approved",
+  "holder_dkp": "DKP-23578420",
+  "holder_title": "دستبند کشویی فیروزه نیشابوری و فیروزه آفریقایی مدل DB933 کد 22082532",
+  "holder_status": "needs_edit",
+  "basalam_pid": 22082532,
+  "basalam_url": "https://basalam.com/p/22082532",
+  "recorded_at": "2026-12-21 12:00",
+  "recorded_by_platform": "bale",
+  "source": "bot_duplicate_registry",
+  "status": "pending_decision",
+  "bot_case_id": 73820
  }
 ]

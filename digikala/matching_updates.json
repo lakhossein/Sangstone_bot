@@ -8141,5 +8141,13 @@
   "basalam_title": " ست دستبند و گردنبند گوشواره عقیق قرمز اصل",
   "basalam_original_price_toman": 2781700,
   "basalam_stock": 9
+ },
+ "DKP-22055998": {
+  "basalam_pid": 12866628,
+  "method": "manual_bot_link",
+  "evidence": "registered in Sangstone bot via Basalam link (manual_matches id=30); synced by digikala/sync_bot_manual_matches.py",
+  "matched_on": "2026-12-21",
+  "account": "muse-main",
+  "batch": "manual-match-sync-2026-12-21"
  }
 }
