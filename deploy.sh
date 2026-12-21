@@ -83,7 +83,7 @@ ln -sfn ../../secrets "$FROM/secrets"
 # Test isolation (review P0): gates run on TEMP copies of both DBs,
 # never the live data/ dir; live canonical checksum asserted after.
 TEST_DATA="$(mktemp -d /tmp/sangstone-deploy-test.XXXXXX)"
-cleanup_links() { rm -f "$FROM/secrets" "$FROM/data"; rm -rf "$TEST_DATA"; }
+cleanup_links() { rm -f "$FROM/secrets"; rm -rf "$FROM/data"; rm -rf "$TEST_DATA"; }
 trap cleanup_links EXIT
 mkdir -p "$FROM/data"
 sqlite3 data/sangstone.db ".backup '$TEST_DATA/bot.db'"

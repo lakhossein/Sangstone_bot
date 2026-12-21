@@ -174,6 +174,12 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
               price_toman=excluded.price_toman,
               original_price_toman=excluded.original_price_toman,
               stock=excluded.stock, photo_url=excluded.photo_url""")
+        # Soft-deleted canonical Basalam rows leave the bot catalog
+        # (materialization only; canonical keeps the soft row) so
+        # they are never suggested/matched again.
+        db.execute("""DELETE FROM basalam_catalog WHERE pid NOT IN
+            (SELECT pid FROM canon.basalam_products
+             WHERE deleted_at IS NULL)""")
         db.execute("""INSERT OR REPLACE INTO digikala_image_urls(dkp,image_url,fetched_at)
             SELECT substr(dkp,5),main_image_url,fetched_at FROM canon.dk_products
             WHERE main_image_url IS NOT NULL AND deleted_at IS NULL""")

@@ -309,9 +309,12 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 async def unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """v1.1.1 (audit H6): unknown commands used to get no reply at all.
     (Non-manager chats never reach here — access_gate stops them.)"""
+    from handlers.access import is_manager, keyboard_for_role, role_of
+    _kb = (main_menu_keyboard() if is_manager(update, context)
+           else keyboard_for_role(role_of(update, context)))
     await update.message.reply_text(
         "این دستور را نمی‌شناسم. از منوی اصلی یک گزینه را انتخاب کن، یا /help را بزن.",
-        reply_markup=main_menu_keyboard(),
+        reply_markup=_kb,
     )
 
 

@@ -93,7 +93,8 @@ def recompute(db: sqlite3.Connection) -> list[dict]:
         FROM matches m
         JOIN basalam_products b ON b.pid = m.basalam_pid
         JOIN dk_products p ON p.dkp = m.dkp
-        WHERE m.deleted_at IS NULL""").fetchall()
+        WHERE m.deleted_at IS NULL AND b.deleted_at IS NULL
+          AND p.deleted_at IS NULL AND p.not_in_panel=0""").fetchall()
     ts = now_iso()
     seen_variants: set[int] = set()
     ramping: list[dict] = []

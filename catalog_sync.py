@@ -121,12 +121,19 @@ async def sync_catalog_if_stale(client, db_path: str,
                                     sync_canonical_to_bot)
         result = push_panel_catalog(mapped, complete)
         await _record_status_events(db_path, result.pop("events", []))
-        sync_canonical_to_bot(db_path)
-        await apply_manual_matches(db_path)
-        await reconcile_catalog_map(db_path)
-        sync_canonical_to_bot(db_path)
-        await apply_manual_matches(db_path)
-        health = sync_health(db_path)
+        try:
+            sync_canonical_to_bot(db_path)
+            await apply_manual_matches(db_path)
+            await reconcile_catalog_map(db_path)
+            sync_canonical_to_bot(db_path)
+            await apply_manual_matches(db_path)
+            health = sync_health(db_path)
+        except Exception as exc:
+            # Attach/materialize failure is loud, never a stale
+            # silent bot (review P1).
+            logger.exception("canonical materialize/health failed")
+            health = {"ok": False,
+                      "problems": [f"materialize failed: {exc}"]}
         result["sync_ok"] = health["ok"]
         if not health["ok"]:
             logger.error("SYNC DIVERGENCE after catalog sync: %s",

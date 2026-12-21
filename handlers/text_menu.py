@@ -41,6 +41,13 @@ _SIMPLE = {
 
 async def text_menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     text = (update.message.text or "").strip()
+    # Internal guard (review P0 defense in depth): non-managers may
+    # only reach orders/help labels here; every manager label and
+    # the Q&A fallback are manager-only.
+    if text not in ("🧾 سفارش‌ها", "📦 سفارش‌ها", "❓ راهنما"):
+        from handlers.access import deny_non_manager
+        if await deny_non_manager(update, context):
+            return
     if text == "➕ بیشتر":
         await update.message.reply_text("➕ بیشتر", reply_markup=menu.more_menu_keyboard(1))
         return
