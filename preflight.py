@@ -263,11 +263,11 @@ async def main() -> int:
         client = DigikalaClient(mock_mode=True)
         sched = scheduler_mod.build_scheduler(client, notifier.DualNotifier("", ""))
         ids = {j.id for j in sched.get_jobs()}
-        assert ids == {"light_panel_check", "heavy_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup"}, str(ids)
+        assert ids == {"light_panel_check", "heavy_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup", "basalam_daily_compute", "basalam_daily_catchup", "basalam_morning_report", "basalam_morning_catchup"}, str(ids)
         from datetime import timedelta
         assert sched.get_job("light_panel_check").trigger.interval == timedelta(minutes=5)
         assert sched.get_job("heavy_refresh").trigger.interval == timedelta(minutes=30)
-        check("scheduler jobs", True, "7 jobs, light_panel_check 5min, heavy_refresh 30min, daily status 09:00+catchup, no weekly_report/login_code_watch")
+        check("scheduler jobs", True, "11 jobs, light_panel_check 5min, heavy_refresh 30min, daily status 09:00+catchup, basalam analytics 08:30 compute + 09:00 Milad report + catchups, no weekly_report/login_code_watch")
     except Exception as exc:
         check("scheduler jobs", False, str(exc)[:200])
 
@@ -324,7 +324,8 @@ async def main() -> int:
             ["❓ سوال‌های مشتری", "📊 تحلیل‌ها"],
             ["💡 بررسی قیمت", "💰 تسویه‌ها"],
             ["🎯 هدف فروش", "🔄 تازه‌کردن"],
-            ["🖼 عکس‌های مشکل‌دار", "➕ بیشتر"],
+            ["🖼 عکس‌های مشکل‌دار", "📊 تحلیل باسلام"],
+            ["➕ بیشتر"],
         ]
         assert [[b.text for b in r] for r in _main.keyboard] == _expected_rows, \
             [[b.text for b in r] for r in _main.keyboard]
@@ -337,7 +338,8 @@ async def main() -> int:
                       "more:questions", "more:analytics", "more:suggest",
                       "more:settlement", "more:goal", "more:feature",
                       "more:help", "more:home", "more:page:1",
-                      "refresh:now", "photoissues:all:0"}
+                      "refresh:now", "photoissues:all:0",
+                      "basalamanalytics:menu:-:0"}
         _all_cbs = [b.callback_data for r in _home_inline.inline_keyboard for b in r]
         _all_cbs += [cb for page in _menu.MORE_PAGES for _lbl, cb in page]
         assert set(_all_cbs) <= _known_cbs, set(_all_cbs) - _known_cbs
@@ -2468,7 +2470,8 @@ async def main() -> int:
         assert _stock24.parse_typed_number("abc") is None
         _kb24 = _stock24.stock_keyboard()
         assert [[b.text for b in r] for r in _kb24.keyboard] == \
-            [["📦 اعلام موجودی"], ["🖼 عکس‌های مشکل‌دار"],
+            [["📦 اعلام موجودی"],
+             ["🖼 عکس‌های مشکل‌دار", "📊 تحلیل باسلام"],
              ["🧾 سفارش‌ها", "❓ راهنما"]], _kb24.keyboard
         from handlers.access import user_keyboard as _user_kb24
         assert [[b.text for b in r] for r in _user_kb24().keyboard] == \
@@ -2481,7 +2484,8 @@ async def main() -> int:
             ["❓ سوال‌های مشتری", "📊 تحلیل‌ها"],
             ["💡 بررسی قیمت", "💰 تسویه‌ها"],
             ["🎯 هدف فروش", "🔄 تازه‌کردن"],
-            ["🖼 عکس‌های مشکل‌دار", "➕ بیشتر"]]
+            ["🖼 عکس‌های مشکل‌دار", "📊 تحلیل باسلام"],
+            ["➕ بیشتر"]]
         assert "🗂 <b>محصولات</b>" in _menu24.GUIDE_TEXT
         assert "کد ورود دیجی‌کالا" in _menu24.GUIDE_TEXT
 
@@ -2562,7 +2566,7 @@ async def main() -> int:
                 assert [[b.text for b in r] for r in
                         _m24.last_kwargs["reply_markup"].keyboard] == \
                     [["🧾 سفارش‌ها", "❓ راهنما"],
-                     ["🖼 عکس‌های مشکل‌دار"]]
+                     ["🖼 عکس‌های مشکل‌دار", "📊 تحلیل باسلام"]]
                 for _txt24 in ("📦 اعلام موجودی", "/cancel"):
                     _m24 = _Msg24(_txt24)
                     try:
@@ -2604,7 +2608,8 @@ async def main() -> int:
                 assert "کد ورود" not in _m24.texts[0]
                 assert [[b.text for b in r] for r in
                         _m24.last_kwargs["reply_markup"].keyboard] == \
-                    [["📦 اعلام موجودی"], ["🖼 عکس‌های مشکل‌دار"],
+                    [["📦 اعلام موجودی"],
+                     ["🖼 عکس‌های مشکل‌دار", "📊 تحلیل باسلام"],
                      ["🧾 سفارش‌ها", "❓ راهنما"]]
                 # Stranger /start + /help: orders+help only, normal
                 # guide without the stock section; manager /help
@@ -2614,6 +2619,7 @@ async def main() -> int:
                 assert "برای ارسال" in _m24.texts[0]
                 assert "📦 <b>اعلام موجودی</b>" not in _m24.texts[0]
                 assert "🖼 <b>عکس‌های مشکل‌دار</b>" not in _m24.texts[0]
+                assert "تحلیل باسلام" not in _m24.texts[0]
                 assert [[b.text for b in r] for r in
                         _m24.last_kwargs["reply_markup"].keyboard] == \
                     [["🧾 سفارش‌ها", "❓ راهنما"]]
@@ -5533,6 +5539,198 @@ async def main() -> int:
         check("photo scoring + Milad list v1.24.0", False,
               " | ".join(_tb49.format_exc().strip().splitlines()[-3:])[:300])
 
+
+
+    # 50. BASALAM-ONLY ANALYTICS FOR MILAD v1.25.0: seller scope —
+    # Milad sees ONLY Basalam analytics (no Digikala string in any
+    # rendered page/report/bundle), alert CAP worst case (all 6,606
+    # products trigger at once -> exactly one bundle, <=5 items,
+    # bounded length), dedupe/ack/cooldown/auto-resolve, morning
+    # count+top5 bounded, weekly <=20 items, snapshot idempotent,
+    # stale-price baseline label, Milad+manager allowed, stranger
+    # denied, renders <500ms.
+    try:
+        import sqlite3 as _sq50, tempfile as _tf50, time as _time50
+        from datetime import date as _date50, timedelta as _td50
+        from types import SimpleNamespace as _SN50
+        import basalam_analytics as _ba50
+        import handlers.basalam_analytics as _hb50
+        with _tf50.TemporaryDirectory() as _tdir50:
+            _cdb50 = f"{_tdir50}/canonical.db"
+            _c50 = _sq50.connect(_cdb50)
+            _c50.executescript(
+                "CREATE TABLE basalam_products(pid INTEGER PRIMARY KEY,"
+                " title TEXT, price_toman INTEGER,"
+                " original_price_toman INTEGER, discount_pct REAL,"
+                " discount_ends TEXT, stock INTEGER, sales_count INTEGER,"
+                " rating REAL, review_count INTEGER, category_path TEXT,"
+                " url TEXT, fetched_at TEXT, deleted_at TEXT);"
+                "CREATE TABLE basalam_price_history(id INTEGER PRIMARY"
+                " KEY, pid INTEGER, price_toman INTEGER,"
+                " original_price_toman INTEGER, stock INTEGER,"
+                " observed_at TEXT);"
+                "CREATE TABLE meta_kv(key TEXT PRIMARY KEY, value TEXT);")
+            _today50 = _date50.today()
+            _yday50 = _today50 - _td50(days=1)
+            # 6,606 products, all with sales; price jumps +20% today:
+            # the seller's worst case — every product triggers at once.
+            _c50.executemany(
+                "INSERT INTO basalam_products VALUES"
+                "(?,?,?,?,?,?,?,?,?,?,?,?,?,NULL)",
+                [(pid, f"کالای باسلام {pid}", 120000, 120000, 0, None,
+                  5, 10 + pid % 50, 4.5, 3, "سنگ های قیمتی",
+                  f"https://basalam.com/p/{pid}",
+                  "2026-12-22T00:00:00+00:00")
+                 for pid in range(1, 6607)])
+            _c50.commit()
+            _ba50.ensure_schema(_c50)
+            # yesterday snapshot at old price, today at new price
+            _c50.execute("UPDATE basalam_products SET price_toman=100000")
+            _c50.commit()
+            _snap50 = _ba50.take_snapshot(_c50, _yday50.isoformat())
+            assert _snap50["products"] == 6606, _snap50
+            _c50.execute("UPDATE basalam_products SET price_toman=120000")
+            _c50.commit()
+            _ba50.take_snapshot(_c50, _today50.isoformat())
+            # snapshot idempotent: same day again, same row count
+            _ba50.take_snapshot(_c50, _today50.isoformat())
+            assert _c50.execute(
+                "SELECT COUNT(*) FROM basalam_daily_snapshots"
+            ).fetchone()[0] == 2 * 6606
+            _res50 = _ba50.compute_alerts(_c50, _today50)
+            assert _res50["candidates"] == 6606, _res50
+            assert _res50["created"] == 6606, _res50
+            # dedupe: recompute creates nothing new
+            _res50b = _ba50.compute_alerts(_c50, _today50)
+            assert _res50b["created"] == 0, _res50b
+            # THE CAP: one bundle, <=5 items, bounded, overflow count
+            _bundle50 = _ba50.build_alert_bundle(_c50, _today50)
+            assert _bundle50 is not None
+            _btext50, _bids50, _bover50 = _bundle50
+            assert len(_bids50) == 5, _bids50
+            assert _bover50 == 6606 - 5, _bover50
+            assert len(_btext50) <= _ba50.BUNDLE_MAX_CHARS
+            assert "دیجی‌کالا" not in _btext50 and "DKP" not in _btext50
+            _ba50.mark_bundle_sent(_c50, _bids50, _bover50, _today50)
+            # second bundle same day: refused
+            assert _ba50.build_alert_bundle(_c50, _today50) is None
+            # ack snoozes; acked alert leaves the new inbox
+            assert _ba50.ack_alert(_c50, _bids50[0], "bale:test")
+            _rows50, _tot50 = _ba50.pending_alerts(_c50, "seen", 0, 5)
+            assert _tot50 == 1 and _rows50[0]["id"] == _bids50[0]
+            # state alert auto-resolve (stock cover, verified flag on)
+            _c50.execute(
+                "INSERT OR REPLACE INTO meta_kv VALUES"
+                "('basalam_analytics_stock_verified','1')")
+            _c50.execute(
+                "UPDATE basalam_daily_snapshots SET sales_count=0"
+                " WHERE snapshot_date=?", (_yday50.isoformat(),))
+            _c50.execute(
+                "UPDATE basalam_products SET stock=1 WHERE pid=1")
+            _c50.execute(
+                "UPDATE basalam_daily_snapshots SET stock=1"
+                " WHERE pid=1 AND snapshot_date=?",
+                (_today50.isoformat(),))
+            _c50.commit()
+            _ba50.compute_alerts(_c50, _today50)
+            assert _c50.execute(
+                "SELECT COUNT(*) FROM basalam_alerts"
+                " WHERE alert_type='stock_cover' AND status='new'"
+            ).fetchone()[0] >= 1
+            _c50.execute("UPDATE basalam_products SET stock=500")
+            _c50.execute(
+                "UPDATE basalam_daily_snapshots SET stock=500"
+                " WHERE snapshot_date=?", (_today50.isoformat(),))
+            _c50.commit()
+            _ba50.compute_alerts(_c50, _today50)
+            assert _c50.execute(
+                "SELECT COUNT(*) FROM basalam_alerts"
+                " WHERE alert_type='stock_cover' AND status='new'"
+            ).fetchone()[0] == 0, "stock_cover did not auto-resolve"
+            # reports bounded; weekly <=20 numbered items
+            _morning50 = _ba50.morning_report(_c50, _today50)
+            assert len(_morning50) <= _ba50.MORNING_MAX_CHARS
+            _weekly50 = _ba50.weekly_report(_c50, _today50)
+            assert len(_weekly50) <= _ba50.WEEKLY_MAX_CHARS
+            _items50 = [l for l in _weekly50.splitlines()
+                        if l[:2].rstrip(".").isdigit()
+                        or (len(l) > 2 and l[1] == "." )]
+            assert len(_items50) <= 20, len(_items50)
+            for _txt50 in (_morning50, _weekly50):
+                assert "دیجی‌کالا" not in _txt50 and "DKP" not in _txt50
+            _c50.commit(); _c50.close()
+            # section renders: all pages, no Digikala, <500ms each
+            _orig50 = _hb50.canonical_path
+            _hb50.canonical_path = lambda: _cdb50
+            try:
+                for _key50, _lbl50 in _hb50.SECTIONS:
+                    _t050 = _time50.perf_counter()
+                    _txt50, _kb50 = _hb50.render_page(_key50, "-", 0)
+                    _ms50 = (_time50.perf_counter() - _t050) * 1000
+                    assert _ms50 < 500, (_key50, _ms50)
+                    assert "دیجی‌کالا" not in _txt50, _key50
+                    assert "DKP" not in _txt50, _key50
+                _stale50, _ = _hb50.render_page("stale", "14", 0)
+                assert "از ۲۹ آذر" in _stale50, _stale50[:300]
+                # access: Milad + manager allowed, stranger denied
+                import admins as _adm50
+                from handlers.access import (access_gate as _gate50,
+                                             milad_keyboard as _mkb50,
+                                             MILAD_GUIDE_TEXT as _mg50)
+                from telegram.ext import ApplicationHandlerStop as _Stop50
+                assert "تحلیل باسلام" in _mg50
+                assert any(b.text == "📊 تحلیل باسلام"
+                           for r in _mkb50().keyboard for b in r)
+                class _M50:
+                    def __init__(self, text=""):
+                        self.text = text; self.texts = []
+                    async def reply_text(self, text, **kw):
+                        self.texts.append(text); return self
+                def _u50(uid, text="📊 تحلیل باسلام", query=None):
+                    _m = _M50(text)
+                    return _SN50(message=_m, effective_message=_m,
+                                 callback_query=query,
+                                 effective_user=_SN50(id=uid),
+                                 effective_chat=_SN50(id=uid))
+                _milad50 = _adm50.STOCK_USERS[0]
+                _ctx50 = _SN50(bot_data={"platform": _milad50[0]},
+                               args=[])
+                assert _hb50.can_see_basalam_analytics(
+                    _u50(_milad50[1]), _ctx50)
+                await _gate50(_u50(_milad50[1]), _ctx50)
+                _mgr50 = _adm50.ADMIN_CHATS[0]
+                _mctx50 = _SN50(bot_data={"platform": _mgr50[0]},
+                                args=[])
+                assert _hb50.can_see_basalam_analytics(
+                    _u50(_mgr50[1]), _mctx50)
+                assert not _hb50.can_see_basalam_analytics(
+                    _u50(999999), _ctx50)
+                try:
+                    await _gate50(_u50(999999), _ctx50)
+                    raise AssertionError("stranger basalam gate")
+                except _Stop50:
+                    pass
+                _sm50 = _M50("📊 تحلیل باسلام")
+                _su50 = _u50(999999); _su50.message = _sm50
+                _su50.effective_message = _sm50
+                await _hb50.basalam_analytics_command(_su50, _ctx50)
+                assert "فعال نیست" in _sm50.texts[0], _sm50.texts
+                _mm50 = _M50("📊 تحلیل باسلام")
+                _mu50 = _u50(_milad50[1]); _mu50.message = _mm50
+                _mu50.effective_message = _mm50
+                await _hb50.basalam_analytics_command(_mu50, _ctx50)
+                assert "تحلیل باسلام" in _mm50.texts[0], _mm50.texts
+                assert "دیجی‌کالا" not in _mm50.texts[0]
+            finally:
+                _hb50.canonical_path = _orig50
+        check("basalam analytics Milad v1.25.0", True,
+              "only-Basalam renders, alert cap worst case 6606->1 "
+              "bundle/5 items, dedupe/ack/auto-resolve, morning+"
+              "weekly bounded, Milad+manager allowed, stranger denied")
+    except Exception:
+        import traceback as _tb50
+        check("basalam analytics Milad v1.25.0", False,
+              " | ".join(_tb50.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

@@ -63,6 +63,12 @@ FA = {
  "photo":"عکس","highest_score":"بالاترین امتیاز","none":"هیچ‌کدام",
  "seller":"فروشنده","system":"سیستم","bot":"ربات","telegram":"تلگرام","bale":"بله","auto":"خودکار",
  "muse-main":"muse-main","muse-thomas":"muse-thomas",
+ "price_jump":"جهش قیمت","stock_cover":"موجودی رو به اتمام",
+ "discount_ending":"پایان تخفیف",
+ "removed_with_sales":"حذف/ناموجود شدن کالای فروش‌دار",
+ "seen":"دیده‌شده","price_history":"تاریخچه قیمت",
+ "baseline_2026_12_20":"مبنای ۲۹ آذر","snapshot":"اسنپ‌شات روزانه",
+ "live":"زنده",
 }
 def label(v): return FA.get(v, v)
 
@@ -107,6 +113,11 @@ CONVERTED = [
  ("photo_outcome_feedback","outcome","photo_outcome",[]),
  ("pricing_ramp","status","pricing_ramp_status",["blocked","no_price"]),
  ("rejection_reasons","category","rejection_category",["title","category","spec","duplicate","prohibited_or_approved_price"]),
+ # v1.25.0 Basalam-only analytics for Milad (schema v9)
+ ("basalam_alerts","alert_type","basalam_alert_type",["price_jump","stock_cover","discount_ending","removed_with_sales"]),
+ ("basalam_alerts","status","basalam_alert_status",["new","seen","resolved"]),
+ ("basalam_product_tracking","first_seen_source","basalam_tracking_source",["price_history","baseline_2026_12_20","snapshot"]),
+ ("basalam_daily_snapshots","status","basalam_snapshot_status",["live","deleted"]),
 ]
 
 def code_map(col, values):

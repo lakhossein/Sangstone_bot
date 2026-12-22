@@ -36,6 +36,19 @@ ORDERS_BUTTON = "🧾 سفارش‌ها"
 HELP_BUTTON = "❓ راهنما"
 # v1.23.0: Milad + managers only (seller 2026-12-22).
 PHOTO_ISSUES_BUTTON = "🖼 عکس‌های مشکل‌دار"
+# v1.25.0: Basalam-only analytics — Milad + managers only
+# (seller 2026-12-22: Milad sees ONLY Basalam analytics).
+BASALAM_ANALYTICS_BUTTON = "📊 تحلیل باسلام"
+
+_BASALAM_ANALYTICS_GUIDE = (
+    "📊 <b>تحلیل باسلام</b>\n"
+    "• تحلیل فروشگاه جواهری مسیح: پرفروش‌ها، رکود، قیمت راکد، "
+    "تغییر قیمت، موجودی، تخفیف و امتیاز سلامت کالا\n"
+    "• گزارش صبحگاهی هر روز حدود ساعت ۹ و گزارش عمیق شنبه‌ها\n"
+    "• هشدارها سقف دارند: حداکثر یک پیام تجمیعی در روز با "
+    "حداکثر ۵ مورد مهم‌تر؛ بقیه در «هشدارها»ی همین بخش است و با "
+    "«دیده شد» ساکت می‌شود\n\n"
+)
 
 _ORDERS_GUIDE = (
     "🧾 <b>سفارش‌ها</b>\n"
@@ -76,7 +89,7 @@ STOCK_GUIDE_TEXT = (
     "اشتباه بود با «✏️ اصلاح قیمت» درست کن، بعد «✅ تایید موجودی» "
     "را بزن. اگر موجودی نداری «❌ موجودی ندارم» و اگر خواستی "
     "بعداً برگردی «⏭ بعدی».\n\n"
-    + _PHOTO_ISSUES_GUIDE
+    + _PHOTO_ISSUES_GUIDE + _BASALAM_ANALYTICS_GUIDE
     + _ORDERS_GUIDE
 )
 
@@ -85,7 +98,8 @@ STOCK_GUIDE_TEXT = (
 # section stays out while that flow is off).
 MILAD_GUIDE_TEXT = ("❓ <b>راهنمای ربات</b>\n"
                     "──────────────────\n\n"
-                    + _PHOTO_ISSUES_GUIDE + _ORDERS_GUIDE)
+                    + _PHOTO_ISSUES_GUIDE + _BASALAM_ANALYTICS_GUIDE
+                    + _ORDERS_GUIDE)
 MILAD_WELCOME_TEXT = (
     "سلام! ربات «پیام‌های دیجی‌کالا» — فروشگاه سنگستوون 👋\n\n"
     + MILAD_GUIDE_TEXT
@@ -193,17 +207,20 @@ def stock_keyboard() -> ReplyKeyboardMarkup:
     non-manager buttons."""
     return ReplyKeyboardMarkup(
         [[KeyboardButton(STOCK_BUTTON)],
-         [KeyboardButton(PHOTO_ISSUES_BUTTON)],
+         [KeyboardButton(PHOTO_ISSUES_BUTTON),
+          KeyboardButton(BASALAM_ANALYTICS_BUTTON)],
          [KeyboardButton(ORDERS_BUTTON), KeyboardButton(HELP_BUTTON)]],
         resize_keyboard=True, is_persistent=True)
 
 
 def milad_keyboard() -> ReplyKeyboardMarkup:
     """v1.23.0: Milad while stock confirmation is disabled — orders,
-    photo issues and help; never the manager menu."""
+    photo issues and help; never the manager menu.
+    v1.25.0: + Basalam-only analytics."""
     return ReplyKeyboardMarkup(
         [[KeyboardButton(ORDERS_BUTTON), KeyboardButton(HELP_BUTTON)],
-         [KeyboardButton(PHOTO_ISSUES_BUTTON)]],
+         [KeyboardButton(PHOTO_ISSUES_BUTTON),
+          KeyboardButton(BASALAM_ANALYTICS_BUTTON)]],
         resize_keyboard=True, is_persistent=True)
 
 
@@ -277,6 +294,8 @@ async def access_gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             return
         if data.startswith("photoissues:") and is_milad(update, context):
             return
+        if data.startswith("basalamanalytics:") and is_milad(update, context):
+            return
         if role == "stock" and data.startswith("stock:"):
             return
         answer_query(query, "این بخش برای شما فعال نیست.")
@@ -286,6 +305,8 @@ async def access_gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if text.startswith("/"):
         command = text.split()[0].split("@")[0].lower()
         allowed = {"/start", "/help", "/orders", "/order"}
+        if is_milad(update, context):
+            allowed.add("/basalam")
         if role == "stock":
             allowed.add("/cancel")
         if command in allowed:
@@ -293,6 +314,8 @@ async def access_gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     elif text in (ORDERS_BUTTON, HELP_BUTTON):
         return
     elif text == PHOTO_ISSUES_BUTTON and is_milad(update, context):
+        return
+    elif text == BASALAM_ANALYTICS_BUTTON and is_milad(update, context):
         return
     elif role == "stock" and text == STOCK_BUTTON:
         return

@@ -394,6 +394,13 @@ async def stock_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         context.args = []
         await photo_issues_command(update, context)
         return
+    if text == "📊 تحلیل باسلام":
+        # v1.25.0: Basalam-only analytics, Milad + managers
+        # (handler re-validates access; strangers denied there).
+        from handlers.basalam_analytics import basalam_analytics_command
+        context.args = []
+        await basalam_analytics_command(update, context)
+        return
     if text == STOCK_BUTTON:
         await stock_command(update, context)
         return

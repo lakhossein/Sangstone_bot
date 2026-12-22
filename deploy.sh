@@ -82,7 +82,11 @@ fi
 ln -sfn ../../secrets "$FROM/secrets"
 # Test isolation (review P0): gates run on TEMP copies of both DBs,
 # never the live data/ dir; live canonical checksum asserted after.
-TEST_DATA="$(mktemp -d /tmp/sangstone-deploy-test.XXXXXX)"
+# v1.25.0: test DB copies live under work/ — /tmp is a 512M tmpfs
+# and canonical.db alone is ~148M, so deploy gates died with
+# "database or disk is full" when /tmp held parallel backups.
+mkdir -p "$LIVE_DIR/work"
+TEST_DATA="$(mktemp -d "$LIVE_DIR/work/.deploy-test.XXXXXX")"
 cleanup_links() { rm -f "$FROM/secrets"; rm -rf "$FROM/data"; rm -rf "$TEST_DATA"; }
 trap cleanup_links EXIT
 mkdir -p "$FROM/data"

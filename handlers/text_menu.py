@@ -12,6 +12,7 @@ from telegram.ext import ContextTypes
 
 from handlers import (
     analytics,
+    basalam_analytics,
     buyer_questions,
     goal,
     logincode,
@@ -38,6 +39,7 @@ _SIMPLE = {
     "🔄 تازه‌کردن": refresh.refresh_command,
     "🔐 کد ورود دیجی‌کالا": logincode.logincode_command,
     "🖼 عکس‌های مشکل‌دار": photo_issues.photo_issues_command,
+    "📊 تحلیل باسلام": basalam_analytics.basalam_analytics_command,
 }
 
 
@@ -47,7 +49,7 @@ async def text_menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     # only reach orders/help labels here; every manager label and
     # the Q&A fallback are manager-only.
     if text not in ("🧾 سفارش‌ها", "📦 سفارش‌ها", "❓ راهنما",
-                    "🖼 عکس‌های مشکل‌دار"):
+                    "🖼 عکس‌های مشکل‌دار", "📊 تحلیل باسلام"):
         from handlers.access import deny_non_manager
         if await deny_non_manager(update, context):
             return

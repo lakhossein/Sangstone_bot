@@ -33,7 +33,7 @@ from datetime import date, datetime, timedelta
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 
-from admins import notify_admins
+from admins import notify_admins, notify_stock_users
 from cache import refresh_all
 from config import settings
 from db import (
@@ -274,6 +274,141 @@ async def daily_status_report(client: DigikalaClient,
     await maybe_send_daily_status_report(notifier)
 
 
+# --- v1.25.0 Basalam-only analytics for Milad ---------------------
+# Seller 2026-12-22: Milad sees ONLY Basalam (javaheri_masih)
+# analytics. Daily snapshot + alert compute at 08:30 Tehran (after
+# the 03:00 Basalam refresh), morning report ~09:00 to Milad on
+# Bale, Saturday weekly deep report. ALERT CAP: at most ONE bundled
+# message per day, at most 5 items (basalam_analytics enforces);
+# managers do NOT get Milad's reports (they can open the section).
+
+async def basalam_daily_compute(notifier: DualNotifier,
+                                now: datetime | None = None) -> bool:
+    """Snapshot + alert compute once per Tehran day; send the capped
+    alert bundle (<=1/day, <=5 items) to Milad if any. Returns True
+    if the day's compute ran."""
+    import asyncio as _asyncio
+    now = now or datetime.now(TEHRAN_TZ)
+    if (now.hour, now.minute) < (8, 30):
+        return False
+    key = f"basalam_daily_compute:{now.date().isoformat()}"
+    if not await notification_sent_once(
+            settings.database_path, "basalam_daily_compute", key):
+        return False  # already computed today
+
+    def _run():
+        import basalam_analytics as _ba
+        db = _ba.connect()
+        try:
+            result = _ba.daily_run(db, now.date())
+            bundle = _ba.build_alert_bundle(db, now.date())
+            return result, bundle
+        finally:
+            db.close()
+
+    result, bundle = await _asyncio.to_thread(_run)
+    logger.info("basalam daily compute: %s", result)
+    if bundle:
+        text, item_ids, overflow = bundle
+        sent = await notify_stock_users(
+            notifier, text,
+            _alert_keyboard(("📊 هشدارها در تحلیل باسلام",
+                             "basalamanalytics:alerts:new:0")))
+
+        def _mark():
+            import basalam_analytics as _ba
+            db = _ba.connect()
+            try:
+                _ba.mark_bundle_sent(db, item_ids, overflow, now.date())
+            finally:
+                db.close()
+
+        if any(sent.values()):
+            await _asyncio.to_thread(_mark)
+        else:
+            logger.warning("basalam alert bundle send failed; "
+                           "not marked sent, inbox still holds it")
+    return True
+
+
+async def basalam_morning_report(notifier: DualNotifier,
+                                 now: datetime | None = None) -> bool:
+    """~09:00 Tehran Basalam morning report to Milad only (counts +
+    top 5 per section, bounded). Saturday also sends the weekly
+    deep report (max 20 action items). Once per day each, DB
+    marker + 15-min catch-up, same shape as the managers' digest."""
+    import asyncio as _asyncio
+    now = now or datetime.now(TEHRAN_TZ)
+    if now.hour < 9:
+        return False
+    await basalam_daily_compute(notifier, now)
+    key = f"basalam_morning:{now.date().isoformat()}"
+    if not await notification_sent_once(
+            settings.database_path, "basalam_morning_report", key):
+        return False  # already handled today
+
+    def _has_baseline():
+        import basalam_analytics as _ba
+        db = _ba.connect(readonly=True)
+        try:
+            return bool(db.execute(
+                "SELECT 1 FROM basalam_daily_snapshots"
+                " WHERE snapshot_date < ? LIMIT 1",
+                (now.date().isoformat(),)).fetchone())
+        finally:
+            db.close()
+
+    if not await _asyncio.to_thread(_has_baseline):
+        # Deploy/baseline day (same rule as the managers' digest):
+        # claim silently, first real report tomorrow 09:00 — never a
+        # same-afternoon "morning" report from the catch-up tick.
+        logger.info("basalam morning report: baseline day, first "
+                    "report tomorrow 09:00")
+        return False
+
+    def _render():
+        import basalam_analytics as _ba
+        db = _ba.connect(readonly=True)
+        try:
+            return _ba.morning_report(db, now.date())
+        finally:
+            db.close()
+
+    text = await _asyncio.to_thread(_render)
+    await notify_stock_users(
+        notifier, text,
+        _alert_keyboard(("📊 تحلیل باسلام",
+                         "basalamanalytics:menu:-:0")))
+    if now.weekday() == 5:  # Saturday weekly deep report
+        wkey = f"basalam_weekly:{now.date().isoformat()}"
+        if await notification_sent_once(
+                settings.database_path, "basalam_weekly_report", wkey):
+            def _render_weekly():
+                import basalam_analytics as _ba
+                db = _ba.connect(readonly=True)
+                try:
+                    return _ba.weekly_report(db, now.date())
+                finally:
+                    db.close()
+
+            wtext = await _asyncio.to_thread(_render_weekly)
+            await notify_stock_users(
+                notifier, wtext,
+                _alert_keyboard(("📊 تحلیل باسلام",
+                                 "basalamanalytics:menu:-:0")))
+    return True
+
+
+async def basalam_daily_job(client: DigikalaClient,
+                            notifier: DualNotifier) -> None:
+    await basalam_daily_compute(notifier)
+
+
+async def basalam_morning_job(client: DigikalaClient,
+                              notifier: DualNotifier) -> None:
+    await basalam_morning_report(notifier)
+
+
 def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOScheduler:
     sched = AsyncIOScheduler(timezone=settings.timezone)
     # v1.1.3 (performance): the job options used to be implicit
@@ -307,4 +442,11 @@ def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOSc
     # marker keeps it to once per day).
     sched.add_job(daily_status_report, CronTrigger(hour=9, minute=0, timezone="Asia/Tehran"), args=[client, notifier], id="daily_status_report")
     sched.add_job(daily_status_report, "interval", minutes=15, args=[client, notifier], id="daily_status_catchup")
+    # v1.25.0 Basalam-only analytics for Milad: 08:30 snapshot +
+    # capped alert bundle, 09:00 morning report (+ Saturday weekly),
+    # 15-min catch-ups, once-per-day DB markers.
+    sched.add_job(basalam_daily_job, CronTrigger(hour=8, minute=30, timezone="Asia/Tehran"), args=[client, notifier], id="basalam_daily_compute")
+    sched.add_job(basalam_daily_job, "interval", minutes=15, args=[client, notifier], id="basalam_daily_catchup")
+    sched.add_job(basalam_morning_job, CronTrigger(hour=9, minute=0, timezone="Asia/Tehran"), args=[client, notifier], id="basalam_morning_report")
+    sched.add_job(basalam_morning_job, "interval", minutes=15, args=[client, notifier], id="basalam_morning_catchup")
     return sched

@@ -49,6 +49,7 @@ from db import init_db
 from digikala_client import DigikalaClient
 from handlers import (
     analytics,
+    basalam_analytics,
     buyer_questions,
     feature_request,
     goal,
@@ -145,6 +146,15 @@ def register_handlers(app: Application) -> None:
     app.add_handler(CallbackQueryHandler(
         photo_issues.photo_issues_callback, pattern=r"^photoissues:",
         block=False))
+    # v1.25.0: Basalam-only analytics — Milad + managers; access_gate
+    # lets only Milad's basalamanalytics: callbacks through, handler
+    # re-checks. Distinct prefix from manager-only ^analytics:.
+    app.add_handler(CommandHandler(
+        "basalam", basalam_analytics.basalam_analytics_command,
+        block=False))
+    app.add_handler(CallbackQueryHandler(
+        basalam_analytics.basalam_analytics_callback,
+        pattern=r"^basalamanalytics:", block=False))
     app.add_handler(CommandHandler("products", manager_only(products.products_command), block=False))
     # v1.4.0: link-matching conversation claims products:link /
     # products:orderlink entries before the generic products handler.

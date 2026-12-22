@@ -1,3 +1,29 @@
+## 1.25.0 — 2026-12-22
+- Basalam-only analytics for Milad (seller 2026-12-22: «کاربر میلاد
+  باید فقط تحلیل‌های باسلام رو ببینه. نه چیز دیگه‌ای» + «با همین سقف
+  هشدار اجرا کن»): new «📊 تحلیل باسلام» section for Milad +
+  managers only (Milad stays non-manager, strangers denied) with
+  overview, bestsellers, trending, stagnation/zero-sales, stale
+  price 14/30/60/90d (baseline-labelled «از ۲۹ آذر بدون تغییر»),
+  price changes, stock/days-of-cover, discounts, newest/removed,
+  category/price-band, Basalam-only health score, data-quality
+  panel and alert inbox (جدید/دیده‌شده/حل‌شده, «دیده شد» snoozes
+  30d). No Digikala data is read or rendered for Milad anywhere in
+  the section, reports or alerts. Daily per-product snapshot +
+  first-seen + last-price-change tracking in canonical (schema v9;
+  alerts/bundles operational, excluded from public export).
+  Morning report ~09:00 Tehran to Milad on Bale (count + top 5 per
+  section, bounded), Saturday weekly report (max 20 action items).
+  ALERT CAP: at most one bundled immediate message per day, at
+  most 5 priority items, overflow as count + inbox button; broad
+  conditions (zero-sales, stale price, stock=1, stale discount)
+  never alert individually; narrow thresholds only, dedupe,
+  14d cooldown, auto-resolve. Stock-cover and discount-ending
+  alerts stay disabled until those fields are verified live
+  (data-quality panel shows why). Preflight check 50 includes the
+  worst case: all 6,606 products trigger at once -> one bundle,
+  5 items.
+
 ## 1.24.0 — 2026-12-22
 - Registration park tags (batch 276 queue hygiene): the 18 parked
   top-of-queue products get active park tags in canonical

@@ -4,7 +4,8 @@
 Privacy (review P0, 2026-12-21): operational tables are EXCLUDED —
 orders/items/packages/shipments/settlements/procurement/goals/stock
 confirmations/feature requests/match skips and raw source payloads
-stay in the local canonical DB only (chat IDs, names, financial
+stay in the local canonical DB only (incl. basalam_alerts/
+basalam_alert_bundles ack/delivery state; chat IDs, names, financial
 rows never enter the public repo). Schema still creates them empty
 so a restore works; operational data re-syncs from the bot/panel.
 Sorted rows, stable quoting; export->import->export identical."""
@@ -24,7 +25,8 @@ TABLES = ["enum_registry","enum_columns","schema_migrations","meta_kv","dk_produ
  "basalam_product_photo_tags","basalam_registration_park_tags",
  "basalam_photo_labels",
  "photo_outcome_feedback","basalam_photo_mask_checks",
- "photo_outcomes","photo_recalibration_runs"]
+ "photo_outcomes","photo_recalibration_runs",
+ "basalam_daily_snapshots","basalam_product_tracking"]
 # Actor columns may carry platform/chat identity: export platform only.
 REDACT = {"manual_matches": {"matched_by"}, "duplicate_cases": {"recorded_by"},
           "actions": {"actor"}}

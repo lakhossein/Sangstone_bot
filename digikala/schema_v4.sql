@@ -1350,3 +1350,58 @@ CREATE TRIGGER "enum_sync_source_raw_source_insert" AFTER INSERT ON "source_raw"
                   BEGIN UPDATE "source_raw" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
 CREATE TRIGGER "enum_sync_source_raw_source_update" AFTER UPDATE OF "source" ON "source_raw"
                   BEGIN UPDATE "source_raw" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+
+-- v9 (2026-12-22) Basalam-only analytics for Milad (bot v1.25.0)
+CREATE TABLE IF NOT EXISTS basalam_daily_snapshots(
+  pid INTEGER NOT NULL,
+  snapshot_date TEXT NOT NULL,
+  price_toman INTEGER,
+  original_price_toman INTEGER,
+  stock INTEGER,
+  sales_count INTEGER,
+  discount_pct REAL,
+  discount_ends TEXT,
+  status TEXT NOT NULL DEFAULT 'live'
+    CHECK(status IN ('live','deleted')),
+  captured_at TEXT NOT NULL,
+  PRIMARY KEY(pid, snapshot_date));
+CREATE INDEX IF NOT EXISTS idx_basalam_snap_date
+  ON basalam_daily_snapshots(snapshot_date, pid);
+CREATE TABLE IF NOT EXISTS basalam_product_tracking(
+  pid INTEGER PRIMARY KEY,
+  first_seen_at TEXT NOT NULL,
+  first_seen_source TEXT NOT NULL
+    CHECK(first_seen_source IN
+      ('price_history','baseline_2026_12_20','snapshot')),
+  last_seen_at TEXT,
+  last_price_toman INTEGER,
+  last_price_change_at TEXT,
+  price_baseline_at TEXT NOT NULL DEFAULT '2026-12-20',
+  deleted_at TEXT, deleted_reason TEXT, deleted_by TEXT,
+  deleted_ref TEXT);
+CREATE TABLE IF NOT EXISTS basalam_alerts(
+  id INTEGER PRIMARY KEY,
+  pid INTEGER NOT NULL,
+  alert_type TEXT NOT NULL
+    CHECK(alert_type IN ('price_jump','stock_cover',
+                         'discount_ending','removed_with_sales')),
+  status TEXT NOT NULL DEFAULT 'new'
+    CHECK(status IN ('new','seen','resolved')),
+  priority_score REAL NOT NULL DEFAULT 0,
+  reason_fa TEXT NOT NULL,
+  evidence_json TEXT,
+  first_detected_at TEXT NOT NULL,
+  last_detected_at TEXT NOT NULL,
+  acked_at TEXT, acked_by TEXT, snooze_until TEXT,
+  resolved_at TEXT, sent_bundle_date TEXT,
+  deleted_at TEXT, deleted_reason TEXT, deleted_by TEXT,
+  deleted_ref TEXT);
+CREATE INDEX IF NOT EXISTS idx_basalam_alerts_status
+  ON basalam_alerts(status, priority_score DESC, id);
+CREATE INDEX IF NOT EXISTS idx_basalam_alerts_pid_type
+  ON basalam_alerts(pid, alert_type, status);
+CREATE TABLE IF NOT EXISTS basalam_alert_bundles(
+  bundle_date TEXT PRIMARY KEY,
+  sent_at TEXT NOT NULL,
+  item_count INTEGER NOT NULL DEFAULT 0,
+  overflow_count INTEGER NOT NULL DEFAULT 0);

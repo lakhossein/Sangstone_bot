@@ -58,6 +58,9 @@ GUIDE_TEXT = (
     "• سوال‌های بی‌پاسخ با پیش‌نویس پاسخ\n\n"
     "📊 <b>تحلیل‌ها</b> — /analytics\n"
     "• فروش، پیش‌بینی، سود و کالاهای ترند\n\n"
+    "📊 <b>تحلیل باسلام</b> — /basalam\n"
+    "• تحلیل فقط‌باسلام جواهری مسیح برای میلاد و مدیرها؛ گزارش "
+    "صبحگاهی و هشدار سقف‌دار برای میلاد\n\n"
     "🖼 <b>عکس‌های مشکل‌دار</b>\n"
     "• کالاهایی که هیچ عکس باسلامشان برای عکس اصلی دیجی‌کالا "
     "قابل‌قبول نیست؛ همان فهرستی که میلاد می‌بیند\n\n"
@@ -107,7 +110,9 @@ def main_menu_keyboard() -> ReplyKeyboardMarkup:
             [KeyboardButton("❓ سوال‌های مشتری"), KeyboardButton("📊 تحلیل‌ها")],
             [KeyboardButton("💡 بررسی قیمت"), KeyboardButton("💰 تسویه‌ها")],
             [KeyboardButton("🎯 هدف فروش"), KeyboardButton("🔄 تازه‌کردن")],
-            [KeyboardButton("🖼 عکس‌های مشکل‌دار"), KeyboardButton("➕ بیشتر")],
+            [KeyboardButton("🖼 عکس‌های مشکل‌دار"),
+             KeyboardButton("📊 تحلیل باسلام")],
+            [KeyboardButton("➕ بیشتر")],
         ],
         resize_keyboard=True,
         is_persistent=True,
@@ -127,7 +132,8 @@ HOME_INLINE: list[list[tuple[str, str]]] = [
     [("💡 بررسی قیمت", "more:suggest"), ("💰 تسویه‌ها", "more:settlement")],
     [("🎯 هدف فروش", "more:goal"), ("🔄 تازه‌کردن", "refresh:now")],
     [("🖼 عکس‌های مشکل‌دار", "photoissues:all:0"),
-     ("➕ بیشتر", "more:page:1")],
+     ("📊 تحلیل باسلام", "basalamanalytics:menu:-:0")],
+    [("➕ بیشتر", "more:page:1")],
 ]
 
 
