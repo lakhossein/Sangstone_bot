@@ -472,6 +472,15 @@ CREATE VIEW IF NOT EXISTS v_digikala_registration_queue AS
     AND NOT EXISTS (SELECT 1 FROM duplicate_cases dc
                     WHERE dc.basalam_pid = p.pid
                       AND dc.status IN ('pending_decision','deletion_requested'))
+    -- batch276 hole (2026-12-22): no match row is not enough; a pid
+    -- with a live match candidate may already have a Digikala
+    -- counterpart. Gate check_basalam_pid.py is the authority
+    -- (candidates + title overlap + pending patches).
+    AND NOT EXISTS (SELECT 1 FROM match_candidates mc
+                    JOIN dk_products dp ON dp.dkp = mc.dkp
+                    WHERE mc.basalam_pid = p.pid
+                      AND dp.not_in_panel = 0 AND dp.deleted_at IS NULL
+                      AND dp.panel_status NOT IN ('deleted','duplicate'))
   ORDER BY m.score DESC, p.pid ASC;
 CREATE TABLE IF NOT EXISTS photo_outcomes(
   id INTEGER PRIMARY KEY, pid INTEGER NOT NULL, dkp TEXT,

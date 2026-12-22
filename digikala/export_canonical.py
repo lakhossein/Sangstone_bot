@@ -9,7 +9,7 @@ rows never enter the public repo). Schema still creates them empty
 so a restore works; operational data re-syncs from the bot/panel.
 Sorted rows, stable quoting; export->import->export identical."""
 from __future__ import annotations
-import argparse, sqlite3
+import argparse, hashlib, sqlite3
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TABLES = ["enum_registry","enum_columns","schema_migrations","meta_kv","dk_products","dk_variants",
@@ -38,7 +38,23 @@ def main():
     ap.add_argument("--out",default=str(HERE/"canonical.sql"))
     a=ap.parse_args()
     db=sqlite3.connect(f"file:{a.db}?mode=ro",uri=True)
-    lines=["-- canonical export v4; see DATABASE.md","PRAGMA foreign_keys=OFF;","BEGIN TRANSACTION;"]
+    # Freshness stamp (seller 2026-12-22: freshest data in the DB, no
+    # inter-account discrepancy). Derived only from DB content, so the
+    # export stays deterministic: any account can compare the stamp in
+    # the pulled canonical.sql against its local DB before working and
+    # must rebuild from canonical.sql when the stamp is newer.
+    # digikala/check_data_freshness.py verifies stamp vs canonical.db.
+    meta=dict(db.execute("SELECT key,value FROM meta_kv"))
+    pairs=db.execute("SELECT dkp,basalam_pid FROM matches "
+                     "WHERE deleted_at IS NULL ORDER BY dkp").fetchall()
+    pairs_hash=hashlib.sha256(
+        "\n".join(f"{d}|{p}" for d,p in pairs).encode()).hexdigest()
+    stamp=(f"-- freshness panel_scan_last_complete={meta.get('panel_scan_last_complete','?').replace(' ',';')} "
+           f"matches={len(pairs)} matches_sha256={pairs_hash} "
+           f"dk_products={db.execute('SELECT COUNT(*) FROM dk_products').fetchone()[0]} "
+           f"duplicate_cases={db.execute('SELECT COUNT(*) FROM duplicate_cases').fetchone()[0]}")
+    lines=["-- canonical export v4; see DATABASE.md",stamp,
+           "PRAGMA foreign_keys=OFF;","BEGIN TRANSACTION;"]
     lines.append((HERE/"schema_v4.sql").read_text().replace("PRAGMA journal_mode=WAL;","").replace("PRAGMA foreign_keys=ON;",""))
     for t in TABLES:
         cols=sorted(r[1] for r in db.execute(f"PRAGMA table_info({t})"))

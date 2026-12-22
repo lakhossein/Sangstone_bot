@@ -103,5 +103,33 @@ def main():
     return 0
 
 
+
+
+def counterpart_tests():
+    # Batch276 hole: pid with no match row but a live approved
+    # counterpart (title overlap) blocks.
+    live = [("DKP-23577931", "دستبند کشی دلربا دفرمه مدل DB838",
+             "approved")]
+    rs = gate.counterpart_reasons(
+        "دستبند دلربا سرمه ای سان استون دفرمه کشی", live)
+    assert rs and "DKP-23577931" in rs[0], rs
+    # Match-candidate evidence blocks even with a weak title.
+    rs = gate.counterpart_reasons(
+        "دستبند چرمی هفت سنگ", [],
+        candidates=[("DKP-23607701", 0.35, "strong_but_not_certain")])
+    assert rs and "DKP-23607701" in rs[0], rs
+    # Pending patch row blocks.
+    assert gate.counterpart_reasons("هر عنوانی", [], patch_hit=True)
+    # Unrelated live product does not block.
+    assert gate.counterpart_reasons(
+        "گردنبند فیروزه نیشابور", live) == []
+    # check() honours the counterparts source (6-tuple).
+    src = sources() + ({PID: ["possible existing counterpart X"]},)
+    assert gate.check(PID, src)[0] == "BLOCKED"
+    print("counterpart tests OK")
+
+
+counterpart_tests()
+
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -44,6 +44,17 @@ digikala/duplicate_inventory.json, digikala/claims/*.md (pid claimed
 for registration), bot DB digikala_catalog/basalam_map/manual_matches
 (if present on this machine), bot seed basalam_map.json.
 
+Existing-counterpart check (batch276 hole, 2026-12-22): a pid with
+no match row can still correspond to a live panel product (approved
+without a match, pending-patch counterpart, registration from the
+last 48h by either account) — six batch-276 queue pids did, and
+registering them created duplicates. The gate therefore also BLOCKs
+on ambiguous counterpart evidence: a match_candidates row naming a
+live DKP for the pid, strong title overlap with a live unmatched
+product, or the pid appearing in a pending single-writer patch
+(digikala/patches/*.json). Ambiguity is resolved by matching/
+clarification first, never by registering.
+
 Exit codes: 0 = all pids free to register; 2 = at least one pid is
 blocked (already listed/claimed/duplicate); 1 = usage/IO error.
 A pid whose only holder is deleted/duplicate status is reported as
@@ -167,6 +178,53 @@ def _claim_git_dates():
     return dates
 
 
+_STOP = {"مدل", "طبیعی", "اصلی", "سنگ", "دستبند", "کشویی", "کشی",
+         "بافت", "چرمی", "چرم", "زنانه", "مردانه", "جدید", "ویژه"}
+
+
+def title_tokens(text):
+    """Distinctive title tokens for counterpart similarity."""
+    text = _norm(text or "").replace("ي", "ی").replace("ك", "ک")
+    text = re.sub(r"مدل\s*\S+", " ", text)
+    text = re.sub(r"[^\w\s]", " ", text)
+    return {t for t in text.split() if len(t) > 1 and t not in _STOP}
+
+
+def counterpart_reasons(basalam_title, live_products, candidates=(),
+                        patch_hit=False):
+    """Possible existing Digikala counterpart for a pid with NO match
+    row (batch276 hole, 2026-12-22: six queue pids already had live
+    products — five old approved, one registered same day by the
+    other account — and passed because the queue/gate only saw
+    'no active match'). Fail-safe: ambiguous evidence blocks.
+
+    live_products: [(dkp, title_fa, panel_status)] live panel rows.
+    candidates: [(dkp, probability, reason)] match_candidates rows
+    for this pid whose dkp is live. patch_hit: pid appears in a
+    pending single-writer patch (digikala/patches/*.json)."""
+    reasons = []
+    if patch_hit:
+        reasons.append("pending patch counterpart (digikala/patches/)")
+    for dkp, prob, why in candidates:
+        reasons.append(f"match candidate {dkp} p={prob} ({why})")
+    btoks = title_tokens(basalam_title)
+    if len(btoks) >= 2:
+        for dkp, title, status, *rest in live_products:
+            ttoks = rest[0] if rest else title_tokens(title)
+            if not (btoks & ttoks):
+                continue
+            shared = len(btoks & ttoks)
+            if not shared:
+                continue
+            overlap = shared / max(1, min(len(btoks), len(ttoks)))
+            if (shared >= 2 and overlap >= 0.8) or \
+                    (shared >= 3 and overlap >= 0.6):
+                reasons.append(
+                    f"possible existing counterpart {dkp} ({status}, "
+                    f"title overlap {overlap:.2f}): {title}")
+    return reasons
+
+
 def load_sources():
     updates = {}
     path = REPO / "digikala/matching_updates.json"
@@ -228,6 +286,24 @@ def load_sources():
     # Canonical first (2026-12-21 hard gate): matches are the
     # one-to-one truth; a pid matched to a live DKP is BLOCKED even
     # if every legacy source is stale. Open duplicate cases block too.
+    # Pending single-writer patches (other accounts deliver matching/
+    # registration results as digikala/patches/<account>-<batch>.json;
+    # muse-main applies them to canonical). A pid named in a pending
+    # patch already has a counterpart claim: block (batch276 hole).
+    patch_pids = set()
+    patches_dir = REPO / "digikala/patches"
+    if patches_dir.is_dir():
+        for pf in patches_dir.glob("*.json"):
+            try:
+                rows = json.loads(pf.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(rows, dict):
+                rows = rows.get("rows", [])
+            for row in rows if isinstance(rows, list) else []:
+                if isinstance(row, dict) and row.get("basalam_pid"):
+                    patch_pids.add(int(row["basalam_pid"]))
+    counterparts = {}
     canon_path = Path(os.environ.get(
         "CANONICAL_DB",
         str(Path.home() / "workspace/sangstonebot/data/canonical.db")))
@@ -275,14 +351,54 @@ def load_sources():
                     continue
                 inventory.setdefault(int(pid), []).append(
                     {"action": action})
+            # Existing-counterpart check (batch276 hole): a pid with
+            # no match row can still correspond to a live panel
+            # product (approved-unmatched, pending-patch counterpart,
+            # registration from the last 48h by either account).
+            # Evidence: match_candidates rows, strong title overlap
+            # with a live unmatched product, pending patch rows.
+            live_unmatched = [
+                (dkp, title, status, title_tokens(title))
+                for dkp, title, status in con.execute(
+                    "SELECT p.dkp, p.title_fa, p.panel_status"
+                    " FROM dk_products p WHERE p.not_in_panel=0"
+                    " AND p.deleted_at IS NULL"
+                    " AND p.panel_status NOT IN ('deleted','duplicate')"
+                    " AND NOT EXISTS (SELECT 1 FROM matches m"
+                    "  WHERE m.dkp=p.dkp AND m.deleted_at IS NULL)")]
+            live_status = dict(con.execute(
+                "SELECT dkp, panel_status FROM dk_products"
+                " WHERE not_in_panel=0 AND deleted_at IS NULL"))
+            cand = {}
+            for dkp, pid, prob, why in con.execute(
+                    "SELECT dkp, basalam_pid, probability, reason"
+                    " FROM match_candidates"):
+                if live_status.get(dkp) not in (None, "deleted",
+                                                "duplicate"):
+                    cand.setdefault(int(pid), []).append((dkp, prob, why))
+            matched_pids = {int(r[0]) for r in con.execute(
+                "SELECT basalam_pid FROM matches"
+                " WHERE deleted_at IS NULL")}
+            for pid, title in con.execute(
+                    "SELECT pid, title FROM basalam_products"
+                    " WHERE deleted_at IS NULL"):
+                pid = int(pid)
+                if pid in matched_pids:
+                    continue
+                rs = counterpart_reasons(
+                    title, live_unmatched, cand.get(pid, ()),
+                    patch_hit=pid in patch_pids)
+                if rs:
+                    counterparts[pid] = rs
         except sqlite3.Error:
             pass
         con.close()
-    return updates, db_rows, inventory, claims, bot
+    return updates, db_rows, inventory, claims, bot, counterparts
 
 
 def check(pid, sources):
-    updates, db_rows, inventory, claims, bot = sources
+    updates, db_rows, inventory, claims, bot = sources[:5]
+    counterparts = sources[5] if len(sources) > 5 else {}
     reasons = []
     # Status-bearing rows per holder, kept apart from status-less
     # presence (bot_map seed, matching_updates overlay).
@@ -322,6 +438,9 @@ def check(pid, sources):
                        if blocks})
     if blocking:
         reasons.append(f"claimed in: {blocking[:3]}")
+    if counterparts.get(pid):
+        reasons.append("possible existing counterpart: "
+                       + "; ".join(counterparts[pid][:3]))
     if reasons:
         return "BLOCKED", reasons
     stale = sorted({f"{name} ({detail})"
