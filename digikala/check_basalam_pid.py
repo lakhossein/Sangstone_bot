@@ -15,6 +15,23 @@ agrees is deleted/duplicate is dead; an unknown/missing panel status
 or a settled duplicate case whose claimant/holder listing is still
 live and not matched to another pid blocks registration.
 
+Claim mentions (seller decision 2026-12-22 15:29 Tehran: «دروازه را
+اصلاح کن: فقط ادعای باز مسدود کند و ادعای بسته یا کهنه‌تر از هفت
+روز مسدود نکند»): a pid mentioned in digikala/claims/*.md blocks
+only while that claim is OPEN and not older than seven days. Closed
+= the first status declaration in the file says «بسته شد» (status
+line, result heading, or «ادعا بسته شد»); a file with no status
+declaration is treated as open (fail-safe). Age is measured from the
+claim's latest activity evidence — the latest date recorded in the
+file (Persian/Arabic digits and «۱۷ دسامبر ۲۰۲۶» forms parsed;
+date-only counts as end of that Tehran day) or the file's last git
+commit, whichever is later; file mtime only when neither exists.
+Older than seven days means strictly more than 7x24h before now
+(Asia/Tehran). An open claim aged <=7 days still BLOCKs. Live
+listing / open duplicate case / settled-case-live-listing blocking
+is unchanged, so freeing a stale claim mention never reopens the
+duplicate-registration hole those checks close.
+
   python3 digikala/check_basalam_pid.py <pid> [<pid> ...]
   python3 digikala/check_basalam_pid.py --file pids.txt
 
@@ -33,10 +50,12 @@ A pid whose only holder is deleted/duplicate status is reported as
 FREE-WITH-MOVE: registration allowed, mapping transfer must be
 recorded with move_from in matching_updates.json in the same batch.
 """
+import datetime
 import json
 import os
 import re
 import sqlite3
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -44,6 +63,108 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 BOT_DB = Path.home() / "workspace/sangstonebot/data/sangstone.db"
 DEAD = {"deleted", "duplicate"}
+TEHRAN = datetime.timezone(datetime.timedelta(hours=3, minutes=30),
+                           "Asia/Tehran")
+CLAIM_MAX_AGE = datetime.timedelta(days=7)
+_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+_MONTHS = {"ژانویه": 1, "فوریه": 2, "مارس": 3, "آوریل": 4, "مه": 5,
+           "ژوئن": 6, "ژوئیه": 7, "اوت": 8, "آگوست": 8, "سپتامبر": 9,
+           "اکتبر": 10, "نوامبر": 11, "دسامبر": 12}
+_CLOSED_RES = [re.compile(p) for p in (
+    r"وضعیت[^:\n]{0,20}:\s*بسته شد",
+    r"^#{1,4}.*بسته شد",
+    r"ادعا بسته شد",
+    r"^[-*]?\s*بسته شد[؛،.]",
+    r"مالک:[^.\n]*؛\s*بسته شد",
+)]
+_OPEN_RES = [re.compile(
+    r"وضعیت[^:\n]{0,20}:\s*(باز|فعال|در حال انجام|در حال آماده|آماده)")]
+
+
+def _norm(text):
+    return text.translate(_DIGITS).replace("‌", " ")
+
+
+def claim_status(text):
+    """First status declaration wins (current status sits at the top;
+    older states below it are history). No declaration -> 'open'."""
+    for line in text.splitlines():
+        line = _norm(line)
+        if any(p.search(line) for p in _CLOSED_RES):
+            return "closed"
+        if any(p.search(line) for p in _OPEN_RES):
+            return "open"
+    return "open"
+
+
+def claim_recorded_dates(text):
+    """Gregorian dates recorded in the claim text (ISO or Persian
+    «۱۷ دسامبر ۲۰۲۶» form, either digit set)."""
+    text = _norm(text)
+    out = []
+    for y, m, d in re.findall(r"\b(202\d)-(\d{1,2})-(\d{1,2})\b", text):
+        try:
+            out.append(datetime.date(int(y), int(m), int(d)))
+        except ValueError:
+            pass
+    for d, mon, y in re.findall(
+            r"\b(\d{1,2})\s+(" + "|".join(_MONTHS) + r")\s+(202\d)\b",
+            text):
+        try:
+            out.append(datetime.date(int(y), _MONTHS[mon], int(d)))
+        except ValueError:
+            pass
+    return out
+
+
+def claim_blocks(text, git_dt=None, mtime_dt=None, now=None):
+    """(blocks, detail) for one claim file mentioning a pid.
+
+    Closed claims never block. Open claims block while their latest
+    activity evidence (latest in-file date, end of Tehran day; last
+    git commit; mtime only as last resort) is <=7 days old."""
+    now = now or datetime.datetime.now(TEHRAN)
+    if claim_status(text) == "closed":
+        return False, "closed"
+    evidence = []
+    dates = [d for d in claim_recorded_dates(text)
+             if d <= now.date()]
+    if dates:
+        evidence.append(datetime.datetime.combine(
+            max(dates), datetime.time(23, 59, 59), TEHRAN))
+    if git_dt is not None:
+        evidence.append(git_dt)
+    if not evidence and mtime_dt is not None:
+        evidence.append(mtime_dt)
+    if not evidence:
+        return True, "open, no date evidence (fail-safe)"
+    basis = max(evidence)
+    age = now - basis
+    if age > CLAIM_MAX_AGE:
+        return False, f"open but stale ({age.days}d, basis {basis.date()})"
+    return True, f"open, {age.days}d old (basis {basis.date()})"
+
+
+def _claim_git_dates():
+    """Last commit datetime per claim file, one git log pass."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(REPO), "log", "--format=@%cI",
+             "--name-only", "--", "digikala/claims"],
+            capture_output=True, text=True, timeout=60).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+    dates, cur = {}, None
+    for line in out.splitlines():
+        if line.startswith("@"):
+            try:
+                cur = datetime.datetime.fromisoformat(line[1:])
+            except ValueError:
+                cur = None
+        elif line.strip() and cur is not None \
+                and line.strip() not in dates:
+            dates[line.strip()] = cur
+    return dates
 
 
 def load_sources():
@@ -71,12 +192,24 @@ def load_sources():
         for pair in inv.get("pairs", []):
             inventory.setdefault(int(pair["pid"]), []).append(pair)
     claims = {}
+    git_dates = _claim_git_dates()
+    now = datetime.datetime.now(TEHRAN)
     for claim in (REPO / "digikala/claims").glob("*.md"):
         text = claim.read_text(encoding="utf-8", errors="ignore")
-        for pid in re.findall(r"basalam\.com/p/(\d+)", text):
-            claims.setdefault(int(pid), []).append(claim.name)
-        for pid in re.findall(r"\|\s*\d+\s*\|\s*(\d{6,9})\s*\|", text):
-            claims.setdefault(int(pid), []).append(claim.name)
+        pids = {int(p) for p in re.findall(r"basalam\.com/p/(\d+)", text)}
+        pids |= {int(p) for p in
+                 re.findall(r"\|\s*\d+\s*\|\s*(\d{6,9})\s*\|", text)}
+        if not pids:
+            continue
+        blocks, detail = claim_blocks(
+            text,
+            git_dt=git_dates.get(f"digikala/claims/{claim.name}"),
+            mtime_dt=datetime.datetime.fromtimestamp(
+                claim.stat().st_mtime, TEHRAN),
+            now=now)
+        for pid in pids:
+            claims.setdefault(pid, []).append(
+                (claim.name, blocks, detail))
     bot = {}
     if BOT_DB.exists():
         con = sqlite3.connect(f"file:{BOT_DB}?mode=ro", uri=True)
@@ -184,14 +317,24 @@ def check(pid, sources):
     if pid in inventory:
         actions = sorted({p.get("action") for p in inventory[pid]})
         reasons.append(f"duplicate inventory: {actions}")
-    if pid in claims:
-        reasons.append(f"claimed in: {sorted(set(claims[pid]))[:3]}")
+    blocking = sorted({f"{name} ({detail})"
+                       for name, blocks, detail in claims.get(pid, [])
+                       if blocks})
+    if blocking:
+        reasons.append(f"claimed in: {blocking[:3]}")
     if reasons:
         return "BLOCKED", reasons
+    stale = sorted({f"{name} ({detail})"
+                    for name, blocks, detail in claims.get(pid, [])
+                    if not blocks})
+    note = (f"; non-blocking claim mention(s): {stale[:3]}"
+            if stale else "")
     if dead_holders:
         return "FREE-WITH-MOVE", [f"only dead holder(s): "
-                                  f"{sorted(dead_holders)}; record move_from"]
-    return "FREE", ["no Digikala listing, claim or duplicate found"]
+                                  f"{sorted(dead_holders)}; "
+                                  f"record move_from{note}"]
+    return "FREE", [f"no Digikala listing, open claim or duplicate "
+                    f"found{note}"]
 
 
 def main(argv):
