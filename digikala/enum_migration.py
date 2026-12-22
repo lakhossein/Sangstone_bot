@@ -68,7 +68,7 @@ def label(v): return FA.get(v, v)
 
 # converted: (table, column, domain, extra_values)
 CONVERTED = [
- ("actions","action_type","action_type",[]),
+ ("actions","action_type","action_type",["reference_price_result"]),
  ("actions","actor","actor_account",["redacted","seller","system"]),
  ("action_products","role","action_product_role",[]),
  ("answer_library","approved_by","actor_account",[]),
@@ -282,7 +282,7 @@ comp("dk_shipments","delivery_type","delivery_type",
      fa_map("{c}",[("digikala","digikala"),("تحویل به انبار سیار","mobile_warehouse"),("توسط فروشنده","seller")]),
      ["digikala","mobile_warehouse","seller","unknown"])
 comp("dk_tickets","status","ticket_status",
-     fa_map("{c}",[("جدید","new"),("در حال بررسی","in_review"),("بسته شده","closed"),("پاسخ داده شده","answered")]),
+     fa_map("{c}",[("جدید","new"),("در حال بررسی","in_review"),("بسته شده","closed"),("حل شده","closed"),("پاسخ داده شده","answered")]),
      ["new","in_review","closed","answered","unknown"])
 comp("dk_tickets","category","ticket_category",
      like_map("{c}",[("قیمت مرجع","reference_price"),("اصلاح مشخصات","spec_correction"),("درج و ویرایش کالا","product_edit")]),
