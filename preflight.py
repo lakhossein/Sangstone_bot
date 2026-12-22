@@ -1417,6 +1417,31 @@ async def main() -> int:
         _seed18 = HERE / "basalam_map.json"
         assert _seed18.is_file(), "basalam_map.json seed missing"
         _seed_rows18 = len(json.loads(_seed18.read_text(encoding="utf-8")))
+        # v1.23.1: init_db materializes canonical matches over the
+        # seed, so the expected map size derives from canonical
+        # (the source of truth) at check time, never from the seed
+        # file alone — a seed-only expectation blocked the start
+        # when matches grew 2011 -> 2028 (batch 276) ahead of the
+        # seed. Read before AND after init so a matching round
+        # landing mid-check cannot false-fail the start.
+        def _canon_matches18():
+            try:
+                import sqlite3 as _sq18
+                from canonical_sync import canonical_path as _cp18
+                from canonical_sync import readonly_uri as _ro18
+                _can18 = _cp18()
+                if not _can18.exists():
+                    return None
+                _con18 = _sq18.connect(_ro18(_can18), uri=True)
+                try:
+                    return _con18.execute(
+                        "SELECT count(*) FROM matches "
+                        "WHERE deleted_at IS NULL").fetchone()[0]
+                finally:
+                    _con18.close()
+            except Exception:
+                return None
+        _canon_before18 = _canon_matches18()
         _dkb18 = _ord18._detail_keyboard("ship", 2, "393606467")
         _rows18 = [[b.text for b in r] for r in _dkb18.inline_keyboard]
         assert _rows18[0] == ["▶ بازگشت", "🔄 تازه‌کردن"], _rows18
@@ -1439,7 +1464,16 @@ async def main() -> int:
         with _tf18.TemporaryDirectory() as _td18:
             _db18 = os.path.join(_td18, "basalam.db")
             await _init18(_db18)
-            assert await _count18(_db18) == _seed_rows18, await _count18(_db18)
+            _map_rows18 = await _count18(_db18)
+            _canon_after18 = _canon_matches18()
+            _expected18 = {n for n in (_canon_before18, _canon_after18)
+                           if n is not None}
+            if _expected18:
+                assert min(_expected18) <= _map_rows18 <= max(_expected18), (
+                    f"basalam_map {_map_rows18} != canonical matches "
+                    f"{sorted(_expected18)} (seed {_seed_rows18})")
+            else:
+                assert _map_rows18 == _seed_rows18, _map_rows18
             await _upsert_p18(_db18, [{
                 "product_id": "5443121", "dkp": "23519843", "title": "x",
                 "price": 1, "stock": 1}])
@@ -1490,7 +1524,7 @@ async def main() -> int:
             assert not _msg18.texts, f"fresh cache must not show loading: {_msg18.texts}"
             assert len(_msg18.photos) == 1 and "۴۵۰,۰۰۰ تومان" in _msg18.photos[0], _msg18.photos
         check("basalam info v1.3.0", True,
-              "button below back/refresh; seed map rows match file; variant->dkp->pid + "
+              "button below back/refresh; map rows match canonical matches (seed fallback); variant->dkp->pid + "
               "title fallback + unmapped; Rial->Toman + discount caption; "
               "fresh-cache photo handler; guide updated")
     except Exception as exc:

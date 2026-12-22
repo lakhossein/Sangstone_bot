@@ -76,6 +76,11 @@ _SECRET_RE = re.compile(
 _queue: queue.Queue = queue.Queue(maxsize=QUEUE_MAX)
 _writer = None
 _writer_lock = threading.Lock()
+# v1.23.1: serialize _write_batch — the async writer thread and a
+# synchronous critical write hitting the same SQLite file at once
+# could lose the critical event (error swallowed), which flaked
+# preflight check 41 and could drop real critical alerts.
+_write_lock = threading.Lock()
 _dropped = 0
 _last_prune = 0.0
 _file_logger = None
@@ -130,6 +135,11 @@ _COLS = ("schema_version", "ts_utc", "ts_tehran", "level", "subsystem",
 
 
 def _write_batch(items):
+    with _write_lock:
+        _write_batch_locked(items)
+
+
+def _write_batch_locked(items):
     global _last_prune, _file_logger, _file_logger_path
     by_path = {}
     for rec, bot_db in items:

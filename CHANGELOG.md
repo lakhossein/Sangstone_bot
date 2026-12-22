@@ -1,3 +1,14 @@
+## 1.23.1 — 2026-12-22
+- Hotfix: bot down after VM replacement — preflight check 18
+  expected basalam_map rows == seed file (2011) while init_db
+  materializes canonical matches (2028 after batch 276), so the
+  start was blocked. Expected count now derives from canonical
+  matches at check time (read before/after init; seed fallback
+  only when canonical is absent). Also serialize eventlog
+  _write_batch with a lock: the async writer and a synchronous
+  critical write racing on the same SQLite file could lose the
+  critical event (flaked preflight check 41).
+
 ## 1.23.0 — 2026-12-22
 - Basalam photo scoring + «🖼 عکس‌های مشکل‌دار» (seller 2026-12-22):
   every javaheri_masih photo scored 0..1 for Digikala main-photo
