@@ -1,26 +1,26 @@
 {
- "generated_on": "2026-12-21",
+ "generated_on": "2026-12-22",
  "account": "muse-main",
- "round": "matching-2026-12-21-pm",
+ "round": "matching-2026-12-22-am",
  "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (photo review PM round for 70 new registrations, duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only.",
- "examined_unmatched": 926,
- "new_certain_matches": 38,
- "remaining_unmatched": 888,
+ "examined_unmatched": 82,
+ "new_certain_matches": 11,
+ "remaining_unmatched": 901,
  "remaining_by_status": {
-  "approved": 52,
+  "approved": 53,
   "duplicate": 28,
-  "in_review": 227,
-  "needs_edit": 540,
+  "in_review": 242,
+  "needs_edit": 537,
   "deleted": 39,
   "needs_reedit": 2
  },
  "remaining_by_reason": {
-  "equally_strong_candidates": 131,
-  "duplicate_claimant_pending_decision": 96,
+  "equally_strong_candidates": 128,
+  "duplicate_claimant_pending_decision": 111,
   "deleted_or_duplicate_status": 63,
-  "pid_held_by_other_identity": 361,
-  "strong_but_not_certain": 71,
-  "duplicate_claimant_deletion_requested": 151,
+  "pid_held_by_other_identity": 358,
+  "strong_but_not_certain": 74,
+  "duplicate_claimant_deletion_requested": 152,
   "weak_generic_title": 15
  },
  "entries": {
@@ -37,7 +37,11 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608315"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -3262,7 +3266,11 @@
      "price_toman": 2093,
      "original_price_toman": 2300,
      "stock": 108,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608295"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -3425,7 +3433,11 @@
      "price_toman": 398398,
      "original_price_toman": 437800,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608221"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -4273,7 +4285,11 @@
      "price_toman": 326326,
      "original_price_toman": 358600,
      "stock": 999,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608328"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -4329,7 +4345,11 @@
      "price_toman": 377377,
      "original_price_toman": 414700,
      "stock": 50,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608280"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -4396,80 +4416,6 @@
      "original_price_toman": 6500,
      "stock": 2693,
      "held_by": [],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23175152": {
-   "title": "دستبند فیروزه نیشابوری و فیروزه آفریقایی مدل TU04",
-   "panel_status": "approved",
-   "reason": "pid_held_by_other_identity",
-   "candidates": [
-    {
-     "pid": 22082532,
-     "title": "دستبند فیروزه نیشابوری طبیعی ومعدنی + فیروزه افریقایی ",
-     "probability": 0.233,
-     "score": 0.745,
-     "price_toman": 1711164,
-     "original_price_toman": 1880400,
-     "stock": 96,
-     "held_by": [
-      {
-       "dkp": "23578420"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17316991,
-     "title": "دستبند فیروزه آفریقایی سنگ طبیعی اصلی کشی معدنی",
-     "probability": 0.179,
-     "score": 0.572,
-     "price_toman": 909272,
-     "original_price_toman": 999200,
-     "stock": 7,
-     "held_by": [
-      {
-       "dkp": "23187165"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17319711,
-     "title": "دستبند فیروزه آفریقایی سنگ طبیعی اصلی کشویی معدنی",
-     "probability": 0.179,
-     "score": 0.572,
-     "price_toman": 807807,
-     "original_price_toman": 887700,
-     "stock": 2,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 18094970,
-     "title": "دستبند فیروزه آفریقایی + اونکیس سفید",
-     "probability": 0.179,
-     "score": 0.572,
-     "price_toman": 366730,
-     "original_price_toman": 403000,
-     "stock": 10,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21321180,
-     "title": "دستبند فیروزه آفریقایی سنگ طبیعی اصلی  معدنی",
-     "probability": 0.179,
-     "score": 0.572,
-     "price_toman": 921557,
-     "original_price_toman": 1012700,
-     "stock": 7,
-     "held_by": [
-      {
-       "dkp": "23182896"
-      }
-     ],
      "reason": "title_similarity"
     }
    ]
@@ -5435,7 +5381,11 @@
      "price_toman": 147784,
      "original_price_toman": 162400,
      "stock": 55,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604153"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -5908,7 +5858,11 @@
      "price_toman": 513877,
      "original_price_toman": 564700,
      "stock": 40,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604006"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -5971,7 +5925,11 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608315"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -7097,7 +7055,11 @@
      "price_toman": 313950,
      "original_price_toman": 345000,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605362"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -7115,7 +7077,11 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608315"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -7970,7 +7936,11 @@
      "price_toman": 2093,
      "original_price_toman": 2300,
      "stock": 108,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608295"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -8425,7 +8395,11 @@
      "price_toman": 313950,
      "original_price_toman": 345000,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605362"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -9080,7 +9054,11 @@
      "price_toman": 394212,
      "original_price_toman": 433200,
      "stock": 496,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606637"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -9091,7 +9069,11 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 495,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604107"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -9915,7 +9897,11 @@
      "price_toman": 245518,
      "original_price_toman": 269800,
      "stock": 28,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604299"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -10358,7 +10344,11 @@
      "price_toman": 313950,
      "original_price_toman": 345000,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605362"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -15828,7 +15818,11 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608315"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -15958,7 +15952,11 @@
      "price_toman": 461461,
      "original_price_toman": 507100,
      "stock": 57,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23577849"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -18031,7 +18029,11 @@
      "price_toman": 1073345,
      "original_price_toman": 1179500,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604589"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -18216,7 +18218,11 @@
      "price_toman": 394212,
      "original_price_toman": 433200,
      "stock": 496,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606637"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -18227,7 +18233,11 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 495,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604107"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -18969,7 +18979,11 @@
      "price_toman": 1073345,
      "original_price_toman": 1179500,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604589"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -21017,7 +21031,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606098"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -21028,7 +21046,11 @@
      "price_toman": 399399,
      "original_price_toman": 438900,
      "stock": 48,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23609241"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -21367,7 +21389,11 @@
      "price_toman": 398398,
      "original_price_toman": 437800,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608221"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -21709,7 +21735,11 @@
      "price_toman": 944944,
      "original_price_toman": 1038400,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23577815"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -22117,7 +22147,11 @@
      "price_toman": 388388,
      "original_price_toman": 426800,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606371"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -22528,7 +22562,11 @@
      "price_toman": 2093,
      "original_price_toman": 2300,
      "stock": 108,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608295"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -23311,7 +23349,11 @@
      "price_toman": 298662,
      "original_price_toman": 328200,
      "stock": 47,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605392"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -26955,7 +26997,11 @@
      "price_toman": 147784,
      "original_price_toman": 162400,
      "stock": 55,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604153"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -27321,7 +27367,11 @@
      "price_toman": 398398,
      "original_price_toman": 437800,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608221"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -28128,7 +28178,11 @@
      "price_toman": 1073345,
      "original_price_toman": 1179500,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604589"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -28413,7 +28467,11 @@
      "price_toman": 245518,
      "original_price_toman": 269800,
      "stock": 28,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604299"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -28527,7 +28585,11 @@
      "price_toman": 313950,
      "original_price_toman": 345000,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605362"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -28697,7 +28759,11 @@
      "price_toman": 245518,
      "original_price_toman": 269800,
      "stock": 28,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604299"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -28819,7 +28885,11 @@
      "price_toman": 147784,
      "original_price_toman": 162400,
      "stock": 55,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604153"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -30366,7 +30436,11 @@
      "price_toman": 298662,
      "original_price_toman": 328200,
      "stock": 47,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605392"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -32592,7 +32666,11 @@
      "price_toman": 388388,
      "original_price_toman": 426800,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606371"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -32658,7 +32736,11 @@
      "price_toman": 388388,
      "original_price_toman": 426800,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606371"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -34025,7 +34107,7 @@
      "stock": 29,
      "held_by": [
       {
-       "dkp": "23170514"
+       "dkp": "23590977"
       }
      ],
      "reason": "duplicate_claimant"
@@ -34999,7 +35081,11 @@
      "price_toman": 398398,
      "original_price_toman": 437800,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608221"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -35096,158 +35182,6 @@
      "original_price_toman": 173700,
      "stock": 1,
      "held_by": [],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23577808": {
-   "title": "دستبند اوناکیت و لاوا بافت مکرومه مدل DB815",
-   "panel_status": "needs_edit",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 22330117,
-     "title": "دستبند اوناکیت و لاوا گرد معدنی و طبیعی",
-     "probability": 0.2,
-     "score": 0.574,
-     "price_toman": 404586,
-     "original_price_toman": 444600,
-     "stock": 10,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 22330348,
-     "title": "دستبند چشم ببر لاوا متولدین تیر،مرداد،دی بافت چرمی",
-     "probability": 0.188,
-     "score": 0.539,
-     "price_toman": 408772,
-     "original_price_toman": 449200,
-     "stock": 98,
-     "held_by": [
-      {
-       "dkp": "23181165"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 27441138,
-     "title": "دستبند لاوا آتشفشانی اصلی سایز8 بافت چرمی",
-     "probability": 0.188,
-     "score": 0.539,
-     "price_toman": 387751,
-     "original_price_toman": 426100,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23577825"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 49737482,
-     "title": "دستبند لاوا اصلی سنگ قدرت سایز8 بافت چرمی",
-     "probability": 0.188,
-     "score": 0.539,
-     "price_toman": 366730,
-     "original_price_toman": 403000,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23181164"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21659470,
-     "title": "دستبند هفت سنگ پایه حدید هماتیت بافت مکرومه ",
-     "probability": 0.187,
-     "score": 0.536,
-     "price_toman": 523432,
-     "original_price_toman": 575200,
-     "stock": 90,
-     "held_by": [
-      {
-       "dkp": "23518064"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23577809": {
-   "title": "دستبند دو رج حدید و لاوا مدل DB825",
-   "panel_status": "needs_edit",
-   "reason": "pid_held_by_other_identity",
-   "candidates": [
-    {
-     "pid": 27946303,
-     "title": "دستبند آکوامارین آمازونیت آپاتیت دو رج مدل دریا",
-     "probability": 0.19,
-     "score": 0.595,
-     "price_toman": 1000363,
-     "original_price_toman": 1099300,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23578118"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 27946333,
-     "title": "دستبند مروارید دو رَج مروارید شِل درخشان اصلی",
-     "probability": 0.19,
-     "score": 0.595,
-     "price_toman": 706706,
-     "original_price_toman": 776600,
-     "stock": 7,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 27946664,
-     "title": "دستبند چشم ببر لاروکیت دو رَج طبیعی اصلی ",
-     "probability": 0.19,
-     "score": 0.595,
-     "price_toman": 883428,
-     "original_price_toman": 970800,
-     "stock": 10,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 27946915,
-     "title": "دستبند جید آبرنگی مدل رنگین کمان دو رَج",
-     "probability": 0.19,
-     "score": 0.595,
-     "price_toman": 377377,
-     "original_price_toman": 414700,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23174370"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 27947123,
-     "title": "دستبند چشم ببر تایگر دو رَج طبیعی اصلی ",
-     "probability": 0.19,
-     "score": 0.595,
-     "price_toman": 883428,
-     "original_price_toman": 970800,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23596736"
-      }
-     ],
      "reason": "title_similarity"
     }
    ]
@@ -35408,84 +35342,6 @@
     }
    ]
   },
-  "DKP-23577815": {
-   "title": "دستبند جاسپر پیکاسو و آبسیدین و لاوا دو ردیفه مدل DB819",
-   "panel_status": "needs_edit",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 27944618,
-     "title": "دستبند پیکاسو جاسپر ابسیدن لاوا دوردیفی طبیعی",
-     "probability": 0.229,
-     "score": 0.503,
-     "price_toman": 944944,
-     "original_price_toman": 1038400,
-     "stock": 8,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 34864488,
-     "title": "دستبند چشم ببر آبی دو ردیفه اصل معدنی",
-     "probability": 0.197,
-     "score": 0.432,
-     "price_toman": 2201108,
-     "original_price_toman": 2418800,
-     "stock": 6,
-     "held_by": [
-      {
-       "dkp": "23175141"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 36084705,
-     "title": "دستبند دو ردیفه اصل معدنی 7سنگ طبیعی ",
-     "probability": 0.197,
-     "score": 0.432,
-     "price_toman": 918645,
-     "original_price_toman": 1009500,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23579203"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17320507,
-     "title": "ست دو عددی دستبند لاوا و چشم ببر اصلی ",
-     "probability": 0.172,
-     "score": 0.377,
-     "price_toman": 730548,
-     "original_price_toman": 802800,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23600764"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17553034,
-     "title": "دستبند جاسپر پیکاسو سنگ سایز8 طبیعی ومعدنی کشی ",
-     "probability": 0.156,
-     "score": 0.343,
-     "price_toman": 575939,
-     "original_price_toman": 632900,
-     "stock": 8,
-     "held_by": [
-      {
-       "dkp": "23577510"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
   "DKP-23577834": {
    "title": "دستبند بافت چرمی آمیتیست و حدید مدل DB738",
    "panel_status": "needs_edit",
@@ -35562,80 +35418,6 @@
      "held_by": [
       {
        "dkp": "23186250"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23577849": {
-   "title": "دستبند کشویی سیترین دفرمه مدل DB831",
-   "panel_status": "needs_edit",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 16163163,
-     "title": "دستبند سیترین سنگ اصل معدنی کشویی فیری سایز ",
-     "probability": 0.198,
-     "score": 0.785,
-     "price_toman": 461461,
-     "original_price_toman": 507100,
-     "stock": 10,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17319653,
-     "title": "دستبند سیترین طلایی برزیلی اصلی سایز8 طبیعی کشویی",
-     "probability": 0.198,
-     "score": 0.785,
-     "price_toman": 909272,
-     "original_price_toman": 999200,
-     "stock": 9,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17320105,
-     "title": "دستبند اوناکیت سنگ ماه مهر وخرداد دفرمه کشویی ",
-     "probability": 0.185,
-     "score": 0.734,
-     "price_toman": 408772,
-     "original_price_toman": 449200,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23556901"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17320451,
-     "title": "دستبند آبسیدین دونه برفی ابسیدین اصلی دفرمه کشویی ",
-     "probability": 0.185,
-     "score": 0.734,
-     "price_toman": 605423,
-     "original_price_toman": 665300,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23577790"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17320578,
-     "title": "دستبند زبرجد اصلی  طبیعی ومعدنی دفرمه کشویی",
-     "probability": 0.185,
-     "score": 0.734,
-     "price_toman": 807807,
-     "original_price_toman": 887700,
-     "stock": 8,
-     "held_by": [
-      {
-       "dkp": "23277732"
       }
      ],
      "reason": "title_similarity"
@@ -35766,7 +35548,11 @@
      "price_toman": 313950,
      "original_price_toman": 345000,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605362"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -35888,7 +35674,11 @@
      "price_toman": 398398,
      "original_price_toman": 437800,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608221"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -36036,7 +35826,11 @@
      "price_toman": 398398,
      "original_price_toman": 437800,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608221"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -36152,80 +35946,6 @@
        "dkp": "23562142"
       }
      ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23577939": {
-   "title": "دستبند زنجیری زبرجد دفرمه مدل DB845",
-   "panel_status": "needs_edit",
-   "reason": "pid_held_by_other_identity",
-   "candidates": [
-    {
-     "pid": 17316515,
-     "title": "دستبند هفت سنگ دفرمه سیترین زبرجد لابرادوریت عقیق چشم ببر",
-     "probability": 0.19,
-     "score": 0.577,
-     "price_toman": 408772,
-     "original_price_toman": 449200,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23177259"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17320578,
-     "title": "دستبند زبرجد اصلی  طبیعی ومعدنی دفرمه کشویی",
-     "probability": 0.19,
-     "score": 0.577,
-     "price_toman": 807807,
-     "original_price_toman": 887700,
-     "stock": 8,
-     "held_by": [
-      {
-       "dkp": "23277732"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17549858,
-     "title": "دستبند زبرجد اصلی طبیعی ومعدنی دفرمه بافت کشویی",
-     "probability": 0.19,
-     "score": 0.577,
-     "price_toman": 1073345,
-     "original_price_toman": 1179500,
-     "stock": 10,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21320954,
-     "title": "دستبند زبرجد اصلی طبیعی ومعدنی گرد دفرمه ",
-     "probability": 0.19,
-     "score": 0.577,
-     "price_toman": 1213121,
-     "original_price_toman": 1333100,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23178223"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21436487,
-     "title": "دستبند سنگ زبرجد گارنت عقیق و آمیتیست دفرمه",
-     "probability": 0.19,
-     "score": 0.577,
-     "price_toman": 478296,
-     "original_price_toman": 525600,
-     "stock": 4,
-     "held_by": [],
      "reason": "title_similarity"
     }
    ]
@@ -36366,7 +36086,11 @@
      "price_toman": 706706,
      "original_price_toman": 776600,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23609235"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -36518,7 +36242,11 @@
      "price_toman": 706706,
      "original_price_toman": 776600,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23609235"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -36690,7 +36418,11 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 495,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604107"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -36989,7 +36721,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606098"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -37000,7 +36736,11 @@
      "price_toman": 399399,
      "original_price_toman": 438900,
      "stock": 48,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23609241"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -37133,7 +36873,11 @@
      "price_toman": 298662,
      "original_price_toman": 328200,
      "stock": 47,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605392"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -37307,7 +37051,11 @@
      "price_toman": 575939,
      "original_price_toman": 632900,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23603607"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -37940,7 +37688,11 @@
      "price_toman": 1073345,
      "original_price_toman": 1179500,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604589"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -38563,7 +38315,11 @@
      "price_toman": 706706,
      "original_price_toman": 776600,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23609235"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -38875,7 +38631,11 @@
      "price_toman": 398398,
      "original_price_toman": 437800,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608221"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -40295,11 +40055,7 @@
      "price_toman": 587587,
      "original_price_toman": 645700,
      "stock": 9,
-     "held_by": [
-      {
-       "dkp": "9115859"
-      }
-     ],
+     "held_by": [],
      "reason": "duplicate_claimant"
     },
     {
@@ -40968,7 +40724,11 @@
      "price_toman": 281463,
      "original_price_toman": 309300,
      "stock": 58,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605349"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -41823,7 +41583,7 @@
      "stock": 29,
      "held_by": [
       {
-       "dkp": "23177263"
+       "dkp": "23591006"
       }
      ],
      "reason": "duplicate_claimant"
@@ -42431,7 +42191,7 @@
      "stock": 30,
      "held_by": [
       {
-       "dkp": "23563332"
+       "dkp": "23590692"
       }
      ],
      "reason": "duplicate_claimant"
@@ -42575,7 +42335,7 @@
      "stock": 29,
      "held_by": [
       {
-       "dkp": "23558247"
+       "dkp": "23590350"
       }
      ],
      "reason": "duplicate_claimant"
@@ -42879,7 +42639,7 @@
      "stock": 199,
      "held_by": [
       {
-       "dkp": "23563717"
+       "dkp": "23591559"
       }
      ],
      "reason": "duplicate_claimant"
@@ -42957,7 +42717,7 @@
      "stock": 199,
      "held_by": [
       {
-       "dkp": "23563734"
+       "dkp": "23591577"
       }
      ],
      "reason": "duplicate_claimant"
@@ -43347,7 +43107,7 @@
      "stock": 199,
      "held_by": [
       {
-       "dkp": "23564044"
+       "dkp": "23591681"
       }
      ],
      "reason": "duplicate_claimant"
@@ -43425,7 +43185,7 @@
      "stock": 199,
      "held_by": [
       {
-       "dkp": "23564001"
+       "dkp": "23591635"
       }
      ],
      "reason": "duplicate_claimant"
@@ -43503,7 +43263,7 @@
      "stock": 199,
      "held_by": [
       {
-       "dkp": "23564067"
+       "dkp": "23591719"
       }
      ],
      "reason": "duplicate_claimant"
@@ -46715,7 +46475,7 @@
      "stock": 30,
      "held_by": [
       {
-       "dkp": "23181438"
+       "dkp": "23578347"
       }
      ],
      "reason": "duplicate_claimant"
@@ -46769,7 +46529,11 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 495,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604107"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -47229,7 +46993,7 @@
      "stock": 5,
      "held_by": [
       {
-       "dkp": "23178852"
+       "dkp": "23578356"
       }
      ],
      "reason": "duplicate_claimant"
@@ -47784,7 +47548,11 @@
      "price_toman": 944944,
      "original_price_toman": 1038400,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23577815"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -48188,7 +47956,11 @@
      "price_toman": 2201108,
      "original_price_toman": 2418800,
      "stock": 6,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608339"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -48247,7 +48019,11 @@
      "price_toman": 260806,
      "original_price_toman": 286600,
      "stock": 93,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605338"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -49028,7 +48804,11 @@
      "price_toman": 2065154,
      "original_price_toman": 2269400,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23607554"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -50476,7 +50256,11 @@
      "price_toman": 245518,
      "original_price_toman": 269800,
      "stock": 28,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604299"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -52907,7 +52691,11 @@
      "price_toman": 1167803,
      "original_price_toman": 1283300,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606262"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -53326,7 +53114,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606068"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -53337,7 +53129,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606048"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -53695,7 +53491,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606098"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -53783,7 +53583,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606068"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -53864,7 +53668,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604799"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -54137,7 +53945,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606612"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -54273,7 +54085,11 @@
      "price_toman": 194376,
      "original_price_toman": 213600,
      "stock": 200,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605670"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -54514,7 +54330,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604817"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -54525,7 +54345,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606059"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -54536,7 +54360,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606083"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -54898,7 +54726,11 @@
      "price_toman": 398398,
      "original_price_toman": 437800,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608221"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -54938,7 +54770,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604618"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -54949,7 +54785,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606098"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -55399,7 +55239,11 @@
      "price_toman": 388388,
      "original_price_toman": 426800,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606371"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -55631,7 +55475,11 @@
      "price_toman": 281463,
      "original_price_toman": 309300,
      "stock": 58,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605349"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -55757,7 +55605,11 @@
      "price_toman": 944944,
      "original_price_toman": 1038400,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23577815"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -55875,7 +55727,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606059"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -55960,7 +55816,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606068"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -55971,7 +55831,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606048"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -56000,7 +55864,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606059"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -56074,7 +55942,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606059"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -56163,7 +56035,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606059"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -56263,7 +56139,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606098"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -56292,7 +56172,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606059"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -56351,7 +56235,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606068"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -56373,7 +56261,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606059"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -56439,7 +56331,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606059"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -56861,7 +56757,11 @@
      "price_toman": 2201108,
      "original_price_toman": 2418800,
      "stock": 6,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608339"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -57435,7 +57335,11 @@
      "price_toman": 260806,
      "original_price_toman": 286600,
      "stock": 93,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605338"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -57616,7 +57520,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604799"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -57801,7 +57709,11 @@
      "price_toman": 260806,
      "original_price_toman": 286600,
      "stock": 93,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605338"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -57864,7 +57776,11 @@
      "price_toman": 260806,
      "original_price_toman": 286600,
      "stock": 93,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605338"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -58208,7 +58124,11 @@
      "price_toman": 398398,
      "original_price_toman": 437800,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608221"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -58460,7 +58380,11 @@
      "price_toman": 260806,
      "original_price_toman": 286600,
      "stock": 93,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605338"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -58619,7 +58543,11 @@
      "price_toman": 260806,
      "original_price_toman": 286600,
      "stock": 93,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605338"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -58760,7 +58688,11 @@
      "price_toman": 260806,
      "original_price_toman": 286600,
      "stock": 93,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605338"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -58982,7 +58914,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604799"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -59212,7 +59148,11 @@
      "price_toman": 260806,
      "original_price_toman": 286600,
      "stock": 93,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605338"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -59450,7 +59390,11 @@
      "price_toman": 260806,
      "original_price_toman": 286600,
      "stock": 93,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605338"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -59915,7 +59859,11 @@
      "price_toman": 192556,
      "original_price_toman": 211600,
      "stock": 1000,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606098"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -60898,7 +60846,11 @@
      "price_toman": 260806,
      "original_price_toman": 286600,
      "stock": 93,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605338"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -61366,7 +61318,11 @@
      "price_toman": 1073345,
      "original_price_toman": 1179500,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604589"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -61522,7 +61478,11 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 495,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23604107"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -61685,7 +61645,11 @@
      "price_toman": 260806,
      "original_price_toman": 286600,
      "stock": 93,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23605338"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -61763,7 +61727,11 @@
      "price_toman": 2201108,
      "original_price_toman": 2418800,
      "stock": 6,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608339"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -62041,7 +62009,11 @@
      "price_toman": 418327,
      "original_price_toman": 459700,
      "stock": 10,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608315"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -62089,7 +62061,11 @@
      "price_toman": 388388,
      "original_price_toman": 426800,
      "stock": 7,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23606371"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -63810,7 +63786,11 @@
      "price_toman": 461461,
      "original_price_toman": 507100,
      "stock": 57,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23577849"
+      }
+     ],
      "reason": "golden citrine chip sliding"
     }
    ]
@@ -63868,7 +63848,11 @@
      "price_toman": 450450,
      "original_price_toman": 495000,
      "stock": 75,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23608463"
+      }
+     ],
      "reason": "7-stone necklace with chain"
     }
    ]
@@ -64222,7 +64206,7 @@
   },
   "DKP-23606312": {
    "title": "تسبیح دلربا قهوه‌ای سنتتیک ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23035",
-   "panel_status": "in_review",
+   "panel_status": "approved",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -64310,7 +64294,7 @@
   },
   "DKP-23606414": {
    "title": "تسبیح پیریت طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23041",
-   "panel_status": "in_review",
+   "panel_status": "approved",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -64509,6 +64493,491 @@
      "stock": 3,
      "held_by": [],
      "reason": "citrine tasbih size8, low stock"
+    }
+   ]
+  },
+  "DKP-23607337": {
+   "title": "دستبند دفرمه سودالیت طبیعی بند چرمی مدل MD23618",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 23443119,
+     "title": "دستبند سنگ سودالیت دفرمه با بند چرمی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 192556,
+     "original_price_toman": 211600,
+     "stock": 1000,
+     "held_by": [
+      {
+       "dkp": "23596092"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23607480": {
+   "title": "دستبند گارنت سرخ دفرمه بافت کشویی مدل DB28902",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 55029064,
+     "title": "دستبند گارنت سرخ دفرمه مدل شکوفه سنگ طبیعی ",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 451906,
+     "original_price_toman": 496600,
+     "stock": 34,
+     "held_by": [
+      {
+       "dkp": "23578311"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23607508": {
+   "title": "تسبیح سیترین 33 دانه سایز 10 کرکوش استیل مدل TST28901",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51973478,
+     "title": "تسبیح سیترین سنگ ثروت سایز10درشت-33عددی کرکوش استیل",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 5845203,
+     "original_price_toman": 6423300,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23606123"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23607523": {
+   "title": "تسبیح کلسیت زرد 33 دانه سایز 8 کرکوش استیل مدل TST28902",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51929672,
+     "title": "تسبیح کلسیت سنگ کلسیت زرد کرکوش استیل سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 1167803,
+     "original_price_toman": 1283300,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23606424"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23607534": {
+   "title": "تسبیح وودجاسپر 33 دانه سایز 8 کرکوش استیل مدل TST28903",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51928448,
+     "title": "تسبیح وودجاسپر سنگ وود جاسپر کرکوش استیل سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 1167803,
+     "original_price_toman": 1283300,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23606262"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23607544": {
+   "title": "تسبیح لاوا 33 دانه سایز 8 کرکوش استیل مدل TST28904",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51926092,
+     "title": "تسبیح لاوا سنگ لاوا اصلی کرکوش استیل سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 388388,
+     "original_price_toman": 426800,
+     "stock": 7,
+     "held_by": [
+      {
+       "dkp": "23606371"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23607590": {
+   "title": "گوشواره جفتی آمازونیت طبیعی مدل GS23718",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 55744105,
+     "title": "گوشواره سنگ آمازونیت امازونیت طبیعی گوشواره سنگی طبیعی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 245518,
+     "original_price_toman": 269800,
+     "stock": 28,
+     "held_by": [
+      {
+       "dkp": "23604299"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23607985": {
+   "title": "دستبند دو رج عقیق کارنلین و رز کوارتز طبیعی بند کشویی مدل DK23908",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 27947691,
+     "title": "دستبند عقیق کارنلین رزکوارتز دو رَج طبیعی اصلی ",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 909272,
+     "original_price_toman": 999200,
+     "stock": 9,
+     "held_by": [
+      {
+       "dkp": "23168424"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23607999": {
+   "title": "دستبند دلربا سرمه‌ای و پیریت سایز ۸ بند کشویی مدل DK23910",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 17319831,
+     "title": "دستبند دلربا سرمه ای سنگ باپریت طلایی سایز8",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 513877,
+     "original_price_toman": 564700,
+     "stock": 7,
+     "held_by": [
+      {
+       "dkp": "23181039"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23608178": {
+   "title": "تسبیح چشم ببر آبی طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST24010",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51953755,
+     "title": "تسبیح چشم ببر آبی سنگ تایگر درجه1اصلی سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 2596503,
+     "original_price_toman": 2853300,
+     "stock": 6,
+     "held_by": [
+      {
+       "dkp": "23576141"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23608256": {
+   "title": "تسبیح سیترین طلایی طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST24011",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 51972598,
+     "title": "تسبیح سیترین طلایی سنگ ثروت سایز8-33عددی کرکوش استیل",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 2143323,
+     "original_price_toman": 2355300,
+     "stock": 6,
+     "held_by": [
+      {
+       "dkp": "23169762"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23608354": {
+   "title": "دستبند دو رج گارنت طبیعی بند کشویی مدل DK24103",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 53556927,
+     "title": "دستبند گارنت دورج اصل یاقوت گارنت طبیعی معدنی ",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 1937299,
+     "original_price_toman": 2128900,
+     "stock": 7,
+     "held_by": [
+      {
+       "dkp": "23577850"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23608578": {
+   "title": "انگشتر زنانه طلاروسی پروانه فیروزه‌کوب مدل AN24322",
+   "panel_status": "needs_edit",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 19241797,
+     "title": "انگشتر زنانه طلاروسی مدل پروانه فیروزه کوب کد atr14",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 300573,
+     "original_price_toman": 330300,
+     "stock": 15,
+     "held_by": [
+      {
+       "dkp": "23557685"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23609259": {
+   "title": "دستبند بافت چرمی آمیتیست طبیعی مدل DB24823",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 21655964,
+     "title": " دستبند آمیتیست طبیعی امیتیست آماتیست بافت چرم پالمیرا",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 799071,
+     "original_price_toman": 878100,
+     "stock": 9,
+     "held_by": [
+      {
+       "dkp": "23168449"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23609284": {
+   "title": "دستبند دفرمه رز کوارتز و دلربا قهوه‌ای بند کشویی مدل MD24830",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 23701093,
+     "title": "دستبند رزکوارتز دلربا قهوه ای ترکیب سنگ عشق",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 394212,
+     "original_price_toman": 433200,
+     "stock": 10,
+     "held_by": [
+      {
+       "dkp": "23577787"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23607701": {
+   "title": "دستبند بافت چرم مشکی جاسپر پیکاسو یشم عقیق روبی گارنت آمیتیست لاجورد فیروزه آونتورین چشم ببر آونتورین نارنجی عقیق سرخ وود جاسپر مون استون حدید جاسپر قرمز طبیعی مدل DB23806",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 54244230,
+     "title": "دستبند چرمی سنگ های طبیعی اصلی هفت سنگ",
+     "probability": 0.35,
+     "score": 0.35,
+     "price_toman": 777959,
+     "original_price_toman": 854900,
+     "stock": 38,
+     "held_by": [
+      {
+       "dkp": "23608257"
+      }
+     ],
+     "reason": "photo_title"
+    },
+    {
+     "pid": 21836734,
+     "title": " دستبندترکیبی عقیق چشم ببر مالاکیت جاسپر بافت چرم",
+     "probability": 0.2,
+     "score": 0.2,
+     "price_toman": 504322,
+     "original_price_toman": 554200,
+     "stock": 7,
+     "held_by": [],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23609181": {
+   "title": "دستبند دفرمه مرجان سرخ طبیعی بند کشویی مدل MD24804",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 55017645,
+     "title": "دستبند مرجان سرخ دفرمه مدل شکوفه سنگ مرجان ",
+     "probability": 0.45,
+     "score": 0.45,
+     "price_toman": 451906,
+     "original_price_toman": 496600,
+     "stock": 36,
+     "held_by": [
+      {
+       "dkp": "23596789"
+      }
+     ],
+     "reason": "photo_title"
+    },
+    {
+     "pid": 17317715,
+     "title": "دستبند مرجان سرخ دفرمه طبیعی اقیانوسی کشی",
+     "probability": 0.3,
+     "score": 0.3,
+     "price_toman": 419419,
+     "original_price_toman": 460900,
+     "stock": 41,
+     "held_by": [
+      {
+       "dkp": "23190168"
+      }
+     ],
+     "reason": "photo_title"
+    },
+    {
+     "pid": 17552169,
+     "title": "دستبند مرجان سرخ دفرمه طبیعی باخواص درمانی کشی",
+     "probability": 0.15,
+     "score": 0.15,
+     "price_toman": 419419,
+     "original_price_toman": 460900,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23179987"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23609250": {
+   "title": "دستبند دفرمه اوناکیت طبیعی کشی مدل MD24815",
+   "panel_status": "in_review",
+   "reason": "strong_but_not_certain",
+   "candidates": [
+    {
+     "pid": 17320128,
+     "title": "دستبند اوناکیت سنگ ماه مهر وخرداد دفرمه کشی ",
+     "probability": 0.5,
+     "score": 0.5,
+     "price_toman": 408772,
+     "original_price_toman": 449200,
+     "stock": 10,
+     "held_by": [
+      {
+       "dkp": "23577620"
+      }
+     ],
+     "reason": "photo_title"
+    },
+    {
+     "pid": 18049783,
+     "title": "دستبند اوناکیت سنگ ماه مهر وخرداد دفرمه وسایز8 ",
+     "probability": 0.3,
+     "score": 0.3,
+     "price_toman": 404586,
+     "original_price_toman": 444600,
+     "stock": 5,
+     "held_by": [],
+     "reason": "photo_title"
+    },
+    {
+     "pid": 17320105,
+     "title": "دستبند اوناکیت سنگ ماه مهر وخرداد دفرمه کشویی ",
+     "probability": 0.2,
+     "score": 0.2,
+     "price_toman": 408772,
+     "original_price_toman": 449200,
+     "stock": 9,
+     "held_by": [
+      {
+       "dkp": "23556901"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23578420": {
+   "title": "دستبند کشویی فیروزه نیشابوری و فیروزه آفریقایی مدل DB933 کد 22082532",
+   "panel_status": "needs_edit",
+   "reason": "duplicate_claimant_deletion_requested",
+   "candidates": [
+    {
+     "pid": 22082532,
+     "title": "دستبند فیروزه نیشابوری طبیعی ومعدنی + فیروزه افریقایی ",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 1711164,
+     "original_price_toman": 1880400,
+     "stock": 96,
+     "held_by": [
+      {
+       "dkp": "23175152"
+      }
+     ],
+     "reason": "photo_title"
     }
    ]
   }
