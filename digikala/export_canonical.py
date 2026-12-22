@@ -26,6 +26,8 @@ TABLES = ["enum_registry","enum_columns","schema_migrations","meta_kv","dk_produ
  "basalam_photo_labels",
  "photo_outcome_feedback","basalam_photo_mask_checks",
  "photo_outcomes","photo_recalibration_runs",
+ "dk_registration_coverage","dk_registration_experience",
+ "dk_registration_event_reasons","dk_field_provenance",
  "basalam_daily_snapshots","basalam_product_tracking"]
 # Actor columns may carry platform/chat identity: export platform only.
 REDACT = {"manual_matches": {"matched_by"}, "duplicate_cases": {"recorded_by"},

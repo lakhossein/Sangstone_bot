@@ -1405,3 +1405,120 @@ CREATE TABLE IF NOT EXISTS basalam_alert_bundles(
   sent_at TEXT NOT NULL,
   item_count INTEGER NOT NULL DEFAULT 0,
   overflow_count INTEGER NOT NULL DEFAULT 0);
+
+-- Legacy registration experience backfill (seller 2026-12-23):
+-- dk_registration_coverage + dk_registration_experience,
+-- see digikala/backfill_legacy_experience.py.
+CREATE TABLE IF NOT EXISTS dk_registration_coverage(
+  dkp TEXT PRIMARY KEY,
+  pid INTEGER,
+  photo_id INTEGER, score REAL, scorer_version TEXT, threshold REAL,
+  score_status TEXT NOT NULL CHECK(score_status IN
+    ('scored','unscored_no_match','unscored_no_basalam_photo')),
+  panel_status TEXT,
+  outcome_rows INTEGER NOT NULL DEFAULT 0,
+  experience_rows INTEGER NOT NULL DEFAULT 0,
+  source TEXT NOT NULL, updated_at TEXT NOT NULL,
+  deleted_at TEXT, deleted_reason TEXT, deleted_by TEXT,
+  deleted_ref TEXT);
+CREATE INDEX IF NOT EXISTS idx_dk_reg_coverage_status
+  ON dk_registration_coverage(score_status);
+CREATE TABLE IF NOT EXISTS dk_registration_experience(
+  id INTEGER PRIMARY KEY,
+  dkp TEXT NOT NULL, pid INTEGER,
+  event_type TEXT NOT NULL CHECK(event_type IN
+    ('submitted','correction_submitted','approved','photo_rejected',
+     'non_photo_rejected','rejected_unknown','in_review',
+     'photo_parked','parked','blocked','duplicate',
+     'deletion_requested','deleted','score_recorded')),
+  reason_text TEXT, reason_codes TEXT,
+  photo_id INTEGER, score REAL, scorer_version TEXT, threshold REAL,
+  event_at TEXT, source TEXT NOT NULL, source_date TEXT,
+  confidence TEXT NOT NULL CHECK(confidence IN
+    ('high','medium','low')),
+  dedupe_key TEXT NOT NULL UNIQUE,
+  captured_at TEXT NOT NULL,
+  deleted_at TEXT, deleted_reason TEXT, deleted_by TEXT,
+  deleted_ref TEXT);
+CREATE INDEX IF NOT EXISTS idx_dk_reg_exp_dkp
+  ON dk_registration_experience(dkp, event_type);
+CREATE INDEX IF NOT EXISTS idx_dk_reg_exp_event
+  ON dk_registration_experience(event_type, event_at);
+CREATE VIEW IF NOT EXISTS v_dk_registration_coverage AS
+  SELECT c.*, dk.title_fa
+  FROM dk_registration_coverage c
+  JOIN dk_products dk ON dk.dkp = c.dkp
+  WHERE c.deleted_at IS NULL AND dk.deleted_at IS NULL;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_dk_registration_experience_event_type_insert" BEFORE INSERT ON "dk_registration_experience" WHEN NEW."event_type" IS NOT NULL AND NOT EXISTS(SELECT 1 FROM enum_registry WHERE domain='registration_event' AND value=NEW."event_type" AND active=1) BEGIN SELECT RAISE(ABORT,'enum violation: dk_registration_experience.event_type domain registration_event (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_dk_registration_experience_event_type_update" BEFORE UPDATE OF "event_type" ON "dk_registration_experience" WHEN NEW."event_type" IS NOT NULL AND NOT EXISTS(SELECT 1 FROM enum_registry WHERE domain='registration_event' AND value=NEW."event_type" AND active=1) BEGIN SELECT RAISE(ABORT,'enum violation: dk_registration_experience.event_type domain registration_event (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_dk_registration_experience_confidence_insert" BEFORE INSERT ON "dk_registration_experience" WHEN NEW."confidence" IS NOT NULL AND NOT EXISTS(SELECT 1 FROM enum_registry WHERE domain='experience_confidence' AND value=NEW."confidence" AND active=1) BEGIN SELECT RAISE(ABORT,'enum violation: dk_registration_experience.confidence domain experience_confidence (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_dk_registration_experience_confidence_update" BEFORE UPDATE OF "confidence" ON "dk_registration_experience" WHEN NEW."confidence" IS NOT NULL AND NOT EXISTS(SELECT 1 FROM enum_registry WHERE domain='experience_confidence' AND value=NEW."confidence" AND active=1) BEGIN SELECT RAISE(ABORT,'enum violation: dk_registration_experience.confidence domain experience_confidence (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_dk_registration_coverage_score_status_insert" BEFORE INSERT ON "dk_registration_coverage" WHEN NEW."score_status" IS NOT NULL AND NOT EXISTS(SELECT 1 FROM enum_registry WHERE domain='registration_score_status' AND value=NEW."score_status" AND active=1) BEGIN SELECT RAISE(ABORT,'enum violation: dk_registration_coverage.score_status domain registration_score_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_dk_registration_coverage_score_status_update" BEFORE UPDATE OF "score_status" ON "dk_registration_coverage" WHEN NEW."score_status" IS NOT NULL AND NOT EXISTS(SELECT 1 FROM enum_registry WHERE domain='registration_score_status' AND value=NEW."score_status" AND active=1) BEGIN SELECT RAISE(ABORT,'enum violation: dk_registration_coverage.score_status domain registration_score_status (insert value into enum_registry first)'); END;
+
+-- Clean forward registration/correction log (seller 2026-12-23 02:27):
+-- reason taxonomy + analysis views, see digikala/registration_log.py
+-- and digikala/REGISTRATION-LOG.md.
+ALTER TABLE dk_registration_experience ADD COLUMN batch_no INTEGER;
+ALTER TABLE dk_registration_experience ADD COLUMN actor TEXT;
+ALTER TABLE dk_registration_experience ADD COLUMN status_before TEXT;
+ALTER TABLE dk_registration_experience ADD COLUMN status_after TEXT;
+CREATE TABLE IF NOT EXISTS dk_registration_event_reasons(
+  id INTEGER PRIMARY KEY,
+  event_id INTEGER NOT NULL
+    REFERENCES dk_registration_experience(id),
+  dkp TEXT NOT NULL,
+  reason_enum TEXT NOT NULL,
+  reason_text TEXT,
+  source TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  deleted_at TEXT, deleted_reason TEXT, deleted_by TEXT,
+  deleted_ref TEXT,
+  UNIQUE(event_id, reason_enum));
+CREATE INDEX IF NOT EXISTS idx_dk_reg_reasons_enum
+  ON dk_registration_event_reasons(reason_enum, dkp);
+CREATE VIEW IF NOT EXISTS v_registration_rejections_by_reason AS
+  SELECT substr(e.event_at,1,7) AS month, r.reason_enum,
+         COUNT(DISTINCT e.id) AS events,
+         COUNT(DISTINCT e.dkp) AS products
+  FROM dk_registration_experience e
+  JOIN dk_registration_event_reasons r ON r.event_id = e.id
+  WHERE e.deleted_at IS NULL AND r.deleted_at IS NULL
+    AND e.event_type IN ('photo_rejected','non_photo_rejected',
+                         'rejected_unknown','blocked','photo_parked',
+                         'parked','deleted','duplicate')
+  GROUP BY month, r.reason_enum;
+CREATE VIEW IF NOT EXISTS v_registration_events_by_batch_actor AS
+  SELECT batch_no, actor, event_type, COUNT(*) AS events,
+         COUNT(DISTINCT dkp) AS products
+  FROM dk_registration_experience
+  WHERE deleted_at IS NULL
+  GROUP BY batch_no, actor, event_type;
+CREATE VIEW IF NOT EXISTS v_registration_score_by_outcome AS
+  SELECT event_type, COUNT(*) AS events,
+         COUNT(score) AS scored,
+         ROUND(AVG(score),4) AS avg_score,
+         ROUND(MIN(score),4) AS min_score,
+         ROUND(MAX(score),4) AS max_score,
+         SUM(CASE WHEN score >= threshold THEN 1 ELSE 0 END)
+           AS above_threshold
+  FROM dk_registration_experience
+  WHERE deleted_at IS NULL
+  GROUP BY event_type;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_dk_registration_event_reasons_reason_enum_insert" BEFORE INSERT ON "dk_registration_event_reasons" WHEN NEW."reason_enum" IS NOT NULL AND NOT EXISTS(SELECT 1 FROM enum_registry WHERE domain='registration_reason' AND value=NEW."reason_enum" AND active=1) BEGIN SELECT RAISE(ABORT,'enum violation: dk_registration_event_reasons.reason_enum domain registration_reason (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_dk_registration_event_reasons_reason_enum_update" BEFORE UPDATE OF "reason_enum" ON "dk_registration_event_reasons" WHEN NEW."reason_enum" IS NOT NULL AND NOT EXISTS(SELECT 1 FROM enum_registry WHERE domain='registration_reason' AND value=NEW."reason_enum" AND active=1) BEGIN SELECT RAISE(ABORT,'enum violation: dk_registration_event_reasons.reason_enum domain registration_reason (insert value into enum_registry first)'); END;
+
+-- Log enrichment provenance (seller 2026-12-23 02:29):
+-- see digikala/enrich_canonical_from_logs.py.
+CREATE TABLE IF NOT EXISTS dk_field_provenance(
+  id INTEGER PRIMARY KEY,
+  dkp TEXT, table_name TEXT NOT NULL, field_name TEXT NOT NULL,
+  value TEXT, source TEXT NOT NULL, source_date TEXT,
+  confidence TEXT NOT NULL DEFAULT 'high'
+    CHECK(confidence IN ('high','medium','low')),
+  filled_at TEXT NOT NULL,
+  deleted_at TEXT, deleted_reason TEXT, deleted_by TEXT,
+  deleted_ref TEXT,
+  UNIQUE(table_name, field_name, dkp, source));
+CREATE INDEX IF NOT EXISTS idx_dk_field_prov_dkp
+  ON dk_field_provenance(dkp, table_name, field_name);

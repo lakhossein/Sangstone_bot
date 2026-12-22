@@ -114,6 +114,19 @@ def capture(db, now: str) -> dict:
     photo_dkps = {r[0] for r in db.execute(
         "SELECT DISTINCT dkp FROM rejection_reasons "
         "WHERE category='photo' AND dkp IS NOT NULL")}
+    # Mined legacy experience (2026-12-23 backfill) is evidence too:
+    # a needs-edit product with a photo rejection in the old logs
+    # must never be reclassified non_photo_rejected by a snapshot.
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                  "AND name='dk_registration_experience'"
+                  ).fetchone():
+        photo_dkps |= {r[0] for r in db.execute(
+            "SELECT DISTINCT dkp FROM dk_registration_experience "
+            "WHERE event_type='photo_rejected' "
+            "AND deleted_at IS NULL")}
+    photo_dkps |= {r[0] for r in db.execute(
+        "SELECT DISTINCT dkp FROM photo_outcomes "
+        "WHERE outcome='photo_rejected' AND dkp IS NOT NULL")}
     # Tracked submissions: a deleted flip is labeled deleted_unknown
     # only where an in_review_pending row proves this pid/dkp was a
     # scored submission awaiting moderation. Historical deletions
@@ -170,24 +183,84 @@ def capture(db, now: str) -> dict:
              "canonical_status", now))
         if cur.rowcount:
             counts[outcome] = counts.get(outcome, 0) + 1
+            _log_capture_event(db, dkp, outcome, status, now)
     db.commit()
     return counts
 
 
+def _log_capture_event(db, dkp, outcome, status, now):
+    """Clean forward log (seller 2026-12-23): every newly captured
+    outcome is one analysis-ready event with score and reason enum;
+    non-photo reasons first-class; no captured reason -> explicit
+    unknown awaiting reason read, never silently empty."""
+    try:
+        import registration_log as rl
+    except Exception:
+        return
+    event = {"approved": "approved",
+             "photo_rejected": "photo_rejected",
+             "non_photo_rejected": "non_photo_rejected",
+             "in_review_pending": "in_review",
+             "deleted_unknown": "deleted"}.get(outcome)
+    if not event:
+        return
+    reason_text = None
+    has_rr = db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+        "name='rejection_reasons'").fetchone() and "raw_text" in {
+            r[1] for r in db.execute(
+                "PRAGMA table_info(rejection_reasons)")}
+    row = db.execute(
+        "SELECT raw_text FROM rejection_reasons WHERE dkp=? "
+        "ORDER BY observed_at DESC LIMIT 1", (dkp,)).fetchone() \
+        if has_rr else None
+    if row and row[0]:
+        reason_text = row[0]
+    elif event in ("photo_rejected", "non_photo_rejected",
+                   "deleted"):
+        reason_text = ("دلیل پنل هنوز خوانده نشده؛ منتظر خواندن "
+                       "دلیل از ویزارد ویرایش (unknown)")
+    rl.log_event(
+        db, dkp=dkp, event_type=event, actor="snapshot-capture",
+        status_after=status, reason_text=reason_text,
+        reasons=(["unknown"] if reason_text and
+                 "هنوز خوانده نشده" in reason_text else None),
+        source="canonical:photo_feedback_capture",
+        event_at=now[:10], now=now)
+
+
 def labeled_set(db):
     """(pid, score, components, label) — approved=1, photo_rejected=0.
-    Non-photo rejections excluded; in-review never a label."""
-    out = []
-    for pid, score, comp, outcome in db.execute(
-            "SELECT pid, score, components_json, outcome "
+    Non-photo rejections excluded; in-review never a label.
+
+    One row per pid, deterministic: mined legacy labels duplicate the
+    same outcome across several report files, and a product can be
+    photo-rejected first and approved later (both facts stay in
+    photo_outcomes / dk_registration_experience). For training the
+    most recent labeled outcome wins; same-date conflicts are
+    excluded rather than guessed."""
+    best = {}
+    for pid, score, comp, outcome, outcome_at in db.execute(
+            "SELECT pid, score, components_json, outcome, outcome_at "
             "FROM photo_outcomes WHERE outcome IN "
             "('approved','photo_rejected') AND score IS NOT NULL"):
+        label = 1 if outcome == "approved" else 0
+        date = (outcome_at or "")[:10]
+        cur = best.get(pid)
+        if cur is None or date > cur[0]:
+            best[pid] = (date, score, comp, label)
+        elif date == cur[0] and label != cur[3]:
+            best[pid] = (date, score, comp, None)  # conflict
+    out = []
+    for pid in sorted(best):
+        _date, score, comp, label = best[pid]
+        if label is None:
+            continue
         try:
             components = json.loads(comp or "{}")
         except Exception:
             components = {}
-        out.append((pid, score, components,
-                    1 if outcome == "approved" else 0))
+        out.append((pid, score, components, label))
     return out
 
 

@@ -82,6 +82,14 @@
 - ستون‌ها: `duplicate_cases.decision` (complementary)
 - مقادیر: `undecided` (undecided), `keeper_swap` (keeper_swap), `keeper_loser_named` (keeper_loser_named), `other` (سایر)
 
+## `enrichment_field`
+- ستون‌ها: `dk_field_provenance.table_name`+`field_name` (converted)
+- مقادیر: `dk_products.rejection_reason` (دلیل رد کالا)، `dk_products.deleted_reason` (دلیل حذف کالا)، `matches.evidence` (شاهد تطبیق)، `matches.matched_on` (تاریخ تطبیق)، `duplicate_cases.evidence` (شاهد پرونده تکراری)، `model_codes.code` (کد مدل)، `dk_registration_experience.batch_no` (شماره دسته)
+
+## `experience_confidence`
+- ستون‌ها: `dk_registration_experience.confidence` (converted)
+- مقادیر: `high` (بالا)، `medium` (متوسط)، `low` (پایین)
+
 ## `main_photo_method`
 - ستون‌ها: `basalam_product_main_photo.method` (complementary)
 - مقادیر: `highest_score` (بالاترین امتیاز), `other` (سایر)
@@ -214,6 +222,18 @@
 ## `record_source`
 - ستون‌ها: `basalam_registration_park_tags.source` (complementary), `dk_photos.source` (complementary), `dk_price_history.source` (complementary), `dk_products.source` (complementary), `dk_returns.source` (complementary), `dk_shipment_items.source` (complementary), `dk_shipments.source` (complementary), `dk_status_history.source` (complementary), `dk_tickets.source` (complementary), `dk_variants.source` (complementary), `photo_outcomes.source` (complementary), `rejection_reasons.source` (complementary), `source_raw.source` (complementary)
 - مقادیر: `seller-api` (seller-api), `bot-catalog` (bot-catalog), `digikala-seller-api` (digikala-seller-api), `bot-panel-scan` (bot-panel-scan), `seller_api` (seller_api), `bot` (ربات), `canonical_status` (canonical_status), `batch276_submission` (batch276_submission), `legacy-drafts` (legacy-drafts), `panel-tooltip-2026-12-22` (panel-tooltip-2026-12-22), `digikala-history` (digikala-history), `digikala-packages` (digikala-packages), `fifo-allocation` (fifo-allocation), `pricing-ramp-5pct` (pricing-ramp-5pct), `pricing-ramp-5pct-readback` (pricing-ramp-5pct-readback), `digikala-public-api` (digikala-public-api), `basalam` (basalam), `basalam-list` (basalam-list), `batch276` (batch276), `batch276-feedback` (batch276-feedback), `manual` (manual), `auto` (خودکار), `repo` (repo), `muse-main` (muse-main), `muse-thomas` (muse-thomas), `legacy_report` (legacy_report), `unknown` (نامشخص)
+
+## `registration_event`
+- ستون‌ها: `dk_registration_experience.event_type` (converted)
+- مقادیر: `submitted` (ارسال برای بررسی)، `correction_submitted` (ارسال اصلاح)، `approved` (تأییدشده)، `photo_rejected` (ردشده به دلیل عکس)، `non_photo_rejected` (ردشده غیرعکسی)، `rejected_unknown` (ردشده با دلیل نامشخص)، `in_review` (در حال بررسی)، `photo_parked` (پارک عکس)، `parked` (پارک‌شده)، `blocked` (مسدود)، `duplicate` (تکراری)، `deletion_requested` (درخواست حذف)، `deleted` (حذف‌شده)، `score_recorded` (امتیاز عکس ثبت‌شده)
+
+## `registration_reason`
+- ستون‌ها: `dk_registration_event_reasons.reason_enum` (converted)
+- مقادیر: `photo_main` (عکس اصلی)، `photo_album` (عکس آلبوم)، `photo_background` (پس‌زمینه عکس)، `photo_shadow` (سایه عکس)، `photo_crop_frame` (برش/قاب عکس)، `photo_unit_count` (تعداد واحد در عکس)، `photo_hand_model` (دست/مدل در عکس)، `photo_text_watermark` (متن/واترمارک عکس)، `photo_quality` (کیفیت/نور عکس)، `photo_other` (عکس (سایر))، `title` (عنوان)، `description` (شرح/توضیحات)، `category` (دسته‌بندی)، `brand` (برند/اصل)، `attributes_specs` (مشخصات/ویژگی‌ها)، `dimensions_weight` (ابعاد/وزن)، `prohibited_approved_price` (ممنوعه/قیمت مصوب)، `duplicate` (تکراری)، `price_reference` (قیمت/قیمت مرجع)، `stock` (موجودی)، `sales_unit_pack` (واحد فروش/پک)، `ring_size` (سایز انگشتر)، `moderation_deleted` (حذف ممیزی)، `unknown` (نامشخص)
+
+## `registration_score_status`
+- ستون‌ها: `dk_registration_coverage.score_status` (converted)
+- مقادیر: `scored` (امتیاز دارد)، `unscored_no_match` (بی‌امتیاز — بدون تطبیق باسلام)، `unscored_no_basalam_photo` (بی‌امتیاز — کالای باسلام عکس ندارد)
 
 ## `rejection_category`
 - ستون‌ها: `rejection_reasons.category` (converted)
