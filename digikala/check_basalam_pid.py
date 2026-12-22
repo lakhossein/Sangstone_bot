@@ -2,9 +2,18 @@
 """Pre-registration one-to-one check for a Basalam pid (javaheri_masih).
 
 Seller rule 2026-12-20: «نباید از یک کالای باسلام دو تا در دیجی کالا
-باشه. باید یک به یک باشه.» Before ANY account registers a Basalam
+باشه. باید یک به یک باشه.» Seller rule 2026-12-22 14:58 Tehran:
+«ببین کالای تکراری جدید نباید ثبت بشه. اگه تو هر وضعیتی غیر از
+تاییدشده هم هستند باید حذف بشه. منظورم برای اونهایی که تایید شدند
+هستش.» (no new duplicate registration; a duplicate in any status
+other than approved is deleted; approved duplicates stay and get
+variants). Before ANY account registers a Basalam
 product in Digikala it MUST run this check; registration is forbidden
-when the pid already has a non-deleted Digikala listing anywhere:
+when the pid already has a non-deleted Digikala listing anywhere.
+The gate fails closed: only a holder every status-bearing source
+agrees is deleted/duplicate is dead; an unknown/missing panel status
+or a settled duplicate case whose claimant/holder listing is still
+live and not matched to another pid blocks registration.
 
   python3 digikala/check_basalam_pid.py <pid> [<pid> ...]
   python3 digikala/check_basalam_pid.py --file pids.txt
@@ -34,8 +43,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 BOT_DB = Path.home() / "workspace/sangstonebot/data/sangstone.db"
-LIVE = {"approved", "in_review", "in_review_changes", "needs_edit",
-        "needs_reedit", "ready_to_publish", "incomplete_draft"}
+DEAD = {"deleted", "duplicate"}
 
 
 def load_sources():
@@ -99,12 +107,41 @@ def load_sources():
                     " WHERE m.deleted_at IS NULL"):
                 bot.setdefault(int(pid), []).append(
                     (dkp, status or "canonical_match"))
-            for claimant, pid in con.execute(
-                    "SELECT claimant_dkp, basalam_pid FROM duplicate_cases"
-                    " WHERE status IN ('pending_decision',"
-                    " 'deletion_requested')"):
+            for (claimant, holder, pid, status, c_status, h_status,
+                 c_pid, h_pid) in con.execute(
+                    "SELECT dc.claimant_dkp, dc.holder_dkp,"
+                    " dc.basalam_pid, dc.status, cp.panel_status,"
+                    " hp.panel_status,"
+                    " (SELECT m.basalam_pid FROM matches m"
+                    "  WHERE m.dkp = dc.claimant_dkp"
+                    "  AND m.deleted_at IS NULL),"
+                    " (SELECT m.basalam_pid FROM matches m"
+                    "  WHERE m.dkp = dc.holder_dkp"
+                    "  AND m.deleted_at IS NULL)"
+                    " FROM duplicate_cases dc"
+                    " LEFT JOIN dk_products cp"
+                    "  ON cp.dkp = dc.claimant_dkp"
+                    " LEFT JOIN dk_products hp"
+                    "  ON hp.dkp = dc.holder_dkp"
+                    " WHERE dc.basalam_pid IS NOT NULL"):
+                if status in ("pending_decision", "deletion_requested"):
+                    action = f"open_duplicate_case:{claimant}"
+                elif (c_status and c_status not in DEAD
+                        and c_pid in (None, pid)):
+                    # Settled case, but the claimant listing is still
+                    # live and not matched to another pid: registering
+                    # this pid fresh would create a new duplicate
+                    # (seller rule 2026-12-22).
+                    action = (f"duplicate_case_live_claimant:"
+                              f"{claimant}:{c_status}")
+                elif (h_status and h_status not in DEAD
+                        and h_pid in (None, pid)):
+                    action = (f"duplicate_case_live_holder:"
+                              f"{holder}:{h_status}")
+                else:
+                    continue
                 inventory.setdefault(int(pid), []).append(
-                    {"action": f"open_duplicate_case:{claimant}"})
+                    {"action": action})
         except sqlite3.Error:
             pass
         con.close()
@@ -114,24 +151,34 @@ def load_sources():
 def check(pid, sources):
     updates, db_rows, inventory, claims, bot = sources
     reasons = []
-    live_holders = set()
-    dead_holders = set()
+    # Status-bearing rows per holder, kept apart from status-less
+    # presence (bot_map seed, matching_updates overlay).
+    statuses = {}
+    presence = set()
     for dkp, _src in updates.get(pid, []):
-        live_holders.add(dkp)
+        presence.add(dkp)
     for dkp, status in db_rows.get(pid, []) + bot.get(pid, []):
         if not dkp:
             continue
-        if status in LIVE or status == "bot_map":
-            live_holders.add(dkp)
+        if status == "bot_map":
+            presence.add(dkp)
         else:
+            statuses.setdefault(dkp, set()).add(status)
+    live_holders = set()
+    dead_holders = set()
+    for dkp in set(statuses) | presence:
+        sts = statuses.get(dkp, set())
+        # Fail closed (2026-12-22): a holder is dead only when every
+        # status-bearing source agrees it is deleted/duplicate. Any
+        # other status — including unknown/future values and
+        # canonical_match with no panel row — is a live listing, and
+        # a stale dead row never overrides a live status. Status-less
+        # presence alone blocks, but does not resurrect a holder all
+        # sources agree is dead.
+        if sts and sts <= DEAD:
             dead_holders.add(dkp)
-    # A holder known only as deleted/duplicate in the DB is not live
-    # even if a stale overlay/seed row names it.
-    db_status = {dkp: status for dkp, status in db_rows.get(pid, [])}
-    live_holders = {d for d in live_holders
-                    if db_status.get(d) not in ("deleted", "duplicate")}
-    dead_holders |= {d for d, s in db_status.items()
-                     if s in ("deleted", "duplicate")}
+        else:
+            live_holders.add(dkp)
     if live_holders:
         reasons.append(f"already listed: {sorted(live_holders)}")
     if pid in inventory:

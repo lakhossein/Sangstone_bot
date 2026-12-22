@@ -222,6 +222,9 @@ CREATE VIEW IF NOT EXISTS v_digikala_registration_queue AS
                       AND mt.deleted_at IS NULL)
     AND NOT EXISTS (SELECT 1 FROM basalam_registration_park_tags pk
                     WHERE pk.pid = p.pid AND pk.active = 1)
+    AND NOT EXISTS (SELECT 1 FROM duplicate_cases dc
+                    WHERE dc.basalam_pid = p.pid
+                      AND dc.status IN ('pending_decision','deletion_requested'))
   ORDER BY m.score DESC, p.pid ASC;
 """
 
