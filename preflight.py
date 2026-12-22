@@ -324,7 +324,7 @@ async def main() -> int:
             ["❓ سوال‌های مشتری", "📊 تحلیل‌ها"],
             ["💡 بررسی قیمت", "💰 تسویه‌ها"],
             ["🎯 هدف فروش", "🔄 تازه‌کردن"],
-            ["➕ بیشتر"],
+            ["🖼 عکس‌های مشکل‌دار", "➕ بیشتر"],
         ]
         assert [[b.text for b in r] for r in _main.keyboard] == _expected_rows, \
             [[b.text for b in r] for r in _main.keyboard]
@@ -337,7 +337,7 @@ async def main() -> int:
                       "more:questions", "more:analytics", "more:suggest",
                       "more:settlement", "more:goal", "more:feature",
                       "more:help", "more:home", "more:page:1",
-                      "refresh:now"}
+                      "refresh:now", "photoissues:all:0"}
         _all_cbs = [b.callback_data for r in _home_inline.inline_keyboard for b in r]
         _all_cbs += [cb for page in _menu.MORE_PAGES for _lbl, cb in page]
         assert set(_all_cbs) <= _known_cbs, set(_all_cbs) - _known_cbs
@@ -2434,7 +2434,8 @@ async def main() -> int:
         assert _stock24.parse_typed_number("abc") is None
         _kb24 = _stock24.stock_keyboard()
         assert [[b.text for b in r] for r in _kb24.keyboard] == \
-            [["📦 اعلام موجودی"], ["🧾 سفارش‌ها", "❓ راهنما"]], _kb24.keyboard
+            [["📦 اعلام موجودی"], ["🖼 عکس‌های مشکل‌دار"],
+             ["🧾 سفارش‌ها", "❓ راهنما"]], _kb24.keyboard
         from handlers.access import user_keyboard as _user_kb24
         assert [[b.text for b in r] for r in _user_kb24().keyboard] == \
             [["🧾 سفارش‌ها", "❓ راهنما"]]
@@ -2446,7 +2447,7 @@ async def main() -> int:
             ["❓ سوال‌های مشتری", "📊 تحلیل‌ها"],
             ["💡 بررسی قیمت", "💰 تسویه‌ها"],
             ["🎯 هدف فروش", "🔄 تازه‌کردن"],
-            ["➕ بیشتر"]]
+            ["🖼 عکس‌های مشکل‌دار", "➕ بیشتر"]]
         assert "🗂 <b>محصولات</b>" in _menu24.GUIDE_TEXT
         assert "کد ورود دیجی‌کالا" in _menu24.GUIDE_TEXT
 
@@ -2523,9 +2524,11 @@ async def main() -> int:
                 _m24 = _Msg24("/start")
                 await _menu24.start(_upd24(msg=_m24), _ctx24)
                 assert "📦 <b>اعلام موجودی</b>" not in _m24.texts[0]
+                assert "🖼 <b>عکس‌های مشکل‌دار</b>" in _m24.texts[0]
                 assert [[b.text for b in r] for r in
                         _m24.last_kwargs["reply_markup"].keyboard] == \
-                    [["🧾 سفارش‌ها", "❓ راهنما"]]
+                    [["🧾 سفارش‌ها", "❓ راهنما"],
+                     ["🖼 عکس‌های مشکل‌دار"]]
                 for _txt24 in ("📦 اعلام موجودی", "/cancel"):
                     _m24 = _Msg24(_txt24)
                     try:
@@ -2567,7 +2570,8 @@ async def main() -> int:
                 assert "کد ورود" not in _m24.texts[0]
                 assert [[b.text for b in r] for r in
                         _m24.last_kwargs["reply_markup"].keyboard] == \
-                    [["📦 اعلام موجودی"], ["🧾 سفارش‌ها", "❓ راهنما"]]
+                    [["📦 اعلام موجودی"], ["🖼 عکس‌های مشکل‌دار"],
+                     ["🧾 سفارش‌ها", "❓ راهنما"]]
                 # Stranger /start + /help: orders+help only, normal
                 # guide without the stock section; manager /help
                 # keeps the full guide. Guides must differ.
@@ -2575,6 +2579,7 @@ async def main() -> int:
                 await _menu24.start(_upd24(msg=_m24, uid=999999), _mgr_ctx24)
                 assert "برای ارسال" in _m24.texts[0]
                 assert "📦 <b>اعلام موجودی</b>" not in _m24.texts[0]
+                assert "🖼 <b>عکس‌های مشکل‌دار</b>" not in _m24.texts[0]
                 assert [[b.text for b in r] for r in
                         _m24.last_kwargs["reply_markup"].keyboard] == \
                     [["🧾 سفارش‌ها", "❓ راهنما"]]
@@ -5290,6 +5295,172 @@ async def main() -> int:
         import traceback as _tb48
         check("shipment status filter v1.22.0", False,
               " | ".join(_tb48.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 49. PHOTO SCORING + MILAD PHOTO-ISSUES v1.23.0: scorer range/
+    # ordering on synthetic images, one-main selection tie-break,
+    # threshold/problematic counts derived from a temp canonical,
+    # Milad+manager allowed, stranger denied (gate + handler).
+    try:
+        import importlib.util as _ilu49, json as _json49
+        import sqlite3 as _sq49, tempfile as _tf49
+        from types import SimpleNamespace as _SN49
+        _spec49 = _ilu49.spec_from_file_location(
+            "score_basalam_photos49", "digikala/score_basalam_photos.py")
+        _sc49 = _ilu49.module_from_spec(_spec49); _spec49.loader.exec_module(_sc49)
+        assert abs(sum(_sc49.WEIGHTS.values()) - 1.0) < 1e-9
+        assert 0 < _sc49.ACCEPTABLE_THRESHOLD < 1
+        from PIL import Image as _Img49, ImageDraw as _Draw49
+        with _tf49.TemporaryDirectory() as _td49:
+            def _mk49(name, bg, draw):
+                _im = _Img49.new("RGB", (800, 800), bg)
+                draw(_Draw49.Draw(_im))
+                _path = f"{_td49}/{name}.jpg"; _im.save(_path); return _path
+            _clean = _mk49("clean", (255, 255, 255), lambda d: d.ellipse(
+                [90, 90, 710, 710], fill=(30, 90, 160)))
+            _dark = _mk49("dark", (25, 25, 28), lambda d: d.ellipse(
+                [90, 90, 710, 710], fill=(200, 170, 60)))
+            _hand = _mk49("hand", (240, 235, 225), lambda d: (
+                d.rectangle([0, 300, 800, 800], fill=(222, 172, 138)),
+                d.ellipse([300, 80, 520, 300], fill=(30, 90, 160))))
+            _r_clean = _sc49.score_image(_clean, "دستبند عقیق")
+            _r_dark = _sc49.score_image(_dark, "دستبند عقیق")
+            _r_hand = _sc49.score_image(_hand, "دستبند عقیق")
+            for _r in (_r_clean, _r_dark, _r_hand):
+                assert 0 <= _r["score"] <= 1, _r
+                assert set(_sc49.WEIGHTS) <= set(_r["components"]) and "fixability" in _r["components"]
+            assert _r_clean["score"] > _r_dark["score"] > _r_hand["score"], \
+                (_r_clean["score"], _r_dark["score"], _r_hand["score"])
+            # uniform dark background alone must not sink near 0
+            assert _r_dark["score"] > 0.45, _r_dark
+            assert "hand_or_model" in _r_hand["reasons"] or \
+                "skin_tones" in _r_hand["reasons"], _r_hand["reasons"]
+            assert _sc49.score_image(f"{_td49}/missing.jpg", "x")["score"] == 0
+            # temp canonical: selection + problematic derivation
+            _cdb49 = f"{_td49}/canonical.db"
+            _c49 = _sq49.connect(_cdb49)
+            _c49.executescript(
+                "CREATE TABLE basalam_products(pid INTEGER PRIMARY KEY,"
+                " title TEXT, url TEXT, deleted_at TEXT);"
+                "CREATE TABLE basalam_photos(id INTEGER PRIMARY KEY,"
+                " pid INTEGER, position INTEGER, url TEXT, file_hash TEXT,"
+                " file_path TEXT);"
+                "CREATE TABLE matches(dkp TEXT PRIMARY KEY,"
+                " basalam_pid INTEGER, deleted_at TEXT);"
+                "CREATE TABLE dk_products(dkp TEXT PRIMARY KEY,"
+                " panel_status TEXT);")
+            _sc49.ensure_schema(_c49)
+            for _pid, _title in [(11, "کالای خوب"), (12, "کالای بد"),
+                                 (13, "بدون عکس")]:
+                _c49.execute("INSERT INTO basalam_products VALUES(?,?,?,NULL)",
+                             (_pid, _title, f"https://basalam.com/p/{_pid}"))
+            # pid 11: tie at top score -> earlier position wins
+            for _id, _pid, _pos, _score in [(1, 11, 2, 0.9), (2, 11, 1, 0.9),
+                                            (3, 11, 3, 0.4), (4, 12, 1, 0.3)]:
+                _c49.execute("INSERT INTO basalam_photos VALUES(?,?,?,?,?,?)",
+                             (_id, _pid, _pos, f"https://x/{_id}.jpg",
+                              f"h{_id}", _clean))
+                _c49.execute(
+                    "INSERT INTO basalam_photo_scores(photo_id,pid,"
+                    "scorer_version,score,score_percent,acceptable,"
+                    "threshold,components_json,reasons_json,file_hash,"
+                    "width,height,scored_at) VALUES"
+                    "(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (_id, _pid, _sc49.SCORER_VERSION, _score,
+                     _score * 100,
+                     1 if _score >= _sc49.ACCEPTABLE_THRESHOLD else 0,
+                     _sc49.ACCEPTABLE_THRESHOLD, "{}", "[]", f"h{_id}",
+                     800, 800, "2026-12-22T00:00:00+00:00"))
+            assert _sc49.reselect_mains(_c49, "2026-12-22T00:00:00+00:00") == 2
+            _main49 = dict(_c49.execute(
+                "SELECT pid, photo_id FROM basalam_product_main_photo"))
+            assert _main49 == {11: 2, 12: 4}, _main49
+            _sc49.sync_config(_c49, "2026-12-22T00:00:00+00:00")
+            _tag49 = _sc49.recompute_tags(_c49, "2026-12-22T00:00:00+00:00")
+            assert _tag49["tags_active"] == 2 and _tag49["tags_added"] == 2
+            # a new acceptable photo clears the tag (history kept)
+            _c49.execute("INSERT INTO basalam_photos VALUES(5,12,2,"
+                         "'https://x/5.jpg','h5',?)", (_clean,))
+            _c49.execute(
+                "INSERT INTO basalam_photo_scores(photo_id,pid,"
+                "scorer_version,score,score_percent,acceptable,"
+                "threshold,components_json,reasons_json,file_hash,"
+                "width,height,scored_at) VALUES"
+                "(5,12,?,0.95,95,1,?,'{}','[]','h5',800,800,"
+                "'2026-12-22T01:00:00+00:00')",
+                (_sc49.SCORER_VERSION, _sc49.ACCEPTABLE_THRESHOLD))
+            _sc49.reselect_mains(_c49, "2026-12-22T01:00:00+00:00")
+            _tag49 = _sc49.recompute_tags(_c49, "2026-12-22T01:00:00+00:00")
+            assert _tag49["tags_removed"] == 1 and _tag49["tags_active"] == 1
+            assert _c49.execute(
+                "SELECT COUNT(*) FROM basalam_product_photo_tags "
+                "WHERE pid=12 AND active=0 AND cleared_at IS NOT NULL"
+            ).fetchone()[0] == 1
+            # restore the two-tag state for the handler assertions
+            _c49.execute("DELETE FROM basalam_photo_scores WHERE photo_id=5")
+            _c49.execute("DELETE FROM basalam_photos WHERE id=5")
+            _sc49.reselect_mains(_c49, "2026-12-22T02:00:00+00:00")
+            _sc49.recompute_tags(_c49, "2026-12-22T02:00:00+00:00")
+            _c49.commit(); _c49.close()
+            import handlers.photo_issues as _pi49
+            _orig49 = _pi49.canonical_path
+            _pi49.canonical_path = lambda: _cdb49
+            try:
+                _counts49 = _pi49.photo_issue_counts()
+                assert _counts49 == {"all": 2, "nophoto": 1,
+                                     "lowscore": 1}, _counts49
+                _rows49, _tot49, _ = _pi49.list_photo_issues("all", 0)
+                assert _tot49 == 2 and [r["pid"] for r in _rows49] == [13, 12]
+                _text49, _kb49 = _pi49.render_photo_issues("all", 0)
+                assert "بدون عکس" in _text49 and "صفحه ۱ از ۱" in _text49
+                assert "مجموع ۲" in _text49
+                # access: Milad + manager allowed, stranger denied
+                import admins as _adm49
+                from handlers.access import access_gate as _gate49
+                from telegram.ext import ApplicationHandlerStop as _Stop49
+                class _M49:
+                    def __init__(self, text=""):
+                        self.text = text; self.texts = []
+                    async def reply_text(self, text, **kw):
+                        self.texts.append(text); return self
+                def _u49(uid, text="🖼 عکس‌های مشکل‌دار", query=None):
+                    _m = _M49(text)
+                    return _SN49(message=_m, effective_message=_m,
+                                 callback_query=query,
+                                 effective_user=_SN49(id=uid),
+                                 effective_chat=_SN49(id=uid))
+                _milad49 = _adm49.STOCK_USERS[0]
+                _ctx49 = _SN49(bot_data={"platform": _milad49[0]}, args=[])
+                assert _pi49.can_see_photo_issues(_u49(_milad49[1]), _ctx49)
+                await _gate49(_u49(_milad49[1]), _ctx49)  # must not stop
+                _mgr49 = _adm49.ADMIN_CHATS[0]
+                _mctx49 = _SN49(bot_data={"platform": _mgr49[0]}, args=[])
+                assert _pi49.can_see_photo_issues(_u49(_mgr49[1]), _mctx49)
+                assert not _pi49.can_see_photo_issues(_u49(999999), _ctx49)
+                try:
+                    await _gate49(_u49(999999), _ctx49)
+                    raise AssertionError("stranger photo-issues gate")
+                except _Stop49:
+                    pass
+                _sm49 = _M49("🖼 عکس‌های مشکل‌دار")
+                _su49 = _u49(999999); _su49.message = _sm49
+                _su49.effective_message = _sm49
+                await _pi49.photo_issues_command(_su49, _ctx49)
+                assert "فعال نیست" in _sm49.texts[0], _sm49.texts
+                _mm49 = _M49("🖼 عکس‌های مشکل‌دار")
+                _mu49 = _u49(_milad49[1]); _mu49.message = _mm49
+                _mu49.effective_message = _mm49
+                await _pi49.photo_issues_command(_mu49, _ctx49)
+                assert "عکس‌های مشکل‌دار" in _mm49.texts[0], _mm49.texts
+            finally:
+                _pi49.canonical_path = _orig49
+        check("photo scoring + Milad list v1.23.0", True,
+              "scorer ordering/caps, tie-break main, derived counts, "
+              "Milad+manager allowed, stranger denied")
+    except Exception as exc:
+        import traceback as _tb49
+        check("photo scoring + Milad list v1.23.0", False,
+              " | ".join(_tb49.format_exc().strip().splitlines()[-3:])[:300])
+
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

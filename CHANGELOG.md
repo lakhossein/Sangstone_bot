@@ -1,3 +1,18 @@
+## 1.23.0 — 2026-12-22
+- Basalam photo scoring + «🖼 عکس‌های مشکل‌دار» (seller 2026-12-22):
+  every javaheri_masih photo scored 0..1 for Digikala main-photo
+  suitability + fixability (photo-score-v1, threshold 0.65, bake-off
+  vs weighted-only/logistic/ensemble on historical labels), best
+  photo per product selected as main candidate, below-threshold and
+  no-photo products tagged digikala_photo_unregistrable in canonical.
+  Milad and managers get the problematic list (filters همه/بدون عکس/
+  عکس کم‌امتیاز, worst first, reasons in Persian); other non-managers
+  never see it; Milad stays non-manager, stock flow stays disabled.
+  Registration queue view orders new registrations by best score
+  descending; daily Basalam update scores new/changed photos;
+  feedback loop records outcomes and recalibrates weekly (shadow,
+  promotion only on measured improvement). Preflight check 49.
+
 ## 1.22.0 — 2026-12-22
 - Shipment status filter (seller: «امکان اینکه روی محموله‌ها بشه
   فیلتر انجام داد رو اضافه کن. برحسب استاتوسش» + «اول تو

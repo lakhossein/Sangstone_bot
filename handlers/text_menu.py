@@ -17,6 +17,7 @@ from handlers import (
     logincode,
     menu,
     orders,
+    photo_issues,
     products,
     refresh,
     settlement,
@@ -36,6 +37,7 @@ _SIMPLE = {
     "💰 تسویه‌ها": settlement.settlement_command,
     "🔄 تازه‌کردن": refresh.refresh_command,
     "🔐 کد ورود دیجی‌کالا": logincode.logincode_command,
+    "🖼 عکس‌های مشکل‌دار": photo_issues.photo_issues_command,
 }
 
 
@@ -44,7 +46,8 @@ async def text_menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     # Internal guard (review P0 defense in depth): non-managers may
     # only reach orders/help labels here; every manager label and
     # the Q&A fallback are manager-only.
-    if text not in ("🧾 سفارش‌ها", "📦 سفارش‌ها", "❓ راهنما"):
+    if text not in ("🧾 سفارش‌ها", "📦 سفارش‌ها", "❓ راهنما",
+                    "🖼 عکس‌های مشکل‌دار"):
         from handlers.access import deny_non_manager
         if await deny_non_manager(update, context):
             return

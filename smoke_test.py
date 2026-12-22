@@ -1927,7 +1927,7 @@ async def main() -> None:
             ["❓ سوال‌های مشتری", "📊 تحلیل‌ها"],
             ["💡 بررسی قیمت", "💰 تسویه‌ها"],
             ["🎯 هدف فروش", "🔄 تازه‌کردن"],
-            ["➕ بیشتر"],
+            ["🖼 عکس‌های مشکل‌دار", "➕ بیشتر"],
         ]
         assert [[b.text for b in r] for r in _main_kb.keyboard] == _expected_rows
         _home_inline = menu_h.home_inline_keyboard()
@@ -2929,7 +2929,8 @@ async def main() -> None:
     from stock_queue import proposed_price_rial as _ppr_sm
     assert _stock_users_sm == (("bale", __import__('admins').STOCK_USERS[0][1]),)
     assert [[b.text for b in r] for r in _skb_sm().keyboard] == \
-        [["📦 اعلام موجودی"], ["🧾 سفارش‌ها", "❓ راهنما"]]
+        [["📦 اعلام موجودی"], ["🖼 عکس‌های مشکل‌دار"],
+         ["🧾 سفارش‌ها", "❓ راهنما"]]
     from handlers.access import user_keyboard as _ukb_sm
     assert [[b.text for b in r] for r in _ukb_sm().keyboard] == \
         [["🧾 سفارش‌ها", "❓ راهنما"]]

@@ -58,6 +58,9 @@ GUIDE_TEXT = (
     "• سوال‌های بی‌پاسخ با پیش‌نویس پاسخ\n\n"
     "📊 <b>تحلیل‌ها</b> — /analytics\n"
     "• فروش، پیش‌بینی، سود و کالاهای ترند\n\n"
+    "🖼 <b>عکس‌های مشکل‌دار</b>\n"
+    "• کالاهایی که هیچ عکس باسلامشان برای عکس اصلی دیجی‌کالا "
+    "قابل‌قبول نیست؛ همان فهرستی که میلاد می‌بیند\n\n"
     "💡 <b>بررسی قیمت</b> — /priceaudit\n"
     "• فقط کالاهای مشکل‌دار قیمتی؛ قیمت هیچ کالایی تغییر نمی‌کند\n\n"
     "💰 <b>تسویه‌ها</b> — /settlement\n"
@@ -104,7 +107,7 @@ def main_menu_keyboard() -> ReplyKeyboardMarkup:
             [KeyboardButton("❓ سوال‌های مشتری"), KeyboardButton("📊 تحلیل‌ها")],
             [KeyboardButton("💡 بررسی قیمت"), KeyboardButton("💰 تسویه‌ها")],
             [KeyboardButton("🎯 هدف فروش"), KeyboardButton("🔄 تازه‌کردن")],
-            [KeyboardButton("➕ بیشتر")],
+            [KeyboardButton("🖼 عکس‌های مشکل‌دار"), KeyboardButton("➕ بیشتر")],
         ],
         resize_keyboard=True,
         is_persistent=True,
@@ -123,7 +126,8 @@ HOME_INLINE: list[list[tuple[str, str]]] = [
     [("❓ سوال‌های مشتری", "more:questions"), ("📊 تحلیل‌ها", "more:analytics")],
     [("💡 بررسی قیمت", "more:suggest"), ("💰 تسویه‌ها", "more:settlement")],
     [("🎯 هدف فروش", "more:goal"), ("🔄 تازه‌کردن", "refresh:now")],
-    [("➕ بیشتر", "more:page:1")],
+    [("🖼 عکس‌های مشکل‌دار", "photoissues:all:0"),
+     ("➕ بیشتر", "more:page:1")],
 ]
 
 
@@ -162,13 +166,13 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         from handlers.access import platform_of
         platform = platform_of(context)
         await upsert_user(settings.database_path, user.id, platform, user.username, user.first_name)
-    from handlers.access import keyboard_for_role, role_of, welcome_for_role
+    from handlers.access import keyboard_for_chat, role_of, welcome_for_chat
     role = role_of(update, context)
     if role != "manager":
         # v1.9.0: non-managers get the normal welcome/guide and
         # only their own buttons — never the manager guide/menu.
         await update.message.reply_text(
-            welcome_for_role(role), reply_markup=keyboard_for_role(role),
+            welcome_for_chat(update, context), reply_markup=keyboard_for_chat(update, context),
             parse_mode="HTML")
         return
     await update.message.reply_text(WELCOME_TEXT, reply_markup=main_menu_keyboard(), parse_mode="HTML")
@@ -207,13 +211,13 @@ async def more_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         else:
             await query.edit_message_text(text, reply_markup=markup, parse_mode="HTML")
 
-    from handlers.access import guide_for_role, keyboard_for_role, role_of
+    from handlers.access import guide_for_chat, keyboard_for_chat, role_of
     _role = role_of(update, context)
     if _role != "manager" and data in ("more:home", "more:help"):
         await query.message.reply_text(
-            guide_for_role(_role) if data == "more:help"
+            guide_for_chat(update, context) if data == "more:help"
             else "منوی اصلی — یک گزینه را انتخاب کن.",
-            reply_markup=keyboard_for_role(_role), parse_mode="HTML")
+            reply_markup=keyboard_for_chat(update, context), parse_mode="HTML")
         return
     if data == "more:home":
         # v1.1.2 (audit P0-1): edit in place with an INLINE keyboard —
@@ -296,11 +300,11 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     """v1.1.1 (audit H6): /help used to get no reply at all.
     v1.9.0: manager guide and normal guide differ — each role
     gets its own text and keyboard."""
-    from handlers.access import guide_for_role, keyboard_for_role, role_of
+    from handlers.access import guide_for_chat, keyboard_for_chat, role_of
     role = role_of(update, context)
     if role != "manager":
         await update.message.reply_text(
-            guide_for_role(role), reply_markup=keyboard_for_role(role),
+            guide_for_chat(update, context), reply_markup=keyboard_for_chat(update, context),
             parse_mode="HTML")
         return
     await update.message.reply_text(GUIDE_TEXT, reply_markup=main_menu_keyboard(), parse_mode="HTML")
@@ -309,9 +313,9 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 async def unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """v1.1.1 (audit H6): unknown commands used to get no reply at all.
     (Non-manager chats never reach here — access_gate stops them.)"""
-    from handlers.access import is_manager, keyboard_for_role, role_of
+    from handlers.access import is_manager, keyboard_for_chat
     _kb = (main_menu_keyboard() if is_manager(update, context)
-           else keyboard_for_role(role_of(update, context)))
+           else keyboard_for_chat(update, context))
     await update.message.reply_text(
         "این دستور را نمی‌شناسم. از منوی اصلی یک گزینه را انتخاب کن، یا /help را بزن.",
         reply_markup=_kb,
@@ -321,7 +325,7 @@ async def unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 async def user_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """v1.9.0 inline home/help for non-manager screens: sends the
     role's reply keyboard (an inline edit cannot carry one)."""
-    from handlers.access import guide_for_role, keyboard_for_role, role_of
+    from handlers.access import guide_for_chat, keyboard_for_chat, role_of
     from handlers.format import answer_query as _answer
     query = update.callback_query
     _answer(query)
@@ -333,9 +337,9 @@ async def user_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         return
     if (query.data or "") == "user:help":
         await query.message.reply_text(
-            guide_for_role(role), reply_markup=keyboard_for_role(role),
+            guide_for_chat(update, context), reply_markup=keyboard_for_chat(update, context),
             parse_mode="HTML")
         return
     await query.message.reply_text(
         "منوی اصلی — یک گزینه را انتخاب کن.",
-        reply_markup=keyboard_for_role(role))
+        reply_markup=keyboard_for_chat(update, context))

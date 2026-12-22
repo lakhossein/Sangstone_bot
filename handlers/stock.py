@@ -388,6 +388,12 @@ async def stock_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         from handlers.menu import help_command
         await help_command(update, context)
         return
+    if text == "🖼 عکس‌های مشکل‌دار":
+        # v1.23.0: Milad + managers (handler re-validates access).
+        from handlers.photo_issues import photo_issues_command
+        context.args = []
+        await photo_issues_command(update, context)
+        return
     if text == STOCK_BUTTON:
         await stock_command(update, context)
         return

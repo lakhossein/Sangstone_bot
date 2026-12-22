@@ -34,6 +34,8 @@ from handlers.format import answer_query
 STOCK_BUTTON = "📦 اعلام موجودی"
 ORDERS_BUTTON = "🧾 سفارش‌ها"
 HELP_BUTTON = "❓ راهنما"
+# v1.23.0: Milad + managers only (seller 2026-12-22).
+PHOTO_ISSUES_BUTTON = "🖼 عکس‌های مشکل‌دار"
 
 _ORDERS_GUIDE = (
     "🧾 <b>سفارش‌ها</b>\n"
@@ -51,6 +53,15 @@ _ORDERS_GUIDE = (
     "❓ <b>راهنما</b> — همین راهنما."
 )
 
+_PHOTO_ISSUES_GUIDE = (
+    "🖼 <b>عکس‌های مشکل‌دار</b>\n"
+    "• کالاهایی که هیچ عکس باسلامشان برای عکس اصلی دیجی‌کالا "
+    "قابل‌قبول نیست (بدون عکس جدا شمرده می‌شود)\n"
+    "• بدترین امتیاز اول؛ برای هر کالا بهترین امتیاز، تعداد عکس، "
+    "مشکل اصلی و لینک باسلام\n"
+    "• فیلترهای همه / بدون عکس / عکس کم‌امتیاز\n\n"
+)
+
 USER_GUIDE_TEXT = ("❓ <b>راهنمای ربات</b>\n"
                    "──────────────────\n\n" + _ORDERS_GUIDE)
 
@@ -65,7 +76,19 @@ STOCK_GUIDE_TEXT = (
     "اشتباه بود با «✏️ اصلاح قیمت» درست کن، بعد «✅ تایید موجودی» "
     "را بزن. اگر موجودی نداری «❌ موجودی ندارم» و اگر خواستی "
     "بعداً برگردی «⏭ بعدی».\n\n"
+    + _PHOTO_ISSUES_GUIDE
     + _ORDERS_GUIDE
+)
+
+# v1.23.0: Milad while stock confirmation is disabled — normal user
+# guide + photo-issues section (he is NOT a manager and the stock
+# section stays out while that flow is off).
+MILAD_GUIDE_TEXT = ("❓ <b>راهنمای ربات</b>\n"
+                    "──────────────────\n\n"
+                    + _PHOTO_ISSUES_GUIDE + _ORDERS_GUIDE)
+MILAD_WELCOME_TEXT = (
+    "سلام! ربات «پیام‌های دیجی‌کالا» — فروشگاه سنگستوون 👋\n\n"
+    + MILAD_GUIDE_TEXT
 )
 
 USER_WELCOME_TEXT = (
@@ -130,7 +153,7 @@ async def deny_non_manager(update, context) -> bool:
             try:
                 await message.reply_text(
                     "این بخش برای شما فعال نیست؛ از دکمه‌های پایین استفاده کن.",
-                    reply_markup=keyboard_for_role(role))
+                    reply_markup=keyboard_for_chat(update, context))
             except Exception:
                 pass
     return True
@@ -166,11 +189,55 @@ def user_keyboard() -> ReplyKeyboardMarkup:
 
 
 def stock_keyboard() -> ReplyKeyboardMarkup:
-    """Milad's menu: stock confirmation + the non-manager buttons."""
+    """Milad's menu: stock confirmation + photo issues + the
+    non-manager buttons."""
     return ReplyKeyboardMarkup(
         [[KeyboardButton(STOCK_BUTTON)],
+         [KeyboardButton(PHOTO_ISSUES_BUTTON)],
          [KeyboardButton(ORDERS_BUTTON), KeyboardButton(HELP_BUTTON)]],
         resize_keyboard=True, is_persistent=True)
+
+
+def milad_keyboard() -> ReplyKeyboardMarkup:
+    """v1.23.0: Milad while stock confirmation is disabled — orders,
+    photo issues and help; never the manager menu."""
+    return ReplyKeyboardMarkup(
+        [[KeyboardButton(ORDERS_BUTTON), KeyboardButton(HELP_BUTTON)],
+         [KeyboardButton(PHOTO_ISSUES_BUTTON)]],
+        resize_keyboard=True, is_persistent=True)
+
+
+def is_milad(update, context) -> bool:
+    return is_stock_chat(platform_of(context), chat_id_of(update))
+
+
+def keyboard_for_chat(update, context) -> ReplyKeyboardMarkup:
+    """Role keyboard for this exact chat: Milad keeps his photo-issues
+    button even while his role is 'user' (stock flow disabled)."""
+    role = role_of(update, context)
+    if role == "stock":
+        return stock_keyboard()
+    if role != "manager" and is_milad(update, context):
+        return milad_keyboard()
+    return user_keyboard()
+
+
+def guide_for_chat(update, context) -> str:
+    role = role_of(update, context)
+    if role == "stock":
+        return STOCK_GUIDE_TEXT
+    if role != "manager" and is_milad(update, context):
+        return MILAD_GUIDE_TEXT
+    return USER_GUIDE_TEXT
+
+
+def welcome_for_chat(update, context) -> str:
+    role = role_of(update, context)
+    if role == "stock":
+        return STOCK_WELCOME_TEXT
+    if role != "manager" and is_milad(update, context):
+        return MILAD_WELCOME_TEXT
+    return USER_WELCOME_TEXT
 
 
 def keyboard_for_role(role: str) -> ReplyKeyboardMarkup:
@@ -208,6 +275,8 @@ async def access_gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         data = query.data or ""
         if data.startswith(("orders:", "user:")):
             return
+        if data.startswith("photoissues:") and is_milad(update, context):
+            return
         if role == "stock" and data.startswith("stock:"):
             return
         answer_query(query, "این بخش برای شما فعال نیست.")
@@ -223,6 +292,8 @@ async def access_gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             return
     elif text in (ORDERS_BUTTON, HELP_BUTTON):
         return
+    elif text == PHOTO_ISSUES_BUTTON and is_milad(update, context):
+        return
     elif role == "stock" and text == STOCK_BUTTON:
         return
     elif role == "stock" and text:
@@ -235,7 +306,7 @@ async def access_gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         try:
             await message.reply_text(
                 "این بخش برای شما فعال نیست؛ از دکمه‌های پایین استفاده کن.",
-                reply_markup=keyboard_for_role(role))
+                reply_markup=keyboard_for_chat(update, context))
         except Exception:
             pass
     raise ApplicationHandlerStop

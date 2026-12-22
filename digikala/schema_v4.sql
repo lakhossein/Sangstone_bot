@@ -334,3 +334,121 @@ CREATE INDEX IF NOT EXISTS idx_mevents_ts ON monitoring_events(ts_utc);
 CREATE INDEX IF NOT EXISTS idx_mevents_entity ON monitoring_events(entity, ts_utc);
 CREATE INDEX IF NOT EXISTS idx_mevents_sub ON monitoring_events(subsystem, level, ts_utc);
 CREATE INDEX IF NOT EXISTS idx_mevents_corr ON monitoring_events(correlation_id);
+
+-- v7 (2026-12-22): Basalam photo scoring for Digikala main-photo
+-- suitability (seller instruction). Score = closeness to becoming the
+-- Digikala main photo under the allowed local pipeline (background/
+-- shadow removal + square framing), 0..1; acceptable = score >= 0.65.
+-- One selected main-photo candidate per product with photos (highest
+-- score; tie: earlier position, higher resolution). Tool:
+-- digikala/score_basalam_photos.py. Bot «🖼 عکس‌های مشکل‌دار» (v1.23.0)
+-- lists products with no acceptable photo (incl. no-photo) to Milad
+-- and managers. Selection is a DB candidate only; no panel change.
+CREATE TABLE IF NOT EXISTS basalam_photo_scores(
+  photo_id INTEGER PRIMARY KEY REFERENCES basalam_photos(id),
+  pid INTEGER NOT NULL REFERENCES basalam_products(pid),
+  scorer_version TEXT NOT NULL,
+  score REAL NOT NULL CHECK(score>=0 AND score<=1),
+  score_percent REAL NOT NULL CHECK(score_percent>=0 AND score_percent<=100),
+  acceptable INTEGER NOT NULL CHECK(acceptable IN (0,1)),
+  threshold REAL NOT NULL,
+  components_json TEXT NOT NULL,
+  reasons_json TEXT NOT NULL,
+  file_hash TEXT,
+  width INTEGER, height INTEGER,
+  confidence REAL CHECK(confidence>=0 AND confidence<=1),
+  phash TEXT,
+  scored_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_photo_scores_pid_score
+  ON basalam_photo_scores(pid, score DESC);
+CREATE INDEX IF NOT EXISTS idx_photo_scores_acceptable
+  ON basalam_photo_scores(acceptable, score);
+CREATE TABLE IF NOT EXISTS basalam_product_main_photo(
+  pid INTEGER PRIMARY KEY REFERENCES basalam_products(pid),
+  photo_id INTEGER NOT NULL REFERENCES basalam_photos(id),
+  score REAL NOT NULL CHECK(score>=0 AND score<=1),
+  acceptable INTEGER NOT NULL CHECK(acceptable IN (0,1)),
+  selected_at TEXT NOT NULL,
+  method TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_main_photo_acceptable
+  ON basalam_product_main_photo(acceptable, score);
+CREATE VIEW IF NOT EXISTS v_basalam_product_photo_best AS
+  SELECT p.pid, p.title, p.url,
+         (SELECT COUNT(*) FROM basalam_photos ph WHERE ph.pid=p.pid)
+           AS photo_count,
+         m.photo_id AS main_photo_id, m.score AS best_score,
+         m.acceptable AS has_acceptable_photo
+  FROM basalam_products p
+  LEFT JOIN basalam_product_main_photo m ON m.pid=p.pid
+  WHERE p.deleted_at IS NULL;
+CREATE VIEW IF NOT EXISTS v_basalam_problematic_photos AS
+  SELECT * FROM v_basalam_product_photo_best
+  WHERE photo_count=0 OR has_acceptable_photo=0;
+CREATE TABLE IF NOT EXISTS photo_scoring_config(
+  id INTEGER PRIMARY KEY CHECK(id=1),
+  scorer_version TEXT NOT NULL,
+  threshold REAL NOT NULL CHECK(threshold>0 AND threshold<1),
+  weights_json TEXT NOT NULL,
+  derivation TEXT,
+  updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS basalam_product_photo_tags(
+  id INTEGER PRIMARY KEY,
+  pid INTEGER NOT NULL REFERENCES basalam_products(pid),
+  tag TEXT NOT NULL,
+  label_fa TEXT NOT NULL,
+  reason TEXT NOT NULL CHECK(reason IN ('no_photo','best_below_threshold')),
+  best_score REAL,
+  threshold REAL NOT NULL,
+  scorer_version TEXT NOT NULL,
+  tagged_at TEXT NOT NULL,
+  cleared_at TEXT,
+  active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)));
+CREATE UNIQUE INDEX IF NOT EXISTS idx_photo_tags_one_active
+  ON basalam_product_photo_tags(pid, tag) WHERE active=1;
+CREATE INDEX IF NOT EXISTS idx_photo_tags_milad_list
+  ON basalam_product_photo_tags(tag, active, best_score, pid);
+CREATE TABLE IF NOT EXISTS basalam_photo_labels(
+  photo_id INTEGER NOT NULL REFERENCES basalam_photos(id),
+  pid INTEGER NOT NULL, label TEXT NOT NULL, source TEXT NOT NULL,
+  labeled_at TEXT NOT NULL,
+  PRIMARY KEY(photo_id, label, source));
+CREATE TABLE IF NOT EXISTS photo_outcome_feedback(
+  id INTEGER PRIMARY KEY, dkp TEXT, pid INTEGER, photo_id INTEGER,
+  scorer_version TEXT, outcome TEXT NOT NULL, detail TEXT,
+  observed_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_photo_feedback_pid
+  ON photo_outcome_feedback(pid, observed_at);
+CREATE TABLE IF NOT EXISTS basalam_photo_mask_checks(
+  photo_id INTEGER PRIMARY KEY REFERENCES basalam_photos(id),
+  model TEXT NOT NULL, mask_frac REAL, fragmentation REAL,
+  mask_quality REAL, checked_at TEXT NOT NULL);
+CREATE VIEW IF NOT EXISTS v_digikala_registration_queue AS
+  SELECT p.pid, p.title, p.url, p.stock, p.price_toman,
+         p.original_price_toman, m.photo_id AS main_photo_id,
+         m.score AS best_score
+  FROM basalam_products p
+  JOIN basalam_product_main_photo m ON m.pid = p.pid
+  WHERE p.deleted_at IS NULL AND m.acceptable = 1
+    AND COALESCE(p.stock, 0) > 5
+    AND NOT EXISTS (SELECT 1 FROM matches mt
+                    WHERE mt.basalam_pid = p.pid
+                      AND mt.deleted_at IS NULL)
+  ORDER BY m.score DESC, p.pid ASC;
+CREATE TABLE IF NOT EXISTS photo_outcomes(
+  id INTEGER PRIMARY KEY, pid INTEGER NOT NULL, dkp TEXT,
+  photo_id INTEGER, score REAL, components_json TEXT,
+  scorer_version TEXT, threshold REAL, submitted_at TEXT,
+  outcome TEXT NOT NULL CHECK(outcome IN
+    ('approved','photo_rejected','non_photo_rejected',
+     'in_review_pending','photo_parked')),
+  reason_codes TEXT, outcome_at TEXT, source TEXT NOT NULL,
+  captured_at TEXT NOT NULL, UNIQUE(pid, dkp, outcome, source));
+CREATE INDEX IF NOT EXISTS idx_photo_outcomes_outcome
+  ON photo_outcomes(outcome, outcome_at);
+CREATE TABLE IF NOT EXISTS photo_recalibration_runs(
+  id INTEGER PRIMARY KEY, run_at TEXT NOT NULL,
+  current_version TEXT, candidate_version TEXT,
+  labeled_count INTEGER, new_labels INTEGER,
+  current_auc REAL, candidate_auc REAL,
+  current_false_reg REAL, candidate_false_reg REAL,
+  promoted INTEGER NOT NULL DEFAULT 0, note TEXT);

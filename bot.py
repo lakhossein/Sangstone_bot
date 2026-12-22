@@ -55,6 +55,7 @@ from handlers import (
     logincode,
     menu,
     orders,
+    photo_issues,
     products,
     qa,
     refresh,
@@ -139,6 +140,11 @@ def register_handlers(app: Application) -> None:
     app.add_handler(CommandHandler("orders", orders.orders_command, block=False))
     app.add_handler(CommandHandler("order", orders.order_command, block=False))
     app.add_handler(CallbackQueryHandler(orders.orders_callback, pattern=r"^orders:", block=False))
+    # v1.23.0: photo-issues list — Milad + managers; access_gate lets
+    # only Milad's photoissues: callbacks through, handler re-checks.
+    app.add_handler(CallbackQueryHandler(
+        photo_issues.photo_issues_callback, pattern=r"^photoissues:",
+        block=False))
     app.add_handler(CommandHandler("products", manager_only(products.products_command), block=False))
     # v1.4.0: link-matching conversation claims products:link /
     # products:orderlink entries before the generic products handler.
