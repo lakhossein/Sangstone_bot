@@ -440,7 +440,7 @@ CREATE TABLE IF NOT EXISTS basalam_registration_park_tags(
   label_fa TEXT NOT NULL DEFAULT 'پارک ثبت دیجی‌کالا',
   reason_category TEXT NOT NULL CHECK(reason_category IN
     ('needs_new_photo','sale_unit_pack','duplicate',
-     'size_gold_claim','other')),
+     'size_gold_claim','moderation_deleted','other')),
   reason_code TEXT NOT NULL,
   detail_fa TEXT NOT NULL,
   needed_fa TEXT,
@@ -476,7 +476,7 @@ CREATE TABLE IF NOT EXISTS photo_outcomes(
   scorer_version TEXT, threshold REAL, submitted_at TEXT,
   outcome TEXT NOT NULL CHECK(outcome IN
     ('approved','photo_rejected','non_photo_rejected',
-     'in_review_pending','photo_parked')),
+     'in_review_pending','photo_parked','deleted_unknown')),
   reason_codes TEXT, outcome_at TEXT, source TEXT NOT NULL,
   captured_at TEXT NOT NULL, UNIQUE(pid, dkp, outcome, source));
 CREATE INDEX IF NOT EXISTS idx_photo_outcomes_outcome

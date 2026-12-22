@@ -13,6 +13,13 @@ threshold, and the outcome:
                          from photo-label training, counted separately)
   in_review_pending   -> never a label
   photo_parked        -> recorded by batch work when no usable angle
+  deleted_unknown     -> tracked submission (in_review_pending row)
+                         flipped to panel deleted/moderation removed
+                         with no recorded reason (batch 276 GN20627/
+                         GN20631, 2026-12-22). Never a photo label:
+                         cause unknown until read from the panel.
+                         Untracked historical deletions (duplicate
+                         losers etc., no pending row) are NOT labeled.
 
 Recalibration (weekly cron digikala-photo-recalibration, Saturday
 13:00 Tehran, and only with >=30 new labeled outcomes since the last
@@ -60,7 +67,7 @@ CREATE TABLE IF NOT EXISTS photo_outcomes(
   submitted_at TEXT, outcome TEXT NOT NULL
     CHECK(outcome IN ('approved','photo_rejected',
                        'non_photo_rejected','in_review_pending',
-                       'photo_parked')),
+                       'photo_parked','deleted_unknown')),
   reason_codes TEXT, outcome_at TEXT, source TEXT NOT NULL,
   captured_at TEXT NOT NULL,
   UNIQUE(pid, dkp, outcome, source));
@@ -78,6 +85,26 @@ CREATE TABLE IF NOT EXISTS photo_recalibration_runs(
 
 def ensure_schema(db):
     db.executescript(SCHEMA_SQL)
+    # Migration 2026-12-22: outcome CHECK gains 'deleted_unknown'.
+    # CREATE TABLE IF NOT EXISTS does not widen an existing CHECK, so
+    # rebuild the table in place (rows preserved, soft-delete rules
+    # untouched) when the stored DDL lacks the new class.
+    row = db.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' "
+        "AND name='photo_outcomes'").fetchone()
+    if row and "deleted_unknown" not in (row[0] or ""):
+        cols = [r[1] for r in db.execute(
+            "PRAGMA table_info(photo_outcomes)")]
+        collist = ",".join(cols)
+        db.execute("ALTER TABLE photo_outcomes "
+                   "RENAME TO photo_outcomes_pre_deleted_unknown")
+        db.executescript(SCHEMA_SQL)
+        db.execute(
+            f"INSERT INTO photo_outcomes({collist}) "
+            f"SELECT {collist} "
+            "FROM photo_outcomes_pre_deleted_unknown")
+        db.execute("DROP TABLE photo_outcomes_pre_deleted_unknown")
+        db.commit()
 
 
 def capture(db, now: str) -> dict:
@@ -87,6 +114,23 @@ def capture(db, now: str) -> dict:
     photo_dkps = {r[0] for r in db.execute(
         "SELECT DISTINCT dkp FROM rejection_reasons "
         "WHERE category='photo' AND dkp IS NOT NULL")}
+    # Tracked submissions: a deleted flip is labeled deleted_unknown
+    # only where an in_review_pending row proves this pid/dkp was a
+    # scored submission awaiting moderation. Historical deletions
+    # without a pending row (duplicate losers deleted via support,
+    # pre-scorer removals) stay unlabeled — cause and linkage to the
+    # scorer are not certain.
+    pending = {(r[0], r[1]) for r in db.execute(
+        "SELECT pid, dkp FROM photo_outcomes "
+        "WHERE outcome='in_review_pending' AND dkp IS NOT NULL")}
+    deleted_at = {}
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                  "AND name='dk_status_history'").fetchone():
+        for dkp, changed_at in db.execute(
+                "SELECT dkp, MAX(changed_at) FROM dk_status_history "
+                "WHERE new_status IN ('deleted','removed') "
+                "GROUP BY dkp"):
+            deleted_at[dkp] = changed_at
     counts = {}
     rows = db.execute(
         """SELECT mt.basalam_pid, mt.dkp, dk.panel_status,
@@ -106,8 +150,15 @@ def capture(db, now: str) -> dict:
                        else "non_photo_rejected")
         elif status == "in_review":
             outcome = "in_review_pending"
+        elif status == "deleted" and (pid, dkp) in pending:
+            outcome = "deleted_unknown"
         else:
             continue
+        outcome_at = (deleted_at.get(dkp, now)
+                      if outcome == "deleted_unknown" else now)
+        reason_codes = (["photo"] if outcome == "photo_rejected"
+                        else ["moderation_removed_no_reason"]
+                        if outcome == "deleted_unknown" else [])
         cur = db.execute(
             """INSERT OR IGNORE INTO photo_outcomes
                  (pid, dkp, photo_id, score, components_json,
@@ -115,8 +166,8 @@ def capture(db, now: str) -> dict:
                   outcome_at, source, captured_at)
                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
             (pid, dkp, photo_id, score, comp, version, thr, outcome,
-             json.dumps(["photo"] if outcome == "photo_rejected"
-                        else []), now, "canonical_status", now))
+             json.dumps(reason_codes), outcome_at,
+             "canonical_status", now))
         if cur.rowcount:
             counts[outcome] = counts.get(outcome, 0) + 1
     db.commit()

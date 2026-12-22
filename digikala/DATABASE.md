@@ -112,9 +112,12 @@
 برتر صف، و نمای `v_digikala_registration_queue` صف اولویت ثبت
 (نزولی امتیاز، بالای حد، موجودی >۵، بدون تطبیق، بدون تگ پارک فعال)
 است. `basalam_registration_park_tags` پارک ثبت با دستهٔ دلیل
-(needs_new_photo/sale_unit_pack/duplicate/size_gold_claim)، شرح فارسی
-اقدام لازم و مبنای عنوان/عکس زمان پارک است؛ پاک‌شدن نرم با عکس تازه یا
-تغییر عنوان/واحد در امتیازدهی روزانه، تاریخچه نگه داشته می‌شود. ابزار قطعی و
+(needs_new_photo/sale_unit_pack/duplicate/size_gold_claim/
+moderation_deleted)، شرح فارسی اقدام لازم و مبنای عنوان/عکس زمان پارک
+است؛ پاک‌شدن نرم با عکس تازه یا تغییر عنوان/واحد در امتیازدهی روزانه
+(جز moderation_deleted: فقط دستی پس از مشخص‌شدن دلیل حذف)، تاریخچه
+نگه داشته می‌شود. `photo_outcomes.outcome` کلاس `deleted_unknown` هم
+دارد: حذف ممیزی ثبت ردیابی‌شده، جدا از رد عکسی و خارج از آموزش. ابزار قطعی و
 محلی `digikala/score_basalam_photos.py`
 (PIL/numpy/scipy؛ بدون AI پنل و توکن)؛ هر دو جدول در خروجی عمومی
 `canonical.sql` هستند. ربات v1.24.0 فهرست مشکل‌دار را برای میلاد و

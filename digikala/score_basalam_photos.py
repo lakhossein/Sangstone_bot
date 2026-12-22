@@ -189,7 +189,7 @@ CREATE TABLE IF NOT EXISTS basalam_registration_park_tags(
   label_fa TEXT NOT NULL DEFAULT 'پارک ثبت دیجی‌کالا',
   reason_category TEXT NOT NULL CHECK(reason_category IN
     ('needs_new_photo','sale_unit_pack','duplicate',
-     'size_gold_claim','other')),
+     'size_gold_claim','moderation_deleted','other')),
   reason_code TEXT NOT NULL,
   detail_fa TEXT NOT NULL,
   needed_fa TEXT,
@@ -233,7 +233,7 @@ BORDERLINE_BAND = 0.05
 TAG_PARKED = "digikala_registration_parked"
 TAG_PARKED_FA = "پارک ثبت دیجی‌کالا"
 PARK_CATEGORIES = ("needs_new_photo", "sale_unit_pack", "duplicate",
-                   "size_gold_claim", "other")
+                   "size_gold_claim", "moderation_deleted", "other")
 
 
 def clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
@@ -597,6 +597,29 @@ def ensure_schema(db: sqlite3.Connection) -> None:
     for view in _VIEW_NAMES:
         db.execute(f"DROP VIEW IF EXISTS {view}")
     db.executescript(SCHEMA_SQL)
+    # Migration 2026-12-22: park reason_category CHECK gains
+    # 'moderation_deleted' (batch-276 GN20627/GN20631 deleted by
+    # moderation, cause unknown). Rebuild in place, rows preserved.
+    row = db.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' "
+        "AND name='basalam_registration_park_tags'").fetchone()
+    if row and "moderation_deleted" not in (row[0] or ""):
+        cols = [r[1] for r in db.execute(
+            "PRAGMA table_info(basalam_registration_park_tags)")]
+        collist = ",".join(cols)
+        db.execute("ALTER TABLE basalam_registration_park_tags "
+                   "RENAME TO park_tags_pre_moderation_deleted")
+        db.executescript(SCHEMA_SQL)
+        db.execute(
+            f"INSERT INTO basalam_registration_park_tags({collist}) "
+            f"SELECT {collist} FROM park_tags_pre_moderation_deleted")
+        db.execute("DROP TABLE park_tags_pre_moderation_deleted")
+        db.commit()
+    # ALTER TABLE ... RENAME rewrites view references to the temp
+    # name; always finish with fresh view definitions.
+    for view in _VIEW_NAMES:
+        db.execute(f"DROP VIEW IF EXISTS {view}")
+    db.executescript(SCHEMA_SQL)
 
 
 def reselect_mains(db: sqlite3.Connection, now: str) -> int:
@@ -771,14 +794,23 @@ def clear_stale_park_tags(db, now: str) -> dict:
     cleared = {}
     rows = db.execute(
         """SELECT pk.id, pk.pid, pk.baseline_title,
-                  pk.baseline_photos_json, p.title, p.deleted_at
+                  pk.baseline_photos_json, p.title, p.deleted_at,
+                  pk.reason_category
            FROM basalam_registration_park_tags pk
            JOIN basalam_products p ON p.pid = pk.pid
            WHERE pk.active=1""").fetchall()
-    for tid, pid, base_title, base_photos, title, deleted_at in rows:
+    for (tid, pid, base_title, base_photos, title, deleted_at,
+         category) in rows:
         reason = None
         if deleted_at is not None:
             reason = "product_deleted"
+        elif category == "moderation_deleted":
+            # Cause unknown: a new photo/title change or the still-
+            # active match must NOT auto-clear. Cleared manually only
+            # after the deletion reason is read from the panel and a
+            # re-registration decision is made (match soft-release +
+            # park clear in the same action).
+            continue
         elif db.execute(
                 "SELECT 1 FROM matches WHERE basalam_pid=? "
                 "AND deleted_at IS NULL", (pid,)).fetchone():
