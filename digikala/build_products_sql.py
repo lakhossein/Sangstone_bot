@@ -125,8 +125,15 @@ def main() -> int:
         sel = ",".join(
             (alias.get(c, c) if alias.get(c, c) in canon_cols
              else f"NULL AS {c}") for c in cols)
+        # child rows only for live basalam products: soft-deleted
+        # pids (daily Basalam refresh) have no basalam_products row
+        # in this export, so their photos/attributes/options would
+        # break the FK (found 2026-12-22 04:00 snapshot: 34 rows).
         emit(db, table, cols,
-             [tuple(r) for r in db.execute(f"SELECT {sel} FROM {table}")],
+             [tuple(r) for r in db.execute(
+                 f"SELECT {sel} FROM {table} WHERE pid IN"
+                 " (SELECT pid FROM basalam_products"
+                 "  WHERE deleted_at IS NULL)")],
              lines)
     # digikala products + matches (the pair set must equal canonical)
     emit(db, "digikala_products",
