@@ -488,3 +488,853 @@ CREATE TABLE IF NOT EXISTS photo_recalibration_runs(
   current_auc REAL, candidate_auc REAL,
   current_false_reg REAL, candidate_false_reg REAL,
   promoted INTEGER NOT NULL DEFAULT 0, note TEXT);
+
+-- Enum rule v8 (seller order 2026-12-22): see digikala/ENUMS.md + enum_migration.py.
+CREATE TABLE IF NOT EXISTS enum_registry(domain TEXT NOT NULL, value TEXT NOT NULL, label_fa TEXT NOT NULL, description TEXT, sort_order INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(domain,value));
+CREATE TABLE IF NOT EXISTS enum_columns(table_name TEXT NOT NULL, column_name TEXT NOT NULL, domain TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('converted','complementary','boolean')), enum_column TEXT, notes TEXT, PRIMARY KEY(table_name,column_name));
+ALTER TABLE "basalam_attributes" ADD COLUMN "name_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_attributes_name_enum" ON "basalam_attributes"("name_enum");
+ALTER TABLE "basalam_photo_labels" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_photo_labels_source_enum" ON "basalam_photo_labels"("source_enum");
+ALTER TABLE "basalam_photo_scores" ADD COLUMN "reasons_json_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_photo_scores_reasons_json_enum" ON "basalam_photo_scores"("reasons_json_enum");
+ALTER TABLE "basalam_photo_scores" ADD COLUMN "scorer_version_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_photo_scores_scorer_version_enum" ON "basalam_photo_scores"("scorer_version_enum");
+ALTER TABLE "basalam_product_main_photo" ADD COLUMN "method_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_product_main_photo_method_enum" ON "basalam_product_main_photo"("method_enum");
+ALTER TABLE "basalam_product_photo_tags" ADD COLUMN "scorer_version_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_product_photo_tags_scorer_version_enum" ON "basalam_product_photo_tags"("scorer_version_enum");
+ALTER TABLE "basalam_products" ADD COLUMN "basalam_status_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_products_basalam_status_enum" ON "basalam_products"("basalam_status_enum");
+ALTER TABLE "basalam_products" ADD COLUMN "category_path_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_products_category_path_enum" ON "basalam_products"("category_path_enum");
+ALTER TABLE "basalam_products" ADD COLUMN "deleted_by_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_products_deleted_by_enum" ON "basalam_products"("deleted_by_enum");
+ALTER TABLE "basalam_products" ADD COLUMN "deleted_reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_products_deleted_reason_enum" ON "basalam_products"("deleted_reason_enum");
+ALTER TABLE "basalam_products" ADD COLUMN "unit_type_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_products_unit_type_enum" ON "basalam_products"("unit_type_enum");
+ALTER TABLE "basalam_products" ADD COLUMN "vendor_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_products_vendor_enum" ON "basalam_products"("vendor_enum");
+ALTER TABLE "basalam_registration_park_tags" ADD COLUMN "clear_reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_registration_park_tags_clear_reason_enum" ON "basalam_registration_park_tags"("clear_reason_enum");
+ALTER TABLE "basalam_registration_park_tags" ADD COLUMN "reason_code_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_registration_park_tags_reason_code_enum" ON "basalam_registration_park_tags"("reason_code_enum");
+ALTER TABLE "basalam_registration_park_tags" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_registration_park_tags_source_enum" ON "basalam_registration_park_tags"("source_enum");
+ALTER TABLE "basalam_shop" ADD COLUMN "vendor_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_basalam_shop_vendor_enum" ON "basalam_shop"("vendor_enum");
+ALTER TABLE "bot_stock_confirmations" ADD COLUMN "block_reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_bot_stock_confirmations_block_reason_enum" ON "bot_stock_confirmations"("block_reason_enum");
+ALTER TABLE "dk_attributes" ADD COLUMN "group_title_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_attributes_group_title_enum" ON "dk_attributes"("group_title_enum");
+ALTER TABLE "dk_orders" ADD COLUMN "status_title_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_orders_status_title_enum" ON "dk_orders"("status_title_enum");
+ALTER TABLE "dk_packages" ADD COLUMN "status_title_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_packages_status_title_enum" ON "dk_packages"("status_title_enum");
+ALTER TABLE "dk_packages" ADD COLUMN "warehouse_title_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_packages_warehouse_title_enum" ON "dk_packages"("warehouse_title_enum");
+ALTER TABLE "dk_photos" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_photos_source_enum" ON "dk_photos"("source_enum");
+ALTER TABLE "dk_price_history" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_price_history_source_enum" ON "dk_price_history"("source_enum");
+ALTER TABLE "dk_products" ADD COLUMN "brand_title_fa_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_products_brand_title_fa_enum" ON "dk_products"("brand_title_fa_enum");
+ALTER TABLE "dk_products" ADD COLUMN "category_title_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_products_category_title_enum" ON "dk_products"("category_title_enum");
+ALTER TABLE "dk_products" ADD COLUMN "deleted_by_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_products_deleted_by_enum" ON "dk_products"("deleted_by_enum");
+ALTER TABLE "dk_products" ADD COLUMN "deleted_reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_products_deleted_reason_enum" ON "dk_products"("deleted_reason_enum");
+ALTER TABLE "dk_products" ADD COLUMN "dimension_level_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_products_dimension_level_enum" ON "dk_products"("dimension_level_enum");
+ALTER TABLE "dk_products" ADD COLUMN "moderation_status_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_products_moderation_status_enum" ON "dk_products"("moderation_status_enum");
+ALTER TABLE "dk_products" ADD COLUMN "panel_status_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_products_panel_status_enum" ON "dk_products"("panel_status_enum");
+ALTER TABLE "dk_products" ADD COLUMN "rejection_reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_products_rejection_reason_enum" ON "dk_products"("rejection_reason_enum");
+ALTER TABLE "dk_products" ADD COLUMN "site_status_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_products_site_status_enum" ON "dk_products"("site_status_enum");
+ALTER TABLE "dk_products" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_products_source_enum" ON "dk_products"("source_enum");
+ALTER TABLE "dk_products" ADD COLUMN "tags_json_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_products_tags_json_enum" ON "dk_products"("tags_json_enum");
+ALTER TABLE "dk_returns" ADD COLUMN "reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_returns_reason_enum" ON "dk_returns"("reason_enum");
+ALTER TABLE "dk_returns" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_returns_source_enum" ON "dk_returns"("source_enum");
+ALTER TABLE "dk_shipment_items" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_shipment_items_source_enum" ON "dk_shipment_items"("source_enum");
+ALTER TABLE "dk_shipments" ADD COLUMN "delivery_type_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_shipments_delivery_type_enum" ON "dk_shipments"("delivery_type_enum");
+ALTER TABLE "dk_shipments" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_shipments_source_enum" ON "dk_shipments"("source_enum");
+ALTER TABLE "dk_shipments" ADD COLUMN "status_title_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_shipments_status_title_enum" ON "dk_shipments"("status_title_enum");
+ALTER TABLE "dk_shipments" ADD COLUMN "warehouse_title_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_shipments_warehouse_title_enum" ON "dk_shipments"("warehouse_title_enum");
+ALTER TABLE "dk_status_history" ADD COLUMN "new_status_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_status_history_new_status_enum" ON "dk_status_history"("new_status_enum");
+ALTER TABLE "dk_status_history" ADD COLUMN "old_status_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_status_history_old_status_enum" ON "dk_status_history"("old_status_enum");
+ALTER TABLE "dk_status_history" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_status_history_source_enum" ON "dk_status_history"("source_enum");
+ALTER TABLE "dk_tickets" ADD COLUMN "category_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_tickets_category_enum" ON "dk_tickets"("category_enum");
+ALTER TABLE "dk_tickets" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_tickets_source_enum" ON "dk_tickets"("source_enum");
+ALTER TABLE "dk_tickets" ADD COLUMN "status_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_tickets_status_enum" ON "dk_tickets"("status_enum");
+ALTER TABLE "dk_variants" ADD COLUMN "deleted_by_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_variants_deleted_by_enum" ON "dk_variants"("deleted_by_enum");
+ALTER TABLE "dk_variants" ADD COLUMN "deleted_reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_variants_deleted_reason_enum" ON "dk_variants"("deleted_reason_enum");
+ALTER TABLE "dk_variants" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_variants_source_enum" ON "dk_variants"("source_enum");
+ALTER TABLE "dk_variants" ADD COLUMN "suppression_reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_dk_variants_suppression_reason_enum" ON "dk_variants"("suppression_reason_enum");
+ALTER TABLE "duplicate_cases" ADD COLUMN "decision_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_duplicate_cases_decision_enum" ON "duplicate_cases"("decision_enum");
+ALTER TABLE "duplicate_cases" ADD COLUMN "recorded_by_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_duplicate_cases_recorded_by_enum" ON "duplicate_cases"("recorded_by_enum");
+ALTER TABLE "manual_matches" ADD COLUMN "matched_by_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_manual_matches_matched_by_enum" ON "manual_matches"("matched_by_enum");
+ALTER TABLE "match_candidates" ADD COLUMN "reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_match_candidates_reason_enum" ON "match_candidates"("reason_enum");
+ALTER TABLE "matches" ADD COLUMN "deleted_by_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_matches_deleted_by_enum" ON "matches"("deleted_by_enum");
+ALTER TABLE "matches" ADD COLUMN "deleted_reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_matches_deleted_reason_enum" ON "matches"("deleted_reason_enum");
+ALTER TABLE "matches" ADD COLUMN "match_method_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_matches_match_method_enum" ON "matches"("match_method_enum");
+ALTER TABLE "matches" ADD COLUMN "matched_by_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_matches_matched_by_enum" ON "matches"("matched_by_enum");
+ALTER TABLE "monitoring_events" ADD COLUMN "outcome_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_monitoring_events_outcome_enum" ON "monitoring_events"("outcome_enum");
+ALTER TABLE "photo_outcome_feedback" ADD COLUMN "scorer_version_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_photo_outcome_feedback_scorer_version_enum" ON "photo_outcome_feedback"("scorer_version_enum");
+ALTER TABLE "photo_outcomes" ADD COLUMN "reason_codes_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_photo_outcomes_reason_codes_enum" ON "photo_outcomes"("reason_codes_enum");
+ALTER TABLE "photo_outcomes" ADD COLUMN "scorer_version_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_photo_outcomes_scorer_version_enum" ON "photo_outcomes"("scorer_version_enum");
+ALTER TABLE "photo_outcomes" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_photo_outcomes_source_enum" ON "photo_outcomes"("source_enum");
+ALTER TABLE "photo_scoring_config" ADD COLUMN "scorer_version_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_photo_scoring_config_scorer_version_enum" ON "photo_scoring_config"("scorer_version_enum");
+ALTER TABLE "pricing_ramp" ADD COLUMN "blocked_reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_pricing_ramp_blocked_reason_enum" ON "pricing_ramp"("blocked_reason_enum");
+ALTER TABLE "pricing_ramp" ADD COLUMN "deleted_by_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_pricing_ramp_deleted_by_enum" ON "pricing_ramp"("deleted_by_enum");
+ALTER TABLE "pricing_ramp" ADD COLUMN "deleted_reason_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_pricing_ramp_deleted_reason_enum" ON "pricing_ramp"("deleted_reason_enum");
+ALTER TABLE "rejection_reasons" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_rejection_reasons_source_enum" ON "rejection_reasons"("source_enum");
+ALTER TABLE "source_raw" ADD COLUMN "entity_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_source_raw_entity_enum" ON "source_raw"("entity_enum");
+ALTER TABLE "source_raw" ADD COLUMN "source_enum" TEXT;
+CREATE INDEX IF NOT EXISTS "idx_source_raw_source_enum" ON "source_raw"("source_enum");
+CREATE TRIGGER "enum_bool_basalam_photo_scores_acceptable_insert" BEFORE INSERT ON "basalam_photo_scores"
+                      WHEN NEW."acceptable" IS NOT NULL AND NEW."acceptable" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_photo_scores.acceptable must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_photo_scores_acceptable_update" BEFORE UPDATE OF "acceptable" ON "basalam_photo_scores"
+                      WHEN NEW."acceptable" IS NOT NULL AND NEW."acceptable" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_photo_scores.acceptable must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_product_main_photo_acceptable_insert" BEFORE INSERT ON "basalam_product_main_photo"
+                      WHEN NEW."acceptable" IS NOT NULL AND NEW."acceptable" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_product_main_photo.acceptable must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_product_main_photo_acceptable_update" BEFORE UPDATE OF "acceptable" ON "basalam_product_main_photo"
+                      WHEN NEW."acceptable" IS NOT NULL AND NEW."acceptable" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_product_main_photo.acceptable must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_product_photo_tags_active_insert" BEFORE INSERT ON "basalam_product_photo_tags"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_product_photo_tags.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_product_photo_tags_active_update" BEFORE UPDATE OF "active" ON "basalam_product_photo_tags"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_product_photo_tags.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_products_free_shipping_insert" BEFORE INSERT ON "basalam_products"
+                      WHEN NEW."free_shipping" IS NOT NULL AND NEW."free_shipping" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_products.free_shipping must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_products_free_shipping_update" BEFORE UPDATE OF "free_shipping" ON "basalam_products"
+                      WHEN NEW."free_shipping" IS NOT NULL AND NEW."free_shipping" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_products.free_shipping must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_products_in_stock_insert" BEFORE INSERT ON "basalam_products"
+                      WHEN NEW."in_stock" IS NOT NULL AND NEW."in_stock" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_products.in_stock must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_products_in_stock_update" BEFORE UPDATE OF "in_stock" ON "basalam_products"
+                      WHEN NEW."in_stock" IS NOT NULL AND NEW."in_stock" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_products.in_stock must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_products_per_piece_wording_insert" BEFORE INSERT ON "basalam_products"
+                      WHEN NEW."per_piece_wording" IS NOT NULL AND NEW."per_piece_wording" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_products.per_piece_wording must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_products_per_piece_wording_update" BEFORE UPDATE OF "per_piece_wording" ON "basalam_products"
+                      WHEN NEW."per_piece_wording" IS NOT NULL AND NEW."per_piece_wording" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_products.per_piece_wording must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_registration_park_tags_active_insert" BEFORE INSERT ON "basalam_registration_park_tags"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_registration_park_tags.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_basalam_registration_park_tags_active_update" BEFORE UPDATE OF "active" ON "basalam_registration_park_tags"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: basalam_registration_park_tags.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_photos_is_main_insert" BEFORE INSERT ON "dk_photos"
+                      WHEN NEW."is_main" IS NOT NULL AND NEW."is_main" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_photos.is_main must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_photos_is_main_update" BEFORE UPDATE OF "is_main" ON "dk_photos"
+                      WHEN NEW."is_main" IS NOT NULL AND NEW."is_main" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_photos.is_main must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_price_history_active_insert" BEFORE INSERT ON "dk_price_history"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_price_history.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_price_history_active_update" BEFORE UPDATE OF "active" ON "dk_price_history"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_price_history.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_products_active_insert" BEFORE INSERT ON "dk_products"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_products.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_products_active_update" BEFORE UPDATE OF "active" ON "dk_products"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_products.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_products_fake_insert" BEFORE INSERT ON "dk_products"
+                      WHEN NEW."fake" IS NOT NULL AND NEW."fake" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_products.fake must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_products_fake_update" BEFORE UPDATE OF "fake" ON "dk_products"
+                      WHEN NEW."fake" IS NOT NULL AND NEW."fake" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_products.fake must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_products_is_owner_insert" BEFORE INSERT ON "dk_products"
+                      WHEN NEW."is_owner" IS NOT NULL AND NEW."is_owner" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_products.is_owner must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_products_is_owner_update" BEFORE UPDATE OF "is_owner" ON "dk_products"
+                      WHEN NEW."is_owner" IS NOT NULL AND NEW."is_owner" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_products.is_owner must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_products_not_in_panel_insert" BEFORE INSERT ON "dk_products"
+                      WHEN NEW."not_in_panel" IS NOT NULL AND NEW."not_in_panel" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_products.not_in_panel must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_products_not_in_panel_update" BEFORE UPDATE OF "not_in_panel" ON "dk_products"
+                      WHEN NEW."not_in_panel" IS NOT NULL AND NEW."not_in_panel" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_products.not_in_panel must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_shipment_items_ambiguous_insert" BEFORE INSERT ON "dk_shipment_items"
+                      WHEN NEW."ambiguous" IS NOT NULL AND NEW."ambiguous" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_shipment_items.ambiguous must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_shipment_items_ambiguous_update" BEFORE UPDATE OF "ambiguous" ON "dk_shipment_items"
+                      WHEN NEW."ambiguous" IS NOT NULL AND NEW."ambiguous" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_shipment_items.ambiguous must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_variants_active_insert" BEFORE INSERT ON "dk_variants"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_variants.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_variants_active_update" BEFORE UPDATE OF "active" ON "dk_variants"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_variants.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_variants_is_archived_insert" BEFORE INSERT ON "dk_variants"
+                      WHEN NEW."is_archived" IS NOT NULL AND NEW."is_archived" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_variants.is_archived must be 0/1'); END;
+CREATE TRIGGER "enum_bool_dk_variants_is_archived_update" BEFORE UPDATE OF "is_archived" ON "dk_variants"
+                      WHEN NEW."is_archived" IS NOT NULL AND NEW."is_archived" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: dk_variants.is_archived must be 0/1'); END;
+CREATE TRIGGER "enum_bool_enum_registry_active_insert" BEFORE INSERT ON "enum_registry"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: enum_registry.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_enum_registry_active_update" BEFORE UPDATE OF "active" ON "enum_registry"
+                      WHEN NEW."active" IS NOT NULL AND NEW."active" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: enum_registry.active must be 0/1'); END;
+CREATE TRIGGER "enum_bool_photo_recalibration_runs_promoted_insert" BEFORE INSERT ON "photo_recalibration_runs"
+                      WHEN NEW."promoted" IS NOT NULL AND NEW."promoted" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: photo_recalibration_runs.promoted must be 0/1'); END;
+CREATE TRIGGER "enum_bool_photo_recalibration_runs_promoted_update" BEFORE UPDATE OF "promoted" ON "photo_recalibration_runs"
+                      WHEN NEW."promoted" IS NOT NULL AND NEW."promoted" NOT IN (0,1)
+                      BEGIN SELECT RAISE(ABORT,'enum violation: photo_recalibration_runs.promoted must be 0/1'); END;
+CREATE TRIGGER "enum_chk_action_products_role_insert" BEFORE INSERT ON "action_products"
+                  WHEN NEW."role" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='action_product_role' AND value=NEW."role" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: action_products.role domain action_product_role (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_action_products_role_update" BEFORE UPDATE OF "role" ON "action_products"
+                  WHEN NEW."role" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='action_product_role' AND value=NEW."role" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: action_products.role domain action_product_role (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_actions_action_type_insert" BEFORE INSERT ON "actions"
+                  WHEN NEW."action_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='action_type' AND value=NEW."action_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: actions.action_type domain action_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_actions_action_type_update" BEFORE UPDATE OF "action_type" ON "actions"
+                  WHEN NEW."action_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='action_type' AND value=NEW."action_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: actions.action_type domain action_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_actions_actor_insert" BEFORE INSERT ON "actions"
+                  WHEN NEW."actor" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='actor_account' AND value=NEW."actor" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: actions.actor domain actor_account (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_actions_actor_update" BEFORE UPDATE OF "actor" ON "actions"
+                  WHEN NEW."actor" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='actor_account' AND value=NEW."actor" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: actions.actor domain actor_account (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_answer_library_approved_by_insert" BEFORE INSERT ON "answer_library"
+                  WHEN NEW."approved_by" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='actor_account' AND value=NEW."approved_by" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: answer_library.approved_by domain actor_account (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_answer_library_approved_by_update" BEFORE UPDATE OF "approved_by" ON "answer_library"
+                  WHEN NEW."approved_by" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='actor_account' AND value=NEW."approved_by" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: answer_library.approved_by domain actor_account (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_photo_labels_label_insert" BEFORE INSERT ON "basalam_photo_labels"
+                  WHEN NEW."label" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='photo_label' AND value=NEW."label" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_photo_labels.label domain photo_label (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_photo_labels_label_update" BEFORE UPDATE OF "label" ON "basalam_photo_labels"
+                  WHEN NEW."label" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='photo_label' AND value=NEW."label" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_photo_labels.label domain photo_label (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_photo_mask_checks_model_insert" BEFORE INSERT ON "basalam_photo_mask_checks"
+                  WHEN NEW."model" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='mask_model' AND value=NEW."model" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_photo_mask_checks.model domain mask_model (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_photo_mask_checks_model_update" BEFORE UPDATE OF "model" ON "basalam_photo_mask_checks"
+                  WHEN NEW."model" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='mask_model' AND value=NEW."model" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_photo_mask_checks.model domain mask_model (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_photos_qc_status_insert" BEFORE INSERT ON "basalam_photos"
+                  WHEN NEW."qc_status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='qc_status' AND value=NEW."qc_status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_photos.qc_status domain qc_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_photos_qc_status_update" BEFORE UPDATE OF "qc_status" ON "basalam_photos"
+                  WHEN NEW."qc_status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='qc_status' AND value=NEW."qc_status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_photos.qc_status domain qc_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_product_photo_tags_reason_insert" BEFORE INSERT ON "basalam_product_photo_tags"
+                  WHEN NEW."reason" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='photo_tag_reason' AND value=NEW."reason" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_product_photo_tags.reason domain photo_tag_reason (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_product_photo_tags_reason_update" BEFORE UPDATE OF "reason" ON "basalam_product_photo_tags"
+                  WHEN NEW."reason" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='photo_tag_reason' AND value=NEW."reason" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_product_photo_tags.reason domain photo_tag_reason (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_product_photo_tags_tag_insert" BEFORE INSERT ON "basalam_product_photo_tags"
+                  WHEN NEW."tag" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='photo_tag' AND value=NEW."tag" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_product_photo_tags.tag domain photo_tag (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_product_photo_tags_tag_update" BEFORE UPDATE OF "tag" ON "basalam_product_photo_tags"
+                  WHEN NEW."tag" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='photo_tag' AND value=NEW."tag" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_product_photo_tags.tag domain photo_tag (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_registration_park_tags_reason_category_insert" BEFORE INSERT ON "basalam_registration_park_tags"
+                  WHEN NEW."reason_category" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='park_reason_category' AND value=NEW."reason_category" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_registration_park_tags.reason_category domain park_reason_category (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_registration_park_tags_reason_category_update" BEFORE UPDATE OF "reason_category" ON "basalam_registration_park_tags"
+                  WHEN NEW."reason_category" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='park_reason_category' AND value=NEW."reason_category" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_registration_park_tags.reason_category domain park_reason_category (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_registration_park_tags_tag_insert" BEFORE INSERT ON "basalam_registration_park_tags"
+                  WHEN NEW."tag" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='park_tag' AND value=NEW."tag" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_registration_park_tags.tag domain park_tag (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_basalam_registration_park_tags_tag_update" BEFORE UPDATE OF "tag" ON "basalam_registration_park_tags"
+                  WHEN NEW."tag" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='park_tag' AND value=NEW."tag" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_registration_park_tags.tag domain park_tag (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_bot_stock_confirmations_decided_by_platform_insert" BEFORE INSERT ON "bot_stock_confirmations"
+                  WHEN NEW."decided_by_platform" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='platform' AND value=NEW."decided_by_platform" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: bot_stock_confirmations.decided_by_platform domain platform (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_bot_stock_confirmations_decided_by_platform_update" BEFORE UPDATE OF "decided_by_platform" ON "bot_stock_confirmations"
+                  WHEN NEW."decided_by_platform" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='platform' AND value=NEW."decided_by_platform" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: bot_stock_confirmations.decided_by_platform domain platform (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_bot_stock_confirmations_source_insert" BEFORE INSERT ON "bot_stock_confirmations"
+                  WHEN NEW."source" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='stock_confirmation_source' AND value=NEW."source" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: bot_stock_confirmations.source domain stock_confirmation_source (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_bot_stock_confirmations_source_update" BEFORE UPDATE OF "source" ON "bot_stock_confirmations"
+                  WHEN NEW."source" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='stock_confirmation_source' AND value=NEW."source" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: bot_stock_confirmations.source domain stock_confirmation_source (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_bot_stock_confirmations_status_insert" BEFORE INSERT ON "bot_stock_confirmations"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='stock_confirmation_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: bot_stock_confirmations.status domain stock_confirmation_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_bot_stock_confirmations_status_update" BEFORE UPDATE OF "status" ON "bot_stock_confirmations"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='stock_confirmation_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: bot_stock_confirmations.status domain stock_confirmation_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_data_dictionary_data_type_insert" BEFORE INSERT ON "data_dictionary"
+                  WHEN NEW."data_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='data_type' AND value=NEW."data_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: data_dictionary.data_type domain data_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_data_dictionary_data_type_update" BEFORE UPDATE OF "data_type" ON "data_dictionary"
+                  WHEN NEW."data_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='data_type' AND value=NEW."data_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: data_dictionary.data_type domain data_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_order_item_procurement_procured_by_platform_insert" BEFORE INSERT ON "dk_order_item_procurement"
+                  WHEN NEW."procured_by_platform" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='platform' AND value=NEW."procured_by_platform" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_order_item_procurement.procured_by_platform domain platform (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_order_item_procurement_procured_by_platform_update" BEFORE UPDATE OF "procured_by_platform" ON "dk_order_item_procurement"
+                  WHEN NEW."procured_by_platform" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='platform' AND value=NEW."procured_by_platform" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_order_item_procurement.procured_by_platform domain platform (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_orders_payment_type_insert" BEFORE INSERT ON "dk_orders"
+                  WHEN NEW."payment_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='payment_type' AND value=NEW."payment_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_orders.payment_type domain payment_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_orders_payment_type_update" BEFORE UPDATE OF "payment_type" ON "dk_orders"
+                  WHEN NEW."payment_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='payment_type' AND value=NEW."payment_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_orders.payment_type domain payment_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_orders_shipping_type_insert" BEFORE INSERT ON "dk_orders"
+                  WHEN NEW."shipping_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='shipping_type' AND value=NEW."shipping_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_orders.shipping_type domain shipping_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_orders_shipping_type_update" BEFORE UPDATE OF "shipping_type" ON "dk_orders"
+                  WHEN NEW."shipping_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='shipping_type' AND value=NEW."shipping_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_orders.shipping_type domain shipping_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_orders_status_insert" BEFORE INSERT ON "dk_orders"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='order_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_orders.status domain order_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_orders_status_update" BEFORE UPDATE OF "status" ON "dk_orders"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='order_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_orders.status domain order_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_packages_status_key_insert" BEFORE INSERT ON "dk_packages"
+                  WHEN NEW."status_key" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='package_status' AND value=NEW."status_key" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_packages.status_key domain package_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_packages_status_key_update" BEFORE UPDATE OF "status_key" ON "dk_packages"
+                  WHEN NEW."status_key" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='package_status' AND value=NEW."status_key" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_packages.status_key domain package_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_photos_qc_status_insert" BEFORE INSERT ON "dk_photos"
+                  WHEN NEW."qc_status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='qc_status' AND value=NEW."qc_status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_photos.qc_status domain qc_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_photos_qc_status_update" BEFORE UPDATE OF "qc_status" ON "dk_photos"
+                  WHEN NEW."qc_status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='qc_status' AND value=NEW."qc_status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_photos.qc_status domain qc_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_promotions_status_insert" BEFORE INSERT ON "dk_promotions"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='promotion_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_promotions.status domain promotion_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_promotions_status_update" BEFORE UPDATE OF "status" ON "dk_promotions"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='promotion_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_promotions.status domain promotion_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_returns_status_insert" BEFORE INSERT ON "dk_returns"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='return_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_returns.status domain return_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_returns_status_update" BEFORE UPDATE OF "status" ON "dk_returns"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='return_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_returns.status domain return_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_settlements_status_insert" BEFORE INSERT ON "dk_settlements"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='settlement_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_settlements.status domain settlement_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_settlements_status_update" BEFORE UPDATE OF "status" ON "dk_settlements"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='settlement_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_settlements.status domain settlement_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_shipment_items_allocation_method_insert" BEFORE INSERT ON "dk_shipment_items"
+                  WHEN NEW."allocation_method" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='allocation_method' AND value=NEW."allocation_method" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_shipment_items.allocation_method domain allocation_method (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_shipment_items_allocation_method_update" BEFORE UPDATE OF "allocation_method" ON "dk_shipment_items"
+                  WHEN NEW."allocation_method" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='allocation_method' AND value=NEW."allocation_method" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_shipment_items.allocation_method domain allocation_method (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_shipment_items_confidence_insert" BEFORE INSERT ON "dk_shipment_items"
+                  WHEN NEW."confidence" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='allocation_confidence' AND value=NEW."confidence" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_shipment_items.confidence domain allocation_confidence (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_shipment_items_confidence_update" BEFORE UPDATE OF "confidence" ON "dk_shipment_items"
+                  WHEN NEW."confidence" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='allocation_confidence' AND value=NEW."confidence" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_shipment_items.confidence domain allocation_confidence (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_shipments_shipment_type_insert" BEFORE INSERT ON "dk_shipments"
+                  WHEN NEW."shipment_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='shipment_type' AND value=NEW."shipment_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_shipments.shipment_type domain shipment_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_shipments_shipment_type_update" BEFORE UPDATE OF "shipment_type" ON "dk_shipments"
+                  WHEN NEW."shipment_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='shipment_type' AND value=NEW."shipment_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_shipments.shipment_type domain shipment_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_shipments_status_key_insert" BEFORE INSERT ON "dk_shipments"
+                  WHEN NEW."status_key" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='shipment_status' AND value=NEW."status_key" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_shipments.status_key domain shipment_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_dk_shipments_status_key_update" BEFORE UPDATE OF "status_key" ON "dk_shipments"
+                  WHEN NEW."status_key" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='shipment_status' AND value=NEW."status_key" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: dk_shipments.status_key domain shipment_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_duplicate_cases_status_insert" BEFORE INSERT ON "duplicate_cases"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='duplicate_case_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: duplicate_cases.status domain duplicate_case_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_duplicate_cases_status_update" BEFORE UPDATE OF "status" ON "duplicate_cases"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='duplicate_case_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: duplicate_cases.status domain duplicate_case_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_manual_matches_source_insert" BEFORE INSERT ON "manual_matches"
+                  WHEN NEW."source" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='manual_match_source' AND value=NEW."source" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: manual_matches.source domain manual_match_source (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_manual_matches_source_update" BEFORE UPDATE OF "source" ON "manual_matches"
+                  WHEN NEW."source" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='manual_match_source' AND value=NEW."source" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: manual_matches.source domain manual_match_source (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_model_codes_category_insert" BEFORE INSERT ON "model_codes"
+                  WHEN NEW."category" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='model_category' AND value=NEW."category" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: model_codes.category domain model_category (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_model_codes_category_update" BEFORE UPDATE OF "category" ON "model_codes"
+                  WHEN NEW."category" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='model_category' AND value=NEW."category" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: model_codes.category domain model_category (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_monitoring_events_actor_insert" BEFORE INSERT ON "monitoring_events"
+                  WHEN NEW."actor" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='monitoring_actor' AND value=NEW."actor" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: monitoring_events.actor domain monitoring_actor (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_monitoring_events_actor_update" BEFORE UPDATE OF "actor" ON "monitoring_events"
+                  WHEN NEW."actor" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='monitoring_actor' AND value=NEW."actor" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: monitoring_events.actor domain monitoring_actor (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_monitoring_events_event_type_insert" BEFORE INSERT ON "monitoring_events"
+                  WHEN NEW."event_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='monitoring_event_type' AND value=NEW."event_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: monitoring_events.event_type domain monitoring_event_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_monitoring_events_event_type_update" BEFORE UPDATE OF "event_type" ON "monitoring_events"
+                  WHEN NEW."event_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='monitoring_event_type' AND value=NEW."event_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: monitoring_events.event_type domain monitoring_event_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_monitoring_events_level_insert" BEFORE INSERT ON "monitoring_events"
+                  WHEN NEW."level" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='monitoring_level' AND value=NEW."level" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: monitoring_events.level domain monitoring_level (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_monitoring_events_level_update" BEFORE UPDATE OF "level" ON "monitoring_events"
+                  WHEN NEW."level" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='monitoring_level' AND value=NEW."level" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: monitoring_events.level domain monitoring_level (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_monitoring_events_subsystem_insert" BEFORE INSERT ON "monitoring_events"
+                  WHEN NEW."subsystem" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='monitoring_subsystem' AND value=NEW."subsystem" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: monitoring_events.subsystem domain monitoring_subsystem (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_monitoring_events_subsystem_update" BEFORE UPDATE OF "subsystem" ON "monitoring_events"
+                  WHEN NEW."subsystem" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='monitoring_subsystem' AND value=NEW."subsystem" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: monitoring_events.subsystem domain monitoring_subsystem (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_photo_outcome_feedback_outcome_insert" BEFORE INSERT ON "photo_outcome_feedback"
+                  WHEN NEW."outcome" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='photo_outcome' AND value=NEW."outcome" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: photo_outcome_feedback.outcome domain photo_outcome (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_photo_outcome_feedback_outcome_update" BEFORE UPDATE OF "outcome" ON "photo_outcome_feedback"
+                  WHEN NEW."outcome" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='photo_outcome' AND value=NEW."outcome" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: photo_outcome_feedback.outcome domain photo_outcome (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_photo_outcomes_outcome_insert" BEFORE INSERT ON "photo_outcomes"
+                  WHEN NEW."outcome" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='photo_outcome' AND value=NEW."outcome" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: photo_outcomes.outcome domain photo_outcome (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_photo_outcomes_outcome_update" BEFORE UPDATE OF "outcome" ON "photo_outcomes"
+                  WHEN NEW."outcome" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='photo_outcome' AND value=NEW."outcome" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: photo_outcomes.outcome domain photo_outcome (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_pricing_ramp_status_insert" BEFORE INSERT ON "pricing_ramp"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='pricing_ramp_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: pricing_ramp.status domain pricing_ramp_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_pricing_ramp_status_update" BEFORE UPDATE OF "status" ON "pricing_ramp"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='pricing_ramp_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: pricing_ramp.status domain pricing_ramp_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_rejection_reasons_category_insert" BEFORE INSERT ON "rejection_reasons"
+                  WHEN NEW."category" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='rejection_category' AND value=NEW."category" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: rejection_reasons.category domain rejection_category (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_chk_rejection_reasons_category_update" BEFORE UPDATE OF "category" ON "rejection_reasons"
+                  WHEN NEW."category" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='rejection_category' AND value=NEW."category" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: rejection_reasons.category domain rejection_category (insert value into enum_registry first)'); END;
+CREATE TRIGGER "enum_sync_basalam_attributes_name_insert" AFTER INSERT ON "basalam_attributes"
+                  BEGIN UPDATE "basalam_attributes" SET "name_enum" = CASE WHEN NEW."name" IS NULL THEN NULL WHEN NEW."name"='جنس' THEN 'material' WHEN NEW."name"='مناسب برای' THEN 'suitable_for' WHEN NEW."name"='سایر توضیحات' THEN 'other_notes' WHEN NEW."name"='ابعاد' THEN 'dimensions' WHEN NEW."name"='رنگ' THEN 'color' WHEN NEW."name"='برند' THEN 'brand' WHEN NEW."name"='موارد استفاده' THEN 'usage' WHEN NEW."name"='سایز' THEN 'size' WHEN NEW."name"='نحوه ی نگهداری و شستشو' THEN 'care' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_attributes_name_update" AFTER UPDATE OF "name" ON "basalam_attributes"
+                  BEGIN UPDATE "basalam_attributes" SET "name_enum" = CASE WHEN NEW."name" IS NULL THEN NULL WHEN NEW."name"='جنس' THEN 'material' WHEN NEW."name"='مناسب برای' THEN 'suitable_for' WHEN NEW."name"='سایر توضیحات' THEN 'other_notes' WHEN NEW."name"='ابعاد' THEN 'dimensions' WHEN NEW."name"='رنگ' THEN 'color' WHEN NEW."name"='برند' THEN 'brand' WHEN NEW."name"='موارد استفاده' THEN 'usage' WHEN NEW."name"='سایز' THEN 'size' WHEN NEW."name"='نحوه ی نگهداری و شستشو' THEN 'care' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_photo_labels_source_insert" AFTER INSERT ON "basalam_photo_labels"
+                  BEGIN UPDATE "basalam_photo_labels" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source"='matches+dk_products approved' THEN 'matches_approved' WHEN NEW."source"='matches+dk_products needs_reedit' THEN 'matches_needs_reedit' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_photo_labels_source_update" AFTER UPDATE OF "source" ON "basalam_photo_labels"
+                  BEGIN UPDATE "basalam_photo_labels" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source"='matches+dk_products approved' THEN 'matches_approved' WHEN NEW."source"='matches+dk_products needs_reedit' THEN 'matches_needs_reedit' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_photo_scores_reasons_json_insert" AFTER INSERT ON "basalam_photo_scores"
+                  BEGIN UPDATE "basalam_photo_scores" SET "reasons_json_enum" = CASE WHEN NEW."reasons_json" IS NULL OR NEW."reasons_json"='[]' THEN 'none' WHEN NEW."reasons_json" LIKE '%hand_or_model%' THEN 'hand_or_model' WHEN NEW."reasons_json" LIKE '%text%' THEN 'text_or_watermark' WHEN NEW."reasons_json" LIKE '%cropped%' THEN 'cropped' WHEN NEW."reasons_json" LIKE '%multiple_units%' THEN 'multiple_units' WHEN NEW."reasons_json" LIKE '%skin_tones%' THEN 'skin_tones' WHEN NEW."reasons_json" LIKE '%too_large_in_frame%' THEN 'too_large_in_frame' WHEN NEW."reasons_json" LIKE '%too_small_in_frame%' THEN 'too_small_in_frame' WHEN NEW."reasons_json" LIKE '%low_resolution%' THEN 'low_resolution' WHEN NEW."reasons_json" LIKE '%off_center%' THEN 'off_center' WHEN NEW."reasons_json" LIKE '%extra_objects%' THEN 'extra_objects' WHEN NEW."reasons_json" LIKE '%shadow%' THEN 'shadow' WHEN NEW."reasons_json" LIKE '%color_cast%' THEN 'color_cast' WHEN NEW."reasons_json" LIKE '%blur%' THEN 'blur' WHEN NEW."reasons_json" LIKE '%background%' THEN 'background' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_photo_scores_reasons_json_update" AFTER UPDATE OF "reasons_json" ON "basalam_photo_scores"
+                  BEGIN UPDATE "basalam_photo_scores" SET "reasons_json_enum" = CASE WHEN NEW."reasons_json" IS NULL OR NEW."reasons_json"='[]' THEN 'none' WHEN NEW."reasons_json" LIKE '%hand_or_model%' THEN 'hand_or_model' WHEN NEW."reasons_json" LIKE '%text%' THEN 'text_or_watermark' WHEN NEW."reasons_json" LIKE '%cropped%' THEN 'cropped' WHEN NEW."reasons_json" LIKE '%multiple_units%' THEN 'multiple_units' WHEN NEW."reasons_json" LIKE '%skin_tones%' THEN 'skin_tones' WHEN NEW."reasons_json" LIKE '%too_large_in_frame%' THEN 'too_large_in_frame' WHEN NEW."reasons_json" LIKE '%too_small_in_frame%' THEN 'too_small_in_frame' WHEN NEW."reasons_json" LIKE '%low_resolution%' THEN 'low_resolution' WHEN NEW."reasons_json" LIKE '%off_center%' THEN 'off_center' WHEN NEW."reasons_json" LIKE '%extra_objects%' THEN 'extra_objects' WHEN NEW."reasons_json" LIKE '%shadow%' THEN 'shadow' WHEN NEW."reasons_json" LIKE '%color_cast%' THEN 'color_cast' WHEN NEW."reasons_json" LIKE '%blur%' THEN 'blur' WHEN NEW."reasons_json" LIKE '%background%' THEN 'background' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_photo_scores_scorer_version_insert" AFTER INSERT ON "basalam_photo_scores"
+                  BEGIN UPDATE "basalam_photo_scores" SET "scorer_version_enum" = CASE WHEN NEW."scorer_version" IS NULL THEN NULL WHEN NEW."scorer_version" IN ('photo-score-v1') THEN NEW."scorer_version" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_photo_scores_scorer_version_update" AFTER UPDATE OF "scorer_version" ON "basalam_photo_scores"
+                  BEGIN UPDATE "basalam_photo_scores" SET "scorer_version_enum" = CASE WHEN NEW."scorer_version" IS NULL THEN NULL WHEN NEW."scorer_version" IN ('photo-score-v1') THEN NEW."scorer_version" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_product_main_photo_method_insert" AFTER INSERT ON "basalam_product_main_photo"
+                  BEGIN UPDATE "basalam_product_main_photo" SET "method_enum" = CASE WHEN NEW."method" IS NULL THEN NULL WHEN NEW."method" LIKE '%highest%' THEN 'highest_score' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_product_main_photo_method_update" AFTER UPDATE OF "method" ON "basalam_product_main_photo"
+                  BEGIN UPDATE "basalam_product_main_photo" SET "method_enum" = CASE WHEN NEW."method" IS NULL THEN NULL WHEN NEW."method" LIKE '%highest%' THEN 'highest_score' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_product_photo_tags_scorer_version_insert" AFTER INSERT ON "basalam_product_photo_tags"
+                  BEGIN UPDATE "basalam_product_photo_tags" SET "scorer_version_enum" = CASE WHEN NEW."scorer_version" IS NULL THEN NULL WHEN NEW."scorer_version" IN ('photo-score-v1') THEN NEW."scorer_version" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_product_photo_tags_scorer_version_update" AFTER UPDATE OF "scorer_version" ON "basalam_product_photo_tags"
+                  BEGIN UPDATE "basalam_product_photo_tags" SET "scorer_version_enum" = CASE WHEN NEW."scorer_version" IS NULL THEN NULL WHEN NEW."scorer_version" IN ('photo-score-v1') THEN NEW."scorer_version" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_basalam_status_insert" AFTER INSERT ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "basalam_status_enum" = CASE WHEN NEW."basalam_status" IS NULL THEN NULL WHEN NEW."basalam_status"='در دسترس' THEN 'available' WHEN NEW."basalam_status"='not_in_snapshot' THEN 'not_in_snapshot' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_basalam_status_update" AFTER UPDATE OF "basalam_status" ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "basalam_status_enum" = CASE WHEN NEW."basalam_status" IS NULL THEN NULL WHEN NEW."basalam_status"='در دسترس' THEN 'available' WHEN NEW."basalam_status"='not_in_snapshot' THEN 'not_in_snapshot' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_category_path_insert" AFTER INSERT ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "category_path_enum" = CASE WHEN NEW."category_path" IS NULL THEN NULL WHEN NEW."category_path" LIKE '%سنگ های قیمتی%' THEN 'gemstones' WHEN NEW."category_path" LIKE '%زیورآلات زنانه%' THEN 'jewelry_women' WHEN NEW."category_path" LIKE '%زیورآلات مردانه%' THEN 'jewelry_men' WHEN NEW."category_path" LIKE '%تسبیح و صلوات شمار%' THEN 'tasbih' WHEN NEW."category_path" LIKE '%زیورآلات دخترانه%' THEN 'jewelry_girls' WHEN NEW."category_path" LIKE '%اکسسوری زنانه%' THEN 'accessory_women' WHEN NEW."category_path" LIKE '%اکسسوری مردانه%' THEN 'accessory_men' WHEN NEW."category_path" LIKE '%مکرومه بافی%' THEN 'macrame' WHEN NEW."category_path" LIKE '%محصولات برنزی%' THEN 'bronze' WHEN NEW."category_path" LIKE '%ابزار بافتنی%' THEN 'knitting_tools' WHEN NEW."category_path" LIKE '%ابزار مینا کاری%' THEN 'enamel_tools' WHEN NEW."category_path" LIKE '%ابزار چرم دوزی%' THEN 'leather_tools' WHEN NEW."category_path" LIKE '%لوازم خیاطی%' THEN 'sewing' WHEN NEW."category_path" LIKE '%اکسسوری دخترانه%' THEN 'accessory_girls' WHEN NEW."category_path" LIKE '%اکسسوری و ساعت پسرانه%' THEN 'accessory_boys' WHEN NEW."category_path" LIKE '%لوازم جانبی موبایل%' THEN 'mobile_accessory' WHEN NEW."category_path" LIKE '%آیات و ادعیه کارتی%' THEN 'prayer_cards' WHEN NEW."category_path" LIKE '%محصولات شیشه گری%' THEN 'glass' WHEN NEW."category_path" LIKE '%محصولات برنجی%' THEN 'brass' WHEN NEW."category_path" LIKE '%عینک مردانه%' THEN 'glasses_men' WHEN NEW."category_path" LIKE '%حکاکی و نقاشی روی سنگ%' THEN 'stone_engraving' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_category_path_update" AFTER UPDATE OF "category_path" ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "category_path_enum" = CASE WHEN NEW."category_path" IS NULL THEN NULL WHEN NEW."category_path" LIKE '%سنگ های قیمتی%' THEN 'gemstones' WHEN NEW."category_path" LIKE '%زیورآلات زنانه%' THEN 'jewelry_women' WHEN NEW."category_path" LIKE '%زیورآلات مردانه%' THEN 'jewelry_men' WHEN NEW."category_path" LIKE '%تسبیح و صلوات شمار%' THEN 'tasbih' WHEN NEW."category_path" LIKE '%زیورآلات دخترانه%' THEN 'jewelry_girls' WHEN NEW."category_path" LIKE '%اکسسوری زنانه%' THEN 'accessory_women' WHEN NEW."category_path" LIKE '%اکسسوری مردانه%' THEN 'accessory_men' WHEN NEW."category_path" LIKE '%مکرومه بافی%' THEN 'macrame' WHEN NEW."category_path" LIKE '%محصولات برنزی%' THEN 'bronze' WHEN NEW."category_path" LIKE '%ابزار بافتنی%' THEN 'knitting_tools' WHEN NEW."category_path" LIKE '%ابزار مینا کاری%' THEN 'enamel_tools' WHEN NEW."category_path" LIKE '%ابزار چرم دوزی%' THEN 'leather_tools' WHEN NEW."category_path" LIKE '%لوازم خیاطی%' THEN 'sewing' WHEN NEW."category_path" LIKE '%اکسسوری دخترانه%' THEN 'accessory_girls' WHEN NEW."category_path" LIKE '%اکسسوری و ساعت پسرانه%' THEN 'accessory_boys' WHEN NEW."category_path" LIKE '%لوازم جانبی موبایل%' THEN 'mobile_accessory' WHEN NEW."category_path" LIKE '%آیات و ادعیه کارتی%' THEN 'prayer_cards' WHEN NEW."category_path" LIKE '%محصولات شیشه گری%' THEN 'glass' WHEN NEW."category_path" LIKE '%محصولات برنجی%' THEN 'brass' WHEN NEW."category_path" LIKE '%عینک مردانه%' THEN 'glasses_men' WHEN NEW."category_path" LIKE '%حکاکی و نقاشی روی سنگ%' THEN 'stone_engraving' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_deleted_by_insert" AFTER INSERT ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "deleted_by_enum" = CASE WHEN NEW."deleted_by" IS NULL THEN NULL WHEN NEW."deleted_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."deleted_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."deleted_by" IN ('seller','system','bot') THEN NEW."deleted_by" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_deleted_by_update" AFTER UPDATE OF "deleted_by" ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "deleted_by_enum" = CASE WHEN NEW."deleted_by" IS NULL THEN NULL WHEN NEW."deleted_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."deleted_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."deleted_by" IN ('seller','system','bot') THEN NEW."deleted_by" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_deleted_reason_insert" AFTER INSERT ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "deleted_reason_enum" = CASE WHEN NEW."deleted_reason" IS NULL THEN NULL WHEN NEW."deleted_reason" LIKE '%not in javaheri_masih list scan%' THEN 'not_in_list_scan' WHEN NEW."deleted_reason" LIKE '%duplicate%' THEN 'duplicate' WHEN NEW."deleted_reason" LIKE '%variant no longer present%' THEN 'variant_gone' WHEN NEW."deleted_reason" LIKE '%keeper swap%' THEN 'duplicate_loser_keeper_swap' WHEN NEW."deleted_reason" LIKE '%moderation%' THEN 'moderation_deleted' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_deleted_reason_update" AFTER UPDATE OF "deleted_reason" ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "deleted_reason_enum" = CASE WHEN NEW."deleted_reason" IS NULL THEN NULL WHEN NEW."deleted_reason" LIKE '%not in javaheri_masih list scan%' THEN 'not_in_list_scan' WHEN NEW."deleted_reason" LIKE '%duplicate%' THEN 'duplicate' WHEN NEW."deleted_reason" LIKE '%variant no longer present%' THEN 'variant_gone' WHEN NEW."deleted_reason" LIKE '%keeper swap%' THEN 'duplicate_loser_keeper_swap' WHEN NEW."deleted_reason" LIKE '%moderation%' THEN 'moderation_deleted' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_unit_type_insert" AFTER INSERT ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "unit_type_enum" = CASE WHEN NEW."unit_type" IS NULL THEN NULL WHEN NEW."unit_type"='عددی' THEN 'piece' WHEN NEW."unit_type"='گرم' THEN 'gram' WHEN NEW."unit_type"='جفت' THEN 'pair' WHEN NEW."unit_type"='سانتی‌متر' THEN 'cm' WHEN NEW."unit_type"='تکه (اسلایس)' THEN 'slice' WHEN NEW."unit_type"='کیلوگرم' THEN 'kg' WHEN NEW."unit_type"='کیلو‌گرم' THEN 'kg' WHEN NEW."unit_type"='متر' THEN 'meter' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_unit_type_update" AFTER UPDATE OF "unit_type" ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "unit_type_enum" = CASE WHEN NEW."unit_type" IS NULL THEN NULL WHEN NEW."unit_type"='عددی' THEN 'piece' WHEN NEW."unit_type"='گرم' THEN 'gram' WHEN NEW."unit_type"='جفت' THEN 'pair' WHEN NEW."unit_type"='سانتی‌متر' THEN 'cm' WHEN NEW."unit_type"='تکه (اسلایس)' THEN 'slice' WHEN NEW."unit_type"='کیلوگرم' THEN 'kg' WHEN NEW."unit_type"='کیلو‌گرم' THEN 'kg' WHEN NEW."unit_type"='متر' THEN 'meter' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_vendor_insert" AFTER INSERT ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "vendor_enum" = CASE WHEN NEW."vendor" IS NULL THEN NULL WHEN NEW."vendor" IN ('javaheri_masih') THEN NEW."vendor" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_products_vendor_update" AFTER UPDATE OF "vendor" ON "basalam_products"
+                  BEGIN UPDATE "basalam_products" SET "vendor_enum" = CASE WHEN NEW."vendor" IS NULL THEN NULL WHEN NEW."vendor" IN ('javaheri_masih') THEN NEW."vendor" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_registration_park_tags_clear_reason_insert" AFTER INSERT ON "basalam_registration_park_tags"
+                  BEGIN UPDATE "basalam_registration_park_tags" SET "clear_reason_enum" = CASE WHEN NEW."clear_reason" IS NULL THEN NULL WHEN NEW."clear_reason" LIKE '%photo%' THEN 'new_photo' WHEN NEW."clear_reason" LIKE '%عکس%' THEN 'new_photo' WHEN NEW."clear_reason" LIKE '%title%' THEN 'title_changed' WHEN NEW."clear_reason" LIKE '%عنوان%' THEN 'title_changed' WHEN NEW."clear_reason" LIKE '%manual%' THEN 'manual' WHEN NEW."clear_reason" LIKE '%دستی%' THEN 'manual' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_registration_park_tags_clear_reason_update" AFTER UPDATE OF "clear_reason" ON "basalam_registration_park_tags"
+                  BEGIN UPDATE "basalam_registration_park_tags" SET "clear_reason_enum" = CASE WHEN NEW."clear_reason" IS NULL THEN NULL WHEN NEW."clear_reason" LIKE '%photo%' THEN 'new_photo' WHEN NEW."clear_reason" LIKE '%عکس%' THEN 'new_photo' WHEN NEW."clear_reason" LIKE '%title%' THEN 'title_changed' WHEN NEW."clear_reason" LIKE '%عنوان%' THEN 'title_changed' WHEN NEW."clear_reason" LIKE '%manual%' THEN 'manual' WHEN NEW."clear_reason" LIKE '%دستی%' THEN 'manual' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_registration_park_tags_reason_code_insert" AFTER INSERT ON "basalam_registration_park_tags"
+                  BEGIN UPDATE "basalam_registration_park_tags" SET "reason_code_enum" = CASE WHEN NEW."reason_code" IS NULL THEN NULL WHEN NEW."reason_code" LIKE 'duplicate_of_%' THEN 'duplicate_of' WHEN NEW."reason_code" IN ('single_bead_no_single_photo','prohibited_or_approved_price_list','wholesale_pack100_single_photo','wholesale_pack1000_single_photo','text_incomplete_layout','stand_and_cropped','set_no_complete_photo','ring_size_unknown_gold_claim','pack10_photo6','pack100_single_photo','pack100_photo6','mannequin_pile_only','extra_object_all_angles','chain_cropped') THEN NEW."reason_code" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_registration_park_tags_reason_code_update" AFTER UPDATE OF "reason_code" ON "basalam_registration_park_tags"
+                  BEGIN UPDATE "basalam_registration_park_tags" SET "reason_code_enum" = CASE WHEN NEW."reason_code" IS NULL THEN NULL WHEN NEW."reason_code" LIKE 'duplicate_of_%' THEN 'duplicate_of' WHEN NEW."reason_code" IN ('single_bead_no_single_photo','prohibited_or_approved_price_list','wholesale_pack100_single_photo','wholesale_pack1000_single_photo','text_incomplete_layout','stand_and_cropped','set_no_complete_photo','ring_size_unknown_gold_claim','pack10_photo6','pack100_single_photo','pack100_photo6','mannequin_pile_only','extra_object_all_angles','chain_cropped') THEN NEW."reason_code" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_registration_park_tags_source_insert" AFTER INSERT ON "basalam_registration_park_tags"
+                  BEGIN UPDATE "basalam_registration_park_tags" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_registration_park_tags_source_update" AFTER UPDATE OF "source" ON "basalam_registration_park_tags"
+                  BEGIN UPDATE "basalam_registration_park_tags" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_shop_vendor_insert" AFTER INSERT ON "basalam_shop"
+                  BEGIN UPDATE "basalam_shop" SET "vendor_enum" = CASE WHEN NEW."vendor" IS NULL THEN NULL WHEN NEW."vendor" IN ('javaheri_masih') THEN NEW."vendor" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_basalam_shop_vendor_update" AFTER UPDATE OF "vendor" ON "basalam_shop"
+                  BEGIN UPDATE "basalam_shop" SET "vendor_enum" = CASE WHEN NEW."vendor" IS NULL THEN NULL WHEN NEW."vendor" IN ('javaheri_masih') THEN NEW."vendor" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_bot_stock_confirmations_block_reason_insert" AFTER INSERT ON "bot_stock_confirmations"
+                  BEGIN UPDATE "bot_stock_confirmations" SET "block_reason_enum" = CASE WHEN NEW."block_reason" IS NULL THEN NULL WHEN NEW."block_reason" LIKE '%created via API%' THEN 'variant_created' WHEN NEW."block_reason" LIKE '%reference-price%' THEN 'reference_price' WHEN NEW."block_reason" LIKE '%reference price%' THEN 'reference_price' WHEN NEW."block_reason" LIKE '%basalam stock%' THEN 'low_basalam_stock' WHEN NEW."block_reason" LIKE '%ring size unknown%' THEN 'ring_size_unknown' WHEN NEW."block_reason" LIKE '%existing inactive variant%' THEN 'existing_inactive_variant' WHEN NEW."block_reason" LIKE '%existing active variant%' THEN 'existing_active_variant' WHEN NEW."block_reason" LIKE '%pre-existing variant%' THEN 'existing_active_variant' WHEN NEW."block_reason" LIKE '%variant(s) created%' THEN 'variant_created' WHEN NEW."block_reason" LIKE '%title mismatch%' THEN 'title_mismatch' WHEN NEW."block_reason" LIKE '%reference price%' THEN 'reference_price' WHEN NEW."block_reason" LIKE '%bead%' THEN 'bead_protocol' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_bot_stock_confirmations_block_reason_update" AFTER UPDATE OF "block_reason" ON "bot_stock_confirmations"
+                  BEGIN UPDATE "bot_stock_confirmations" SET "block_reason_enum" = CASE WHEN NEW."block_reason" IS NULL THEN NULL WHEN NEW."block_reason" LIKE '%created via API%' THEN 'variant_created' WHEN NEW."block_reason" LIKE '%reference-price%' THEN 'reference_price' WHEN NEW."block_reason" LIKE '%reference price%' THEN 'reference_price' WHEN NEW."block_reason" LIKE '%basalam stock%' THEN 'low_basalam_stock' WHEN NEW."block_reason" LIKE '%ring size unknown%' THEN 'ring_size_unknown' WHEN NEW."block_reason" LIKE '%existing inactive variant%' THEN 'existing_inactive_variant' WHEN NEW."block_reason" LIKE '%existing active variant%' THEN 'existing_active_variant' WHEN NEW."block_reason" LIKE '%pre-existing variant%' THEN 'existing_active_variant' WHEN NEW."block_reason" LIKE '%variant(s) created%' THEN 'variant_created' WHEN NEW."block_reason" LIKE '%title mismatch%' THEN 'title_mismatch' WHEN NEW."block_reason" LIKE '%reference price%' THEN 'reference_price' WHEN NEW."block_reason" LIKE '%bead%' THEN 'bead_protocol' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_attributes_group_title_insert" AFTER INSERT ON "dk_attributes"
+                  BEGIN UPDATE "dk_attributes" SET "group_title_enum" = CASE WHEN NEW."group_title" IS NULL THEN NULL WHEN NEW."group_title"='مشخصات' THEN 'specs' WHEN NEW."group_title"='گردنبند زنانه' THEN 'necklace_women' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_attributes_group_title_update" AFTER UPDATE OF "group_title" ON "dk_attributes"
+                  BEGIN UPDATE "dk_attributes" SET "group_title_enum" = CASE WHEN NEW."group_title" IS NULL THEN NULL WHEN NEW."group_title"='مشخصات' THEN 'specs' WHEN NEW."group_title"='گردنبند زنانه' THEN 'necklace_women' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_orders_status_title_insert" AFTER INSERT ON "dk_orders"
+                  BEGIN UPDATE "dk_orders" SET "status_title_enum" = CASE WHEN NEW."status_title" IS NULL THEN NULL WHEN NEW."status_title"='لغوشده' THEN 'canceled' WHEN NEW."status_title"='فروخته‌شده' THEN 'processed' WHEN NEW."status_title"='مرجوعی' THEN 'returned' WHEN NEW."status_title"='حذف شده' THEN 'deleted' WHEN NEW."status_title"='دریافت شده' THEN 'received' WHEN NEW."status_title"='اماده ارسال/تحویل' THEN 'ready_to_ship' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_orders_status_title_update" AFTER UPDATE OF "status_title" ON "dk_orders"
+                  BEGIN UPDATE "dk_orders" SET "status_title_enum" = CASE WHEN NEW."status_title" IS NULL THEN NULL WHEN NEW."status_title"='لغوشده' THEN 'canceled' WHEN NEW."status_title"='فروخته‌شده' THEN 'processed' WHEN NEW."status_title"='مرجوعی' THEN 'returned' WHEN NEW."status_title"='حذف شده' THEN 'deleted' WHEN NEW."status_title"='دریافت شده' THEN 'received' WHEN NEW."status_title"='اماده ارسال/تحویل' THEN 'ready_to_ship' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_packages_status_title_insert" AFTER INSERT ON "dk_packages"
+                  BEGIN UPDATE "dk_packages" SET "status_title_enum" = CASE WHEN NEW."status_title" IS NULL THEN NULL WHEN NEW."status_title"='لغوشده' THEN 'canceled' WHEN NEW."status_title"='فروخته‌شده' THEN 'processed' WHEN NEW."status_title"='مرجوعی' THEN 'returned' WHEN NEW."status_title"='حذف شده' THEN 'deleted' WHEN NEW."status_title"='دریافت شده' THEN 'received' WHEN NEW."status_title"='اماده ارسال/تحویل' THEN 'ready_to_ship' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_packages_status_title_update" AFTER UPDATE OF "status_title" ON "dk_packages"
+                  BEGIN UPDATE "dk_packages" SET "status_title_enum" = CASE WHEN NEW."status_title" IS NULL THEN NULL WHEN NEW."status_title"='لغوشده' THEN 'canceled' WHEN NEW."status_title"='فروخته‌شده' THEN 'processed' WHEN NEW."status_title"='مرجوعی' THEN 'returned' WHEN NEW."status_title"='حذف شده' THEN 'deleted' WHEN NEW."status_title"='دریافت شده' THEN 'received' WHEN NEW."status_title"='اماده ارسال/تحویل' THEN 'ready_to_ship' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_packages_warehouse_title_insert" AFTER INSERT ON "dk_packages"
+                  BEGIN UPDATE "dk_packages" SET "warehouse_title_enum" = CASE WHEN NEW."warehouse_title" IS NULL THEN NULL WHEN NEW."warehouse_title"='اسلام شهر' THEN 'eslamshahr' WHEN NEW."warehouse_title"='انبار دانش' THEN 'danesh_warehouse' WHEN NEW."warehouse_title"='' THEN 'unspecified' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_packages_warehouse_title_update" AFTER UPDATE OF "warehouse_title" ON "dk_packages"
+                  BEGIN UPDATE "dk_packages" SET "warehouse_title_enum" = CASE WHEN NEW."warehouse_title" IS NULL THEN NULL WHEN NEW."warehouse_title"='اسلام شهر' THEN 'eslamshahr' WHEN NEW."warehouse_title"='انبار دانش' THEN 'danesh_warehouse' WHEN NEW."warehouse_title"='' THEN 'unspecified' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_photos_source_insert" AFTER INSERT ON "dk_photos"
+                  BEGIN UPDATE "dk_photos" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_photos_source_update" AFTER UPDATE OF "source" ON "dk_photos"
+                  BEGIN UPDATE "dk_photos" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_price_history_source_insert" AFTER INSERT ON "dk_price_history"
+                  BEGIN UPDATE "dk_price_history" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_price_history_source_update" AFTER UPDATE OF "source" ON "dk_price_history"
+                  BEGIN UPDATE "dk_price_history" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_brand_title_fa_insert" AFTER INSERT ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "brand_title_fa_enum" = CASE WHEN NEW."brand_title_fa" IS NULL THEN NULL WHEN NEW."brand_title_fa"='متفرقه' THEN 'misc' WHEN NEW."brand_title_fa"='مهر و ماه' THEN 'mehr_o_mah' WHEN NEW."brand_title_fa"='استیل' THEN 'steel' WHEN NEW."brand_title_fa"='مارک گلد' THEN 'mark_gold' WHEN NEW."brand_title_fa"='سلین کالا' THEN 'selin_kala' WHEN NEW."brand_title_fa"='سنگستوون' THEN 'sangestoon' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_brand_title_fa_update" AFTER UPDATE OF "brand_title_fa" ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "brand_title_fa_enum" = CASE WHEN NEW."brand_title_fa" IS NULL THEN NULL WHEN NEW."brand_title_fa"='متفرقه' THEN 'misc' WHEN NEW."brand_title_fa"='مهر و ماه' THEN 'mehr_o_mah' WHEN NEW."brand_title_fa"='استیل' THEN 'steel' WHEN NEW."brand_title_fa"='مارک گلد' THEN 'mark_gold' WHEN NEW."brand_title_fa"='سلین کالا' THEN 'selin_kala' WHEN NEW."brand_title_fa"='سنگستوون' THEN 'sangestoon' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_category_title_insert" AFTER INSERT ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "category_title_enum" = CASE WHEN NEW."category_title" IS NULL THEN NULL WHEN NEW."category_title"='دستبند زنانه و مردانه' THEN 'bracelet_unisex' WHEN NEW."category_title"='دستبند زنانه' THEN 'bracelet_women' WHEN NEW."category_title"='دستبند مردانه' THEN 'bracelet_men' WHEN NEW."category_title"='دستبند' THEN 'bracelet' WHEN NEW."category_title"='ملزومات زیورآلات زنانه' THEN 'accessory_women' WHEN NEW."category_title"='ملزومات زیورآلات' THEN 'accessory' WHEN NEW."category_title"='سنگ زینتی' THEN 'gemstone' WHEN NEW."category_title"='سنگ راف' THEN 'rough_stone' WHEN NEW."category_title"='تسبیح' THEN 'tasbih' WHEN NEW."category_title"='آویز زنانه و مردانه' THEN 'pendant_unisex' WHEN NEW."category_title"='آویز زنانه' THEN 'pendant_women' WHEN NEW."category_title"='آویز مردانه' THEN 'pendant_men' WHEN NEW."category_title"='گردنبند زنانه و مردانه' THEN 'necklace_unisex' WHEN NEW."category_title"='گردنبند زنانه' THEN 'necklace_women' WHEN NEW."category_title"='گردنبند مردانه' THEN 'necklace_men' WHEN NEW."category_title"='گوشواره زنانه' THEN 'earring_women' WHEN NEW."category_title"='انگشتر زنانه و مردانه' THEN 'ring_unisex' WHEN NEW."category_title"='انگشتر زنانه' THEN 'ring_women' WHEN NEW."category_title"='انگشتر مردانه' THEN 'ring_men' WHEN NEW."category_title"='زنجیر زنانه' THEN 'chain_women' WHEN NEW."category_title"='ست زیورآلات زنانه' THEN 'set_women' WHEN NEW."category_title"='ست دستبند زنانه و مردانه' THEN 'bracelet_set_unisex' WHEN NEW."category_title"='پابند زنانه' THEN 'anklet_women' WHEN NEW."category_title"='سایر لوازم تزئینی' THEN 'decorative_other' WHEN NEW."category_title"='ماساژور دستی' THEN 'massager' WHEN NEW."category_title"='پیچ و مهره، رول پلاک، میخ و پرچ' THEN 'hardware' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_category_title_update" AFTER UPDATE OF "category_title" ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "category_title_enum" = CASE WHEN NEW."category_title" IS NULL THEN NULL WHEN NEW."category_title"='دستبند زنانه و مردانه' THEN 'bracelet_unisex' WHEN NEW."category_title"='دستبند زنانه' THEN 'bracelet_women' WHEN NEW."category_title"='دستبند مردانه' THEN 'bracelet_men' WHEN NEW."category_title"='دستبند' THEN 'bracelet' WHEN NEW."category_title"='ملزومات زیورآلات زنانه' THEN 'accessory_women' WHEN NEW."category_title"='ملزومات زیورآلات' THEN 'accessory' WHEN NEW."category_title"='سنگ زینتی' THEN 'gemstone' WHEN NEW."category_title"='سنگ راف' THEN 'rough_stone' WHEN NEW."category_title"='تسبیح' THEN 'tasbih' WHEN NEW."category_title"='آویز زنانه و مردانه' THEN 'pendant_unisex' WHEN NEW."category_title"='آویز زنانه' THEN 'pendant_women' WHEN NEW."category_title"='آویز مردانه' THEN 'pendant_men' WHEN NEW."category_title"='گردنبند زنانه و مردانه' THEN 'necklace_unisex' WHEN NEW."category_title"='گردنبند زنانه' THEN 'necklace_women' WHEN NEW."category_title"='گردنبند مردانه' THEN 'necklace_men' WHEN NEW."category_title"='گوشواره زنانه' THEN 'earring_women' WHEN NEW."category_title"='انگشتر زنانه و مردانه' THEN 'ring_unisex' WHEN NEW."category_title"='انگشتر زنانه' THEN 'ring_women' WHEN NEW."category_title"='انگشتر مردانه' THEN 'ring_men' WHEN NEW."category_title"='زنجیر زنانه' THEN 'chain_women' WHEN NEW."category_title"='ست زیورآلات زنانه' THEN 'set_women' WHEN NEW."category_title"='ست دستبند زنانه و مردانه' THEN 'bracelet_set_unisex' WHEN NEW."category_title"='پابند زنانه' THEN 'anklet_women' WHEN NEW."category_title"='سایر لوازم تزئینی' THEN 'decorative_other' WHEN NEW."category_title"='ماساژور دستی' THEN 'massager' WHEN NEW."category_title"='پیچ و مهره، رول پلاک، میخ و پرچ' THEN 'hardware' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_deleted_by_insert" AFTER INSERT ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "deleted_by_enum" = CASE WHEN NEW."deleted_by" IS NULL THEN NULL WHEN NEW."deleted_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."deleted_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."deleted_by" IN ('seller','system','bot') THEN NEW."deleted_by" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_deleted_by_update" AFTER UPDATE OF "deleted_by" ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "deleted_by_enum" = CASE WHEN NEW."deleted_by" IS NULL THEN NULL WHEN NEW."deleted_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."deleted_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."deleted_by" IN ('seller','system','bot') THEN NEW."deleted_by" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_deleted_reason_insert" AFTER INSERT ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "deleted_reason_enum" = CASE WHEN NEW."deleted_reason" IS NULL THEN NULL WHEN NEW."deleted_reason" LIKE '%not in javaheri_masih list scan%' THEN 'not_in_list_scan' WHEN NEW."deleted_reason" LIKE '%duplicate%' THEN 'duplicate' WHEN NEW."deleted_reason" LIKE '%variant no longer present%' THEN 'variant_gone' WHEN NEW."deleted_reason" LIKE '%keeper swap%' THEN 'duplicate_loser_keeper_swap' WHEN NEW."deleted_reason" LIKE '%moderation%' THEN 'moderation_deleted' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_deleted_reason_update" AFTER UPDATE OF "deleted_reason" ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "deleted_reason_enum" = CASE WHEN NEW."deleted_reason" IS NULL THEN NULL WHEN NEW."deleted_reason" LIKE '%not in javaheri_masih list scan%' THEN 'not_in_list_scan' WHEN NEW."deleted_reason" LIKE '%duplicate%' THEN 'duplicate' WHEN NEW."deleted_reason" LIKE '%variant no longer present%' THEN 'variant_gone' WHEN NEW."deleted_reason" LIKE '%keeper swap%' THEN 'duplicate_loser_keeper_swap' WHEN NEW."deleted_reason" LIKE '%moderation%' THEN 'moderation_deleted' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_dimension_level_insert" AFTER INSERT ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "dimension_level_enum" = CASE WHEN NEW."dimension_level" IS NULL THEN NULL WHEN NEW."dimension_level" IN ('product','item') THEN NEW."dimension_level" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_dimension_level_update" AFTER UPDATE OF "dimension_level" ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "dimension_level_enum" = CASE WHEN NEW."dimension_level" IS NULL THEN NULL WHEN NEW."dimension_level" IN ('product','item') THEN NEW."dimension_level" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_moderation_status_insert" AFTER INSERT ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "moderation_status_enum" = CASE WHEN NEW."moderation_status" IS NULL THEN NULL WHEN NEW."moderation_status" IN ('approved','in_review','removed','waiting_for_confirm','in_review_after_approved','edit_after_approved','duplicate') THEN NEW."moderation_status" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_moderation_status_update" AFTER UPDATE OF "moderation_status" ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "moderation_status_enum" = CASE WHEN NEW."moderation_status" IS NULL THEN NULL WHEN NEW."moderation_status" IN ('approved','in_review','removed','waiting_for_confirm','in_review_after_approved','edit_after_approved','duplicate') THEN NEW."moderation_status" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_panel_status_insert" AFTER INSERT ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "panel_status_enum" = CASE WHEN NEW."panel_status" IS NULL THEN NULL WHEN NEW."panel_status" IN ('approved','in_review','needs_edit','needs_reedit','deleted','duplicate') THEN NEW."panel_status" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_panel_status_update" AFTER UPDATE OF "panel_status" ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "panel_status_enum" = CASE WHEN NEW."panel_status" IS NULL THEN NULL WHEN NEW."panel_status" IN ('approved','in_review','needs_edit','needs_reedit','deleted','duplicate') THEN NEW."panel_status" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_rejection_reason_insert" AFTER INSERT ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "rejection_reason_enum" = CASE WHEN NEW."rejection_reason" IS NULL THEN NULL WHEN NEW."rejection_reason" LIKE '%ممنوعه%' THEN 'prohibited_or_approved_price' WHEN NEW."rejection_reason" LIKE '%عکس%' THEN 'photo' WHEN NEW."rejection_reason" LIKE '%عنوان%' THEN 'title' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_rejection_reason_update" AFTER UPDATE OF "rejection_reason" ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "rejection_reason_enum" = CASE WHEN NEW."rejection_reason" IS NULL THEN NULL WHEN NEW."rejection_reason" LIKE '%ممنوعه%' THEN 'prohibited_or_approved_price' WHEN NEW."rejection_reason" LIKE '%عکس%' THEN 'photo' WHEN NEW."rejection_reason" LIKE '%عنوان%' THEN 'title' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_site_status_insert" AFTER INSERT ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "site_status_enum" = CASE WHEN NEW."site_status" IS NULL THEN NULL WHEN NEW."site_status" IN ('marketable','unmarketable') THEN NEW."site_status" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_site_status_update" AFTER UPDATE OF "site_status" ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "site_status_enum" = CASE WHEN NEW."site_status" IS NULL THEN NULL WHEN NEW."site_status" IN ('marketable','unmarketable') THEN NEW."site_status" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_source_insert" AFTER INSERT ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_source_update" AFTER UPDATE OF "source" ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_tags_json_insert" AFTER INSERT ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "tags_json_enum" = CASE WHEN NEW."tags_json" IS NULL THEN NULL WHEN NEW."tags_json"='[]' THEN 'none' WHEN NEW."tags_json" LIKE '%high_selling%' AND NEW."tags_json" LIKE '%low_stock%' THEN 'high_selling_low_stock' WHEN NEW."tags_json" LIKE '%high_selling%' THEN 'high_selling' WHEN NEW."tags_json" LIKE '%low_stock%' THEN 'low_stock' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_products_tags_json_update" AFTER UPDATE OF "tags_json" ON "dk_products"
+                  BEGIN UPDATE "dk_products" SET "tags_json_enum" = CASE WHEN NEW."tags_json" IS NULL THEN NULL WHEN NEW."tags_json"='[]' THEN 'none' WHEN NEW."tags_json" LIKE '%high_selling%' AND NEW."tags_json" LIKE '%low_stock%' THEN 'high_selling_low_stock' WHEN NEW."tags_json" LIKE '%high_selling%' THEN 'high_selling' WHEN NEW."tags_json" LIKE '%low_stock%' THEN 'low_stock' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_returns_reason_insert" AFTER INSERT ON "dk_returns"
+                  BEGIN UPDATE "dk_returns" SET "reason_enum" = CASE WHEN NEW."reason" IS NULL THEN NULL WHEN NEW."reason" LIKE '%{}%' THEN 'unspecified' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_returns_reason_update" AFTER UPDATE OF "reason" ON "dk_returns"
+                  BEGIN UPDATE "dk_returns" SET "reason_enum" = CASE WHEN NEW."reason" IS NULL THEN NULL WHEN NEW."reason" LIKE '%{}%' THEN 'unspecified' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_returns_source_insert" AFTER INSERT ON "dk_returns"
+                  BEGIN UPDATE "dk_returns" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_returns_source_update" AFTER UPDATE OF "source" ON "dk_returns"
+                  BEGIN UPDATE "dk_returns" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_shipment_items_source_insert" AFTER INSERT ON "dk_shipment_items"
+                  BEGIN UPDATE "dk_shipment_items" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_shipment_items_source_update" AFTER UPDATE OF "source" ON "dk_shipment_items"
+                  BEGIN UPDATE "dk_shipment_items" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_shipments_delivery_type_insert" AFTER INSERT ON "dk_shipments"
+                  BEGIN UPDATE "dk_shipments" SET "delivery_type_enum" = CASE WHEN NEW."delivery_type" IS NULL THEN NULL WHEN NEW."delivery_type"='digikala' THEN 'digikala' WHEN NEW."delivery_type"='تحویل به انبار سیار' THEN 'mobile_warehouse' WHEN NEW."delivery_type"='توسط فروشنده' THEN 'seller' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_shipments_delivery_type_update" AFTER UPDATE OF "delivery_type" ON "dk_shipments"
+                  BEGIN UPDATE "dk_shipments" SET "delivery_type_enum" = CASE WHEN NEW."delivery_type" IS NULL THEN NULL WHEN NEW."delivery_type"='digikala' THEN 'digikala' WHEN NEW."delivery_type"='تحویل به انبار سیار' THEN 'mobile_warehouse' WHEN NEW."delivery_type"='توسط فروشنده' THEN 'seller' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_shipments_source_insert" AFTER INSERT ON "dk_shipments"
+                  BEGIN UPDATE "dk_shipments" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_shipments_source_update" AFTER UPDATE OF "source" ON "dk_shipments"
+                  BEGIN UPDATE "dk_shipments" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_shipments_status_title_insert" AFTER INSERT ON "dk_shipments"
+                  BEGIN UPDATE "dk_shipments" SET "status_title_enum" = CASE WHEN NEW."status_title" IS NULL THEN NULL WHEN NEW."status_title"='لغوشده' THEN 'canceled' WHEN NEW."status_title"='فروخته‌شده' THEN 'processed' WHEN NEW."status_title"='مرجوعی' THEN 'returned' WHEN NEW."status_title"='حذف شده' THEN 'deleted' WHEN NEW."status_title"='دریافت شده' THEN 'received' WHEN NEW."status_title"='اماده ارسال/تحویل' THEN 'ready_to_ship' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_shipments_status_title_update" AFTER UPDATE OF "status_title" ON "dk_shipments"
+                  BEGIN UPDATE "dk_shipments" SET "status_title_enum" = CASE WHEN NEW."status_title" IS NULL THEN NULL WHEN NEW."status_title"='لغوشده' THEN 'canceled' WHEN NEW."status_title"='فروخته‌شده' THEN 'processed' WHEN NEW."status_title"='مرجوعی' THEN 'returned' WHEN NEW."status_title"='حذف شده' THEN 'deleted' WHEN NEW."status_title"='دریافت شده' THEN 'received' WHEN NEW."status_title"='اماده ارسال/تحویل' THEN 'ready_to_ship' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_shipments_warehouse_title_insert" AFTER INSERT ON "dk_shipments"
+                  BEGIN UPDATE "dk_shipments" SET "warehouse_title_enum" = CASE WHEN NEW."warehouse_title" IS NULL THEN NULL WHEN NEW."warehouse_title"='اسلام شهر' THEN 'eslamshahr' WHEN NEW."warehouse_title"='انبار دانش' THEN 'danesh_warehouse' WHEN NEW."warehouse_title"='' THEN 'unspecified' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_shipments_warehouse_title_update" AFTER UPDATE OF "warehouse_title" ON "dk_shipments"
+                  BEGIN UPDATE "dk_shipments" SET "warehouse_title_enum" = CASE WHEN NEW."warehouse_title" IS NULL THEN NULL WHEN NEW."warehouse_title"='اسلام شهر' THEN 'eslamshahr' WHEN NEW."warehouse_title"='انبار دانش' THEN 'danesh_warehouse' WHEN NEW."warehouse_title"='' THEN 'unspecified' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_status_history_new_status_insert" AFTER INSERT ON "dk_status_history"
+                  BEGIN UPDATE "dk_status_history" SET "new_status_enum" = CASE WHEN NEW."new_status" IS NULL THEN NULL WHEN NEW."new_status" IN ('approved','deleted','duplicate','edit_after_approved','in_review','in_review_after_approved','needs_edit','needs_reedit','removed','waiting_for_confirm') THEN NEW."new_status" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_status_history_new_status_update" AFTER UPDATE OF "new_status" ON "dk_status_history"
+                  BEGIN UPDATE "dk_status_history" SET "new_status_enum" = CASE WHEN NEW."new_status" IS NULL THEN NULL WHEN NEW."new_status" IN ('approved','deleted','duplicate','edit_after_approved','in_review','in_review_after_approved','needs_edit','needs_reedit','removed','waiting_for_confirm') THEN NEW."new_status" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_status_history_old_status_insert" AFTER INSERT ON "dk_status_history"
+                  BEGIN UPDATE "dk_status_history" SET "old_status_enum" = CASE WHEN NEW."old_status" IS NULL THEN NULL WHEN NEW."old_status" IN ('approved','deleted','duplicate','edit_after_approved','in_review','in_review_after_approved','needs_edit','needs_reedit','removed','waiting_for_confirm') THEN NEW."old_status" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_status_history_old_status_update" AFTER UPDATE OF "old_status" ON "dk_status_history"
+                  BEGIN UPDATE "dk_status_history" SET "old_status_enum" = CASE WHEN NEW."old_status" IS NULL THEN NULL WHEN NEW."old_status" IN ('approved','deleted','duplicate','edit_after_approved','in_review','in_review_after_approved','needs_edit','needs_reedit','removed','waiting_for_confirm') THEN NEW."old_status" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_status_history_source_insert" AFTER INSERT ON "dk_status_history"
+                  BEGIN UPDATE "dk_status_history" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_status_history_source_update" AFTER UPDATE OF "source" ON "dk_status_history"
+                  BEGIN UPDATE "dk_status_history" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_tickets_category_insert" AFTER INSERT ON "dk_tickets"
+                  BEGIN UPDATE "dk_tickets" SET "category_enum" = CASE WHEN NEW."category" IS NULL THEN NULL WHEN NEW."category" LIKE '%قیمت مرجع%' THEN 'reference_price' WHEN NEW."category" LIKE '%اصلاح مشخصات%' THEN 'spec_correction' WHEN NEW."category" LIKE '%درج و ویرایش کالا%' THEN 'product_edit' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_tickets_category_update" AFTER UPDATE OF "category" ON "dk_tickets"
+                  BEGIN UPDATE "dk_tickets" SET "category_enum" = CASE WHEN NEW."category" IS NULL THEN NULL WHEN NEW."category" LIKE '%قیمت مرجع%' THEN 'reference_price' WHEN NEW."category" LIKE '%اصلاح مشخصات%' THEN 'spec_correction' WHEN NEW."category" LIKE '%درج و ویرایش کالا%' THEN 'product_edit' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_tickets_source_insert" AFTER INSERT ON "dk_tickets"
+                  BEGIN UPDATE "dk_tickets" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_tickets_source_update" AFTER UPDATE OF "source" ON "dk_tickets"
+                  BEGIN UPDATE "dk_tickets" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_tickets_status_insert" AFTER INSERT ON "dk_tickets"
+                  BEGIN UPDATE "dk_tickets" SET "status_enum" = CASE WHEN NEW."status" IS NULL THEN NULL WHEN NEW."status"='جدید' THEN 'new' WHEN NEW."status"='در حال بررسی' THEN 'in_review' WHEN NEW."status"='بسته شده' THEN 'closed' WHEN NEW."status"='پاسخ داده شده' THEN 'answered' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_tickets_status_update" AFTER UPDATE OF "status" ON "dk_tickets"
+                  BEGIN UPDATE "dk_tickets" SET "status_enum" = CASE WHEN NEW."status" IS NULL THEN NULL WHEN NEW."status"='جدید' THEN 'new' WHEN NEW."status"='در حال بررسی' THEN 'in_review' WHEN NEW."status"='بسته شده' THEN 'closed' WHEN NEW."status"='پاسخ داده شده' THEN 'answered' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_variants_deleted_by_insert" AFTER INSERT ON "dk_variants"
+                  BEGIN UPDATE "dk_variants" SET "deleted_by_enum" = CASE WHEN NEW."deleted_by" IS NULL THEN NULL WHEN NEW."deleted_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."deleted_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."deleted_by" IN ('seller','system','bot') THEN NEW."deleted_by" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_variants_deleted_by_update" AFTER UPDATE OF "deleted_by" ON "dk_variants"
+                  BEGIN UPDATE "dk_variants" SET "deleted_by_enum" = CASE WHEN NEW."deleted_by" IS NULL THEN NULL WHEN NEW."deleted_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."deleted_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."deleted_by" IN ('seller','system','bot') THEN NEW."deleted_by" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_variants_deleted_reason_insert" AFTER INSERT ON "dk_variants"
+                  BEGIN UPDATE "dk_variants" SET "deleted_reason_enum" = CASE WHEN NEW."deleted_reason" IS NULL THEN NULL WHEN NEW."deleted_reason" LIKE '%not in javaheri_masih list scan%' THEN 'not_in_list_scan' WHEN NEW."deleted_reason" LIKE '%duplicate%' THEN 'duplicate' WHEN NEW."deleted_reason" LIKE '%variant no longer present%' THEN 'variant_gone' WHEN NEW."deleted_reason" LIKE '%keeper swap%' THEN 'duplicate_loser_keeper_swap' WHEN NEW."deleted_reason" LIKE '%moderation%' THEN 'moderation_deleted' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_variants_deleted_reason_update" AFTER UPDATE OF "deleted_reason" ON "dk_variants"
+                  BEGIN UPDATE "dk_variants" SET "deleted_reason_enum" = CASE WHEN NEW."deleted_reason" IS NULL THEN NULL WHEN NEW."deleted_reason" LIKE '%not in javaheri_masih list scan%' THEN 'not_in_list_scan' WHEN NEW."deleted_reason" LIKE '%duplicate%' THEN 'duplicate' WHEN NEW."deleted_reason" LIKE '%variant no longer present%' THEN 'variant_gone' WHEN NEW."deleted_reason" LIKE '%keeper swap%' THEN 'duplicate_loser_keeper_swap' WHEN NEW."deleted_reason" LIKE '%moderation%' THEN 'moderation_deleted' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_variants_source_insert" AFTER INSERT ON "dk_variants"
+                  BEGIN UPDATE "dk_variants" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_variants_source_update" AFTER UPDATE OF "source" ON "dk_variants"
+                  BEGIN UPDATE "dk_variants" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_variants_suppression_reason_insert" AFTER INSERT ON "dk_variants"
+                  BEGIN UPDATE "dk_variants" SET "suppression_reason_enum" = CASE WHEN NEW."suppression_reason" IS NULL THEN NULL WHEN NEW."suppression_reason" LIKE '%price%' THEN 'price' WHEN NEW."suppression_reason" LIKE '%stock%' THEN 'stock' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_dk_variants_suppression_reason_update" AFTER UPDATE OF "suppression_reason" ON "dk_variants"
+                  BEGIN UPDATE "dk_variants" SET "suppression_reason_enum" = CASE WHEN NEW."suppression_reason" IS NULL THEN NULL WHEN NEW."suppression_reason" LIKE '%price%' THEN 'price' WHEN NEW."suppression_reason" LIKE '%stock%' THEN 'stock' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_duplicate_cases_decision_insert" AFTER INSERT ON "duplicate_cases"
+                  BEGIN UPDATE "duplicate_cases" SET "decision_enum" = CASE WHEN NEW."decision" IS NULL THEN NULL WHEN NEW."decision"='keeper=None loser=None' THEN 'undecided' WHEN NEW."decision" LIKE '%keeper-swap%' OR NEW."decision" LIKE '%keeper swap%' THEN 'keeper_swap' WHEN NEW."decision" LIKE 'keeper=%' THEN 'keeper_loser_named' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_duplicate_cases_decision_update" AFTER UPDATE OF "decision" ON "duplicate_cases"
+                  BEGIN UPDATE "duplicate_cases" SET "decision_enum" = CASE WHEN NEW."decision" IS NULL THEN NULL WHEN NEW."decision"='keeper=None loser=None' THEN 'undecided' WHEN NEW."decision" LIKE '%keeper-swap%' OR NEW."decision" LIKE '%keeper swap%' THEN 'keeper_swap' WHEN NEW."decision" LIKE 'keeper=%' THEN 'keeper_loser_named' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_duplicate_cases_recorded_by_insert" AFTER INSERT ON "duplicate_cases"
+                  BEGIN UPDATE "duplicate_cases" SET "recorded_by_enum" = CASE WHEN NEW."recorded_by" IS NULL THEN NULL WHEN NEW."recorded_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."recorded_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."recorded_by" LIKE 'bale%' THEN 'bale' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_duplicate_cases_recorded_by_update" AFTER UPDATE OF "recorded_by" ON "duplicate_cases"
+                  BEGIN UPDATE "duplicate_cases" SET "recorded_by_enum" = CASE WHEN NEW."recorded_by" IS NULL THEN NULL WHEN NEW."recorded_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."recorded_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."recorded_by" LIKE 'bale%' THEN 'bale' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_manual_matches_matched_by_insert" AFTER INSERT ON "manual_matches"
+                  BEGIN UPDATE "manual_matches" SET "matched_by_enum" = CASE WHEN NEW."matched_by" IS NULL THEN NULL WHEN NEW."matched_by" LIKE 'bale%' THEN 'bale' WHEN NEW."matched_by" LIKE 'telegram%' THEN 'telegram' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_manual_matches_matched_by_update" AFTER UPDATE OF "matched_by" ON "manual_matches"
+                  BEGIN UPDATE "manual_matches" SET "matched_by_enum" = CASE WHEN NEW."matched_by" IS NULL THEN NULL WHEN NEW."matched_by" LIKE 'bale%' THEN 'bale' WHEN NEW."matched_by" LIKE 'telegram%' THEN 'telegram' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_match_candidates_reason_insert" AFTER INSERT ON "match_candidates"
+                  BEGIN UPDATE "match_candidates" SET "reason_enum" = CASE WHEN NEW."reason" IS NULL THEN NULL WHEN NEW."reason" LIKE 'pid_held_by_other_identity%' THEN 'pid_held_by_other_identity' WHEN NEW."reason" LIKE 'equally_strong_candidates%' THEN 'equally_strong_candidates' WHEN NEW."reason" LIKE 'duplicate_claimant_deletion_requested%' THEN 'duplicate_claimant_deletion_requested' WHEN NEW."reason" LIKE 'duplicate_claimant_pending_decision%' THEN 'duplicate_claimant_pending_decision' WHEN NEW."reason" LIKE 'deleted_or_duplicate_status%' THEN 'deleted_or_duplicate_status' WHEN NEW."reason" LIKE 'strong_but_not_certain%' THEN 'strong_but_not_certain' WHEN NEW."reason" LIKE 'weak_generic_title%' THEN 'weak_generic_title' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_match_candidates_reason_update" AFTER UPDATE OF "reason" ON "match_candidates"
+                  BEGIN UPDATE "match_candidates" SET "reason_enum" = CASE WHEN NEW."reason" IS NULL THEN NULL WHEN NEW."reason" LIKE 'pid_held_by_other_identity%' THEN 'pid_held_by_other_identity' WHEN NEW."reason" LIKE 'equally_strong_candidates%' THEN 'equally_strong_candidates' WHEN NEW."reason" LIKE 'duplicate_claimant_deletion_requested%' THEN 'duplicate_claimant_deletion_requested' WHEN NEW."reason" LIKE 'duplicate_claimant_pending_decision%' THEN 'duplicate_claimant_pending_decision' WHEN NEW."reason" LIKE 'deleted_or_duplicate_status%' THEN 'deleted_or_duplicate_status' WHEN NEW."reason" LIKE 'strong_but_not_certain%' THEN 'strong_but_not_certain' WHEN NEW."reason" LIKE 'weak_generic_title%' THEN 'weak_generic_title' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_matches_deleted_by_insert" AFTER INSERT ON "matches"
+                  BEGIN UPDATE "matches" SET "deleted_by_enum" = CASE WHEN NEW."deleted_by" IS NULL THEN NULL WHEN NEW."deleted_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."deleted_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."deleted_by" IN ('seller','system','bot') THEN NEW."deleted_by" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_matches_deleted_by_update" AFTER UPDATE OF "deleted_by" ON "matches"
+                  BEGIN UPDATE "matches" SET "deleted_by_enum" = CASE WHEN NEW."deleted_by" IS NULL THEN NULL WHEN NEW."deleted_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."deleted_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."deleted_by" IN ('seller','system','bot') THEN NEW."deleted_by" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_matches_deleted_reason_insert" AFTER INSERT ON "matches"
+                  BEGIN UPDATE "matches" SET "deleted_reason_enum" = CASE WHEN NEW."deleted_reason" IS NULL THEN NULL WHEN NEW."deleted_reason" LIKE '%not in javaheri_masih list scan%' THEN 'not_in_list_scan' WHEN NEW."deleted_reason" LIKE '%duplicate%' THEN 'duplicate' WHEN NEW."deleted_reason" LIKE '%variant no longer present%' THEN 'variant_gone' WHEN NEW."deleted_reason" LIKE '%keeper swap%' THEN 'duplicate_loser_keeper_swap' WHEN NEW."deleted_reason" LIKE '%moderation%' THEN 'moderation_deleted' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_matches_deleted_reason_update" AFTER UPDATE OF "deleted_reason" ON "matches"
+                  BEGIN UPDATE "matches" SET "deleted_reason_enum" = CASE WHEN NEW."deleted_reason" IS NULL THEN NULL WHEN NEW."deleted_reason" LIKE '%not in javaheri_masih list scan%' THEN 'not_in_list_scan' WHEN NEW."deleted_reason" LIKE '%duplicate%' THEN 'duplicate' WHEN NEW."deleted_reason" LIKE '%variant no longer present%' THEN 'variant_gone' WHEN NEW."deleted_reason" LIKE '%keeper swap%' THEN 'duplicate_loser_keeper_swap' WHEN NEW."deleted_reason" LIKE '%moderation%' THEN 'moderation_deleted' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_matches_match_method_insert" AFTER INSERT ON "matches"
+                  BEGIN UPDATE "matches" SET "match_method_enum" = CASE WHEN NEW."match_method" IS NULL THEN NULL WHEN NEW."match_method" LIKE 'registration_batch%' THEN 'registration_batch' WHEN NEW."match_method" LIKE 'matching-round%' THEN 'matching_round' WHEN NEW."match_method" IN ('recorded','title_exact','title_near','source_evidence','seller_rule_match_before_deletion','photo_title','title_strong','recorded_claim_or_price_title','manual_bot_link','photo_exact','model_code','title_series','title_fuzzy','photo_title_unique','title_numeric_exact','title_core','title_unique','legacy_registration_report','title_tokens','title_exact_elimination','seller_decision_duplicate_keeper','seller_approved_keeper_swap','price_title_keeper','photo_exact_title','photo_exact_live','model_code_numeric','duplicate_keeper_after_holder_deleted','description_stones') THEN NEW."match_method" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_matches_match_method_update" AFTER UPDATE OF "match_method" ON "matches"
+                  BEGIN UPDATE "matches" SET "match_method_enum" = CASE WHEN NEW."match_method" IS NULL THEN NULL WHEN NEW."match_method" LIKE 'registration_batch%' THEN 'registration_batch' WHEN NEW."match_method" LIKE 'matching-round%' THEN 'matching_round' WHEN NEW."match_method" IN ('recorded','title_exact','title_near','source_evidence','seller_rule_match_before_deletion','photo_title','title_strong','recorded_claim_or_price_title','manual_bot_link','photo_exact','model_code','title_series','title_fuzzy','photo_title_unique','title_numeric_exact','title_core','title_unique','legacy_registration_report','title_tokens','title_exact_elimination','seller_decision_duplicate_keeper','seller_approved_keeper_swap','price_title_keeper','photo_exact_title','photo_exact_live','model_code_numeric','duplicate_keeper_after_holder_deleted','description_stones') THEN NEW."match_method" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_matches_matched_by_insert" AFTER INSERT ON "matches"
+                  BEGIN UPDATE "matches" SET "matched_by_enum" = CASE WHEN NEW."matched_by" IS NULL THEN NULL WHEN NEW."matched_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."matched_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."matched_by" LIKE 'bale%' THEN 'bale' WHEN NEW."matched_by" LIKE 'telegram%' THEN 'telegram' WHEN NEW."matched_by" LIKE 'seller%' THEN 'seller' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_matches_matched_by_update" AFTER UPDATE OF "matched_by" ON "matches"
+                  BEGIN UPDATE "matches" SET "matched_by_enum" = CASE WHEN NEW."matched_by" IS NULL THEN NULL WHEN NEW."matched_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."matched_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."matched_by" LIKE 'bale%' THEN 'bale' WHEN NEW."matched_by" LIKE 'telegram%' THEN 'telegram' WHEN NEW."matched_by" LIKE 'seller%' THEN 'seller' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_monitoring_events_outcome_insert" AFTER INSERT ON "monitoring_events"
+                  BEGIN UPDATE "monitoring_events" SET "outcome_enum" = CASE WHEN NEW."outcome" IS NULL THEN NULL WHEN NEW."outcome" LIKE '% findings' THEN 'findings' WHEN NEW."outcome" LIKE 'http_%' THEN 'http_error' WHEN NEW."outcome" IN ('ok','incomplete','complete','canceled','processed','sent','received','deleted','supplied','auto_delivered','returned') THEN NEW."outcome" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_monitoring_events_outcome_update" AFTER UPDATE OF "outcome" ON "monitoring_events"
+                  BEGIN UPDATE "monitoring_events" SET "outcome_enum" = CASE WHEN NEW."outcome" IS NULL THEN NULL WHEN NEW."outcome" LIKE '% findings' THEN 'findings' WHEN NEW."outcome" LIKE 'http_%' THEN 'http_error' WHEN NEW."outcome" IN ('ok','incomplete','complete','canceled','processed','sent','received','deleted','supplied','auto_delivered','returned') THEN NEW."outcome" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_photo_outcome_feedback_scorer_version_insert" AFTER INSERT ON "photo_outcome_feedback"
+                  BEGIN UPDATE "photo_outcome_feedback" SET "scorer_version_enum" = CASE WHEN NEW."scorer_version" IS NULL THEN NULL WHEN NEW."scorer_version" IN ('photo-score-v1') THEN NEW."scorer_version" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_photo_outcome_feedback_scorer_version_update" AFTER UPDATE OF "scorer_version" ON "photo_outcome_feedback"
+                  BEGIN UPDATE "photo_outcome_feedback" SET "scorer_version_enum" = CASE WHEN NEW."scorer_version" IS NULL THEN NULL WHEN NEW."scorer_version" IN ('photo-score-v1') THEN NEW."scorer_version" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_photo_outcomes_reason_codes_insert" AFTER INSERT ON "photo_outcomes"
+                  BEGIN UPDATE "photo_outcomes" SET "reason_codes_enum" = CASE WHEN NEW."reason_codes" IS NULL OR NEW."reason_codes"='[]' THEN 'none' WHEN NEW."reason_codes" LIKE '%moderation_removed%' THEN 'moderation_removed' WHEN NEW."reason_codes" LIKE '%"photo"%' THEN 'photo' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_photo_outcomes_reason_codes_update" AFTER UPDATE OF "reason_codes" ON "photo_outcomes"
+                  BEGIN UPDATE "photo_outcomes" SET "reason_codes_enum" = CASE WHEN NEW."reason_codes" IS NULL OR NEW."reason_codes"='[]' THEN 'none' WHEN NEW."reason_codes" LIKE '%moderation_removed%' THEN 'moderation_removed' WHEN NEW."reason_codes" LIKE '%"photo"%' THEN 'photo' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_photo_outcomes_scorer_version_insert" AFTER INSERT ON "photo_outcomes"
+                  BEGIN UPDATE "photo_outcomes" SET "scorer_version_enum" = CASE WHEN NEW."scorer_version" IS NULL THEN NULL WHEN NEW."scorer_version" IN ('photo-score-v1') THEN NEW."scorer_version" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_photo_outcomes_scorer_version_update" AFTER UPDATE OF "scorer_version" ON "photo_outcomes"
+                  BEGIN UPDATE "photo_outcomes" SET "scorer_version_enum" = CASE WHEN NEW."scorer_version" IS NULL THEN NULL WHEN NEW."scorer_version" IN ('photo-score-v1') THEN NEW."scorer_version" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_photo_outcomes_source_insert" AFTER INSERT ON "photo_outcomes"
+                  BEGIN UPDATE "photo_outcomes" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_photo_outcomes_source_update" AFTER UPDATE OF "source" ON "photo_outcomes"
+                  BEGIN UPDATE "photo_outcomes" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_photo_scoring_config_scorer_version_insert" AFTER INSERT ON "photo_scoring_config"
+                  BEGIN UPDATE "photo_scoring_config" SET "scorer_version_enum" = CASE WHEN NEW."scorer_version" IS NULL THEN NULL WHEN NEW."scorer_version" IN ('photo-score-v1') THEN NEW."scorer_version" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_photo_scoring_config_scorer_version_update" AFTER UPDATE OF "scorer_version" ON "photo_scoring_config"
+                  BEGIN UPDATE "photo_scoring_config" SET "scorer_version_enum" = CASE WHEN NEW."scorer_version" IS NULL THEN NULL WHEN NEW."scorer_version" IN ('photo-score-v1') THEN NEW."scorer_version" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_pricing_ramp_blocked_reason_insert" AFTER INSERT ON "pricing_ramp"
+                  BEGIN UPDATE "pricing_ramp" SET "blocked_reason_enum" = CASE WHEN NEW."blocked_reason" IS NULL THEN NULL WHEN NEW."blocked_reason" LIKE '%read-back%' THEN 'readback_mismatch' WHEN NEW."blocked_reason" LIKE '%reference%' THEN 'reference_price' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_pricing_ramp_blocked_reason_update" AFTER UPDATE OF "blocked_reason" ON "pricing_ramp"
+                  BEGIN UPDATE "pricing_ramp" SET "blocked_reason_enum" = CASE WHEN NEW."blocked_reason" IS NULL THEN NULL WHEN NEW."blocked_reason" LIKE '%read-back%' THEN 'readback_mismatch' WHEN NEW."blocked_reason" LIKE '%reference%' THEN 'reference_price' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_pricing_ramp_deleted_by_insert" AFTER INSERT ON "pricing_ramp"
+                  BEGIN UPDATE "pricing_ramp" SET "deleted_by_enum" = CASE WHEN NEW."deleted_by" IS NULL THEN NULL WHEN NEW."deleted_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."deleted_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."deleted_by" IN ('seller','system','bot') THEN NEW."deleted_by" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_pricing_ramp_deleted_by_update" AFTER UPDATE OF "deleted_by" ON "pricing_ramp"
+                  BEGIN UPDATE "pricing_ramp" SET "deleted_by_enum" = CASE WHEN NEW."deleted_by" IS NULL THEN NULL WHEN NEW."deleted_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."deleted_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."deleted_by" IN ('seller','system','bot') THEN NEW."deleted_by" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_pricing_ramp_deleted_reason_insert" AFTER INSERT ON "pricing_ramp"
+                  BEGIN UPDATE "pricing_ramp" SET "deleted_reason_enum" = CASE WHEN NEW."deleted_reason" IS NULL THEN NULL WHEN NEW."deleted_reason" LIKE '%not in javaheri_masih list scan%' THEN 'not_in_list_scan' WHEN NEW."deleted_reason" LIKE '%duplicate%' THEN 'duplicate' WHEN NEW."deleted_reason" LIKE '%variant no longer present%' THEN 'variant_gone' WHEN NEW."deleted_reason" LIKE '%keeper swap%' THEN 'duplicate_loser_keeper_swap' WHEN NEW."deleted_reason" LIKE '%moderation%' THEN 'moderation_deleted' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_pricing_ramp_deleted_reason_update" AFTER UPDATE OF "deleted_reason" ON "pricing_ramp"
+                  BEGIN UPDATE "pricing_ramp" SET "deleted_reason_enum" = CASE WHEN NEW."deleted_reason" IS NULL THEN NULL WHEN NEW."deleted_reason" LIKE '%not in javaheri_masih list scan%' THEN 'not_in_list_scan' WHEN NEW."deleted_reason" LIKE '%duplicate%' THEN 'duplicate' WHEN NEW."deleted_reason" LIKE '%variant no longer present%' THEN 'variant_gone' WHEN NEW."deleted_reason" LIKE '%keeper swap%' THEN 'duplicate_loser_keeper_swap' WHEN NEW."deleted_reason" LIKE '%moderation%' THEN 'moderation_deleted' ELSE 'other' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_rejection_reasons_source_insert" AFTER INSERT ON "rejection_reasons"
+                  BEGIN UPDATE "rejection_reasons" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_rejection_reasons_source_update" AFTER UPDATE OF "source" ON "rejection_reasons"
+                  BEGIN UPDATE "rejection_reasons" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_source_raw_entity_insert" AFTER INSERT ON "source_raw"
+                  BEGIN UPDATE "source_raw" SET "entity_enum" = CASE WHEN NEW."entity" IS NULL THEN NULL WHEN NEW."entity" IN ('product_card','product','variant','product_public','product_detail','order_item','order_history','package','question','shop','performance','settlement','duplicate_inventory') THEN NEW."entity" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_source_raw_entity_update" AFTER UPDATE OF "entity" ON "source_raw"
+                  BEGIN UPDATE "source_raw" SET "entity_enum" = CASE WHEN NEW."entity" IS NULL THEN NULL WHEN NEW."entity" IN ('product_card','product','variant','product_public','product_detail','order_item','order_history','package','question','shop','performance','settlement','duplicate_inventory') THEN NEW."entity" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_source_raw_source_insert" AFTER INSERT ON "source_raw"
+                  BEGIN UPDATE "source_raw" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+CREATE TRIGGER "enum_sync_source_raw_source_update" AFTER UPDATE OF "source" ON "source_raw"
+                  BEGIN UPDATE "source_raw" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;

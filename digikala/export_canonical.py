@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse, sqlite3
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-TABLES = ["schema_migrations","meta_kv","dk_products","dk_variants",
+TABLES = ["enum_registry","enum_columns","schema_migrations","meta_kv","dk_products","dk_variants",
  "dk_photos","dk_attributes","dk_status_history","dk_price_history",
  "dk_buyer_questions","dk_tickets","dk_promotions","dk_seller_performance","basalam_shop",
  "basalam_products","basalam_photos","basalam_attributes","basalam_options",
