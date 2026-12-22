@@ -15,3 +15,14 @@
 (اصلاح داده‌ای است؛ چرخه تازه‌سازی بعدی باید همگام شود).
 
 وضعیت: در حال انجام
+
+## نتیجه
+هشت مقدار واژگان وضعیت سفارش ربات در `enum_registry` ثبت شد
+(`awaiting_shipment` و هفت مقدار دیگر)، seed مهاجرت و `ENUMS.md`
+به‌روز، جاروب همه ستون‌های converted بدون نقض، FK خالی.
+همگام‌سازی بعدی موفق: `dk_orders` مجموع ۳۱ با awaiting_shipment=2،
+`sync_health ok=True` با هش‌های محتوای برابر، ربات active تک‌پروسه،
+polling هر دو پلتفرم تازه، preflight ‏۵۰/۵۰، خروجی canonical بازتولید
+و freshness کامل سالم.
+گزارش: accounts/muse-main/enum-order-status-sync-fix-2026-12-23.md
+وضعیت: بسته شد

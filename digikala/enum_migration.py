@@ -37,6 +37,9 @@ FA = {
  "marketable":"قابل فروش","unknown":"نامشخص","other":"سایر",
  "canceled":"لغوشده","processed":"پردازش‌شده","returned":"مرجوعی","received":"دریافت‌شده",
  "new":"جدید","warehouse_received":"تحویل انبار شده","pending_decision":"در انتظار تصمیم فروشنده",
+ "awaiting_shipment":"در انتظار ارسال","awaited_drop_off":"در انتظار تحویل",
+ "delayed_drop_off":"تاخیر در تحویل","pending":"در انتظار","processing":"در حال پردازش",
+ "edited":"ویرایش‌شده","rejected":"ردشده","registered_locally":"ثبت محلی (دستی)",
  "deletion_requested":"درخواست حذف ثبت‌شده","no_action":"بدون اقدام","resolved":"تعیین تکلیف‌شده",
  "photo_rejected":"ردشده به دلیل عکس","non_photo_rejected":"ردشده غیرعکسی",
  "in_review_pending":"در حال بررسی (در انتظار نتیجه)","deleted_unknown":"حذف‌شدهٔ ممیزی (دلیل نامشخص)",
@@ -89,7 +92,11 @@ CONVERTED = [
  ("bot_stock_confirmations","source","stock_confirmation_source",["manual"]),
  ("data_dictionary","data_type","data_type",[]),
  ("dk_order_item_procurement","procured_by_platform","platform",[]),
- ("dk_orders","status","order_status",["open","shipped","delivered"]),
+ ("dk_orders","status","order_status",["open","shipped","delivered",
+   # bot order-status vocabulary (cache.ORDER_STATUS_FA); missing values
+   # broke bot<->canonical sync 2026-12-23 (awaiting_shipment)
+   "awaiting_shipment","awaited_drop_off","delayed_drop_off","pending",
+   "processing","edited","rejected","registered_locally"]),
  ("dk_orders","shipping_type","shipping_type",["seller"]),
  ("dk_orders","payment_type","payment_type",[]),
  ("dk_packages","status_key","package_status",["in_transit"]),

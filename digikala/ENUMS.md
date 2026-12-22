@@ -132,7 +132,8 @@
 
 ## `order_status`
 - ستون‌ها: `dk_orders.status` (converted)
-- مقادیر: `canceled` (لغوشده), `delivered` (delivered), `open` (open), `processed` (پردازش‌شده), `returned` (مرجوعی), `shipped` (shipped), `warehouse_received` (تحویل انبار شده)
+- مقادیر: `canceled` (لغوشده), `delivered` (delivered), `open` (open), `processed` (پردازش‌شده), `returned` (مرجوعی), `shipped` (shipped), `warehouse_received` (تحویل انبار شده), `awaiting_shipment` (در انتظار ارسال), `awaited_drop_off` (در انتظار تحویل), `delayed_drop_off` (تاخیر در تحویل), `pending` (در انتظار), `processing` (در حال پردازش), `edited` (ویرایش‌شده), `rejected` (ردشده), `registered_locally` (ثبت محلی (دستی))
+- هشت مقدار آخر واژگان وضعیت سفارش ربات‌اند (`cache.ORDER_STATUS_FA`)؛ نبودنشان همگام‌سازی ربات↔canonical را در ۲۰۲۶-۱۲-۲۳ شکست (`awaiting_shipment`) و همان روز ثبت شدند. هر وضعیت تازهٔ سفارش اول اینجا و در `enum_registry` ثبت شود، بعد نوشته شود.
 
 ## `package_status`
 - ستون‌ها: `dk_packages.status_key` (converted)
