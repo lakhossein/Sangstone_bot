@@ -21,7 +21,8 @@ TABLES = ["schema_migrations","meta_kv","dk_products","dk_variants",
  "data_dictionary","model_codes","rejection_reasons","answer_library","dk_returns",
  "pricing_ramp","basalam_photo_scores",
  "basalam_product_main_photo","photo_scoring_config",
- "basalam_product_photo_tags","basalam_photo_labels",
+ "basalam_product_photo_tags","basalam_registration_park_tags",
+ "basalam_photo_labels",
  "photo_outcome_feedback","basalam_photo_mask_checks",
  "photo_outcomes","photo_recalibration_runs"]
 # Actor columns may carry platform/chat identity: export platform only.

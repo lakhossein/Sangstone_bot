@@ -1,3 +1,15 @@
+## 1.24.0 — 2026-12-22
+- Registration park tags (batch 276 queue hygiene): the 18 parked
+  top-of-queue products get active park tags in canonical
+  (basalam_registration_park_tags: 11 needs-new-photo, 5 sale-unit/pack,
+  1 duplicate, 1 size/gold-claim) and leave
+  v_digikala_registration_queue (254 -> 236, top pid 23700914).
+  Daily scoring soft-clears a park tag when a new photo arrives or
+  the title/unit changes (history kept). «🖼 عکس‌های مشکل‌دار» gains
+  the «عکس تازه لازم» filter: the 11 needs-new-photo parked products
+  with the exact shot needed in Persian (list 4,122 -> 4,133);
+  Milad + managers only, strangers denied, stock flow untouched.
+
 ## 1.23.1 — 2026-12-22
 - Hotfix: bot down after VM replacement — preflight check 18
   expected basalam_map rows == seed file (2011) while init_db

@@ -382,8 +382,11 @@ CREATE VIEW IF NOT EXISTS v_basalam_product_photo_best AS
   LEFT JOIN basalam_product_main_photo m ON m.pid=p.pid
   WHERE p.deleted_at IS NULL;
 CREATE VIEW IF NOT EXISTS v_basalam_problematic_photos AS
-  SELECT * FROM v_basalam_product_photo_best
-  WHERE photo_count=0 OR has_acceptable_photo=0;
+  SELECT * FROM v_basalam_product_photo_best b
+  WHERE b.photo_count=0 OR b.has_acceptable_photo=0
+     OR EXISTS (SELECT 1 FROM basalam_registration_park_tags pk
+                WHERE pk.pid=b.pid AND pk.active=1
+                  AND pk.reason_category='needs_new_photo');
 CREATE TABLE IF NOT EXISTS photo_scoring_config(
   id INTEGER PRIMARY KEY CHECK(id=1),
   scorer_version TEXT NOT NULL,
@@ -422,6 +425,37 @@ CREATE TABLE IF NOT EXISTS basalam_photo_mask_checks(
   photo_id INTEGER PRIMARY KEY REFERENCES basalam_photos(id),
   model TEXT NOT NULL, mask_frac REAL, fragmentation REAL,
   mask_quality REAL, checked_at TEXT NOT NULL);
+-- Registration park tags (2026-12-22, batch 276): products reviewed at
+-- the top of the queue and deliberately NOT registered (wrong sales
+-- unit/pack, no usable photo angle, duplicate, unknown size/gold
+-- claim). Active park excludes the product from the registration
+-- queue so the next piece does not restart from known-parked items.
+-- Soft-cleared (history kept) by the daily scoring run when a new
+-- photo arrives or the title/unit changes materially vs the baseline
+-- snapshot taken at park time.
+CREATE TABLE IF NOT EXISTS basalam_registration_park_tags(
+  id INTEGER PRIMARY KEY,
+  pid INTEGER NOT NULL REFERENCES basalam_products(pid),
+  tag TEXT NOT NULL DEFAULT 'digikala_registration_parked',
+  label_fa TEXT NOT NULL DEFAULT 'پارک ثبت دیجی‌کالا',
+  reason_category TEXT NOT NULL CHECK(reason_category IN
+    ('needs_new_photo','sale_unit_pack','duplicate',
+     'size_gold_claim','other')),
+  reason_code TEXT NOT NULL,
+  detail_fa TEXT NOT NULL,
+  needed_fa TEXT,
+  best_score REAL,
+  source TEXT NOT NULL,
+  baseline_title TEXT,
+  baseline_photos_json TEXT NOT NULL DEFAULT '[]',
+  tagged_at TEXT NOT NULL,
+  cleared_at TEXT,
+  clear_reason TEXT,
+  active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)));
+CREATE UNIQUE INDEX IF NOT EXISTS idx_park_tags_one_active
+  ON basalam_registration_park_tags(pid) WHERE active=1;
+CREATE INDEX IF NOT EXISTS idx_park_tags_active_reason
+  ON basalam_registration_park_tags(active, reason_category, pid);
 CREATE VIEW IF NOT EXISTS v_digikala_registration_queue AS
   SELECT p.pid, p.title, p.url, p.stock, p.price_toman,
          p.original_price_toman, m.photo_id AS main_photo_id,
@@ -433,6 +467,8 @@ CREATE VIEW IF NOT EXISTS v_digikala_registration_queue AS
     AND NOT EXISTS (SELECT 1 FROM matches mt
                     WHERE mt.basalam_pid = p.pid
                       AND mt.deleted_at IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM basalam_registration_park_tags pk
+                    WHERE pk.pid = p.pid AND pk.active = 1)
   ORDER BY m.score DESC, p.pid ASC;
 CREATE TABLE IF NOT EXISTS photo_outcomes(
   id INTEGER PRIMARY KEY, pid INTEGER NOT NULL, dkp TEXT,

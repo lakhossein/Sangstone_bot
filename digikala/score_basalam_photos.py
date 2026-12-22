@@ -120,8 +120,11 @@ CREATE VIEW IF NOT EXISTS v_basalam_product_photo_best AS
   LEFT JOIN basalam_product_main_photo m ON m.pid=p.pid
   WHERE p.deleted_at IS NULL;
 CREATE VIEW IF NOT EXISTS v_basalam_problematic_photos AS
-  SELECT * FROM v_basalam_product_photo_best
-  WHERE photo_count=0 OR has_acceptable_photo=0;
+  SELECT * FROM v_basalam_product_photo_best b
+  WHERE b.photo_count=0 OR b.has_acceptable_photo=0
+     OR EXISTS (SELECT 1 FROM basalam_registration_park_tags pk
+                WHERE pk.pid=b.pid AND pk.active=1
+                  AND pk.reason_category='needs_new_photo');
 -- Single source for scorer version + optimal threshold + weights.
 CREATE TABLE IF NOT EXISTS photo_scoring_config(
   id INTEGER PRIMARY KEY CHECK(id=1),
@@ -171,6 +174,37 @@ CREATE TABLE IF NOT EXISTS basalam_photo_mask_checks(
   photo_id INTEGER PRIMARY KEY REFERENCES basalam_photos(id),
   model TEXT NOT NULL, mask_frac REAL, fragmentation REAL,
   mask_quality REAL, checked_at TEXT NOT NULL);
+-- Registration park tags (2026-12-22, batch 276): products reviewed at
+-- the top of the queue and deliberately NOT registered (wrong sales
+-- unit/pack, no usable photo angle, duplicate, unknown size/gold
+-- claim). Active park excludes the product from the registration
+-- queue so the next piece does not restart from known-parked items.
+-- Soft-cleared (history kept) by the daily scoring run when a new
+-- photo arrives or the title/unit changes materially vs the baseline
+-- snapshot taken at park time.
+CREATE TABLE IF NOT EXISTS basalam_registration_park_tags(
+  id INTEGER PRIMARY KEY,
+  pid INTEGER NOT NULL REFERENCES basalam_products(pid),
+  tag TEXT NOT NULL DEFAULT 'digikala_registration_parked',
+  label_fa TEXT NOT NULL DEFAULT 'پارک ثبت دیجی‌کالا',
+  reason_category TEXT NOT NULL CHECK(reason_category IN
+    ('needs_new_photo','sale_unit_pack','duplicate',
+     'size_gold_claim','other')),
+  reason_code TEXT NOT NULL,
+  detail_fa TEXT NOT NULL,
+  needed_fa TEXT,
+  best_score REAL,
+  source TEXT NOT NULL,
+  baseline_title TEXT,
+  baseline_photos_json TEXT NOT NULL DEFAULT '[]',
+  tagged_at TEXT NOT NULL,
+  cleared_at TEXT,
+  clear_reason TEXT,
+  active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)));
+CREATE UNIQUE INDEX IF NOT EXISTS idx_park_tags_one_active
+  ON basalam_registration_park_tags(pid) WHERE active=1;
+CREATE INDEX IF NOT EXISTS idx_park_tags_active_reason
+  ON basalam_registration_park_tags(active, reason_category, pid);
 -- Registration priority queue (seller 2026-12-22): eligible = live,
 -- unmatched (not yet registered/matched), best score >= threshold,
 -- Basalam stock > 5; ordered highest score first. Eligibility rules
@@ -186,6 +220,8 @@ CREATE VIEW IF NOT EXISTS v_digikala_registration_queue AS
     AND NOT EXISTS (SELECT 1 FROM matches mt
                     WHERE mt.basalam_pid = p.pid
                       AND mt.deleted_at IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM basalam_registration_park_tags pk
+                    WHERE pk.pid = p.pid AND pk.active = 1)
   ORDER BY m.score DESC, p.pid ASC;
 """
 
@@ -194,6 +230,10 @@ TAG_LABEL_FA = "قابل ثبت در دیجی‌کالا نیست — عکس"
 TAG_BORDERLINE = "photo_borderline_review"
 TAG_BORDERLINE_FA = "عکس مرزی — بازبینی بصری"
 BORDERLINE_BAND = 0.05
+TAG_PARKED = "digikala_registration_parked"
+TAG_PARKED_FA = "پارک ثبت دیجی‌کالا"
+PARK_CATEGORIES = ("needs_new_photo", "sale_unit_pack", "duplicate",
+                   "size_gold_claim", "other")
 
 
 def clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
@@ -545,7 +585,17 @@ def _job(args):
     return photo_id, pid, res
 
 
+_VIEW_NAMES = ("v_digikala_registration_queue",
+               "v_basalam_problematic_photos",
+               "v_basalam_product_photo_best")
+
+
 def ensure_schema(db: sqlite3.Connection) -> None:
+    # Views are dropped/recreated so definition upgrades (e.g. park-tag
+    # exclusion from the queue) reach existing canonical DBs; tables
+    # are CREATE IF NOT EXISTS and never dropped.
+    for view in _VIEW_NAMES:
+        db.execute(f"DROP VIEW IF EXISTS {view}")
     db.executescript(SCHEMA_SQL)
 
 
@@ -649,6 +699,112 @@ def recompute_tags(db: sqlite3.Connection, now: str) -> dict:
             "borderline_removed": b["removed"]}
 
 
+
+def _norm_title(title) -> str:
+    return " ".join((title or "").split())
+
+
+def _photo_signature(db, pid):
+    return [[pid_photo, fhash or url] for pid_photo, fhash, url in
+            db.execute("SELECT id, file_hash, url FROM basalam_photos "
+                       "WHERE pid=? ORDER BY id", (pid,))]
+
+
+def park_products(db, rows, now: str, source: str) -> dict:
+    """Insert/refresh active park tags. rows: dicts with pid,
+    reason_category, reason_code, detail_fa, needed_fa (optional).
+    Baseline title + photo signature snapshot at park time drive the
+    automatic soft-clear in clear_stale_park_tags()."""
+    added = updated = skipped = 0
+    for row in rows:
+        pid = int(row["pid"])
+        cat = row["reason_category"]
+        if cat not in PARK_CATEGORIES:
+            raise ValueError(f"bad park category {cat!r} pid={pid}")
+        prod = db.execute(
+            "SELECT title FROM basalam_products "
+            "WHERE pid=? AND deleted_at IS NULL", (pid,)).fetchone()
+        if prod is None:
+            skipped += 1
+            continue
+        best = db.execute(
+            "SELECT score FROM basalam_product_main_photo WHERE pid=?",
+            (pid,)).fetchone()
+        baseline = json.dumps(_photo_signature(db, pid),
+                              ensure_ascii=False)
+        active = db.execute(
+            "SELECT id FROM basalam_registration_park_tags "
+            "WHERE pid=? AND active=1", (pid,)).fetchone()
+        vals = (TAG_PARKED, TAG_PARKED_FA, cat, row["reason_code"],
+                row["detail_fa"], row.get("needed_fa"),
+                best[0] if best else None, source, prod[0], baseline)
+        if active:
+            db.execute(
+                """UPDATE basalam_registration_park_tags SET
+                     tag=?, label_fa=?, reason_category=?, reason_code=?,
+                     detail_fa=?, needed_fa=?, best_score=?, source=?,
+                     baseline_title=?, baseline_photos_json=?
+                   WHERE id=?""", vals + (active[0],))
+            updated += 1
+        else:
+            db.execute(
+                """INSERT INTO basalam_registration_park_tags
+                     (pid, tag, label_fa, reason_category, reason_code,
+                      detail_fa, needed_fa, best_score, source,
+                      baseline_title, baseline_photos_json, tagged_at,
+                      active)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1)""",
+                (pid,) + vals + (now,))
+            added += 1
+    return {"park_added": added, "park_updated": updated,
+            "park_skipped": skipped,
+            "park_active": db.execute(
+                "SELECT COUNT(*) FROM basalam_registration_park_tags "
+                "WHERE active=1").fetchone()[0]}
+
+
+def clear_stale_park_tags(db, now: str) -> dict:
+    """Soft-clear active park tags whose blocker may have changed:
+    a new/changed photo arrived, the title (sale unit) changed
+    materially vs baseline, or the product got matched meanwhile.
+    Photo removal alone never clears. History rows are kept."""
+    cleared = {}
+    rows = db.execute(
+        """SELECT pk.id, pk.pid, pk.baseline_title,
+                  pk.baseline_photos_json, p.title, p.deleted_at
+           FROM basalam_registration_park_tags pk
+           JOIN basalam_products p ON p.pid = pk.pid
+           WHERE pk.active=1""").fetchall()
+    for tid, pid, base_title, base_photos, title, deleted_at in rows:
+        reason = None
+        if deleted_at is not None:
+            reason = "product_deleted"
+        elif db.execute(
+                "SELECT 1 FROM matches WHERE basalam_pid=? "
+                "AND deleted_at IS NULL", (pid,)).fetchone():
+            reason = "already_matched"
+        elif _norm_title(title) != _norm_title(base_title):
+            reason = "title_or_unit_changed"
+        else:
+            baseline = {int(i): h for i, h in
+                        json.loads(base_photos or "[]")}
+            for photo_id, sig in _photo_signature(db, pid):
+                if baseline.get(photo_id) != sig:
+                    reason = "new_photo_arrived"
+                    break
+        if reason:
+            db.execute(
+                "UPDATE basalam_registration_park_tags "
+                "SET active=0, cleared_at=?, clear_reason=? WHERE id=?",
+                (now, reason, tid))
+            cleared[reason] = cleared.get(reason, 0) + 1
+    return {"park_cleared": sum(cleared.values()),
+            "park_cleared_by": cleared,
+            "park_active": db.execute(
+                "SELECT COUNT(*) FROM basalam_registration_park_tags "
+                "WHERE active=1").fetchone()[0]}
+
+
 def stats(db: sqlite3.Connection) -> dict:
     q = lambda sql: db.execute(sql).fetchone()[0]
     bands = {}
@@ -691,6 +847,14 @@ def stats(db: sqlite3.Connection) -> dict:
             "WHERE active=1 AND tag='photo_borderline_review'"),
         "registration_queue": q(
             "SELECT COUNT(*) FROM v_digikala_registration_queue"),
+        "parked_active": q(
+            "SELECT COUNT(*) FROM basalam_registration_park_tags "
+            "WHERE active=1"),
+        "parked_by_category": {
+            cat: n for cat, n in db.execute(
+                "SELECT reason_category, COUNT(*) "
+                "FROM basalam_registration_park_tags WHERE active=1 "
+                "GROUP BY reason_category")},
     }
 
 
@@ -702,11 +866,25 @@ def main() -> int:
                     help="rescore every photo (default: new/changed only)")
     ap.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 1))
     ap.add_argument("--stats", action="store_true")
+    ap.add_argument("--park-json",
+                    help="JSON list of park rows {pid, reason_category,"
+                         " reason_code, detail_fa, needed_fa}; parks "
+                         "them (source=--park-source) and exits")
+    ap.add_argument("--park-source", default="manual")
     args = ap.parse_args()
 
     db = sqlite3.connect(args.db)
     db.execute("PRAGMA foreign_keys=ON")
     ensure_schema(db)
+    if args.park_json:
+        rows = json.loads(Path(args.park_json).read_text(
+            encoding="utf-8"))
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        result = park_products(db, rows, now, args.park_source)
+        db.commit()
+        print(json.dumps(result, ensure_ascii=False))
+        print(json.dumps(stats(db), ensure_ascii=False, indent=1))
+        return 0
     if args.stats:
         print(json.dumps(stats(db), ensure_ascii=False, indent=1))
         return 0
@@ -772,6 +950,10 @@ def main() -> int:
     selected = reselect_mains(db, now)
     sync_config(db, now)
     tag_delta = recompute_tags(db, now)
+    # Daily Basalam update path: a parked product whose photo set or
+    # title/unit changed since parking re-enters the queue (soft).
+    park_delta = clear_stale_park_tags(db, now)
+    tag_delta.update(park_delta)
     db.commit()
     mains_after = dict(db.execute(
         "SELECT pid, photo_id FROM basalam_product_main_photo"))

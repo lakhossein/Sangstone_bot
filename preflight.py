@@ -5434,19 +5434,57 @@ async def main() -> int:
             _c49.execute("DELETE FROM basalam_photos WHERE id=5")
             _sc49.reselect_mains(_c49, "2026-12-22T02:00:00+00:00")
             _sc49.recompute_tags(_c49, "2026-12-22T02:00:00+00:00")
+            # park tags v1.24.0: parked queue-top product leaves the
+            # registration queue; needs-new-photo joins Milad's list;
+            # a new photo soft-clears the park (history kept)
+            for _col49 in ("stock INTEGER", "price_toman INTEGER",
+                           "original_price_toman INTEGER"):
+                _c49.execute(f"ALTER TABLE basalam_products ADD {_col49}")
+            _c49.execute("UPDATE basalam_products SET stock=10")
+            _q49 = lambda: [r[0] for r in _c49.execute(
+                "SELECT pid FROM v_digikala_registration_queue")]
+            assert _q49() == [11], _q49()
+            _park49 = _sc49.park_products(_c49, [
+                {"pid": 11, "reason_category": "needs_new_photo",
+                 "reason_code": "single_bead_no_single_photo",
+                 "detail_fa": "بدون عکس تک‌مهره",
+                 "needed_fa": "عکس یک مهرهٔ تنها"},
+                {"pid": 13, "reason_category": "needs_new_photo",
+                 "reason_code": "no_photo",
+                 "detail_fa": "بدون عکس",
+                 "needed_fa": "عکس کالا روی پس‌زمینهٔ سفید"}],
+                "2026-12-22T03:00:00+00:00", "preflight")
+            assert _park49["park_added"] == 2, _park49
+            assert _q49() == [], _q49()
+            _c49.execute("INSERT INTO basalam_photos VALUES(6,13,1,"
+                         "'https://x/6.jpg','h6',?)", (_clean,))
+            _clr49 = _sc49.clear_stale_park_tags(
+                _c49, "2026-12-22T04:00:00+00:00")
+            assert _clr49["park_cleared_by"] == \
+                {"new_photo_arrived": 1}, _clr49
+            assert _c49.execute(
+                "SELECT COUNT(*) FROM basalam_registration_park_tags "
+                "WHERE pid=13 AND active=0 AND cleared_at IS NOT NULL"
+            ).fetchone()[0] == 1
             _c49.commit(); _c49.close()
             import handlers.photo_issues as _pi49
             _orig49 = _pi49.canonical_path
             _pi49.canonical_path = lambda: _cdb49
             try:
                 _counts49 = _pi49.photo_issue_counts()
-                assert _counts49 == {"all": 2, "nophoto": 1,
-                                     "lowscore": 1}, _counts49
+                assert _counts49 == {"all": 3, "nophoto": 1,
+                                     "lowscore": 1, "retake": 1}, _counts49
                 _rows49, _tot49, _ = _pi49.list_photo_issues("all", 0)
-                assert _tot49 == 2 and [r["pid"] for r in _rows49] == [13, 12]
+                assert _tot49 == 3 and \
+                    [r["pid"] for r in _rows49] == [13, 12, 11]
+                _rrows49, _rtot49, _ = _pi49.list_photo_issues("retake", 0)
+                assert _rtot49 == 1 and _rrows49[0]["pid"] == 11
+                _rtext49, _ = _pi49.render_photo_issues("retake", 0)
+                assert "عکس لازم" in _rtext49 and \
+                    "عکس یک مهرهٔ تنها" in _rtext49, _rtext49
                 _text49, _kb49 = _pi49.render_photo_issues("all", 0)
                 assert "بدون عکس" in _text49 and "صفحه ۱ از ۱" in _text49
-                assert "مجموع ۲" in _text49
+                assert "مجموع ۳" in _text49
                 # access: Milad + manager allowed, stranger denied
                 import admins as _adm49
                 from handlers.access import access_gate as _gate49
@@ -5487,12 +5525,12 @@ async def main() -> int:
                 assert "عکس‌های مشکل‌دار" in _mm49.texts[0], _mm49.texts
             finally:
                 _pi49.canonical_path = _orig49
-        check("photo scoring + Milad list v1.23.0", True,
+        check("photo scoring + Milad list v1.24.0", True,
               "scorer ordering/caps, tie-break main, derived counts, "
               "Milad+manager allowed, stranger denied")
     except Exception as exc:
         import traceback as _tb49
-        check("photo scoring + Milad list v1.23.0", False,
+        check("photo scoring + Milad list v1.24.0", False,
               " | ".join(_tb49.format_exc().strip().splitlines()[-3:])[:300])
 
 
