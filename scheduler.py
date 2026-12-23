@@ -27,6 +27,7 @@ Jobs:
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import date, datetime, timedelta
 
@@ -43,6 +44,7 @@ from db import (
     list_settlements_cache,
     list_users,
     monthly_sales_total,
+    notification_already_recorded,
     notification_sent_once,
 )
 from digikala_client import DigikalaClient
@@ -281,18 +283,45 @@ async def daily_status_report(client: DigikalaClient,
 # Bale, Saturday weekly deep report. ALERT CAP: at most ONE bundled
 # message per day, at most 5 items (basalam_analytics enforces);
 # managers do NOT get Milad's reports (they can open the section).
+#
+# v1.25.1 reliability: every once-per-day marker here is claimed
+# ONLY AFTER a successful send. v1.25.0 claimed the morning marker
+# before sending and ignored the send result, so one failed Bale
+# send silently lost that day's report and the catch-up tick never
+# retried. Now a failed send leaves the marker unclaimed and the
+# 15-min catch-up retries the same day; a successful send claims
+# exactly once. The in-process lock serializes the cron job against
+# its catch-up twin (single bot process), so send-then-claim cannot
+# double-send. The Saturday weekly report has its own marker and is
+# attempted independently of the morning report's outcome.
 
-async def basalam_daily_compute(notifier: DualNotifier,
-                                now: datetime | None = None) -> bool:
+_basalam_send_lock = asyncio.Lock()
+
+
+async def _basalam_claim(kind: str, key: str) -> None:
+    """Claim a once-per-day marker after a successful send. A claim
+    failure after the message already went out must not turn into a
+    duplicate resend, so it is logged, not raised."""
+    try:
+        await notification_sent_once(settings.database_path, kind, key)
+    except Exception:
+        logger.exception("basalam marker claim failed after send: %s %s",
+                         kind, key)
+
+
+async def _basalam_daily_compute_locked(notifier: DualNotifier,
+                                        now: datetime) -> bool:
     """Snapshot + alert compute once per Tehran day; send the capped
-    alert bundle (<=1/day, <=5 items) to Milad if any. Returns True
-    if the day's compute ran."""
-    import asyncio as _asyncio
-    now = now or datetime.now(TEHRAN_TZ)
+    alert bundle (<=1/day, <=5 items) to Milad if any. The compute
+    marker is claimed only when the day is fully handled: no bundle,
+    or the bundle actually sent. A failed bundle send leaves the
+    marker unclaimed — the catch-up reruns the (idempotent) compute
+    and resends; the bundle cap table still guards one bundle/day.
+    Returns True if the day's compute completed."""
     if (now.hour, now.minute) < (8, 30):
         return False
     key = f"basalam_daily_compute:{now.date().isoformat()}"
-    if not await notification_sent_once(
+    if await notification_already_recorded(
             settings.database_path, "basalam_daily_compute", key):
         return False  # already computed today
 
@@ -306,7 +335,7 @@ async def basalam_daily_compute(notifier: DualNotifier,
         finally:
             db.close()
 
-    result, bundle = await _asyncio.to_thread(_run)
+    result, bundle = await asyncio.to_thread(_run)
     logger.info("basalam daily compute: %s", result)
     if bundle:
         text, item_ids, overflow = bundle
@@ -314,6 +343,10 @@ async def basalam_daily_compute(notifier: DualNotifier,
             notifier, text,
             _alert_keyboard(("📊 هشدارها در تحلیل باسلام",
                              "basalamanalytics:alerts:new:0")))
+        if not any(sent.values()):
+            logger.warning("basalam alert bundle send failed; marker "
+                           "unclaimed, catch-up will retry today")
+            return False
 
         def _mark():
             import basalam_analytics as _ba
@@ -323,11 +356,63 @@ async def basalam_daily_compute(notifier: DualNotifier,
             finally:
                 db.close()
 
-        if any(sent.values()):
-            await _asyncio.to_thread(_mark)
-        else:
-            logger.warning("basalam alert bundle send failed; "
-                           "not marked sent, inbox still holds it")
+        try:
+            await asyncio.to_thread(_mark)
+        except Exception:
+            # Bundle already delivered; claim the compute marker
+            # anyway so the catch-up cannot resend it today. The
+            # inbox still holds the items.
+            logger.exception("basalam bundle mark-sent failed after "
+                             "successful send")
+    await _basalam_claim("basalam_daily_compute", key)
+    return True
+
+
+async def basalam_daily_compute(notifier: DualNotifier,
+                                now: datetime | None = None) -> bool:
+    now = now or datetime.now(TEHRAN_TZ)
+    async with _basalam_send_lock:
+        return await _basalam_daily_compute_locked(notifier, now)
+
+
+def _basalam_has_baseline(now: datetime) -> bool:
+    import basalam_analytics as _ba
+    db = _ba.connect(readonly=True)
+    try:
+        return bool(db.execute(
+            "SELECT 1 FROM basalam_daily_snapshots"
+            " WHERE snapshot_date < ? LIMIT 1",
+            (now.date().isoformat(),)).fetchone())
+    finally:
+        db.close()
+
+
+async def _basalam_report_locked(notifier: DualNotifier, now: datetime,
+                                 kind: str, key: str, render,
+                                 label: str) -> bool:
+    """Send one Basalam report to Milad exactly once per day.
+    Marker claimed only after a successful send; failure leaves it
+    unclaimed for the same-day catch-up. Baseline day claims
+    silently (no send attempted) so no same-afternoon 'morning'
+    report appears, same rule as the managers' digest."""
+    if await notification_already_recorded(
+            settings.database_path, kind, key):
+        return False  # already sent today
+    if not await asyncio.to_thread(_basalam_has_baseline, now):
+        logger.info("basalam %s report: baseline day, first report "
+                    "tomorrow 09:00", label)
+        await _basalam_claim(kind, key)
+        return False
+    text = await asyncio.to_thread(render)
+    sent = await notify_stock_users(
+        notifier, text,
+        _alert_keyboard(("📊 تحلیل باسلام",
+                         "basalamanalytics:menu:-:0")))
+    if not any(sent.values()):
+        logger.warning("basalam %s report send failed; marker "
+                       "unclaimed, catch-up will retry today", label)
+        return False
+    await _basalam_claim(kind, key)
     return True
 
 
@@ -335,54 +420,30 @@ async def basalam_morning_report(notifier: DualNotifier,
                                  now: datetime | None = None) -> bool:
     """~09:00 Tehran Basalam morning report to Milad only (counts +
     top 5 per section, bounded). Saturday also sends the weekly
-    deep report (max 20 action items). Once per day each, DB
-    marker + 15-min catch-up, same shape as the managers' digest."""
-    import asyncio as _asyncio
+    deep report (max 20 action items), attempted independently so
+    a morning failure/success never blocks or duplicates it. Once
+    per day each, DB marker claimed after successful send + 15-min
+    catch-up retry on failure. Returns True if the morning report
+    was sent by this call."""
     now = now or datetime.now(TEHRAN_TZ)
     if now.hour < 9:
         return False
-    await basalam_daily_compute(notifier, now)
-    key = f"basalam_morning:{now.date().isoformat()}"
-    if not await notification_sent_once(
-            settings.database_path, "basalam_morning_report", key):
-        return False  # already handled today
+    async with _basalam_send_lock:
+        await _basalam_daily_compute_locked(notifier, now)
 
-    def _has_baseline():
-        import basalam_analytics as _ba
-        db = _ba.connect(readonly=True)
-        try:
-            return bool(db.execute(
-                "SELECT 1 FROM basalam_daily_snapshots"
-                " WHERE snapshot_date < ? LIMIT 1",
-                (now.date().isoformat(),)).fetchone())
-        finally:
-            db.close()
+        def _render_morning():
+            import basalam_analytics as _ba
+            db = _ba.connect(readonly=True)
+            try:
+                return _ba.morning_report(db, now.date())
+            finally:
+                db.close()
 
-    if not await _asyncio.to_thread(_has_baseline):
-        # Deploy/baseline day (same rule as the managers' digest):
-        # claim silently, first real report tomorrow 09:00 — never a
-        # same-afternoon "morning" report from the catch-up tick.
-        logger.info("basalam morning report: baseline day, first "
-                    "report tomorrow 09:00")
-        return False
-
-    def _render():
-        import basalam_analytics as _ba
-        db = _ba.connect(readonly=True)
-        try:
-            return _ba.morning_report(db, now.date())
-        finally:
-            db.close()
-
-    text = await _asyncio.to_thread(_render)
-    await notify_stock_users(
-        notifier, text,
-        _alert_keyboard(("📊 تحلیل باسلام",
-                         "basalamanalytics:menu:-:0")))
-    if now.weekday() == 5:  # Saturday weekly deep report
-        wkey = f"basalam_weekly:{now.date().isoformat()}"
-        if await notification_sent_once(
-                settings.database_path, "basalam_weekly_report", wkey):
+        sent_morning = await _basalam_report_locked(
+            notifier, now, "basalam_morning_report",
+            f"basalam_morning:{now.date().isoformat()}",
+            _render_morning, "morning")
+        if now.weekday() == 5:  # Saturday weekly deep report
             def _render_weekly():
                 import basalam_analytics as _ba
                 db = _ba.connect(readonly=True)
@@ -391,12 +452,11 @@ async def basalam_morning_report(notifier: DualNotifier,
                 finally:
                     db.close()
 
-            wtext = await _asyncio.to_thread(_render_weekly)
-            await notify_stock_users(
-                notifier, wtext,
-                _alert_keyboard(("📊 تحلیل باسلام",
-                                 "basalamanalytics:menu:-:0")))
-    return True
+            await _basalam_report_locked(
+                notifier, now, "basalam_weekly_report",
+                f"basalam_weekly:{now.date().isoformat()}",
+                _render_weekly, "weekly")
+        return sent_morning
 
 
 async def basalam_daily_job(client: DigikalaClient,

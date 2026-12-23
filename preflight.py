@@ -5732,6 +5732,178 @@ async def main() -> int:
         check("basalam analytics Milad v1.25.0", False,
               " | ".join(_tb50.format_exc().strip().splitlines()[-3:])[:300])
 
+
+    # 51. BASALAM REPORT MARKER RELIABILITY v1.25.1: a failed Bale
+    # send must NOT claim the once-per-day marker (v1.25.0 claimed
+    # before sending and ignored the result — one failed send lost
+    # that day's report silently). Simulated end to end through the
+    # scheduler: Saturday morning+weekly send failure leaves both
+    # markers unclaimed, the catch-up retry sends each exactly
+    # once, a third attempt sends nothing; same for the daily
+    # compute/alert bundle. Recipients: Milad only, never managers.
+    try:
+        import sqlite3 as _sq51, tempfile as _tf51
+        from datetime import datetime as _dt51
+        import basalam_analytics as _ba51
+        import scheduler as _sched51
+        from utils import TEHRAN_TZ as _tz51
+        with _tf51.TemporaryDirectory() as _tdir51:
+            _cdb51 = f"{_tdir51}/canonical.db"
+            _bdb51 = f"{_tdir51}/bot.db"
+            _c51 = _sq51.connect(_cdb51)
+            _c51.executescript(
+                "CREATE TABLE basalam_products(pid INTEGER PRIMARY KEY,"
+                " title TEXT, price_toman INTEGER,"
+                " original_price_toman INTEGER, discount_pct REAL,"
+                " discount_ends TEXT, stock INTEGER, sales_count INTEGER,"
+                " rating REAL, review_count INTEGER, category_path TEXT,"
+                " url TEXT, fetched_at TEXT, deleted_at TEXT);"
+                "CREATE TABLE basalam_price_history(id INTEGER PRIMARY"
+                " KEY, pid INTEGER, price_toman INTEGER,"
+                " original_price_toman INTEGER, stock INTEGER,"
+                " observed_at TEXT);"
+                "CREATE TABLE meta_kv(key TEXT PRIMARY KEY, value TEXT);")
+            _c51.executemany(
+                "INSERT INTO basalam_products VALUES"
+                "(?,?,?,?,?,?,?,?,?,?,?,?,?,NULL)",
+                [(pid, f"کالای باسلام {pid}", 100000, 100000, 0, None,
+                  5, 10, 4.5, 3, "سنگ های قیمتی",
+                  f"https://basalam.com/p/{pid}",
+                  "2026-12-25T00:00:00+00:00")
+                 for pid in range(1, 4)])
+            _c51.commit()
+            _ba51.ensure_schema(_c51)
+            _ba51.take_snapshot(_c51, "2026-12-25")  # baseline (Fri)
+            _c51.commit(); _c51.close()
+            _b51 = _sq51.connect(_bdb51)
+            _b51.executescript(
+                "CREATE TABLE notifications_log(id INTEGER PRIMARY KEY"
+                " AUTOINCREMENT, platform TEXT, user_id INTEGER,"
+                " kind TEXT, text TEXT, created_at TEXT NOT NULL"
+                " DEFAULT (datetime('now')));"
+                "CREATE UNIQUE INDEX ux_notif51"
+                " ON notifications_log(kind, text);")
+            _b51.commit(); _b51.close()
+
+            def _markers51():
+                _db51 = _sq51.connect(_bdb51)
+                try:
+                    return {(r[0], r[1]) for r in _db51.execute(
+                        "SELECT kind, text FROM notifications_log")}
+                finally:
+                    _db51.close()
+
+            class _FakeNotifier51:
+                def __init__(self):
+                    self.fail = True
+                    self.sent = []      # (chat_id, text) successes
+                    self.attempts = 0
+                async def send_bale(self, chat_id, text, reply_markup=None):
+                    self.attempts += 1
+                    if self.fail:
+                        return False
+                    self.sent.append((chat_id, text))
+                    return True
+                async def send_telegram(self, chat_id, text,
+                                        reply_markup=None):
+                    self.attempts += 1
+                    if self.fail:
+                        return False
+                    self.sent.append((chat_id, text))
+                    return True
+
+            _fake51 = _FakeNotifier51()
+            _orig_db51 = _sched51.settings.database_path
+            _orig_cp51 = _ba51.canonical_path
+            _sched51.settings.database_path = _bdb51
+            _ba51.canonical_path = lambda: _cdb51
+            try:
+                # Saturday 2026-12-26 09:05 Tehran: morning + weekly.
+                _sat51 = _dt51(2026, 12, 26, 9, 5, tzinfo=_tz51)
+                assert _sat51.weekday() == 5
+                _r51 = await _sched51.basalam_morning_report(
+                    _fake51, _sat51)
+                assert _r51 is False and not _fake51.sent, _fake51.sent
+                _m51 = _markers51()
+                assert ("basalam_morning_report",
+                        "basalam_morning:2026-12-26") not in _m51, _m51
+                assert ("basalam_weekly_report",
+                        "basalam_weekly:2026-12-26") not in _m51, _m51
+                # catch-up retry with Bale back: each exactly once
+                _fake51.fail = False
+                _r51 = await _sched51.basalam_morning_report(
+                    _fake51, _sat51)
+                assert _r51 is True, _r51
+                assert len(_fake51.sent) == 2, _fake51.sent
+                _m51 = _markers51()
+                assert ("basalam_morning_report",
+                        "basalam_morning:2026-12-26") in _m51
+                assert ("basalam_weekly_report",
+                        "basalam_weekly:2026-12-26") in _m51
+                # third attempt: nothing more sent
+                _att51 = _fake51.attempts
+                _r51 = await _sched51.basalam_morning_report(
+                    _fake51, _sat51)
+                assert _r51 is False
+                assert _fake51.attempts == _att51, _fake51.attempts
+                assert len(_fake51.sent) == 2
+                # recipients: Milad (stock user) only, no managers
+                import admins as _adm51
+                _chats51 = {c for c, _t in _fake51.sent}
+                assert _chats51 == {_adm51.STOCK_USERS[0][1]}, _chats51
+                assert not (_chats51
+                            & {c for _p, c in _adm51.ADMIN_CHATS})
+                for _c51x, _t51 in _fake51.sent:
+                    assert "دیجی‌کالا" not in _t51 and "DKP" not in _t51
+                # alert bundle: price jump Sunday -> bundle send
+                # failure leaves the compute marker unclaimed
+                _c51 = _sq51.connect(_cdb51)
+                _c51.execute("UPDATE basalam_products"
+                             " SET price_toman=120000")
+                _c51.commit(); _c51.close()
+                _sun51 = _dt51(2026, 12, 27, 8, 35, tzinfo=_tz51)
+                _fake51.fail = True
+                _before51 = len(_fake51.sent)
+                _r51 = await _sched51.basalam_daily_compute(
+                    _fake51, _sun51)
+                assert _r51 is False
+                assert len(_fake51.sent) == _before51
+                assert ("basalam_daily_compute",
+                        "basalam_daily_compute:2026-12-27") \
+                    not in _markers51()
+                _fake51.fail = False
+                _r51 = await _sched51.basalam_daily_compute(
+                    _fake51, _sun51)
+                assert _r51 is True
+                assert len(_fake51.sent) == _before51 + 1, _fake51.sent
+                assert ("basalam_daily_compute",
+                        "basalam_daily_compute:2026-12-27") \
+                    in _markers51()
+                _att51 = _fake51.attempts
+                _r51 = await _sched51.basalam_daily_compute(
+                    _fake51, _sun51)
+                assert _r51 is False
+                assert _fake51.attempts == _att51
+                # marker release helper rolls a claim back
+                from db import (notification_already_recorded as _rec51,
+                                notification_release as _rel51,
+                                notification_sent_once as _once51)
+                assert await _once51(_bdb51, "probe51", "k51")
+                assert await _rec51(_bdb51, "probe51", "k51")
+                assert await _rel51(_bdb51, "probe51", "k51")
+                assert not await _rec51(_bdb51, "probe51", "k51")
+            finally:
+                _sched51.settings.database_path = _orig_db51
+                _ba51.canonical_path = _orig_cp51
+        check("basalam report marker reliability v1.25.1", True,
+              "send failure leaves morning/weekly/compute markers "
+              "unclaimed, catch-up retry sends exactly once, third "
+              "attempt sends nothing, Milad-only recipients")
+    except Exception:
+        import traceback as _tb51
+        check("basalam report marker reliability v1.25.1", False,
+              " | ".join(_tb51.format_exc().strip().splitlines()[-3:])[:300])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

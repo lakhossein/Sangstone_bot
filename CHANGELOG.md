@@ -1,3 +1,20 @@
+## 1.25.1 — 2026-12-23
+- Reliability patch: Basalam morning report for Milad claimed its
+  once-per-day marker before sending and ignored the send result,
+  so one failed Bale send would silently lose that day's report
+  with no catch-up retry (first report 2026-12-23 arrived 09:33
+  after downtime; weakness found in the first-report check). All
+  Basalam once-per-day markers (morning, Saturday weekly, daily
+  compute/alert bundle) are now claimed only after a successful
+  send; a failed send leaves the marker unclaimed and the 15-min
+  catch-up retries the same day, success claims exactly once
+  (in-process lock serializes cron vs catch-up). Weekly report is
+  attempted independently of the morning outcome. Scope unchanged:
+  Milad Basalam-only analytics, alert caps unchanged, Milad
+  non-manager, managers do not receive Milad's reports. Preflight
+  check 51 simulates send failure -> unclaimed -> retry once ->
+  third attempt sends nothing, for morning, weekly and bundle.
+
 ## 1.25.0 — 2026-12-22
 - Basalam-only analytics for Milad (seller 2026-12-22: «کاربر میلاد
   باید فقط تحلیل‌های باسلام رو ببینه. نه چیز دیگه‌ای» + «با همین سقف

@@ -2018,6 +2018,32 @@ async def notification_sent_once(path: str, kind: str, key: str) -> bool:
         )
         await db.commit()
         return cur.rowcount == 1
+
+
+async def notification_already_recorded(path: str, kind: str,
+                                        key: str) -> bool:
+    """v1.25.1: read-only marker check (no claim). Send-then-claim
+    flows (Basalam reports for Milad) check this first, send, and
+    claim with notification_sent_once only after a successful send —
+    a failed send leaves the marker unclaimed so the same-day
+    catch-up retries instead of the report being silently lost."""
+    async with aiosqlite.connect(path) as db:
+        async with db.execute(
+            "SELECT 1 FROM notifications_log WHERE kind = ? AND text = ?"
+            " LIMIT 1", (kind, key),
+        ) as cur:
+            return await cur.fetchone() is not None
+
+
+async def notification_release(path: str, kind: str, key: str) -> bool:
+    """v1.25.1: roll back a (kind, key) marker claim. Returns True
+    when a marker row was actually removed."""
+    async with aiosqlite.connect(path) as db:
+        cur = await db.execute(
+            "DELETE FROM notifications_log WHERE kind = ? AND text = ?",
+            (kind, key))
+        await db.commit()
+        return cur.rowcount == 1
 # -- Basalam mapping/cache (v1.3.0) -----------------------------------
 # Primary resolution chain: order variant -> products_cache.dkp ->
 # basalam_map.basalam_pid. The only fallback is an exact normalized
