@@ -5430,5 +5430,37 @@
   "status": "pending_decision",
   "bot_case_id": 291046,
   "canonical_case_id": 377
+ },
+ {
+  "claimant_dkp": "DKP-23619887",
+  "claimant_title": "تسبیح سنگ جید سنتتیک طرح رزکوارتز ۳۳ دانه سایز ۸ مدل TST31007",
+  "claimant_status": "in_review",
+  "holder_dkp": "DKP-23579009",
+  "holder_title": "تسبیح جید سنتتیک طرح رزکوارتز 33 دانه سایز 8 مدل TST297 کد 71602552",
+  "holder_status": "approved",
+  "basalam_pid": 71602552,
+  "basalam_url": "https://basalam.com/p/71602552",
+  "recorded_at": "2026-12-23T22:42:00+03:30",
+  "recorded_by_platform": null,
+  "source": "matching_round_2026-12-23_pm",
+  "status": "pending_decision",
+  "canonical_case_id": 378,
+  "evidence": "TST31007 claim batch327 duplicate evidence; holder approved with active variant; claimant in_review; proposal claimant deletion per duplicate rule; no transfer"
+ },
+ {
+  "claimant_dkp": "DKP-23620252",
+  "claimant_title": "آویز زنانه سنتتیک اشکی قرمز مدل AV31125",
+  "claimant_status": "in_review",
+  "holder_dkp": "DKP-23578804",
+  "holder_title": "آویز اشکی سرخ سنتتیک بدون زنجیر مدل AV19217",
+  "holder_status": "needs_edit",
+  "basalam_pid": 17080011,
+  "basalam_url": "https://basalam.com/p/17080011",
+  "recorded_at": "2026-12-23T22:42:00+03:30",
+  "recorded_by_platform": null,
+  "source": "matching_round_2026-12-23_pm",
+  "status": "pending_decision",
+  "canonical_case_id": 379,
+  "evidence": "AV31125 photo exact: DK main = cutout of basalam photo 2, red synthetic teardrop pendant; holder needs_edit AV19217, claimant in_review; neither approved, survivor proposal claimant (in_review>needs_edit); no transfer"
  }
 ]

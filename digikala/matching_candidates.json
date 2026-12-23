@@ -1,16 +1,16 @@
 {
  "generated_on": "2026-12-23",
  "account": "muse-main",
- "round": "matching-2026-12-23-am",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (photo-exact review AM round for 9 new registrations, duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only.",
- "examined_unmatched": 86,
- "new_certain_matches": 3,
- "remaining_unmatched": 902,
+ "round": "matching-2026-12-23-pm",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (registration claim evidence batches 324/325, photo-exact review PM round for AV31125, duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only.",
+ "examined_unmatched": 88,
+ "new_certain_matches": 8,
+ "remaining_unmatched": 904,
  "remaining_by_status": {
   "approved": 33,
-  "in_review": 256,
+  "in_review": 259,
   "duplicate": 29,
-  "needs_edit": 542,
+  "needs_edit": 541,
   "deleted": 40,
   "needs_reedit": 2
  },
@@ -20,7 +20,7 @@
   "deleted_or_duplicate_status": 64,
   "pid_held_by_other_identity": 345,
   "strong_but_not_certain": 71,
-  "duplicate_claimant_pending_decision": 115,
+  "duplicate_claimant_pending_decision": 117,
   "weak_generic_title": 15
  },
  "entries": {
@@ -4222,7 +4222,7 @@
   },
   "DKP-23174370": {
    "title": "دستبند جید آبرنگی رنگین کمان دو رج مدل 23174370",
-   "panel_status": "needs_edit",
+   "panel_status": "in_review",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -63454,28 +63454,6 @@
     }
    ]
   },
-  "DKP-23608415": {
-   "title": "دستبند سیترین دفرمه مدل DK20628",
-   "panel_status": "in_review",
-   "reason": "duplicate_claimant_deletion_requested",
-   "candidates": [
-    {
-     "pid": 55014791,
-     "title": "دستبند سیترین دفرمه مدل شکوفه ترند سنگ ثروت ",
-     "probability": 0.9,
-     "score": 0.9,
-     "price_toman": 451906,
-     "original_price_toman": 496600,
-     "stock": 35,
-     "held_by": [
-      {
-       "dkp": "23578185"
-      }
-     ],
-     "reason": "photo_title"
-    }
-   ]
-  },
   "DKP-23608354": {
    "title": "دستبند دو رج گارنت طبیعی بند کشویی مدل DK24103",
    "panel_status": "in_review",
@@ -63492,6 +63470,28 @@
      "held_by": [
       {
        "dkp": "23577850"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23608415": {
+   "title": "دستبند سیترین دفرمه مدل DK20628",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_deletion_requested",
+   "candidates": [
+    {
+     "pid": 55014791,
+     "title": "دستبند سیترین دفرمه مدل شکوفه ترند سنگ ثروت ",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 451906,
+     "original_price_toman": 496600,
+     "stock": 35,
+     "held_by": [
+      {
+       "dkp": "23578185"
       }
      ],
      "reason": "photo_title"
@@ -64140,6 +64140,50 @@
       }
      ],
      "reason": "title_similarity"
+    }
+   ]
+  },
+  "DKP-23619887": {
+   "title": "تسبیح سنگ جید سنتتیک طرح رزکوارتز ۳۳ دانه سایز ۸ مدل TST31007",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 71602552,
+     "title": "تسبیح جید طرح رزکوارتز رز کوارتز سنگ 33عددی-سایز8",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 232050,
+     "original_price_toman": 255000,
+     "stock": 5,
+     "held_by": [
+      {
+       "dkp": "23579009"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23620252": {
+   "title": "آویز زنانه سنتتیک اشکی قرمز مدل AV31125",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 17080011,
+     "title": "گردنبند اشکی  سنتتیک مناسب مناسب و آویز",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 58786,
+     "original_price_toman": 64600,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23578804"
+      }
+     ],
+     "reason": "photo_title"
     }
    ]
   }
