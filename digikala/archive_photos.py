@@ -25,7 +25,7 @@ def main():
             "SELECT id,dkp,position,url FROM dk_photos WHERE file_path IS NULL ORDER BY dkp,position")]
     if a.source in ("basalam","both"):
         jobs += [("basalam","basalam_photos",r[0],str(r[1]),r[2],r[3]) for r in db.execute(
-            "SELECT id,pid,position,url FROM basalam_photos WHERE file_path IS NULL AND url IS NOT NULL ORDER BY pid,position")]
+            "SELECT id,pid,position,url FROM basalam_photos WHERE file_path IS NULL AND url IS NOT NULL AND deleted_at IS NULL ORDER BY pid,position")]
     if a.limit: jobs=jobs[:a.limit]
     print("to archive",len(jobs))
     done=fail=0
@@ -34,11 +34,6 @@ def main():
         clean=url.split("?")[0]
         if "dkstatics" in clean:
             clean += "?x-oss-process=image/resize,m_lfit,h_800,w_800/quality,q_85"
-        existing=list((ROOT/source/owner).glob(f"{pos:02d}-*")) if (ROOT/source/owner).exists() else []
-        if existing:
-            data=existing[0].read_bytes(); digest=hashlib.sha256(data).hexdigest()
-            if digest[:12] in existing[0].name:
-                return job,existing[0],digest,len(data)
         try:
             with httpx.Client(timeout=20,follow_redirects=True,proxy=proxy,
                       headers={"User-Agent":"Mozilla/5.0","Referer":"https://www.digikala.com/"}) as cl:

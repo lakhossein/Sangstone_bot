@@ -66,6 +66,17 @@ def main() -> int:
     dst.close()
     print(f"backup: {backup}", flush=True)
 
+    # Migration 2026-12-24: soft-delete columns on basalam_photos.
+    # A photo removed/reordered in the album must never be hard-deleted:
+    # scores/main-photo/labels reference it (FK) and the seller rule is
+    # soft delete everywhere. Removed photos get deleted_at set; the
+    # score script then reselects the main photo among live photos.
+    cols = {r[1] for r in db.execute("PRAGMA table_info(basalam_photos)")}
+    for col in ("deleted_at", "deleted_reason"):
+        if col not in cols:
+            db.execute(f"ALTER TABLE basalam_photos ADD COLUMN {col} TEXT")
+    db.commit()
+
     p = Puller()
     _, shop = p.get(f"{CORE}/vendor/identifier/{VENDOR}")
     if shop.get("identifier") != VENDOR:
@@ -232,29 +243,58 @@ def main() -> int:
                 (pid, row["price_toman"], row["original_price_toman"],
                  row["stock"], today_tehran))
 
-            # Photos: sync album; removed rows drop (files stay archived),
-            # score script then reselects main photo / tags.
+            # Photos: sync album by URL (multiset). Reorder updates
+            # position in place (score/labels stay attached); a photo
+            # gone from the album is soft-deleted, never hard-deleted
+            # (FK from scores/main/labels + seller soft-delete rule);
+            # a returning photo is revived. Score script then
+            # reselects main photo / tags among live photos.
             new_photos = []
             for i, ph in enumerate(d.get("photos") or [], 1):
                 url = ph.get("large") or ph.get("medium") or ph.get("small")
                 if url:
                     new_photos.append((i, url, _original_url(url)))
-            old_photos = {(r[0], r[1]) for r in db.execute(
-                "SELECT position,url FROM basalam_photos WHERE pid=?",
-                (pid,))}
+            existing_photos = {}
+            for r in db.execute(
+                    "SELECT id,position,url,deleted_at FROM basalam_photos"
+                    " WHERE pid=? ORDER BY id", (pid,)):
+                existing_photos.setdefault(r[2], []).append(r)
+            matched_photos = []
             for pos, url, orig in new_photos:
-                if (pos, url) not in old_photos:
+                bucket = existing_photos.get(url) or []
+                if bucket:
+                    matched_photos.append((bucket.pop(0), pos, orig))
+                else:
                     cur = db.execute(
                         "INSERT OR IGNORE INTO basalam_photos"
                         "(pid,position,url,original_url) VALUES(?,?,?,?)",
                         (pid, pos, url, orig))
                     photos_added += cur.rowcount
-            keep = {(pos, url) for pos, url, _ in new_photos}
-            for pos, url in old_photos - keep:
-                cur = db.execute(
-                    "DELETE FROM basalam_photos WHERE pid=? AND position=?"
-                    " AND url=?", (pid, pos, url))
-                photos_removed += cur.rowcount
+            # Two-phase position update: UNIQUE(pid,position,url) must
+            # not collide mid-swap (duplicate URLs in one album).
+            for row, pos, orig in matched_photos:
+                if row[1] != pos or row[3] is not None:
+                    db.execute(
+                        "UPDATE basalam_photos SET position=-id WHERE id=?",
+                        (row[0],))
+            for row, pos, orig in matched_photos:
+                if row[1] != pos or row[3] is not None:
+                    db.execute(
+                        "UPDATE basalam_photos SET position=?,"
+                        "original_url=?,deleted_at=NULL,"
+                        "deleted_reason=NULL WHERE id=?",
+                        (pos, orig, row[0]))
+                    if row[3] is not None:
+                        photos_added += 1
+            for bucket in existing_photos.values():
+                for row in bucket:
+                    if row[3] is None:
+                        db.execute(
+                            "UPDATE basalam_photos SET deleted_at=?,"
+                            "deleted_reason=? WHERE id=?",
+                            (now, f"not in javaheri_masih album "
+                                  f"{today_tehran}", row[0]))
+                        photos_removed += 1
 
             db.execute("DELETE FROM basalam_attributes WHERE pid=?", (pid,))
             db.executemany(

@@ -112,7 +112,8 @@ CREATE INDEX IF NOT EXISTS idx_main_photo_acceptable
   ON basalam_product_main_photo(acceptable, score);
 CREATE VIEW IF NOT EXISTS v_basalam_product_photo_best AS
   SELECT p.pid, p.title, p.url,
-         (SELECT COUNT(*) FROM basalam_photos ph WHERE ph.pid=p.pid)
+         (SELECT COUNT(*) FROM basalam_photos ph WHERE ph.pid=p.pid
+           AND ph.deleted_at IS NULL)
            AS photo_count,
          m.photo_id AS main_photo_id, m.score AS best_score,
          m.acceptable AS has_acceptable_photo
@@ -594,6 +595,14 @@ _VIEW_NAMES = ("v_digikala_registration_queue",
 
 
 def ensure_schema(db: sqlite3.Connection) -> None:
+    # Migration 2026-12-24: soft-delete columns on basalam_photos
+    # (album-removed photos keep score/label history; live-only
+    # selection below). Must precede view recreation, whose
+    # definitions reference ph.deleted_at.
+    cols = {r[1] for r in db.execute("PRAGMA table_info(basalam_photos)")}
+    for col in ("deleted_at", "deleted_reason"):
+        if cols and col not in cols:
+            db.execute(f"ALTER TABLE basalam_photos ADD COLUMN {col} TEXT")
     # Views are dropped/recreated so definition upgrades (e.g. park-tag
     # exclusion from the queue) reach existing canonical DBs; tables
     # are CREATE IF NOT EXISTS and never dropped.
@@ -641,6 +650,7 @@ def reselect_mains(db: sqlite3.Connection, now: str) -> int:
                                    s.photo_id ASC) AS rn
                  FROM basalam_photo_scores s
                  JOIN basalam_photos ph ON ph.id = s.photo_id
+                      AND ph.deleted_at IS NULL
                  JOIN basalam_products bp ON bp.pid = s.pid
                       AND bp.deleted_at IS NULL)
            WHERE rn = 1""",
@@ -733,7 +743,8 @@ def _norm_title(title) -> str:
 def _photo_signature(db, pid):
     return [[pid_photo, fhash or url] for pid_photo, fhash, url in
             db.execute("SELECT id, file_hash, url FROM basalam_photos "
-                       "WHERE pid=? ORDER BY id", (pid,))]
+                       "WHERE pid=? AND deleted_at IS NULL ORDER BY id",
+                       (pid,))]
 
 
 def park_products(db, rows, now: str, source: str) -> dict:
@@ -845,18 +856,25 @@ def stats(db: sqlite3.Connection) -> dict:
     bands = {}
     for lo in range(0, 100, 10):
         bands[f"{lo}-{lo+10}"] = q(
-            f"SELECT COUNT(*) FROM basalam_photo_scores "
-            f"WHERE score_percent>={lo} AND score_percent<{lo+10}"
-            + (" OR score_percent=100" if lo == 90 else ""))
+            f"SELECT COUNT(*) FROM basalam_photo_scores s "
+            f"JOIN basalam_photos ph ON ph.id=s.photo_id "
+            f"WHERE ph.deleted_at IS NULL AND "
+            f"((s.score_percent>={lo} AND s.score_percent<{lo+10})"
+            + (" OR s.score_percent=100" if lo == 90 else "") + ")")
     return {
         "scorer_version": SCORER_VERSION,
         "threshold": ACCEPTABLE_THRESHOLD,
         "products": q("SELECT COUNT(*) FROM basalam_products "
                       "WHERE deleted_at IS NULL"),
-        "photos": q("SELECT COUNT(*) FROM basalam_photos"),
-        "scored": q("SELECT COUNT(*) FROM basalam_photo_scores"),
-        "acceptable_photos": q("SELECT COUNT(*) FROM basalam_photo_scores "
-                               "WHERE acceptable=1"),
+        "photos": q("SELECT COUNT(*) FROM basalam_photos "
+                    "WHERE deleted_at IS NULL"),
+        "scored": q("SELECT COUNT(*) FROM basalam_photo_scores s "
+                    "JOIN basalam_photos ph ON ph.id=s.photo_id "
+                    "WHERE ph.deleted_at IS NULL"),
+        "acceptable_photos": q(
+            "SELECT COUNT(*) FROM basalam_photo_scores s "
+            "JOIN basalam_photos ph ON ph.id=s.photo_id "
+            "WHERE ph.deleted_at IS NULL AND s.acceptable=1"),
         "selected_mains": q("SELECT COUNT(*) FROM basalam_product_main_photo"),
         "products_with_acceptable": q(
             "SELECT COUNT(*) FROM basalam_product_main_photo "
@@ -867,11 +885,17 @@ def stats(db: sqlite3.Connection) -> dict:
         "problematic_no_photo": q(
             "SELECT COUNT(*) FROM basalam_products p WHERE p.deleted_at IS NULL "
             "AND NOT EXISTS (SELECT 1 FROM basalam_photos ph "
-            "WHERE ph.pid=p.pid)"),
-        "unreadable": q("SELECT COUNT(*) FROM basalam_photo_scores "
-                        "WHERE reasons_json LIKE '%unreadable_file%'"),
+            "WHERE ph.pid=p.pid AND ph.deleted_at IS NULL)"),
+        "unreadable": q(
+            "SELECT COUNT(*) FROM basalam_photo_scores s "
+            "JOIN basalam_photos ph ON ph.id=s.photo_id "
+            "WHERE ph.deleted_at IS NULL "
+            "AND s.reasons_json LIKE '%unreadable_file%'"),
         "score_bands_percent": bands,
-        "avg_score": q("SELECT ROUND(AVG(score),4) FROM basalam_photo_scores"),
+        "avg_score": q(
+            "SELECT ROUND(AVG(s.score),4) FROM basalam_photo_scores s "
+            "JOIN basalam_photos ph ON ph.id=s.photo_id "
+            "WHERE ph.deleted_at IS NULL"),
         "avg_best_score": q(
             "SELECT ROUND(AVG(score),4) FROM basalam_product_main_photo"),
         "tagged_unregistrable": q(
@@ -930,6 +954,7 @@ def main() -> int:
            FROM basalam_photos ph
            JOIN basalam_products p ON p.pid = ph.pid
            LEFT JOIN basalam_photo_scores s ON s.photo_id = ph.id
+           WHERE ph.deleted_at IS NULL
            ORDER BY ph.id""").fetchall()
     jobs, hashes = [], {}
     for photo_id, pid, path, title, fhash, scored_hash, version in rows:

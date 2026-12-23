@@ -67,6 +67,7 @@ def main() -> int:
                 "SELECT b.pid, b.title, b.price_toman,"
                 " b.original_price_toman, b.stock,"
                 " (SELECT url FROM basalam_photos ph WHERE ph.pid=b.pid"
+                "  AND ph.deleted_at IS NULL"
                 "  ORDER BY ph.position LIMIT 1)"
                 " FROM basalam_products b WHERE b.deleted_at IS NULL"
                 " ORDER BY b.pid")]
