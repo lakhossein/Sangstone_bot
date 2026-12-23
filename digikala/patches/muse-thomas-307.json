@@ -1,0 +1,379 @@
+{
+  "account": "muse-thomas",
+  "batch": 307,
+  "kind": "registration_log",
+  "date": "2026-12-23",
+  "note": "Single-writer patch per PROTOCOL.md and digikala/REGISTRATION-LOG.md: muse-main applies each event with digikala/registration_log.py:log_event(db, dkp, event_type, actor, batch_no, status_before, status_after, reason_text, reasons, source, event_at, confidence). Only registered enum values are used (registration_event: correction_submitted/blocked; panel_status: needs_edit/in_review/approved; registration_reason taxonomy). pid/model are evidence from PREP; log_event resolves pid/photo/score from the certain match. Batch 307 finished with 0 need-edit among the 16 ready: 13 read back in_review (not final approval) and 3 approved (DK20120, DB20124, TST20133); the final two need-edit items TST20131 (shadow in main photo) and TST20132 (product cut off in main photo) were corrected with the prepared photos and re-read in review, the other 14 were left untouched in the final run to avoid duplicate submission. Live Basalam stock for all 16 counterparts was re-verified above 5, token balance stayed 150, no price/stock/variant changed. 4 blocked items were not submitted in this batch. Central DB read-only snapshot fetched_at 2026-12-23T07:57:45Z agreed on all 16 ready statuses and showed 2 blocked items (DKP-23589612, DKP-23589814) in_review and 2 needs_edit; that later in_review state is not claimed as a batch-307 submission. No central DB write was made for this patch (rows_written=0).",
+  "counts": {
+    "ready_submitted": 16,
+    "in_review": 13,
+    "approved": 3,
+    "blocked_not_submitted": 4,
+    "stock_cancelled": 0,
+    "total": 20
+  },
+  "events": [
+    {
+      "dkp": "DKP-23174370",
+      "pid": 27946915,
+      "model": "DK30701",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back in_review (not final approval); panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23589054",
+      "pid": 19705738,
+      "model": "DK19801",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back in_review (not final approval); panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23589782",
+      "pid": 69922764,
+      "model": "DK20120",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "approved",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back approved; panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23589792",
+      "pid": 68244920,
+      "model": "DB20124",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "approved",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back approved; panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23170268",
+      "pid": 51936823,
+      "model": "LR68",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back in_review (not final approval); panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23587367",
+      "pid": 55371155,
+      "model": "TST19620",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back in_review (not final approval); panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23587440",
+      "pid": 55371503,
+      "model": "TST19622",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back in_review (not final approval); panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23589571",
+      "pid": 71602200,
+      "model": "TST20103",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back in_review (not final approval); panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23589581",
+      "pid": 71600777,
+      "model": "TST20105",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back in_review (not final approval); panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23589658",
+      "pid": 71570194,
+      "model": "TST20115",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back in_review (not final approval); panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23589807",
+      "pid": 66573338,
+      "model": "TST20127",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back in_review (not final approval); panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23589818",
+      "pid": 61319893,
+      "model": "TST20129",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back in_review (not final approval); panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23589827",
+      "pid": 58863420,
+      "model": "TST20130",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back in_review (not final approval); panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23589836",
+      "pid": 58849344,
+      "model": "TST20131",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "photo_shadow"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "final two need-edit items corrected with prepared photos and re-read in review; panel reason reported as shadow in main photo (verbatim panel text not captured, reason_text=null)"
+    },
+    {
+      "dkp": "DKP-23589841",
+      "pid": 58848124,
+      "model": "TST20132",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "photo_crop_frame"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "final two need-edit items corrected with prepared photos and re-read in review; panel reason reported as product cut off in main photo (verbatim panel text not captured, reason_text=null)"
+    },
+    {
+      "dkp": "DKP-23589848",
+      "pid": 58847093,
+      "model": "TST20133",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "approved",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in batch 307 and read back approved; panel rejection reason per item was not recorded in PREP/claim, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23531121",
+      "pid": 23763764,
+      "model": "SN1121",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_other",
+        "photo_unit_count"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "not submitted in batch 307: only source photo shows several bracelets on a stand; the red garnet bracelet cannot be separated with certainty; fresh single-product seller photo needed"
+    },
+    {
+      "dkp": "DKP-23170052",
+      "pid": 27558604,
+      "model": "AB52",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_hand_model",
+        "photo_text_watermark"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "not submitted in batch 307: all source photos are multi-month collages on a hand or text infographics; clean separation not possible; fresh single-product photo without hand needed"
+    },
+    {
+      "dkp": "DKP-23589814",
+      "pid": 61321526,
+      "model": "TST20128",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_background"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "not submitted in batch 307: dark fabric inside the tasbih loop in single-product photos cannot be separated without eating silver hematite beads; fresh photo on white needed"
+    },
+    {
+      "dkp": "DKP-23589612",
+      "pid": 71589423,
+      "model": "TST20109",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 307,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_hand_model"
+      ],
+      "source": "registration-log:batch307",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "not submitted in batch 307: all source photos show the tasbih on a hand; clean separation from fingers without eating beads/tassel not possible; fresh photo without hand needed"
+    }
+  ]
+}
