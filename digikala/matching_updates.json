@@ -8699,5 +8699,29 @@
   "basalam_title": "دستبند آمیتیست تراش جواهری امیتیست سنگ آرامش Amethyst ",
   "basalam_original_price_toman": 3231200,
   "basalam_stock": 52
+ },
+ "DKP-23619521": {
+  "basalam_pid": 51935912,
+  "method": "photo_title",
+  "evidence": "photo exact rhodonite tasbih 33 size8 steel karkush; title exact; pid free, javaheri_masih only | matching round 2026-12-23 AM delta",
+  "matched_on": "2026-12-23",
+  "account": "muse-main",
+  "batch": "matching-2026-12-23-am"
+ },
+ "DKP-23619547": {
+  "basalam_pid": 23700570,
+  "method": "photo_title",
+  "evidence": "photo exact fluorite chip gold steel chain bracelet dark purple chips; pid free, javaheri_masih only | matching round 2026-12-23 AM delta",
+  "matched_on": "2026-12-23",
+  "account": "muse-main",
+  "batch": "matching-2026-12-23-am"
+ },
+ "DKP-23619574": {
+  "basalam_pid": 23700193,
+  "method": "photo_title",
+  "evidence": "photo exact fluorite chip gold steel chain bracelet pale chips; pid free, javaheri_masih only | matching round 2026-12-23 AM delta",
+  "matched_on": "2026-12-23",
+  "account": "muse-main",
+  "batch": "matching-2026-12-23-am"
  }
 }

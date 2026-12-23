@@ -1,14 +1,14 @@
 {
- "generated_on": "2026-12-22",
+ "generated_on": "2026-12-23",
  "account": "muse-main",
- "round": "matching-2026-12-22-pm",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (photo review PM round for 70 new registrations, duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only.",
- "examined_unmatched": 85,
- "new_certain_matches": 1,
- "remaining_unmatched": 896,
+ "round": "matching-2026-12-23-am",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (photo-exact review AM round for 9 new registrations, duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only.",
+ "examined_unmatched": 86,
+ "new_certain_matches": 3,
+ "remaining_unmatched": 902,
  "remaining_by_status": {
   "approved": 33,
-  "in_review": 250,
+  "in_review": 256,
   "duplicate": 29,
   "needs_edit": 542,
   "deleted": 40,
@@ -20,7 +20,7 @@
   "deleted_or_duplicate_status": 64,
   "pid_held_by_other_identity": 345,
   "strong_but_not_certain": 71,
-  "duplicate_claimant_pending_decision": 109,
+  "duplicate_claimant_pending_decision": 115,
   "weak_generic_title": 15
  },
  "entries": {
@@ -63919,6 +63919,227 @@
       }
      ],
      "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23616211": {
+   "title": "تسبیح حدید طبیعی تراش گندمی ۱۰۱ دانه مدل TST28309",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 48831824,
+     "title": "تسبیح حدید 101عددی تراش گندمی سنگ حدید طبیعی ",
+     "probability": 0.95,
+     "score": 0.95,
+     "price_toman": 1301209,
+     "original_price_toman": 1429900,
+     "stock": 9,
+     "held_by": [
+      {
+       "dkp": "23169828"
+      }
+     ],
+     "reason": "photo_exact_duplicate_claimant"
+    },
+    {
+     "pid": 27237035,
+     "title": "تسبیح حدید تراش گندمی 101عددی سنگ حدید طبیعی ",
+     "probability": 0.35,
+     "score": 0.35,
+     "price_toman": 1290198,
+     "original_price_toman": 1417800,
+     "stock": 10,
+     "held_by": [],
+     "reason": "title_similarity"
+    }
+   ]
+  },
+  "DKP-23616230": {
+   "title": "تسبیح حدید طبیعی تراش هلی پیچ ۳۳ دانه مدل TST28311",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 40346820,
+     "title": "تسبیح حدید پیچ تراش هلی 33عددی حدید طبیعی ",
+     "probability": 0.95,
+     "score": 0.95,
+     "price_toman": 1136863,
+     "original_price_toman": 1249300,
+     "stock": 9,
+     "held_by": [
+      {
+       "dkp": "23578585"
+      }
+     ],
+     "reason": "photo_exact_duplicate_claimant"
+    },
+    {
+     "pid": 27237727,
+     "title": "تسبیح حدید هلی تراش پیچ 33عددی حدید طبیعی ",
+     "probability": 0.3,
+     "score": 0.3,
+     "price_toman": 1061060,
+     "original_price_toman": 1166000,
+     "stock": 4,
+     "held_by": [
+      {
+       "dkp": "23170143"
+      }
+     ],
+     "reason": "title_similarity"
+    },
+    {
+     "pid": 40346837,
+     "title": "تسبیح حدید تراش هلی پیچ 33عددی شیخک فلزی",
+     "probability": 0.2,
+     "score": 0.2,
+     "price_toman": 1213121,
+     "original_price_toman": 1333100,
+     "stock": 2,
+     "held_by": [
+      {
+       "dkp": "23562424"
+      }
+     ],
+     "reason": "title_similarity"
+    }
+   ]
+  },
+  "DKP-23616652": {
+   "title": "دستبند گارنت و آمیتیست بند کشویی مدل DK28603",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 21659022,
+     "title": "دستبند گارنت و آمیتیست آرامش نشاط و امیدواری",
+     "probability": 0.95,
+     "score": 0.95,
+     "price_toman": 1333696,
+     "original_price_toman": 1465600,
+     "stock": 95,
+     "held_by": [
+      {
+       "dkp": "23578553"
+      }
+     ],
+     "reason": "photo_exact_duplicate_claimant"
+    },
+    {
+     "pid": 21436487,
+     "title": "دستبند سنگ زبرجد گارنت عقیق و آمیتیست دفرمه",
+     "probability": 0.25,
+     "score": 0.25,
+     "price_toman": 478296,
+     "original_price_toman": 525600,
+     "stock": 4,
+     "held_by": [],
+     "reason": "title_similarity"
+    }
+   ]
+  },
+  "DKP-23618289": {
+   "title": "دستبند فیروزه نیشابور و فیروزه آفریقایی بند کشویی مدل DK29906",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 22082532,
+     "title": "دستبند فیروزه نیشابوری طبیعی ومعدنی + فیروزه افریقایی ",
+     "probability": 0.95,
+     "score": 0.95,
+     "price_toman": 1711164,
+     "original_price_toman": 1880400,
+     "stock": 96,
+     "held_by": [
+      {
+       "dkp": "23175152"
+      }
+     ],
+     "reason": "photo_exact_duplicate_claimant"
+    },
+    {
+     "pid": 49865381,
+     "title": "دستبند فیروزه نیشابور اصل درجه یک فیروزه طبیعی",
+     "probability": 0.2,
+     "score": 0.2,
+     "price_toman": 2264262,
+     "original_price_toman": 2488200,
+     "stock": 96,
+     "held_by": [],
+     "reason": "title_similarity"
+    }
+   ]
+  },
+  "DKP-23619533": {
+   "title": "دستبند آکوامارین دفرمه زنجیر استیل مدل MD30838",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 23700890,
+     "title": "دستبند آکوامارین اکوامارین طبیعی زنجیر استیل نقره ای ",
+     "probability": 0.95,
+     "score": 0.95,
+     "price_toman": 309582,
+     "original_price_toman": 340200,
+     "stock": 9,
+     "held_by": [
+      {
+       "dkp": "23557054"
+      }
+     ],
+     "reason": "photo_exact_duplicate_claimant"
+    },
+    {
+     "pid": 23699957,
+     "title": "دستبند آکوامارین اکوامارین اصلی طبیعی زنجیر استیل ",
+     "probability": 0.3,
+     "score": 0.3,
+     "price_toman": 309582,
+     "original_price_toman": 340200,
+     "stock": 5,
+     "held_by": [],
+     "reason": "title_similarity"
+    }
+   ]
+  },
+  "DKP-23619559": {
+   "title": "دستبند یاقوت سرخ دفرمه زنجیر استیل مدل MD30840",
+   "panel_status": "in_review",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 23700213,
+     "title": "دستبند یاقوت سنگ یاقوت سرخ زنجیر استیل",
+     "probability": 0.95,
+     "score": 0.95,
+     "price_toman": 503503,
+     "original_price_toman": 553300,
+     "stock": 44,
+     "held_by": [
+      {
+       "dkp": "23578111"
+      }
+     ],
+     "reason": "photo_exact_duplicate_claimant"
+    },
+    {
+     "pid": 23699859,
+     "title": "دستبند یاقوت سرخ سنگ یاقوت سرخ زنجیر استیل",
+     "probability": 0.35,
+     "score": 0.35,
+     "price_toman": 301665,
+     "original_price_toman": 331500,
+     "stock": 41,
+     "held_by": [
+      {
+       "dkp": "23596383"
+      }
+     ],
+     "reason": "title_similarity"
     }
    ]
   }
