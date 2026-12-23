@@ -1,0 +1,357 @@
+{
+ "account": "muse-thomas",
+ "batch": 304,
+ "kind": "registration_log",
+ "date": "2026-12-23",
+ "note": "Single-writer patch per PROTOCOL.md and digikala/REGISTRATION-LOG.md: muse-main applies each event with digikala/registration_log.py:log_event(db, dkp, event_type, actor, batch_no, status_before, status_after, reason_text, reasons, source, event_at, confidence). pid/model are evidence from PREP; log_event resolves pid/photo/score from the certain match. Ready items were corrected and submitted and read back in review (not approval); blocked items were not submitted. Panel rejection reason per ready item was not recorded in PREP/claim and is left null, not guessed.",
+ "panel_window_tehran": {
+  "start": "2026-12-23T05:07:00+03:30",
+  "end": "2026-12-23T05:27:00+03:30"
+ },
+ "counts": {
+  "ready_submitted": 7,
+  "blocked_not_submitted": 13,
+  "stock_cancelled": 0,
+  "total": 20
+ },
+ "events": [
+  {
+   "dkp": "DKP-23170043",
+   "pid": 35317365,
+   "model": "TS03",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "in_change_review",
+   "reason_text": null,
+   "reasons": [],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; not guessed"
+  },
+  {
+   "dkp": "DKP-23179974",
+   "pid": 21328536,
+   "model": "HS21",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; not guessed"
+  },
+  {
+   "dkp": "DKP-23180748",
+   "pid": 21657879,
+   "model": "MD042",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; not guessed"
+  },
+  {
+   "dkp": "DKP-23180751",
+   "pid": 21987380,
+   "model": "DK013",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; not guessed"
+  },
+  {
+   "dkp": "DKP-23184416",
+   "pid": 21658579,
+   "model": "DK019",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; not guessed"
+  },
+  {
+   "dkp": "DKP-23185253",
+   "pid": 23235309,
+   "model": "MS-01",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; not guessed"
+  },
+  {
+   "dkp": "DKP-23186229",
+   "pid": 21329220,
+   "model": "YSM8",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; not guessed"
+  },
+  {
+   "dkp": "DKP-23170148",
+   "pid": 27994368,
+   "model": "MK48",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "منبع ۱۰۱ نوع سنگ می‌گوید اما فهرست دقیق سنگ‌ها را نمی‌دهد؛ فهرست کامل فروشنده لازم است.",
+   "reasons": [
+    "attributes_specs"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23170230",
+   "pid": 22849224,
+   "model": "MK30",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "منبع بیش از ۲۵ نوع سنگ می‌گوید و فقط ۱۵ سنگ را نام می‌برد؛ فهرست کامل لازم است.",
+   "reasons": [
+    "attributes_specs"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23170299",
+   "pid": 27558260,
+   "model": "SH99",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "تنها عکس تک‌محصول اینفوگرافیک برچسب‌دار است و جداسازی مهره‌ها را تکه‌تکه می‌کند، بقیه چندمحصول/روی دست؛ عکس تازه فروشنده لازم است.",
+   "reasons": [
+    "photo_hand_model",
+    "photo_text_watermark"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23174373",
+   "pid": 23764892,
+   "model": null,
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "تنها عکس تک‌محصول بافت چرمی بیضی زاویه‌دار روی سنگ است و چیدمان تخت گرد با گره بالا نیست؛ عکس تازه لازم است.",
+   "reasons": [
+    "photo_other"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23176633",
+   "pid": 18048540,
+   "model": null,
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "کالا انتخابی ماه‌های مختلف است و نام سنگ‌ها فقط در تصویر؛ تعیین ماه/واحد فروش و فهرست دقیق لازم است.",
+   "reasons": [
+    "attributes_specs",
+    "unknown"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23180468",
+   "pid": 53587065,
+   "model": "SB33",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "منبع ۳۳ سنگ می‌گوید اما فهرست دقیق نام‌ها را نمی‌دهد؛ فهرست کامل لازم است.",
+   "reasons": [
+    "attributes_specs"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23180746",
+   "pid": 21658805,
+   "model": "MG117",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "منبع فهرست سنگ‌ها را نمی‌دهد و عکس‌ها برچسب‌دار/روی دست‌اند؛ فهرست کامل و عکس تازه لازم است.",
+   "reasons": [
+    "photo_hand_model",
+    "photo_text_watermark",
+    "attributes_specs"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23181175",
+   "pid": 48397604,
+   "model": "DK015",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "منبع ۳۸ نوع سنگ می‌گوید و فقط ۲۰ سنگ را نام می‌برد؛ فهرست کامل لازم است.",
+   "reasons": [
+    "attributes_specs"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23181307",
+   "pid": 23764608,
+   "model": "DB040",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "تنها عکس تک‌محصول بافت چرمی بیضی زاویه‌دار روی سنگ است؛ عکس تازه تخت گرد لازم است.",
+   "reasons": [
+    "photo_other"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23181436",
+   "pid": 23764477,
+   "model": "DK016",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "تنها عکس تک‌محصول بافت چرمی بیضی زاویه‌دار روی سنگ است، بقیه چندمحصول/روی مچ/کارت؛ عکس تازه لازم است.",
+   "reasons": [
+    "photo_hand_model"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23181930",
+   "pid": 18049664,
+   "model": "DB1323",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "نام سنگ‌ها فقط در تصویر قید شده و در متن منبع نیست؛ فهرست دقیق لازم است.",
+   "reasons": [
+    "photo_text_watermark",
+    "attributes_specs"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23182902",
+   "pid": 18048336,
+   "model": null,
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "منبع ۵۵ سنگ می‌گوید اما فهرست دقیق نام‌ها را نمی‌دهد؛ فهرست کامل لازم است.",
+   "reasons": [
+    "attributes_specs"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23184418",
+   "pid": 23764410,
+   "model": "TR-01",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 304,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "تنها عکس تک‌محصول بافت چرمی بیضی زاویه‌دار روی سنگ است؛ عکس تازه تخت گرد لازم است.",
+   "reasons": [
+    "photo_other"
+   ],
+   "source": "registration-log:batch304",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  }
+ ]
+}
