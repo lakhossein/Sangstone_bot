@@ -1,0 +1,379 @@
+{
+ "account": "muse-thomas",
+ "batch": 305,
+ "kind": "registration_log",
+ "date": "2026-12-23",
+ "note": "Single-writer patch per PROTOCOL.md and digikala/REGISTRATION-LOG.md: muse-main applies each event with digikala/registration_log.py:log_event(db, dkp, event_type, actor, batch_no, status_before, status_after, reason_text, reasons, source, event_at, confidence). pid/model are evidence from PREP; log_event resolves pid/photo/score from the certain match. 14 ready items were corrected and submitted and read back in review (13 in_review + AG16 in_change_review, not approval); 6 blocked items were not submitted. Panel rejection reason per ready item was not recorded in PREP/claim: reason_text=null and reasons=[unknown] explicit, not guessed. Central DB read-only snapshot fetched_at 2026-12-23T07:07:47Z agreed for 19 of 20 (AG16 still needs_reedit there); no central DB write was made for this patch.",
+ "panel_window_tehran": {
+  "start": "2026-12-23T06:06:00+03:30",
+  "end": "2026-12-23T07:37:00+03:30"
+ },
+ "counts": {
+  "ready_submitted": 14,
+  "blocked_not_submitted": 6,
+  "stock_cancelled": 0,
+  "total": 20
+ },
+ "events": [
+  {
+   "dkp": "DKP-23517908",
+   "pid": 23443321,
+   "model": "CQ01",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23517988",
+   "pid": 22792967,
+   "model": "DK30501",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23557054",
+   "pid": 23700890,
+   "model": "AQ90",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23475347",
+   "pid": 23445670,
+   "model": "A100",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23492081",
+   "pid": 27223197,
+   "model": "LJ35",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23492119",
+   "pid": 55140841,
+   "model": "SK01",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23531006",
+   "pid": 25002760,
+   "model": "AV01",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23557246",
+   "pid": 21659072,
+   "model": "NS222",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23252037",
+   "pid": 40346657,
+   "model": "HE08",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23259403",
+   "pid": 33796542,
+   "model": "TS058",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23270710",
+   "pid": 25875414,
+   "model": "TST30501",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23273071",
+   "pid": 15366043,
+   "model": "TST30502",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23274780",
+   "pid": 34916330,
+   "model": "HD33",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed"
+  },
+  {
+   "dkp": "DKP-23262591",
+   "pid": 15377844,
+   "model": "AG16",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_reedit",
+   "status_after": "in_change_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed; previously approved, title/specs locked and kept, description and fresh photos submitted; central snapshot 2026-12-23T07:07:47Z still showed needs_reedit/edit_after_approved"
+  },
+  {
+   "dkp": "DKP-23181301",
+   "pid": 23764789,
+   "model": "MT026",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "تنها عکس تک‌محصول بافت چرمی بیضی زاویه‌دار روی سنگ با متن است و چیدمان تخت گرد با گره بالا نیست، عکس دیگر چندمحصول است؛ عکس تازه فروشنده لازم است.",
+   "reasons": [
+    "photo_other",
+    "photo_text_watermark"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23187173",
+   "pid": 21327203,
+   "model": null,
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "جداسازی عکس روی کاغذ/سینی مهره‌های پایین را می‌خورد و دستبند ناقص می‌شود، عکس دیگر روی مچ متن‌دار است؛ عکس تازه فروشنده لازم است.",
+   "reasons": [
+    "photo_crop_frame",
+    "photo_hand_model",
+    "photo_text_watermark"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23517884",
+   "pid": 22696942,
+   "model": "HS43",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "منبع ۲۰ نوع سنگ می‌گوید اما فهرست دقیق و سازگار نام همه سنگ‌ها را نمی‌دهد و برچسب‌های عکس با متن نمی‌خواند؛ فهرست کامل فروشنده لازم است.",
+   "reasons": [
+    "attributes_specs"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23518064",
+   "pid": 21659470,
+   "model": "HS44",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "شرح پایه را چشم ببر می‌گوید اما عکس مهره‌های پایه حدید و سنگ‌های رنگی دیگری نشان می‌دهد و فهرست دقیق با عکس سازگار نیست؛ تعیین فهرست دقیق لازم است.",
+   "reasons": [
+    "attributes_specs"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23519765",
+   "pid": 21659614,
+   "model": "HS51",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "منبع فهرست دقیق سنگ‌ها را نمی‌دهد و تنها عکس کلاژ قاب‌دار متن‌دار است؛ فهرست کامل و عکس تازه لازم است.",
+   "reasons": [
+    "attributes_specs",
+    "photo_text_watermark"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23556059",
+   "pid": 17316219,
+   "model": "HS40",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 305,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "هر دو عکس روی دست و برچسب‌دار است و فهرست شرح با برچسب‌های عکس (چشم ببر اضافه) نمی‌خواند؛ عکس تازه و فهرست دقیق لازم است.",
+   "reasons": [
+    "photo_hand_model",
+    "photo_text_watermark",
+    "attributes_specs"
+   ],
+   "source": "registration-log:batch305",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  }
+ ]
+}

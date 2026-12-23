@@ -1,0 +1,381 @@
+{
+ "account": "muse-thomas",
+ "batch": 306,
+ "kind": "registration_log",
+ "date": "2026-12-23",
+ "note": "Single-writer patch per PROTOCOL.md and digikala/REGISTRATION-LOG.md: muse-main applies each event with digikala/registration_log.py:log_event(db, dkp, event_type, actor, batch_no, status_before, status_after, reason_text, reasons, source, event_at, confidence). pid/model are evidence from PREP; log_event resolves pid/photo/score from the certain match. Of 15 ready items, 7 were corrected and submitted in the 2026-12-23 08:01 Tehran run and read back in_review (not approval) and 8 were already in_review and left untouched (event_type=already_in_review, no submission claimed for this run); 5 blocked items were not submitted. Panel rejection reason per ready item was not recorded in PREP/claim: reason_text=null and reasons=[unknown] explicit, not guessed. Central DB read-only snapshot fetched_at 2026-12-23T07:07:47Z lagged the claim readback for several 306 items, so event status_after follows the claim panel readback and the discrepancy is not guessed away; no central DB write was made for this patch.",
+ "panel_window_tehran": {
+  "start": "2026-12-23T08:01:00+03:30",
+  "end": null
+ },
+ "counts": {
+  "ready_determined": 15,
+  "ready_submitted": 7,
+  "already_in_review_untouched": 8,
+  "blocked_not_submitted": 5,
+  "stock_cancelled": 0,
+  "total": 20
+ },
+ "events": [
+  {
+   "dkp": "DKP-23190161",
+   "pid": 17551134,
+   "model": "AM02",
+   "event_type": "already_in_review",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "in_review",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "already in_review before the 2026-12-23 08:01 Tehran run and left untouched in this batch; no correction_submitted event is claimed for this run"
+  },
+  {
+   "dkp": "DKP-23485933",
+   "pid": 19704528,
+   "model": "RB04",
+   "event_type": "already_in_review",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "in_review",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "already in_review before the 2026-12-23 08:01 Tehran run and left untouched in this batch; no correction_submitted event is claimed for this run"
+  },
+  {
+   "dkp": "DKP-23256641",
+   "pid": 30859442,
+   "model": "A1",
+   "event_type": "already_in_review",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "in_review",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "already in_review before the 2026-12-23 08:01 Tehran run and left untouched in this batch; no correction_submitted event is claimed for this run"
+  },
+  {
+   "dkp": "DKP-23277390",
+   "pid": 21511621,
+   "model": "TST30601",
+   "event_type": "already_in_review",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "in_review",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "already in_review before the 2026-12-23 08:01 Tehran run and left untouched in this batch; no correction_submitted event is claimed for this run"
+  },
+  {
+   "dkp": "DKP-23170515",
+   "pid": 26895149,
+   "model": "ER05",
+   "event_type": "already_in_review",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "in_review",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "already in_review before the 2026-12-23 08:01 Tehran run and left untouched in this batch; no correction_submitted event is claimed for this run"
+  },
+  {
+   "dkp": "DKP-23519404",
+   "pid": 27312003,
+   "model": "CE01",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed; corrected and submitted in the 2026-12-23 08:01 Tehran run and read back in_review per claim (not approval)"
+  },
+  {
+   "dkp": "DKP-23533752",
+   "pid": 25003197,
+   "model": "MG057",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed; corrected and submitted in the 2026-12-23 08:01 Tehran run and read back in_review per claim (not approval)"
+  },
+  {
+   "dkp": "DKP-23559145",
+   "pid": 55765709,
+   "model": "GS09X",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed; corrected and submitted in the 2026-12-23 08:01 Tehran run and read back in_review per claim (not approval)"
+  },
+  {
+   "dkp": "DKP-23559398",
+   "pid": 55743371,
+   "model": "GS71X",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed; corrected and submitted in the 2026-12-23 08:01 Tehran run and read back in_review per claim (not approval)"
+  },
+  {
+   "dkp": "DKP-23562960",
+   "pid": 55743131,
+   "model": "GS16831",
+   "event_type": "already_in_review",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "in_review",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "already in_review before the 2026-12-23 08:01 Tehran run and left untouched in this batch; no correction_submitted event is claimed for this run; panel display title was shorter than PREP title and is to be corrected if it returns"
+  },
+  {
+   "dkp": "DKP-23563017",
+   "pid": 55743775,
+   "model": "GS16833",
+   "event_type": "already_in_review",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "in_review",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "already in_review before the 2026-12-23 08:01 Tehran run and left untouched in this batch; no correction_submitted event is claimed for this run; panel display title was shorter than PREP title and is to be corrected if it returns"
+  },
+  {
+   "dkp": "DKP-23563043",
+   "pid": 55744834,
+   "model": "GS16835",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed; corrected and submitted in the 2026-12-23 08:01 Tehran run and read back in_review per claim (not approval)"
+  },
+  {
+   "dkp": "DKP-23563073",
+   "pid": 55745068,
+   "model": "GS16836",
+   "event_type": "already_in_review",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "in_review",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "already in_review before the 2026-12-23 08:01 Tehran run and left untouched in this batch; no correction_submitted event is claimed for this run; panel display title was shorter than PREP title and is to be corrected if it returns"
+  },
+  {
+   "dkp": "DKP-23563138",
+   "pid": 55746815,
+   "model": "GS16839",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed; corrected and submitted in the 2026-12-23 08:01 Tehran run and read back in_review per claim (not approval)"
+  },
+  {
+   "dkp": "DKP-23563195",
+   "pid": 55747264,
+   "model": "GS16841",
+   "event_type": "correction_submitted",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "in_review",
+   "reason_text": null,
+   "reasons": [
+    "unknown"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high",
+   "note": "panel rejection reason per item was not recorded in PREP/claim; reason_text=null and reasons=[unknown] explicit, not guessed; corrected and submitted in the 2026-12-23 08:01 Tehran run and read back in_review per claim (not approval)"
+  },
+  {
+   "dkp": "DKP-23181298",
+   "pid": 24720535,
+   "model": "ST30601",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "تنها عکس تک‌محصول ست دستبند و گوشواره روی دست است و دو عکس دیگر اینفوگرافیک متن‌دار است؛ جداسازی تمیز ست کامل از دست ممکن نشد و دسته‌بندی فعلی دستبند با ست گوشواره و دستبند نمی‌خواند؛ عکس تازه فروشنده از ست کامل بدون دست لازم است.",
+   "reasons": [
+    "photo_hand_model",
+    "photo_text_watermark",
+    "category",
+    "sales_unit_pack"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23277489",
+   "pid": 18048999,
+   "model": "ST30602",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "عکس اصلی کالا روی بالشتک داخل جعبه و عکس دیگر روی مچ است و تعداد دقیق واحد ست از منبع روشن نیست؛ جداسازی تمیز و تعیین واحد فروش ممکن نشد؛ عکس تازه فروشنده و تعیین تعداد ست لازم است.",
+   "reasons": [
+    "photo_other",
+    "sales_unit_pack"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23577452",
+   "pid": 22081453,
+   "model": "DB772",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "داخل حلقه دستبند در هر دو عکس تک‌محصول سطح خاکستری است و جداسازی آن بدون خوردن مهره‌های روشن لاجورد ممکن نشد؛ عکس تازه فروشنده روی سفید لازم است.",
+   "reasons": [
+    "photo_background"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23183596",
+   "pid": 22328906,
+   "model": "GA015",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "هر دو عکس چهار گوشواره (دو جفت) نشان می‌دهد و واحد فروش از منبع روشن نیست یک جفت است یا دو جفت؛ تعیین واحد فروش فروشنده لازم است و تا آن زمان ارسال نشود.",
+   "reasons": [
+    "sales_unit_pack",
+    "photo_unit_count"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  },
+  {
+   "dkp": "DKP-23277179",
+   "pid": 25003327,
+   "model": "ER30601",
+   "event_type": "blocked",
+   "actor": "muse-thomas",
+   "batch_no": 306,
+   "status_before": "needs_edit",
+   "status_after": "needs_edit",
+   "reason_text": "تنها عکس گوشواره‌ها آویزان از لیوان است و قلاب گوشواره راست در منبع بریده/پنهان است؛ محصول کامل نیست و عکس تازه فروشنده لازم است.",
+   "reasons": [
+    "photo_crop_frame"
+   ],
+   "source": "registration-log:batch306",
+   "event_at": "2026-12-23",
+   "confidence": "high"
+  }
+ ]
+}
