@@ -72,12 +72,14 @@ FA = {
  "seen":"دیده‌شده","price_history":"تاریخچه قیمت",
  "baseline_2026_12_20":"مبنای ۲۹ آذر","snapshot":"اسنپ‌شات روزانه",
  "live":"زنده",
+ "stock_cap_intent":"قصد سقف موجودی","stock_cap_applied":"سقف موجودی اعمال شد",
 }
 def label(v): return FA.get(v, v)
 
 # converted: (table, column, domain, extra_values)
 CONVERTED = [
- ("actions","action_type","action_type",["reference_price_result"]),
+ ("actions","action_type","action_type",["reference_price_result",
+   "stock_cap_intent","stock_cap_applied"]),
  ("actions","actor","actor_account",["redacted","seller","system"]),
  ("action_products","role","action_product_role",[]),
  ("answer_library","approved_by","actor_account",[]),
