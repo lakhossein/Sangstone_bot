@@ -1,10 +1,10 @@
 {
  "generated_on": "2026-12-24",
  "account": "muse-main",
- "round": "2026-12-24-am-delta",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (registration claim evidence batches 335/336, duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only.",
- "examined_unmatched": 97,
- "new_certain_matches": 3,
+ "round": "2026-12-24-pm-delta",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. PM delta round 2026-12-24: no new/changed unmatched since AM round, no certain match; entries revalidated against canonical (status/title/held_by current, probabilities descending).",
+ "examined_unmatched": 95,
+ "new_certain_matches": 0,
  "remaining_unmatched": 922,
  "remaining_by_status": {
   "approved": 51,
