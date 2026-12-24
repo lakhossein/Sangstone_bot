@@ -102,11 +102,17 @@ def main() -> int:
     emit(db, "data_dictionary", cols,
          [tuple(r[c] for c in cols) for r in db.execute(
              "SELECT * FROM data_dictionary")], lines)
-    # basalam catalog (live rows only) + photos/attributes/options
+    # basalam catalog (live rows, plus soft-deleted rows that a live
+    # match still references — dropping those broke the matches /
+    # digikala_products FKs when the 2026-12-24 Basalam refresh
+    # soft-deleted 5 matched pids; matches are never dropped here)
+    # + photos/attributes/options for exactly the exported pids.
     bcols = _legacy_cols("basalam_products")
     brows = []
     for r in db.execute(
-            "SELECT * FROM basalam_products WHERE deleted_at IS NULL"):
+            "SELECT * FROM basalam_products WHERE deleted_at IS NULL"
+            " OR pid IN (SELECT basalam_pid FROM matches"
+            "             WHERE deleted_at IS NULL)"):
         d = dict(r)
         m = db.execute(
             "SELECT dkp,match_method FROM matches WHERE basalam_pid=?"
@@ -125,15 +131,20 @@ def main() -> int:
         sel = ",".join(
             (alias.get(c, c) if alias.get(c, c) in canon_cols
              else f"NULL AS {c}") for c in cols)
-        # child rows only for live basalam products: soft-deleted
-        # pids (daily Basalam refresh) have no basalam_products row
-        # in this export, so their photos/attributes/options would
+        # child rows only for exported basalam products (live +
+        # matched soft-deleted, above): other soft-deleted pids
+        # (daily Basalam refresh) have no basalam_products row in
+        # this export, so their photos/attributes/options would
         # break the FK (found 2026-12-22 04:00 snapshot: 34 rows).
+        live_child = (" AND deleted_at IS NULL"
+                      if "deleted_at" in canon_cols else "")
         emit(db, table, cols,
              [tuple(r) for r in db.execute(
                  f"SELECT {sel} FROM {table} WHERE pid IN"
                  " (SELECT pid FROM basalam_products"
-                 "  WHERE deleted_at IS NULL)")],
+                 "  WHERE deleted_at IS NULL"
+                 "  OR pid IN (SELECT basalam_pid FROM matches"
+                 f"             WHERE deleted_at IS NULL)){live_child}")],
              lines)
     # digikala products + matches (the pair set must equal canonical)
     emit(db, "digikala_products",

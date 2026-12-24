@@ -144,7 +144,7 @@ CREATE TABLE IF NOT EXISTS basalam_products(
 CREATE INDEX IF NOT EXISTS idx_basalam_status ON basalam_products(basalam_status);
 CREATE TABLE IF NOT EXISTS basalam_photos(
   id INTEGER PRIMARY KEY, pid INTEGER NOT NULL REFERENCES basalam_products(pid),
-  position INTEGER, url TEXT, original_url TEXT, file_hash TEXT, file_path TEXT, file_bytes INTEGER, archived_at TEXT, qc_status TEXT, qc_by TEXT, qc_at TEXT, UNIQUE(pid, position, url));
+  position INTEGER, url TEXT, original_url TEXT, file_hash TEXT, file_path TEXT, file_bytes INTEGER, archived_at TEXT, qc_status TEXT, qc_by TEXT, qc_at TEXT, deleted_at TEXT, deleted_reason TEXT, UNIQUE(pid, position, url));
 CREATE TABLE IF NOT EXISTS basalam_attributes(
   id INTEGER PRIMARY KEY, pid INTEGER NOT NULL REFERENCES basalam_products(pid),
   name TEXT, value TEXT, UNIQUE(pid, name, value));
