@@ -16,11 +16,11 @@
 
 ## `allocation_confidence`
 - ستون‌ها: `dk_shipment_items.confidence` (converted)
-- مقادیر: `certain` (قطعی), `derived` (مشتق‌شده)
+- مقادیر: `certain` (قطعی), `derived` (مشتق‌شده), `unknown` (نامشخص)
 
 ## `allocation_method`
 - ستون‌ها: `dk_shipment_items.allocation_method` (converted)
-- مقادیر: `explicit` (صریح), `fifo_commitment` (FIFO بر اساس مهلت تعهد)
+- مقادیر: `explicit` (صریح), `fifo_commitment` (FIFO بر اساس مهلت تعهد), `fifo_partial` (FIFO جزئی), `unallocated` (تخصیص‌نیافته)
 
 ## `basalam_attribute_name`
 - ستون‌ها: `basalam_attributes.name` (complementary)
@@ -124,7 +124,7 @@
 
 ## `monitoring_event_type`
 - ستون‌ها: `monitoring_events.event_type` (converted)
-- مقادیر: `alert` (alert), `canonical` (canonical), `catalog` (catalog), `cycle` (cycle), `evaluate` (evaluate), `finished` (finished), `heavy_cycle` (heavy_cycle), `light_panel_check` (light_panel_check), `manual_completed` (manual_completed), `recovery` (recovery), `shipment_created` (shipment_created), `source` (source), `source_error` (source_error), `supply_marked` (supply_marked), `update` (update)
+- مقادیر: `activated` (activated), `alert` (alert), `alert_sent` (alert_sent), `blocked` (blocked), `canonical` (canonical), `catalog` (catalog), `changed` (changed), `checked` (checked), `created` (created), `cycle` (cycle), `deactivated` (deactivated), `deployed` (deployed), `divergence` (divergence), `dropped` (dropped), `evaluate` (evaluate), `failed` (failed), `filed` (filed), `finished` (finished), `handler_error` (handler_error), `health` (health), `heavy_cycle` (heavy_cycle), `light_panel_check` (light_panel_check), `manual_completed` (manual_completed), `missed` (missed), `polling` (polling), `question_answered` (question_answered), `ramp_step` (ramp_step), `recovered` (recovered), `recovery` (recovery), `reference_request` (reference_request), `reply` (reply), `restart` (restart), `restore_test` (restore_test), `shipment_created` (shipment_created), `shipment_received` (shipment_received), `shipment_status` (shipment_status), `source` (source), `source_error` (source_error), `started` (started), `status` (status), `supply_marked` (supply_marked), `update` (update), `watchdog` (watchdog)
 
 ## `monitoring_level`
 - ستون‌ها: `monitoring_events.level` (converted)
@@ -136,7 +136,7 @@
 
 ## `monitoring_subsystem`
 - ستون‌ها: `monitoring_events.subsystem` (converted)
-- مقادیر: `bot` (ربات), `job` (job), `match` (match), `monitoring` (monitoring), `order` (order), `refresh` (refresh), `sync` (sync)
+- مقادیر: `backup` (backup), `bot` (bot), `deploy` (deploy), `job` (job), `match` (match), `monitoring` (monitoring), `order` (order), `refresh` (refresh), `sync` (sync), `ticket` (ticket), `variant` (variant)
 
 ## `order_status`
 - ستون‌ها: `dk_orders.status` (converted)
@@ -145,7 +145,7 @@
 
 ## `package_status`
 - ستون‌ها: `dk_packages.status_key` (converted)
-- مقادیر: `deleted` (حذف‌شده), `in_transit` (in_transit), `new` (جدید), `received` (دریافت‌شده)
+- مقادیر: `deleted` (حذف‌شده), `error` (خطا), `in_transit` (in_transit), `new` (جدید), `partially_received` (دریافت ناقص), `received` (دریافت‌شده), `rejected` (دریافت نشده)
 
 ## `panel_status`
 - ستون‌ها: `dk_products.panel_status` (complementary), `dk_status_history.new_status` (complementary), `dk_status_history.old_status` (complementary)
@@ -261,7 +261,8 @@
 
 ## `shipment_status`
 - ستون‌ها: `dk_shipments.status_key` (converted)
-- مقادیر: `canceled` (لغوشده), `deleted` (حذف‌شده), `delivered` (delivered), `in_transit` (in_transit), `processed` (پردازش‌شده), `received` (دریافت‌شده), `returned` (مرجوعی)
+- مقادیر: `awaiting_shipment` (در انتظار ارسال), `canceled` (لغوشده), `deleted` (حذف‌شده), `delivered` (delivered), `error` (خطا), `in_transit` (in_transit), `new` (آماده ارسال/تحویل), `partially_received` (دریافت ناقص), `processed` (پردازش‌شده), `received` (دریافت‌شده), `rejected` (دریافت نشده), `returned` (مرجوعی)
+- واژگان کامل وضعیت محموله (`shipments.SHIPMENT_STATUS_FILTERS` + `awaiting_shipment`)؛ نبودن `new` همگام‌سازی محموله‌ها را در ۲۰۲۶-۱۲-۲۴ شکست و همان روز با بقیهٔ واژگان ثبت شد. هر وضعیت تازهٔ محموله اول اینجا و در `enum_registry` ثبت شود، بعد نوشته شود.
 
 ## `shipment_type`
 - ستون‌ها: `dk_shipments.shipment_type` (converted)
