@@ -1,0 +1,383 @@
+{
+  "account": "muse-thomas",
+  "batch": 314,
+  "kind": "registration_log",
+  "date": "2026-12-24",
+  "note": "Single-writer patch per PROTOCOL.md and digikala/REGISTRATION-LOG.md: muse-main applies each event with digikala/registration_log.py:log_event(db, dkp, event_type, actor, batch_no, status_before, status_after, reason_text, reasons, source, event_at, confidence). Only registered enum values are used (registration_event: correction_submitted/blocked; panel_status: needs_edit/in_review/approved; registration_reason taxonomy verified read-only in central enum_registry). pid/model are evidence from PREP; log_event resolves pid/photo/score from the certain match. Outcome is the certain per-item panel readback in working files/reports: 8 submitted (8 in_review, 0 approved), 12 blocked not submitted, 0 stock-cancelled. Original panel rejection reason per submitted item was not recorded, so reason_text=null and reasons=[unknown] explicit, never guessed. Central DB was read only for enum/log checks (rows_written=0); no panel or central DB write was made for this patch.",
+  "counts": {
+    "ready_submitted": 8,
+    "in_review": 8,
+    "approved": 0,
+    "blocked_not_submitted": 12,
+    "stock_cancelled": 0,
+    "total": 20
+  },
+  "events": [
+    {
+      "dkp": "DKP-23563814",
+      "pid": 63697654,
+      "model": "TST112",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 314 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23564392",
+      "pid": 63813267,
+      "model": "KR17504",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 314 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23564410",
+      "pid": 63816002,
+      "model": "KR17505",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 314 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23564435",
+      "pid": 63828088,
+      "model": "KR17507",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_quality",
+        "photo_other"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: right half of right leaf pendant faded/lost in v6 cutout"
+    },
+    {
+      "dkp": "DKP-23564568",
+      "pid": 63833413,
+      "model": "KR17511",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 314 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23564638",
+      "pid": 63842308,
+      "model": "KR17514",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_other"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: upper leaf pendant lost in v1/v3 cutout"
+    },
+    {
+      "dkp": "DKP-23564667",
+      "pid": 63997396,
+      "model": "KR17516",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_other"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: both elongated drop pendants lost in cutout"
+    },
+    {
+      "dkp": "DKP-23564683",
+      "pid": 63997988,
+      "model": "KR17517",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 314 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23564702",
+      "pid": 63998280,
+      "model": "KR17518",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 314 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23564728",
+      "pid": 69817491,
+      "model": "KR17523",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 314 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23564740",
+      "pid": 69818166,
+      "model": "KR17524",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 314 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23170086",
+      "pid": 21737230,
+      "model": "CH05",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_crop_frame"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: chain not complete/closed in frame and no complete source"
+    },
+    {
+      "dkp": "DKP-23563973",
+      "pid": 63747699,
+      "model": "TST116",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_hand_model"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: both sources on hand; hand-loop remnants remained"
+    },
+    {
+      "dkp": "DKP-23169634",
+      "pid": 27202158,
+      "model": "ZS001",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_hand_model",
+        "photo_crop_frame"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: main source on hand, chain top/clasp incomplete"
+    },
+    {
+      "dkp": "DKP-23169670",
+      "pid": 12653749,
+      "model": "DI70",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_crop_frame"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: white source shows clasp with both ends cut; others stand/multi"
+    },
+    {
+      "dkp": "DKP-23169679",
+      "pid": 17119274,
+      "model": "DI79",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_crop_frame"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: white source shows clasp with both ends cut; others multi/stand"
+    },
+    {
+      "dkp": "DKP-23169687",
+      "pid": 23419610,
+      "model": "DI87",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_hand_model",
+        "photo_crop_frame",
+        "photo_unit_count"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: sources multi-strand or cut on hand; complete chain/clasp not visible"
+    },
+    {
+      "dkp": "DKP-23169692",
+      "pid": 27201855,
+      "model": "TN92",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_hand_model",
+        "photo_crop_frame"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: chain top cut and clasp not visible; others neck/stand"
+    },
+    {
+      "dkp": "DKP-23169695",
+      "pid": 24447912,
+      "model": "KT95",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_crop_frame"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: chain U-shape with both ends cut at top, no clasp"
+    },
+    {
+      "dkp": "DKP-23170089",
+      "pid": 21737244,
+      "model": "DI89",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 314,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_unit_count",
+        "photo_text_watermark"
+      ],
+      "source": "registration-log:batch314",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 314: selected source multi-chain with label; others hand/stand/multi"
+    }
+  ]
+}

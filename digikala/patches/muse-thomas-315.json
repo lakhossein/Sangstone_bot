@@ -1,0 +1,379 @@
+{
+  "account": "muse-thomas",
+  "batch": 315,
+  "kind": "registration_log",
+  "date": "2026-12-24",
+  "note": "Single-writer patch per PROTOCOL.md and digikala/REGISTRATION-LOG.md: muse-main applies each event with digikala/registration_log.py:log_event(db, dkp, event_type, actor, batch_no, status_before, status_after, reason_text, reasons, source, event_at, confidence). Only registered enum values are used (registration_event: correction_submitted/blocked; panel_status: needs_edit/in_review/approved; registration_reason taxonomy verified read-only in central enum_registry). pid/model are evidence from PREP; log_event resolves pid/photo/score from the certain match. Outcome is the certain per-item panel readback in working files/reports: 8 submitted (8 in_review, 0 approved), 12 blocked not submitted, 0 stock-cancelled. Original panel rejection reason per submitted item was not recorded, so reason_text=null and reasons=[unknown] explicit, never guessed. Central DB was read only for enum/log checks (rows_written=0); no panel or central DB write was made for this patch.",
+  "counts": {
+    "ready_submitted": 8,
+    "in_review": 8,
+    "approved": 0,
+    "blocked_not_submitted": 12,
+    "stock_cancelled": 0,
+    "total": 20
+  },
+  "events": [
+    {
+      "dkp": "DKP-23250957",
+      "pid": 14500944,
+      "model": "AM14",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 315 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23253987",
+      "pid": 7039148,
+      "model": "لعل",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 315 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23262560",
+      "pid": 14256365,
+      "model": "MU01",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 315 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23270308",
+      "pid": 14256475,
+      "model": "AV708",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 315 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23557122",
+      "pid": 7038721,
+      "model": "AV253",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 315 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23270340",
+      "pid": 14256669,
+      "model": "پرنده",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 315 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23270893",
+      "pid": 14256507,
+      "model": "AV711",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 315 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23519777",
+      "pid": 7038839,
+      "model": "SH02",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 315 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23278853",
+      "pid": 14501094,
+      "model": "YS01",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_unit_count"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: both sources show several pendants together, not single sale unit"
+    },
+    {
+      "dkp": "DKP-23251109",
+      "pid": 21699645,
+      "model": "DE08",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: pendant dimensions absent/uncertain in source; not guessed"
+    },
+    {
+      "dkp": "DKP-23251184",
+      "pid": 21728118,
+      "model": "AZ01",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: pendant dimensions absent/uncertain in source; not guessed"
+    },
+    {
+      "dkp": "DKP-23251228",
+      "pid": 21810604,
+      "model": "AG29",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: pendant dimensions absent/uncertain in source; not guessed"
+    },
+    {
+      "dkp": "DKP-23251328",
+      "pid": 21813329,
+      "model": "AP04",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: pendant dimensions absent/uncertain in source; not guessed"
+    },
+    {
+      "dkp": "DKP-23251460",
+      "pid": 21814865,
+      "model": "AM16",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: pendant dimensions absent/uncertain in source; not guessed"
+    },
+    {
+      "dkp": "DKP-23251540",
+      "pid": 21813879,
+      "model": "GL13",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: pendant dimensions absent/uncertain in source; not guessed"
+    },
+    {
+      "dkp": "DKP-23251650",
+      "pid": 21811849,
+      "model": "PR05",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: pendant dimensions absent/uncertain in source; not guessed"
+    },
+    {
+      "dkp": "DKP-23251709",
+      "pid": 21811005,
+      "model": "JS32",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight",
+        "photo_background"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: dimensions absent and grey background/hand separation not clean"
+    },
+    {
+      "dkp": "DKP-23251819",
+      "pid": 21725387,
+      "model": "OP07",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: pendant dimensions absent/uncertain in source; not guessed"
+    },
+    {
+      "dkp": "DKP-23252987",
+      "pid": 21815293,
+      "model": "YA24",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight",
+        "photo_hand_model"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: dimensions absent and all sources on hand with remnants"
+    },
+    {
+      "dkp": "DKP-23254023",
+      "pid": 21728006,
+      "model": "دراگون",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 315,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch315",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 315: pendant dimensions absent/uncertain in source; not guessed"
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "account": "muse-thomas",
+  "batch": 316,
+  "kind": "registration_log",
+  "date": "2026-12-24",
+  "note": "Single-writer patch per PROTOCOL.md and digikala/REGISTRATION-LOG.md: muse-main applies each event with digikala/registration_log.py:log_event(db, dkp, event_type, actor, batch_no, status_before, status_after, reason_text, reasons, source, event_at, confidence). Only registered enum values are used (registration_event: correction_submitted/blocked; panel_status: needs_edit/in_review/approved; registration_reason taxonomy verified read-only in central enum_registry). pid/model are evidence from PREP; log_event resolves pid/photo/score from the certain match. Outcome is the certain per-item panel readback in working files/reports: 1 submitted (1 in_review, 0 approved), 11 blocked not submitted, 0 stock-cancelled. Original panel rejection reason per submitted item was not recorded, so reason_text=null and reasons=[unknown] explicit, never guessed. Central DB was read only for enum/log checks (rows_written=0); no panel or central DB write was made for this patch.",
+  "counts": {
+    "ready_submitted": 1,
+    "in_review": 1,
+    "approved": 0,
+    "blocked_not_submitted": 11,
+    "stock_cancelled": 0,
+    "total": 12
+  },
+  "events": [
+    {
+      "dkp": "DKP-23276368",
+      "pid": 14256329,
+      "model": "OWL1",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 316 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23606048",
+      "pid": 23447465,
+      "model": "MD23006",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_hand_model",
+        "photo_crop_frame",
+        "photo_other"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 316: only shared wrist photo, stone not in frame"
+    },
+    {
+      "dkp": "DKP-23606059",
+      "pid": 23446137,
+      "model": "MD23007",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_hand_model",
+        "photo_crop_frame",
+        "photo_other"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 316: only shared wrist photo, stone not in frame"
+    },
+    {
+      "dkp": "DKP-23606068",
+      "pid": 23445948,
+      "model": "MD23008",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_hand_model",
+        "photo_crop_frame",
+        "photo_other"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 316: only shared wrist photo, stone not in frame"
+    },
+    {
+      "dkp": "DKP-23602106",
+      "pid": 22628608,
+      "model": "GS22142",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight",
+        "photo_other"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 316: real length absent and both sources on stand with stand remnants"
+    },
+    {
+      "dkp": "DKP-23604153",
+      "pid": 25003222,
+      "model": "GS20318",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "photo_other",
+        "attributes_specs"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 316: no source photo in Basalam API/canonical and chain/hook identity unresolved"
+    },
+    {
+      "dkp": "DKP-23270369",
+      "pid": 21813835,
+      "model": "گوی شب‌تاب زرد",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight",
+        "attributes_specs"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 316: pendant dimensions and identity uncertain; not guessed"
+    },
+    {
+      "dkp": "DKP-23271274",
+      "pid": 27765031,
+      "model": "قلب شب‌تاب رزینی",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 316: pendant dimensions absent/uncertain; not guessed"
+    },
+    {
+      "dkp": "DKP-23271328",
+      "pid": 21726184,
+      "model": "روبی زئوسیت",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 316: pendant dimensions absent/uncertain; not guessed"
+    },
+    {
+      "dkp": "DKP-23277327",
+      "pid": 23451245,
+      "model": "HW1",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 316: pendant dimensions absent/uncertain; not guessed"
+    },
+    {
+      "dkp": "DKP-23519843",
+      "pid": 19269183,
+      "model": "HR01",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight",
+        "unknown"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 316: dimensions absent and seller decision still needed"
+    },
+    {
+      "dkp": "DKP-23180744",
+      "pid": 18314889,
+      "model": "FL1",
+      "event_type": "blocked",
+      "actor": "muse-thomas",
+      "batch_no": 316,
+      "status_before": "needs_edit",
+      "status_after": "needs_edit",
+      "reason_text": null,
+      "reasons": [
+        "dimensions_weight"
+      ],
+      "source": "registration-log:batch316",
+      "event_at": "2026-12-24",
+      "confidence": "high",
+      "note": "not submitted in need-edit batch 316: real chain length absent/uncertain; not guessed"
+    }
+  ]
+}

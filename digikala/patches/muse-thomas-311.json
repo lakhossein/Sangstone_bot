@@ -1,0 +1,377 @@
+{
+  "account": "muse-thomas",
+  "batch": 311,
+  "kind": "registration_log",
+  "date": "2026-12-23",
+  "note": "Single-writer patch per PROTOCOL.md and digikala/REGISTRATION-LOG.md: muse-main applies each event with digikala/registration_log.py:log_event(db, dkp, event_type, actor, batch_no, status_before, status_after, reason_text, reasons, source, event_at, confidence). Only registered enum values are used (registration_event: correction_submitted/blocked; panel_status: needs_edit/in_review/approved; registration_reason taxonomy verified read-only in central enum_registry). pid/model are evidence from PREP; log_event resolves pid/photo/score from the certain match. Outcome is the certain per-item panel readback in working files/reports: 20 submitted (14 in_review, 6 approved), 0 blocked not submitted, 0 stock-cancelled. Original panel rejection reason per submitted item was not recorded, so reason_text=null and reasons=[unknown] explicit, never guessed. Central DB was read only for enum/log checks (rows_written=0); no panel or central DB write was made for this patch.",
+  "counts": {
+    "ready_submitted": 20,
+    "in_review": 14,
+    "approved": 6,
+    "blocked_not_submitted": 0,
+    "stock_cancelled": 0,
+    "total": 20
+  },
+  "events": [
+    {
+      "dkp": "DKP-23568950",
+      "pid": 64001494,
+      "model": "KR19225",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "approved",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back approved; original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569024",
+      "pid": 61601978,
+      "model": "KR19226",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "approved",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back approved; original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569036",
+      "pid": 61603466,
+      "model": "KR19227",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "approved",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back approved; original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569051",
+      "pid": 61604005,
+      "model": "KR19228",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569070",
+      "pid": 61604973,
+      "model": "KR19229",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569127",
+      "pid": 61607466,
+      "model": "KR19231",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569225",
+      "pid": 61611157,
+      "model": "KR19236",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569235",
+      "pid": 61611467,
+      "model": "KR19237",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569243",
+      "pid": 61612029,
+      "model": "KR19238",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569289",
+      "pid": 61612567,
+      "model": "KR19240",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569294",
+      "pid": 63686999,
+      "model": "KR19241",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "approved",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back approved; original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569299",
+      "pid": 63687574,
+      "model": "KR19242",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569303",
+      "pid": 63691845,
+      "model": "KR19243",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569306",
+      "pid": 63692688,
+      "model": "KR19244",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569311",
+      "pid": 63693359,
+      "model": "KR19245",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "approved",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back approved; original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569317",
+      "pid": 63694544,
+      "model": "KR19246",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569321",
+      "pid": 63695276,
+      "model": "KR19247",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569339",
+      "pid": 63697332,
+      "model": "KR19248",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "approved",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back approved; original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569343",
+      "pid": 63698345,
+      "model": "KR19249",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    },
+    {
+      "dkp": "DKP-23569353",
+      "pid": 63700468,
+      "model": "KR19251",
+      "event_type": "correction_submitted",
+      "actor": "muse-thomas",
+      "batch_no": 311,
+      "status_before": "needs_edit",
+      "status_after": "in_review",
+      "reason_text": null,
+      "reasons": [
+        "unknown"
+      ],
+      "source": "registration-log:batch311",
+      "event_at": "2026-12-23",
+      "confidence": "high",
+      "note": "submitted in need-edit batch 311 and read back in_review (not final approval); original panel rejection reason per item was not recorded in PREP/claim/reports, reason_text=null and reasons=[unknown] explicit, not guessed"
+    }
+  ]
+}
