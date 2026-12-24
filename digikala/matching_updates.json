@@ -8787,5 +8787,35 @@
   "batch": "matching-round-2026-12-20",
   "title": "تسبیح سلین کالا مدل مروارید 101 s6",
   "panel_status": "approved"
+ },
+ "DKP-23626029": {
+  "basalam_pid": 49727215,
+  "method": "recorded",
+  "evidence": "registration claim digikala/claims/muse-thomas-batch335-new-imports-2026-12-24.md: model DK33501 pid 49727215 submitted as DKP-23626029; pid free, javaheri_masih only | matching round 2026-12-24 AM delta",
+  "matched_on": "2026-12-24",
+  "account": "muse-main",
+  "batch": "matching-round-2026-12-24-am",
+  "title": "دستبند کشی مروارید شل صورتی دو رج مدل DK33501",
+  "panel_status": "in_review"
+ },
+ "DKP-23626156": {
+  "basalam_pid": 23463529,
+  "method": "recorded",
+  "evidence": "registration claim digikala/claims/muse-thomas-batch335-new-imports-2026-12-24.md: model AV33503 pid 23463529 submitted as DKP-23626156; pid free, javaheri_masih only | matching round 2026-12-24 AM delta",
+  "matched_on": "2026-12-24",
+  "account": "muse-main",
+  "batch": "matching-round-2026-12-24-am",
+  "title": "آویز زنانه سنتتیک طرح جمجمه هائولیت سفید مدل AV33503",
+  "panel_status": "in_review"
+ },
+ "DKP-23626728": {
+  "basalam_pid": 21024030,
+  "method": "recorded",
+  "evidence": "registration claim digikala/claims/muse-thomas-batch336-new-imports-2026-12-24.md: model AV33601 pid 21024030 submitted as DKP-23626728; pid free, javaheri_masih only | matching round 2026-12-24 AM delta",
+  "matched_on": "2026-12-24",
+  "account": "muse-main",
+  "batch": "matching-round-2026-12-24-am",
+  "title": "آویز زنانه سنتتیک طرح قلب اپالین مدل AV33601",
+  "panel_status": "in_review"
  }
 }

@@ -1,13 +1,13 @@
 {
- "generated_on": "2026-12-23",
+ "generated_on": "2026-12-24",
  "account": "muse-main",
- "round": "matching-2026-12-23-pm",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (registration claim evidence batches 324/325, photo-exact review PM round for AV31125, duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only.",
- "examined_unmatched": 88,
- "new_certain_matches": 8,
- "remaining_unmatched": 904,
+ "round": "2026-12-24-am-delta",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (registration claim evidence batches 335/336, duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only.",
+ "examined_unmatched": 97,
+ "new_certain_matches": 3,
+ "remaining_unmatched": 922,
  "remaining_by_status": {
-  "approved": 33,
+  "approved": 51,
   "in_review": 259,
   "duplicate": 29,
   "needs_edit": 541,
@@ -21,7 +21,7 @@
   "pid_held_by_other_identity": 345,
   "strong_but_not_certain": 71,
   "duplicate_claimant_pending_decision": 117,
-  "weak_generic_title": 15
+  "weak_generic_title": 33
  },
  "entries": {
   "DKP-18089715": {
@@ -64186,6 +64186,114 @@
      "reason": "photo_title"
     }
    ]
+  },
+  "DKP-22055559": {
+   "title": "دستبند چرمی مدل آکوامارین",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055566": {
+   "title": "دستبند چرمی، بافت مدل عقیق",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055568": {
+   "title": "دستبند چرمی مدل عقیق",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055573": {
+   "title": "دستبند چرمی مدل عقیق",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055583": {
+   "title": "دستبند چرمی مدل چشم ببر",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055608": {
+   "title": "دستبند چرمی مدل عقیق",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055652": {
+   "title": "دستبند چرمی مدل سنگ آونتورین",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055682": {
+   "title": "دستبند چرمی مدل رز کوارتز",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055718": {
+   "title": "دستبند چرمی مدل آمیتیست",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055743": {
+   "title": "دستبند چرمی مدل سودالیت",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055768": {
+   "title": "دستبند چرمی، مهرهای مدل عقیق",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055796": {
+   "title": "دستبند چرمی مدل سیترین",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055818": {
+   "title": "دستبند چرمی، مهرهای مدل لاجورد",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22055853": {
+   "title": "دستبند چرمی مدل تورمالین",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22056035": {
+   "title": "دستبند چرمی مدل عقیق",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22056049": {
+   "title": "دستبند چرمی مدل فیروزه",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22056069": {
+   "title": "دستبند چرمی مدل مرجان",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
+  },
+  "DKP-22056093": {
+   "title": "دستبند چرمی مدل آکوامارین",
+   "panel_status": "approved",
+   "reason": "weak_generic_title",
+   "candidates": []
   }
  }
 }
