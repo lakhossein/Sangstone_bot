@@ -374,7 +374,8 @@ CREATE INDEX IF NOT EXISTS idx_main_photo_acceptable
   ON basalam_product_main_photo(acceptable, score);
 CREATE VIEW IF NOT EXISTS v_basalam_product_photo_best AS
   SELECT p.pid, p.title, p.url,
-         (SELECT COUNT(*) FROM basalam_photos ph WHERE ph.pid=p.pid)
+         (SELECT COUNT(*) FROM basalam_photos ph WHERE ph.pid=p.pid
+           AND ph.deleted_at IS NULL)
            AS photo_count,
          m.photo_id AS main_photo_id, m.score AS best_score,
          m.acceptable AS has_acceptable_photo
@@ -1251,9 +1252,9 @@ CREATE TRIGGER "enum_sync_dk_tickets_source_insert" AFTER INSERT ON "dk_tickets"
 CREATE TRIGGER "enum_sync_dk_tickets_source_update" AFTER UPDATE OF "source" ON "dk_tickets"
                   BEGIN UPDATE "dk_tickets" SET "source_enum" = CASE WHEN NEW."source" IS NULL THEN NULL WHEN NEW."source" LIKE 'legacy-report:%' THEN 'legacy_report' WHEN NEW."source" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."source" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."source" IN ('seller-api','bot-catalog','digikala-seller-api','bot-panel-scan','seller_api','bot','canonical_status','batch276_submission','legacy-drafts','panel-tooltip-2026-12-22','digikala-history','digikala-packages','fifo-allocation','pricing-ramp-5pct','pricing-ramp-5pct-readback','digikala-public-api','basalam','basalam-list','digikala-seller-api','batch276','batch276-feedback','manual','auto','repo','muse-main','muse-thomas') THEN NEW."source" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
 CREATE TRIGGER "enum_sync_dk_tickets_status_insert" AFTER INSERT ON "dk_tickets"
-                  BEGIN UPDATE "dk_tickets" SET "status_enum" = CASE WHEN NEW."status" IS NULL THEN NULL WHEN NEW."status"='جدید' THEN 'new' WHEN NEW."status"='در حال بررسی' THEN 'in_review' WHEN NEW."status"='بسته شده' THEN 'closed' WHEN NEW."status"='پاسخ داده شده' THEN 'answered' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+                  BEGIN UPDATE "dk_tickets" SET "status_enum" = CASE WHEN NEW."status" IS NULL THEN NULL WHEN NEW."status"='جدید' THEN 'new' WHEN NEW."status"='در حال بررسی' THEN 'in_review' WHEN NEW."status"='بسته شده' THEN 'closed' WHEN NEW."status"='حل شده' THEN 'closed' WHEN NEW."status"='پاسخ داده شده' THEN 'answered' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
 CREATE TRIGGER "enum_sync_dk_tickets_status_update" AFTER UPDATE OF "status" ON "dk_tickets"
-                  BEGIN UPDATE "dk_tickets" SET "status_enum" = CASE WHEN NEW."status" IS NULL THEN NULL WHEN NEW."status"='جدید' THEN 'new' WHEN NEW."status"='در حال بررسی' THEN 'in_review' WHEN NEW."status"='بسته شده' THEN 'closed' WHEN NEW."status"='پاسخ داده شده' THEN 'answered' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
+                  BEGIN UPDATE "dk_tickets" SET "status_enum" = CASE WHEN NEW."status" IS NULL THEN NULL WHEN NEW."status"='جدید' THEN 'new' WHEN NEW."status"='در حال بررسی' THEN 'in_review' WHEN NEW."status"='بسته شده' THEN 'closed' WHEN NEW."status"='حل شده' THEN 'closed' WHEN NEW."status"='پاسخ داده شده' THEN 'answered' ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
 CREATE TRIGGER "enum_sync_dk_variants_deleted_by_insert" AFTER INSERT ON "dk_variants"
                   BEGIN UPDATE "dk_variants" SET "deleted_by_enum" = CASE WHEN NEW."deleted_by" IS NULL THEN NULL WHEN NEW."deleted_by" LIKE 'muse-main%' THEN 'muse-main' WHEN NEW."deleted_by" LIKE 'muse-thomas%' THEN 'muse-thomas' WHEN NEW."deleted_by" IN ('seller','system','bot') THEN NEW."deleted_by" ELSE 'unknown' END WHERE rowid=NEW.rowid; END;
 CREATE TRIGGER "enum_sync_dk_variants_deleted_by_update" AFTER UPDATE OF "deleted_by" ON "dk_variants"
@@ -1522,3 +1523,39 @@ CREATE TABLE IF NOT EXISTS dk_field_provenance(
   UNIQUE(table_name, field_name, dkp, source));
 CREATE INDEX IF NOT EXISTS idx_dk_field_prov_dkp
   ON dk_field_provenance(dkp, table_name, field_name);
+
+-- 2026-12-24 drift reconciliation: objects live in canonical but missing from schema
+CREATE TABLE IF NOT EXISTS account_claims(id INTEGER PRIMARY KEY, actor TEXT NOT NULL, claim_kind TEXT NOT NULL, claim_key TEXT NOT NULL, batch_no INTEGER, claimed_at TEXT NOT NULL DEFAULT (datetime('now')), lease_expires_at TEXT, released_at TEXT, note TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS account_claims_active_key ON account_claims(claim_kind, claim_key) WHERE released_at IS NULL;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_basalam_alerts_alert_type_insert" BEFORE INSERT ON "basalam_alerts"
+                  WHEN NEW."alert_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='basalam_alert_type' AND value=NEW."alert_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_alerts.alert_type domain basalam_alert_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_basalam_alerts_alert_type_update" BEFORE UPDATE OF "alert_type" ON "basalam_alerts"
+                  WHEN NEW."alert_type" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='basalam_alert_type' AND value=NEW."alert_type" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_alerts.alert_type domain basalam_alert_type (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_basalam_alerts_status_insert" BEFORE INSERT ON "basalam_alerts"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='basalam_alert_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_alerts.status domain basalam_alert_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_basalam_alerts_status_update" BEFORE UPDATE OF "status" ON "basalam_alerts"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='basalam_alert_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_alerts.status domain basalam_alert_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_basalam_daily_snapshots_status_insert" BEFORE INSERT ON "basalam_daily_snapshots"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='basalam_snapshot_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_daily_snapshots.status domain basalam_snapshot_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_basalam_daily_snapshots_status_update" BEFORE UPDATE OF "status" ON "basalam_daily_snapshots"
+                  WHEN NEW."status" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='basalam_snapshot_status' AND value=NEW."status" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_daily_snapshots.status domain basalam_snapshot_status (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_basalam_product_tracking_first_seen_source_insert" BEFORE INSERT ON "basalam_product_tracking"
+                  WHEN NEW."first_seen_source" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='basalam_tracking_source' AND value=NEW."first_seen_source" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_product_tracking.first_seen_source domain basalam_tracking_source (insert value into enum_registry first)'); END;
+CREATE TRIGGER IF NOT EXISTS "enum_chk_basalam_product_tracking_first_seen_source_update" BEFORE UPDATE OF "first_seen_source" ON "basalam_product_tracking"
+                  WHEN NEW."first_seen_source" IS NOT NULL AND NOT EXISTS(
+                    SELECT 1 FROM enum_registry WHERE domain='basalam_tracking_source' AND value=NEW."first_seen_source" AND active=1)
+                  BEGIN SELECT RAISE(ABORT,'enum violation: basalam_product_tracking.first_seen_source domain basalam_tracking_source (insert value into enum_registry first)'); END;
