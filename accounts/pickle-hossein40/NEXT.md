@@ -1,6 +1,6 @@
 # `pickle-hossein40` — NEXT.md
 
-Last updated: 2026-12-25 (batch 370 complete: 5/6 submitted, 1 held)
+Last updated: 2026-12-25 (batch 370: 5/6 submitted · batch 371: 3/6 submitted; total **8 submitted, 4 held**, **0 AI tokens spent**)
 
 ## Current Status
 - Account registered on `main` (`0981a10`).
@@ -8,20 +8,21 @@ Last updated: 2026-12-25 (batch 370 complete: 5/6 submitted, 1 held)
 - Seller panel (`seller.digikala.com`, «سنگستوون») authenticated via email OTP (`Ekhtesasiyek@gmail.com`).
 - AI tokens balance: **900** (0 spent).
 
-## Batch 370 (`pickle-hossein40-batch370-neededit-2026-12-25`, Turso row `431`)
-Full verbatim reviewer feedback & image QA log:
-`digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md`
-
-- **SUBMITTED (5/6)**:
-  - `DKP-23557685` (`ATR14`) — `IMG_18632074` main (deleted `IMG_18631726`)
-  - `DKP-23556378` (`NG179`) — `IMG_18632191` main (deleted `IMG_18631709`)
-  - `DKP-23558902` (`AV338`) — category fixed to `آویز زنانه`, attrs/title fixed, `IMG_18632987` main (deleted `IMG_18033603`)
-  - `DKP-23190706` (`AM01`) — `IMG_18633061` main (deleted `IMG_14751051`)
-  - `DKP-23562417` (`MG16524`) — `IMG_18633077` main (deleted `IMG_18033849`)
-- **HELD (1/6)**:
-  - `DKP-23533208` (`MG015`, `pid=16752519`) — Basalam sells 1 loose 6 mm bead (`1 g` net, `25 g` packaged), but Digikala had `ریسه سنگ` selected and rejects resubmitting `6x6x6` verbatim; `pos2.jpg` also shows ~40 loose beads. Held cleanly without fabricating specs.
+## Completed Batches
+- **Batch 370** (`digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md`, Turso row `431` released):
+  - **SUBMITTED (5/6)**: `DKP-23557685` (`ATR14`), `DKP-23556378` (`NG179`), `DKP-23558902` (`AV338`), `DKP-23190706` (`AM01`), `DKP-23562417` (`MG16524`).
+  - **HELD (1/6)**: `DKP-23533208` (`MG015`, single 6 mm bead vs `ریسه سنگ` & blocked `6x6x6`/`1g`).
+- **Batch 371** (`digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md`, Turso row `432` released):
+  - **SUBMITTED (3/6)**:
+    - `DKP-23181574` (Goldstone 10mm) — `IMG_18633586` main (deleted `IMG_18037642`)
+    - `DKP-23178218` (Lapis 10mm) — `IMG_18633659` main (deleted `IMG_17870790`)
+    - `DKP-23178224` (`AS01`, 2-pack earring hooks) — `IMG_18633820` main (deleted `IMG_18633771`)
+  - **HELD (3/6)**:
+    - `DKP-23179970` (`LB8`, 1 pc vs strand photo count mismatch)
+    - `DKP-23181168` (`BST02`, 10-pack vs 6 pcs in `pos4.jpg`)
+    - `DKP-23567904` (`MG18501`, album mismatch + identical `pos2.jpg` with `MG015`)
 
 ## Next
-- Re-check Digikala approval results for the 5 submitted items in Batch 370 (~up to 7 h review window).
-- Resolve `DKP-23533208` (`MG015`) single-bead photo & package dims/weight decision before resubmitting.
-- Always `git pull origin main` and check Turso `account_claims` before picking Batch 371+.
+- Re-check Digikala approval results for all **8 submitted** items (~up to 7 h review window).
+- Confirm unit-count / photo policy for the 4 held items (`MG015`, `MG18501`, `LB8`, `BST02`).
+- Always `git pull origin main` and check Turso `account_claims` before picking Batch 372+.
