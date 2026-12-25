@@ -26,6 +26,8 @@ Usage:
   python3 digikala/score_basalam_photos.py --all      # rescore everything
   python3 digikala/score_basalam_photos.py --db PATH --workers 4
   python3 digikala/score_basalam_photos.py --stats    # print stats only
+  # every run also applies photo checks (duplicate/count/album,
+  # photo-checks-v1) and caps the effective main-photo score
 """
 from __future__ import annotations
 
@@ -210,23 +212,7 @@ CREATE INDEX IF NOT EXISTS idx_park_tags_active_reason
 -- unmatched (not yet registered/matched), best score >= threshold,
 -- Basalam stock > 5; ordered highest score first. Eligibility rules
 -- (one-to-one pid check, claim, title/category) still apply on top.
-CREATE VIEW IF NOT EXISTS v_digikala_registration_queue AS
-  SELECT p.pid, p.title, p.url, p.stock, p.price_toman,
-         p.original_price_toman, m.photo_id AS main_photo_id,
-         m.score AS best_score
-  FROM basalam_products p
-  JOIN basalam_product_main_photo m ON m.pid = p.pid
-  WHERE p.deleted_at IS NULL AND m.acceptable = 1
-    AND COALESCE(p.stock, 0) > 5
-    AND NOT EXISTS (SELECT 1 FROM matches mt
-                    WHERE mt.basalam_pid = p.pid
-                      AND mt.deleted_at IS NULL)
-    AND NOT EXISTS (SELECT 1 FROM basalam_registration_park_tags pk
-                    WHERE pk.pid = p.pid AND pk.active = 1)
-    AND NOT EXISTS (SELECT 1 FROM duplicate_cases dc
-                    WHERE dc.basalam_pid = p.pid
-                      AND dc.status IN ('pending_decision','deletion_requested'))
-  ORDER BY m.score DESC, p.pid ASC;
+-- queue view created in ensure_schema (needs A/B tables)
 """
 
 TAG_UNREGISTRABLE = "digikala_photo_unregistrable"
@@ -632,29 +618,80 @@ def ensure_schema(db: sqlite3.Connection) -> None:
     for view in _VIEW_NAMES:
         db.execute(f"DROP VIEW IF EXISTS {view}")
     db.executescript(SCHEMA_SQL)
+    ensure_checks_schema(db)
+    db.execute("DROP VIEW IF EXISTS v_digikala_registration_queue")
+    db.executescript(QUEUE_VIEW_SQL)
 
 
 def reselect_mains(db: sqlite3.Connection, now: str) -> int:
     """Exactly one main per product with photos: highest score, then
     earlier position, then higher resolution, then lower photo id."""
+    ensure_checks_schema(db)
     db.execute("DELETE FROM basalam_product_main_photo")
+    # Effective score = base visual score capped by photo checks
+    # (duplicate/count per photo, album per product; batch371).
     db.execute(
         """INSERT INTO basalam_product_main_photo
-             (pid, photo_id, score, acceptable, selected_at, method)
-           SELECT pid, photo_id, score, acceptable, ?, ?
-           FROM (SELECT s.pid, s.photo_id, s.score, s.acceptable,
+             (pid, photo_id, score, acceptable, selected_at, method,
+              base_score, check_cap, check_status,
+              score_a, score_b, score_a_version, score_b_version)
+           SELECT pid, photo_id, eff_score,
+                  CASE WHEN eff_score >= ? THEN 1 ELSE 0 END, ?, ?,
+                  base_score, check_cap, check_status,
+                  base_score, eff_score, ?, ?
+           FROM (SELECT s.pid, s.photo_id, s.score AS base_score,
+                        MIN(s.score,
+                            COALESCE(pc.cap, 1.0),
+                            COALESCE(ac.cap_score, 1.0)) AS eff_score,
+                        NULLIF(MIN(COALESCE(pc.cap, 1.0),
+                                   COALESCE(ac.cap_score, 1.0)),
+                               1.0) AS check_cap,
+                        CASE WHEN pc.worst = 'fail'
+                               OR ac.status = 'fail' THEN 'fail'
+                             WHEN pc.worst = 'uncertain'
+                               OR ac.status = 'uncertain'
+                               THEN 'uncertain'
+                             ELSE 'pass' END AS check_status,
                         ROW_NUMBER() OVER (
                           PARTITION BY s.pid
-                          ORDER BY s.score DESC, ph.position ASC,
-                                   COALESCE(s.width,0)*COALESCE(s.height,0) DESC,
+                          ORDER BY MIN(s.score,
+                                       COALESCE(pc.cap, 1.0),
+                                       COALESCE(ac.cap_score, 1.0))
+                                     DESC,
+                                   s.score DESC, ph.position ASC,
+                                   COALESCE(s.width,0)*
+                                     COALESCE(s.height,0) DESC,
                                    s.photo_id ASC) AS rn
                  FROM basalam_photo_scores s
                  JOIN basalam_photos ph ON ph.id = s.photo_id
                       AND ph.deleted_at IS NULL
                  JOIN basalam_products bp ON bp.pid = s.pid
-                      AND bp.deleted_at IS NULL)
+                      AND bp.deleted_at IS NULL
+                 LEFT JOIN (SELECT photo_id, MIN(cap_score) AS cap,
+                              CASE WHEN SUM(status='fail')>0
+                                     THEN 'fail'
+                                   WHEN SUM(status='uncertain')>0
+                                     THEN 'uncertain'
+                                   ELSE 'pass' END AS worst
+                            FROM basalam_photo_checks
+                            GROUP BY photo_id) pc
+                        ON pc.photo_id = s.photo_id
+                 LEFT JOIN basalam_product_photo_checks ac
+                        ON ac.pid = s.pid
+                       AND ac.check_code = 'album_consistency')
            WHERE rn = 1""",
-        (now, f"highest {SCORER_VERSION} score; tie: position, resolution"))
+        (ACCEPTABLE_THRESHOLD, now,
+         f"highest effective score ({SCORER_VERSION} capped by "
+         f"{CHECKER_VERSION}); tie: base score, position, resolution",
+         SCORE_A_VERSION, SCORE_B_VERSION))
+    # Product-level A/B: best A and best B across the album, stored
+    # side by side (photo_id remains the B-main candidate).
+    db.execute(
+        """UPDATE basalam_product_main_photo SET
+             score_a = (SELECT MAX(score_a) FROM basalam_photo_scores
+                        WHERE pid = basalam_product_main_photo.pid),
+             score_b = (SELECT MAX(score_b) FROM basalam_photo_scores
+                        WHERE pid = basalam_product_main_photo.pid)""")
     return db.execute(
         "SELECT COUNT(*) FROM basalam_product_main_photo").fetchone()[0]
 
@@ -826,6 +863,14 @@ def clear_stale_park_tags(db, now: str) -> dict:
             # park clear in the same action).
             continue
         elif db.execute(
+                "SELECT 1 FROM basalam_registration_park_tags "
+                "WHERE id=? AND source=?", (tid, CHECKER_VERSION)
+                ).fetchone() and not db.execute(
+                "SELECT 1 FROM basalam_product_main_photo "
+                "WHERE pid=? AND check_status IN ('fail','uncertain')",
+                (pid,)).fetchone():
+            reason = "new_photo_arrived"
+        elif db.execute(
                 "SELECT 1 FROM matches WHERE basalam_pid=? "
                 "AND deleted_at IS NULL", (pid,)).fetchone():
             reason = "already_matched"
@@ -849,6 +894,742 @@ def clear_stale_park_tags(db, now: str) -> dict:
             "park_active": db.execute(
                 "SELECT COUNT(*) FROM basalam_registration_park_tags "
                 "WHERE active=1").fetchone()[0]}
+
+
+# ---------------------------------------------------------------------
+# Photo checks v1 (seller finding 2026-12-25, batch 371): six products
+# scored 0.952-0.986 yet three were held for count mismatch
+# (visible objects != sale quantity) and album inconsistency, and one
+# main photo was pixel-identical to another DKP's photo. Visual
+# quality alone misses these, so every photo/product now also gets:
+#   duplicate_photo  exact file hash or verified near-duplicate
+#                    (phash candidate + 32x32 correlation) across pids
+#   object_count     declared sale quantity (unit_quantity/title pack)
+#                    vs visible object estimate (separated similar
+#                    components; bead/gem strand-pile peak count)
+#   album_consistency album photos vs main candidate: duplicate or
+#                    confident count disagreement / identity doubt
+# fail = hard cap 0.50, uncertain = cap 0.64 (visual review, never a
+# guessed pass); caps apply to the effective main-photo score, so a
+# capped product cannot top the registration queue. Reasons are
+# queryable enums (photo_check_* domains in enum_registry).
+CHECKER_VERSION = "photo-checks-v1"
+SCORE_A_VERSION = "photo-score-v1"          # old algorithm (visual)
+SCORE_B_VERSION = "photo-score-v2-checks"   # A capped by photo checks
+CAP_FAIL = 0.50
+CAP_UNCERTAIN = 0.64
+CHECK_ENUMS = {
+    "photo_check_code": [
+        ("duplicate_photo", "عکس تکراری بین کالاها"),
+        ("object_count", "تعداد اشیا در عکس"),
+        ("album_consistency", "هماهنگی آلبوم")],
+    "photo_check_status": [
+        ("pass", "قبول"), ("fail", "رد"),
+        ("uncertain", "نامطمئن — بازبینی بصری"),
+        ("not_applicable", "قابل اعمال نیست")],
+    "photo_check_reason": [
+        ("ok", "بدون مغایرت"),
+        ("exact_duplicate_photo", "عکس دقیقاً تکراری با کالای دیگر"),
+        ("near_duplicate_photo", "عکس تقریباً تکراری با کالای دیگر"),
+        ("count_mismatch", "تعداد در عکس با تعداد فروش مغایر است"),
+        ("count_uncertain", "تعداد اشیا با اطمینان شمرده نشد"),
+        ("unit_not_countable", "واحد فروش عددی نیست"),
+        ("album_count_mismatch", "تعداد در عکس آلبوم با عکس اصلی/فروش مغایر است"),
+        ("album_duplicate_photo", "عکس آلبوم تکراری با کالای دیگر است"),
+        ("album_identity_uncertain", "هماهنگی هویت عکس آلبوم با اصلی نامطمئن است"),
+        ("unreadable_file", "فایل عکس خوانا نیست")],
+    "checker_version": [("photo-checks-v1", "photo-checks-v1")],
+    "score_algorithm": [("photo-score-v1", "الگوریتم قبلی A"),
+                        ("photo-score-v2-checks", "الگوریتم جدید B")],
+    "ab_arm": [("A", "بازوی A — الگوریتم قبلی"),
+               ("B", "بازوی B — الگوریتم جدید")],
+    "ab_outcome": [("pending", "در انتظار ثبت"),
+                   ("submitted", "ارسال‌شده"),
+                   ("approved", "تأییدشده"),
+                   ("in_review", "در حال بررسی"),
+                   ("needs_edit", "نیاز به ویرایش"),
+                   ("deleted", "حذف‌شده"),
+                   ("duplicate", "تکراری"),
+                   ("parked", "پارک‌شده")],
+}
+CHECKS_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS basalam_photo_checks(
+  photo_id INTEGER NOT NULL REFERENCES basalam_photos(id),
+  pid INTEGER NOT NULL REFERENCES basalam_products(pid),
+  check_code TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN
+    ('pass','fail','uncertain','not_applicable')),
+  reason_code TEXT NOT NULL,
+  declared_qty REAL,
+  visible_count REAL,
+  count_confidence REAL CHECK(count_confidence>=0 AND count_confidence<=1),
+  duplicate_pid INTEGER,
+  duplicate_photo_id INTEGER,
+  duplicate_dkp TEXT,
+  hamming INTEGER,
+  cap_score REAL,
+  detail_json TEXT NOT NULL DEFAULT '{}',
+  checker_version TEXT NOT NULL,
+  checked_at TEXT NOT NULL,
+  PRIMARY KEY(photo_id, check_code));
+CREATE INDEX IF NOT EXISTS idx_photo_checks_status
+  ON basalam_photo_checks(check_code, status, pid);
+CREATE TABLE IF NOT EXISTS basalam_product_photo_checks(
+  pid INTEGER NOT NULL REFERENCES basalam_products(pid),
+  check_code TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN
+    ('pass','fail','uncertain','not_applicable')),
+  reason_code TEXT NOT NULL,
+  main_photo_id INTEGER,
+  offending_photo_id INTEGER,
+  cap_score REAL,
+  detail_json TEXT NOT NULL DEFAULT '{}',
+  checker_version TEXT NOT NULL,
+  checked_at TEXT NOT NULL,
+  PRIMARY KEY(pid, check_code));
+CREATE INDEX IF NOT EXISTS idx_product_photo_checks_status
+  ON basalam_product_photo_checks(check_code, status);
+CREATE TABLE IF NOT EXISTS basalam_photo_fingerprints(
+  photo_id INTEGER PRIMARY KEY REFERENCES basalam_photos(id),
+  file_hash TEXT,
+  gray32 BLOB,
+  fg_rgb_json TEXT,
+  computed_at TEXT NOT NULL);
+CREATE VIEW IF NOT EXISTS v_photo_check_summary AS
+  SELECT check_code, status, reason_code, COUNT(*) AS n
+  FROM basalam_photo_checks GROUP BY check_code, status, reason_code;
+CREATE TABLE IF NOT EXISTS photo_ab_experiments(
+  experiment_id TEXT PRIMARY KEY,
+  created_at TEXT NOT NULL,
+  frozen_at TEXT,
+  score_a_version TEXT NOT NULL,
+  score_b_version TEXT NOT NULL,
+  arm_size INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'frozen',
+  metrics_json TEXT NOT NULL DEFAULT '{}',
+  note TEXT);
+CREATE TABLE IF NOT EXISTS photo_ab_assignments(
+  experiment_id TEXT NOT NULL
+    REFERENCES photo_ab_experiments(experiment_id),
+  pid INTEGER NOT NULL REFERENCES basalam_products(pid),
+  arm TEXT NOT NULL CHECK(arm IN ('A','B')),
+  rank_in_arm INTEGER NOT NULL,
+  score_a REAL, score_b REAL,
+  category TEXT, stock INTEGER,
+  assigned_account TEXT,
+  batch_no INTEGER,
+  gate_result TEXT,
+  outcome TEXT NOT NULL DEFAULT 'pending',
+  dkp TEXT,
+  submitted_at TEXT, outcome_at TEXT,
+  effort_minutes REAL, edits_count INTEGER, reuploads_count INTEGER,
+  parked INTEGER NOT NULL DEFAULT 0,
+  detail_json TEXT NOT NULL DEFAULT '{}',
+  PRIMARY KEY(experiment_id, pid),
+  UNIQUE(experiment_id, arm, rank_in_arm));
+CREATE INDEX IF NOT EXISTS idx_ab_assignments_arm
+  ON photo_ab_assignments(experiment_id, arm, outcome);
+CREATE VIEW IF NOT EXISTS v_product_photo_check_summary AS
+  SELECT check_code, status, reason_code, COUNT(*) AS n
+  FROM basalam_product_photo_checks
+  GROUP BY check_code, status, reason_code;
+"""
+_FA_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+
+
+def declared_quantity(title, unit_type, unit_quantity):
+    """Sale quantity in countable objects, or None when the unit is
+    not countable (gram/cm/unknown). Title pack count wins when it
+    disagrees with unit_quantity (reviewer reads the title)."""
+    t = (title or "").translate(_FA_DIGITS)
+    m = re.search(r"(?:بسته|پک)\s*(\d+)\s*(?:عددی|تایی)?|"
+                  r"(\d+)\s*(?:عددی|تایی)", t)
+    title_qty = None
+    if m:
+        title_qty = int(m.group(1) or m.group(2))
+    if unit_type == "جفت":
+        return (title_qty or 2), "pair_unit"
+    if unit_type == "عددی" and unit_quantity:
+        q = float(unit_quantity)
+        if title_qty and title_qty != q:
+            return float(title_qty), "title_pack"
+        return q, "unit_quantity"
+    if title_qty:
+        return float(title_qty), "title_pack"
+    return None, "unit_not_countable"
+
+
+def _mask_components(a, bg, thr):
+    import numpy as np
+    from scipy import ndimage
+    dist = np.sqrt(((a - bg) ** 2).sum(axis=2))
+    fg = dist > thr
+    fg = ndimage.binary_opening(fg, structure=np.ones((3, 3)))
+    lab, n = ndimage.label(fg)
+    total = a.shape[0] * a.shape[1]
+    areas = sorted((float(x) for x in
+                    ndimage.sum(fg, lab, range(1, n + 1))),
+                   reverse=True) if n else []
+    big = [x for x in areas if x >= 0.0015 * total]
+    similar = []
+    if len(big) >= 2:
+        med = float(np.median(big))
+        similar = [x for x in big if 0.30 * med <= x <= 3.0 * med]
+        if sum(similar) < 0.55 * max(sum(big), 1):
+            similar = []
+    return fg, big, similar
+
+
+def analyze_count(path, title, unit_type, unit_quantity):
+    """Visible-object estimate + count verdict for one photo.
+    Strong evidence only fails; merged/ambiguous scenes are
+    uncertain (visual review), never a guessed pass."""
+    from PIL import Image
+    import numpy as np
+    from scipy import ndimage
+    declared, declared_src = declared_quantity(
+        title, unit_type, unit_quantity)
+    base = {"declared_qty": declared, "declared_source": declared_src,
+            "visible_count": None, "count_confidence": None}
+    try:
+        with Image.open(path) as im:
+            im = im.convert("RGB")
+            im.thumbnail((384, 384))
+            a = np.asarray(im).astype(np.float32)
+            gray32 = np.asarray(
+                Image.fromarray(a.astype("uint8")).convert("L")
+                .resize((32, 32))).astype("uint8")
+    except Exception:
+        return {**base, "status": "uncertain",
+                "reason_code": "unreadable_file",
+                "detail": {}, "gray32": None, "fg_rgb": None}
+    h, w = a.shape[:2]
+    b = max(2, int(min(h, w) * 0.06))
+    border = np.concatenate([
+        a[:b].reshape(-1, 3), a[-b:].reshape(-1, 3),
+        a[:, :b].reshape(-1, 3), a[:, -b:].reshape(-1, 3)])
+    bg = np.median(border, axis=0)
+    fg, big, similar = _mask_components(a, bg, 42)
+    _fg2, _big2, similar2 = _mask_components(a, bg, 85)
+    comp_count = max(len(similar), len(similar2))
+    dt = ndimage.distance_transform_edt(fg)
+    fp = max(9, int(min(h, w) / 19) | 1)
+    mx = ndimage.maximum_filter(dt, size=fp)
+    peaks = int(ndimage.label((dt == mx) & (dt >= 6))[1])
+    dt_max = float(dt.max()) if dt.size else 0.0
+    fg_rgb = ([round(float(x), 1) for x in a[fg].mean(axis=0)]
+              if fg.any() else None)
+    detail = {"components_similar": comp_count,
+              "components_big": len(big), "peak_count": peaks,
+              "dt_max_frac": round(dt_max / max(min(h, w), 1), 4),
+              "fg_frac": round(float(fg.mean()), 4),
+              "category": category_of(title or "")}
+    out = {**base, "detail": detail, "gray32": gray32.tobytes(),
+           "fg_rgb": fg_rgb}
+    if declared is None:
+        return {**out, "status": "not_applicable",
+                "reason_code": "unit_not_countable"}
+    cat = detail["category"]
+    # Separated similar objects: the reliable counter (pack photos).
+    if comp_count >= 2:
+        out["visible_count"] = float(comp_count)
+        out["count_confidence"] = 0.9
+        if comp_count == declared:
+            return {**out, "status": "pass", "reason_code": "ok"}
+        if declared == 1 and comp_count >= 3:
+            return {**out, "status": "fail",
+                    "reason_code": "count_mismatch"}
+        if declared >= 2 and comp_count >= 3:
+            return {**out, "status": "fail",
+                    "reason_code": "count_mismatch"}
+        return {**out, "status": "uncertain",
+                "reason_code": "count_uncertain",
+                "count_confidence": 0.55}
+    # Touching round objects (bead/gem strand or pile): many small
+    # distance peaks with small radius. A single large bead/gem has
+    # a large dt_max and few peaks; composite items (bracelet,
+    # tasbih, necklace) are one sale unit however many beads.
+    if cat in ("bead", "gem"):
+        out["visible_count"] = float(peaks)
+        if declared <= 2 and peaks >= 8 and dt_max < 0.10 * min(h, w):
+            return {**out, "status": "fail",
+                    "reason_code": "count_mismatch",
+                    "count_confidence": 0.85}
+        if declared <= 2 and peaks >= 4:
+            return {**out, "status": "uncertain",
+                    "reason_code": "count_uncertain",
+                    "count_confidence": 0.5}
+        if declared >= 10:
+            if peaks and abs(peaks - declared) <= 0.45 * declared:
+                return {**out, "status": "pass", "reason_code": "ok",
+                        "count_confidence": 0.7}
+            return {**out, "status": "uncertain",
+                    "reason_code": "count_uncertain",
+                    "count_confidence": 0.45}
+        return {**out, "status": "pass", "reason_code": "ok",
+                "count_confidence": 0.75}
+    if declared >= 3:
+        # Merged pack scene: cannot verify the count locally.
+        return {**out, "status": "uncertain",
+                "reason_code": "count_uncertain",
+                "count_confidence": 0.4}
+    return {**out, "status": "pass", "reason_code": "ok",
+            "visible_count": 1.0, "count_confidence": 0.7}
+
+
+def _check_job(args):
+    photo_id, pid, path, title, unit_type, unit_quantity = args
+    if not path or not os.path.exists(path):
+        res = {"declared_qty": None, "visible_count": None,
+               "count_confidence": None, "status": "uncertain",
+               "reason_code": "unreadable_file", "detail": {},
+               "gray32": None, "fg_rgb": None}
+    else:
+        res = analyze_count(path, title, unit_type, unit_quantity)
+    return photo_id, pid, res
+
+QUEUE_VIEW_SQL = "CREATE VIEW IF NOT EXISTS v_digikala_registration_queue AS\n  SELECT p.pid, p.title, p.url, p.stock, p.price_toman,\n         p.original_price_toman, m.photo_id AS main_photo_id,\n         m.score AS best_score, m.score_a, m.score_b,\n         RANK() OVER (ORDER BY m.score_a DESC, p.pid ASC) AS rank_a,\n         RANK() OVER (ORDER BY m.score_b DESC, p.pid ASC) AS rank_b,\n         (SELECT a.arm FROM photo_ab_assignments a\n          JOIN photo_ab_experiments e\n            ON e.experiment_id = a.experiment_id\n          WHERE a.pid = p.pid AND e.status IN ('frozen','running')\n          ORDER BY e.created_at DESC LIMIT 1) AS ab_arm,\n         (SELECT a.experiment_id FROM photo_ab_assignments a\n          JOIN photo_ab_experiments e\n            ON e.experiment_id = a.experiment_id\n          WHERE a.pid = p.pid AND e.status IN ('frozen','running')\n          ORDER BY e.created_at DESC LIMIT 1) AS ab_experiment_id\n  FROM basalam_products p\n  JOIN basalam_product_main_photo m ON m.pid = p.pid\n  WHERE p.deleted_at IS NULL AND m.acceptable = 1\n    AND COALESCE(p.stock, 0) > 5\n    AND NOT EXISTS (SELECT 1 FROM matches mt\n                    WHERE mt.basalam_pid = p.pid\n                      AND mt.deleted_at IS NULL)\n    AND NOT EXISTS (SELECT 1 FROM basalam_registration_park_tags pk\n                    WHERE pk.pid = p.pid AND pk.active = 1)\n    AND NOT EXISTS (SELECT 1 FROM duplicate_cases dc\n                    WHERE dc.basalam_pid = p.pid\n                      AND dc.status IN ('pending_decision','deletion_requested'))\n    AND NOT EXISTS (SELECT 1 FROM match_candidates mc\n                    JOIN dk_products dp ON dp.dkp = mc.dkp\n                    WHERE mc.basalam_pid = p.pid\n                      AND dp.not_in_panel = 0 AND dp.deleted_at IS NULL\n                      AND dp.panel_status NOT IN ('deleted','duplicate'))\n  ORDER BY m.score DESC, p.pid ASC;\n"
+
+
+def _register_check_enums(db):
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                      "AND name='enum_registry'").fetchone():
+        return
+    for domain, values in CHECK_ENUMS.items():
+        for i, (value, label) in enumerate(values):
+            db.execute(
+                "INSERT OR IGNORE INTO enum_registry"
+                "(domain,value,label_fa,description,sort_order,active) "
+                "VALUES(?,?,?,?,?,1)",
+                (domain, value, label,
+                 "photo checks v1 (batch371 finding 2026-12-25)", i))
+    cols = [
+        ("basalam_photo_checks", "check_code", "photo_check_code"),
+        ("basalam_photo_checks", "status", "photo_check_status"),
+        ("basalam_photo_checks", "reason_code", "photo_check_reason"),
+        ("basalam_photo_checks", "checker_version", "checker_version"),
+        ("basalam_product_photo_checks", "check_code",
+         "photo_check_code"),
+        ("basalam_product_photo_checks", "status",
+         "photo_check_status"),
+        ("basalam_product_photo_checks", "reason_code",
+         "photo_check_reason"),
+        ("basalam_product_photo_checks", "checker_version",
+         "checker_version"),
+    ]
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                  "AND name='enum_columns'").fetchone():
+        for table, col, domain in cols:
+            db.execute(
+                "INSERT OR IGNORE INTO enum_columns VALUES"
+                "(?,?,?,'converted',NULL,?)",
+                (table, col, domain,
+                 "clean codes; trigger-validated against "
+                 "enum_registry"))
+    for table, col, domain in cols:
+        for when in ("insert", "update"):
+            name = f"enum_chk_{table}_{col}_{when}"
+            upd = f"UPDATE OF \"{col}\"" if when == "update" \
+                else "INSERT"
+            db.execute(f'DROP TRIGGER IF EXISTS "{name}"')
+            db.execute(
+                f'CREATE TRIGGER "{name}" BEFORE {upd} ON "{table}" '
+                f'WHEN NEW."{col}" IS NOT NULL AND NOT EXISTS('
+                f'SELECT 1 FROM enum_registry WHERE domain=\'{domain}\' '
+                f'AND value=NEW."{col}" AND active=1) '
+                f'BEGIN SELECT RAISE(ABORT,'
+                f'\'enum violation: {table}.{col} domain {domain}\'); '
+                f'END')
+
+
+def run_photo_checks(db, now, workers=4, force=False):
+    """Duplicate + count + album checks for every live photo/product.
+    Count/fingerprint recomputed only for new/changed photos (file
+    hash); duplicate and album verdicts recomputed every run from
+    stored hashes/fingerprints, so a new photo can flag an old one
+    in the same daily 03:00 run."""
+    ensure_checks_schema(db)
+    rows = db.execute(
+        """SELECT ph.id, ph.pid, ph.file_path, ph.file_hash, p.title,
+                  p.unit_type, p.unit_quantity, s.phash, s.score
+           FROM basalam_photos ph
+           JOIN basalam_products p ON p.pid = ph.pid
+           LEFT JOIN basalam_photo_scores s ON s.photo_id = ph.id
+           WHERE ph.deleted_at IS NULL AND p.deleted_at IS NULL
+           ORDER BY ph.id""").fetchall()
+    have = {r[0]: r[1] for r in db.execute(
+        "SELECT photo_id, file_hash FROM basalam_photo_fingerprints")}
+    checked = {r[0] for r in db.execute(
+        "SELECT photo_id FROM basalam_photo_checks "
+        "WHERE check_code='object_count' AND checker_version=?",
+        (CHECKER_VERSION,))}
+    jobs = [(r[0], r[1], r[2], r[4], r[5], r[6]) for r in rows
+            if force or r[0] not in checked
+            or have.get(r[0]) != r[3]]
+    print(f"photo_checks photos={len(rows)} to_analyze={len(jobs)}",
+          flush=True)
+    if jobs:
+        done_checks = 0
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            for photo_id, pid, res in pool.map(_check_job, jobs,
+                                               chunksize=64):
+                done_checks += 1
+                if done_checks % 2000 == 0:
+                    db.commit()
+                    print(f"  checked {done_checks}/{len(jobs)}",
+                          flush=True)
+                fhash = next(r[3] for r in rows if r[0] == photo_id)
+                cap = (CAP_FAIL if res["status"] == "fail" else
+                       CAP_UNCERTAIN if res["status"] == "uncertain"
+                       else None)
+                db.execute(
+                    """INSERT INTO basalam_photo_checks
+                         (photo_id,pid,check_code,status,reason_code,
+                          declared_qty,visible_count,count_confidence,
+                          cap_score,detail_json,checker_version,
+                          checked_at)
+                       VALUES(?,?,'object_count',?,?,?,?,?,?,?,?,?)
+                       ON CONFLICT(photo_id,check_code) DO UPDATE SET
+                         pid=excluded.pid,status=excluded.status,
+                         reason_code=excluded.reason_code,
+                         declared_qty=excluded.declared_qty,
+                         visible_count=excluded.visible_count,
+                         count_confidence=excluded.count_confidence,
+                         cap_score=excluded.cap_score,
+                         detail_json=excluded.detail_json,
+                         checker_version=excluded.checker_version,
+                         checked_at=excluded.checked_at""",
+                    (photo_id, pid, res["status"], res["reason_code"],
+                     res.get("declared_qty"), res.get("visible_count"),
+                     res.get("count_confidence"), cap,
+                     json.dumps(res.get("detail", {}),
+                                ensure_ascii=False),
+                     CHECKER_VERSION, now))
+                db.execute(
+                    """INSERT INTO basalam_photo_fingerprints
+                         (photo_id,file_hash,gray32,fg_rgb_json,
+                          computed_at) VALUES(?,?,?,?,?)
+                       ON CONFLICT(photo_id) DO UPDATE SET
+                         file_hash=excluded.file_hash,
+                         gray32=excluded.gray32,
+                         fg_rgb_json=excluded.fg_rgb_json,
+                         computed_at=excluded.computed_at""",
+                    (photo_id, fhash, res.get("gray32"),
+                     json.dumps(res.get("fg_rgb")), now))
+        db.commit()
+    # --- duplicate check (exact + verified near) across pids
+    import numpy as np
+    by_hash = {}
+    for r in rows:
+        if r[3]:
+            by_hash.setdefault(r[3], []).append(r)
+    exact_dup = {}
+    for fhash, group in by_hash.items():
+        pids = sorted({g[1] for g in group})
+        if len(pids) > 1:
+            for g in group:
+                other = next(x for x in group if x[1] != g[1])
+                exact_dup[g[0]] = other
+    gray = {r[0]: np.frombuffer(r[1], dtype=np.uint8).astype(float)
+            for r in db.execute(
+                "SELECT photo_id, gray32 FROM "
+                "basalam_photo_fingerprints WHERE gray32 IS NOT NULL")}
+    phash = {r[0]: int(r[7], 16) for r in rows if r[7]}
+    pid_of = {r[0]: r[1] for r in rows}
+    buckets = {}
+    for photo_id, hv in phash.items():
+        for blk in range(4):
+            val = (hv >> (48 - 16 * blk)) & 0xFFFF
+            for key_val in [val] + [val ^ (1 << i) for i in range(16)]:
+                buckets.setdefault((blk, key_val), []).append(photo_id)
+    near_dup = {}
+    seen_pairs = set()
+    for ids in buckets.values():
+        if len(ids) < 2 or len(ids) > 400:
+            continue
+        for i in range(len(ids)):
+            for j in range(i + 1, len(ids)):
+                x, y = ids[i], ids[j]
+                if pid_of[x] == pid_of[y] or (x, y) in seen_pairs:
+                    continue
+                seen_pairs.add((x, y))
+                ham = bin(phash[x] ^ phash[y]).count("1")
+                if ham > 6 or x in exact_dup or y in exact_dup:
+                    continue
+                gx, gy = gray.get(x), gray.get(y)
+                if gx is None or gy is None or gx.shape != gy.shape:
+                    continue
+                mad = float(np.abs(gx - gy).mean())
+                if mad <= 6.0:
+                    for a_id, b_id in ((x, y), (y, x)):
+                        cur = near_dup.get(a_id)
+                        if cur is None or ham < cur[1]:
+                            near_dup[a_id] = (b_id, ham, round(mad, 2))
+    dkp_of = {pid: dkp for dkp, pid in db.execute(
+        "SELECT dkp, basalam_pid FROM matches "
+        "WHERE deleted_at IS NULL")}
+    for r in rows:
+        photo_id, pid = r[0], r[1]
+        if photo_id in exact_dup:
+            other = exact_dup[photo_id]
+            status, reason = "fail", "exact_duplicate_photo"
+            dup_pid, dup_photo, ham = other[1], other[0], 0
+            detail = {"shared_file_hash": r[3]}
+        elif photo_id in near_dup:
+            dup_photo, ham, mad = near_dup[photo_id]
+            dup_pid = pid_of[dup_photo]
+            status, reason = "fail", "near_duplicate_photo"
+            detail = {"gray32_mad": mad}
+        else:
+            status, reason = "pass", "ok"
+            dup_pid = dup_photo = ham = None
+            detail = {}
+        db.execute(
+            """INSERT INTO basalam_photo_checks
+                 (photo_id,pid,check_code,status,reason_code,
+                  duplicate_pid,duplicate_photo_id,duplicate_dkp,
+                  hamming,cap_score,detail_json,checker_version,
+                  checked_at)
+               VALUES(?,?,'duplicate_photo',?,?,?,?,?,?,?,?,?,?)
+               ON CONFLICT(photo_id,check_code) DO UPDATE SET
+                 pid=excluded.pid,status=excluded.status,
+                 reason_code=excluded.reason_code,
+                 duplicate_pid=excluded.duplicate_pid,
+                 duplicate_photo_id=excluded.duplicate_photo_id,
+                 duplicate_dkp=excluded.duplicate_dkp,
+                 hamming=excluded.hamming,
+                 cap_score=excluded.cap_score,
+                 detail_json=excluded.detail_json,
+                 checker_version=excluded.checker_version,
+                 checked_at=excluded.checked_at""",
+            (photo_id, pid, status, reason, dup_pid, dup_photo,
+             dkp_of.get(dup_pid) if dup_pid else None, ham,
+             CAP_FAIL if status == "fail" else None,
+             json.dumps(detail, ensure_ascii=False),
+             CHECKER_VERSION, now))
+    db.commit()
+    # --- album consistency per product (vs base-score main candidate)
+    count_row = {(r[0]): r for r in db.execute(
+        "SELECT photo_id,status,reason_code,visible_count,"
+        "declared_qty FROM basalam_photo_checks "
+        "WHERE check_code='object_count'")}
+    dup_row = {r[0]: r for r in db.execute(
+        "SELECT photo_id,status FROM basalam_photo_checks "
+        "WHERE check_code='duplicate_photo'")}
+    fg_rgb = {r[0]: json.loads(r[1] or "null") for r in db.execute(
+        "SELECT photo_id, fg_rgb_json FROM "
+        "basalam_photo_fingerprints")}
+    by_pid = {}
+    for r in rows:
+        by_pid.setdefault(r[1], []).append(r)
+    for pid, group in by_pid.items():
+        main = max(group, key=lambda r: (r[8] or 0, -r[0]))
+        status, reason, offending = "pass", "ok", None
+        detail = {"album_photos": len(group)}
+        for r in group:
+            if dup_row.get(r[0], (None, "pass"))[1] == "fail":
+                status, reason, offending = (
+                    "fail", "album_duplicate_photo", r[0])
+                break
+        if status == "pass":
+            main_count = count_row.get(main[0])
+            for r in group:
+                if r[0] == main[0]:
+                    continue
+                cr = count_row.get(r[0])
+                if cr and cr[1] == "fail" and main_count and \
+                        main_count[1] in ("pass", "not_applicable"):
+                    status, reason, offending = (
+                        "fail", "album_count_mismatch", r[0])
+                    detail["album_visible_count"] = cr[3]
+                    detail["declared_qty"] = cr[4]
+                    break
+        if status == "pass" and len(group) > 1:
+            main_rgb = fg_rgb.get(main[0])
+            if main_rgb:
+                for r in group:
+                    rgb = fg_rgb.get(r[0])
+                    if rgb and (r[8] or 0) >= ACCEPTABLE_THRESHOLD:
+                        dist = math.sqrt(sum(
+                            (a - b) ** 2
+                            for a, b in zip(main_rgb, rgb)))
+                        if dist > 110:
+                            status, reason, offending = (
+                                "uncertain",
+                                "album_identity_uncertain", r[0])
+                            detail["fg_rgb_distance"] = round(dist, 1)
+                            break
+        cap = (CAP_FAIL if status == "fail" else
+               CAP_UNCERTAIN if status == "uncertain" else None)
+        db.execute(
+            """INSERT INTO basalam_product_photo_checks
+                 (pid,check_code,status,reason_code,main_photo_id,
+                  offending_photo_id,cap_score,detail_json,
+                  checker_version,checked_at)
+               VALUES(?,'album_consistency',?,?,?,?,?,?,?,?)
+               ON CONFLICT(pid,check_code) DO UPDATE SET
+                 status=excluded.status,
+                 reason_code=excluded.reason_code,
+                 main_photo_id=excluded.main_photo_id,
+                 offending_photo_id=excluded.offending_photo_id,
+                 cap_score=excluded.cap_score,
+                 detail_json=excluded.detail_json,
+                 checker_version=excluded.checker_version,
+                 checked_at=excluded.checked_at""",
+            (pid, status, reason, main[0], offending, cap,
+             json.dumps(detail, ensure_ascii=False),
+             CHECKER_VERSION, now))
+    db.commit()
+    # A/B scores side by side: A = stored visual score (old
+    # algorithm, untouched), B = A capped by duplicate/count/album
+    # checks, with caps+reasons. Backfilled for every scored photo.
+    db.execute(
+        """UPDATE basalam_photo_scores SET
+             score_a = score,
+             score_a_version = scorer_version,
+             score_a_computed_at = scored_at""")
+    db.execute(
+        """UPDATE basalam_photo_scores SET
+             score_b = MIN(score,
+               COALESCE((SELECT MIN(cap_score)
+                         FROM basalam_photo_checks c
+                         WHERE c.photo_id =
+                               basalam_photo_scores.photo_id), 1.0),
+               COALESCE((SELECT cap_score
+                         FROM basalam_product_photo_checks ac
+                         WHERE ac.pid = basalam_photo_scores.pid
+                           AND ac.check_code='album_consistency'),
+                        1.0)),
+             score_b_version = ?,
+             score_b_computed_at = ?,
+             score_b_caps_json = COALESCE(
+               (SELECT json_group_array(json_object(
+                         'check', check_code, 'status', status,
+                         'reason', reason_code, 'cap', cap_score))
+                FROM basalam_photo_checks c
+                WHERE c.photo_id = basalam_photo_scores.photo_id
+                  AND c.cap_score IS NOT NULL), '[]'),
+             score_b_reasons_json = COALESCE(
+               (SELECT json_group_array(reason_code)
+                FROM basalam_photo_checks c
+                WHERE c.photo_id = basalam_photo_scores.photo_id
+                  AND c.status IN ('fail','uncertain')), '[]')""",
+        (SCORE_B_VERSION, now))
+    db.commit()
+    summary = {}
+    for code, status, n in db.execute(
+            "SELECT check_code,status,COUNT(*) FROM "
+            "basalam_photo_checks GROUP BY 1,2"):
+        summary[f"{code}:{status}"] = n
+    for code, status, n in db.execute(
+            "SELECT check_code,status,COUNT(*) FROM "
+            "basalam_product_photo_checks GROUP BY 1,2"):
+        summary[f"{code}:{status}"] = n
+    return summary
+
+
+def ensure_checks_schema(db):
+    db.executescript(CHECKS_SCHEMA_SQL)
+    _register_check_enums(db)
+    # effective-score columns on the main-photo selection
+    cols = {r[1] for r in db.execute(
+        "PRAGMA table_info(basalam_product_main_photo)")}
+    for col, typ in (("base_score", "REAL"),
+                     ("check_cap", "REAL"),
+                     ("check_status", "TEXT"),
+                     ("score_a", "REAL"), ("score_b", "REAL"),
+                     ("score_a_version", "TEXT"),
+                     ("score_b_version", "TEXT")):
+        if cols and col not in cols:
+            db.execute(
+                f"ALTER TABLE basalam_product_main_photo "
+                f"ADD COLUMN {col} {typ}")
+    # A and B side by side per photo; A is never overwritten by B.
+    scols = {r[1] for r in db.execute(
+        "PRAGMA table_info(basalam_photo_scores)")}
+    for col, typ in (("score_a", "REAL"),
+                     ("score_a_version", "TEXT"),
+                     ("score_a_computed_at", "TEXT"),
+                     ("score_b", "REAL"),
+                     ("score_b_version", "TEXT"),
+                     ("score_b_computed_at", "TEXT"),
+                     ("score_b_caps_json", "TEXT"),
+                     ("score_b_reasons_json", "TEXT")):
+        if scols and col not in scols:
+            db.execute(
+                f"ALTER TABLE basalam_photo_scores "
+                f"ADD COLUMN {col} {typ}")
+
+
+def park_check_failures(db, now):
+    """Park queue-eligible products whose effective score fell below
+    threshold only because of a photo check (fail/uncertain), so the
+    next piece does not restart from them. Existing parks untouched;
+    auto-cleared when checks pass again (clear_stale_park_tags)."""
+    rows = db.execute(
+        """SELECT p.pid, m.base_score, m.score, m.check_status
+           FROM basalam_products p
+           JOIN basalam_product_main_photo m ON m.pid = p.pid
+           WHERE p.deleted_at IS NULL AND COALESCE(p.stock,0) > 5
+             AND m.base_score >= ? AND m.score < ?
+             AND NOT EXISTS (SELECT 1 FROM matches mt
+                             WHERE mt.basalam_pid = p.pid
+                               AND mt.deleted_at IS NULL)
+             AND NOT EXISTS (SELECT 1 FROM
+                             basalam_registration_park_tags pk
+                             WHERE pk.pid = p.pid AND pk.active = 1)""",
+        (ACCEPTABLE_THRESHOLD, ACCEPTABLE_THRESHOLD)).fetchall()
+    parked = []
+    for pid, base_score, eff, check_status in rows:
+        fails = db.execute(
+            """SELECT check_code, reason_code, declared_qty,
+                      visible_count, duplicate_pid, duplicate_dkp
+               FROM basalam_photo_checks
+               WHERE pid=? AND status IN ('fail','uncertain')
+               ORDER BY CASE status WHEN 'fail' THEN 0 ELSE 1 END""",
+            (pid,)).fetchall()
+        album = db.execute(
+            "SELECT status, reason_code FROM "
+            "basalam_product_photo_checks WHERE pid=? AND "
+            "check_code='album_consistency'", (pid,)).fetchone()
+        if fails and fails[0][0] == "duplicate_photo":
+            cat, code = "duplicate", "duplicate_photo_cross_dkp"
+            detail = (f"عکس با کالای دیگر تکراری است "
+                      f"(pid={fails[0][4]}"
+                      + (f"، {fails[0][5]}" if fails[0][5] else "")
+                      + ")؛ ثبت تا تعیین عکس یکتا پارک است.")
+            needed = "عکس یکتای همین کالا یا تعیین تکلیف تکراری"
+        elif fails and fails[0][0] == "object_count" and \
+                fails[0][1] == "count_mismatch":
+            cat, code = "sale_unit_pack", "count_photo_mismatch"
+            detail = (f"تعداد در عکس ({fails[0][3]:g}) با تعداد فروش "
+                      f"({fails[0][2]:g}) مغایر است؛ امتیاز ظاهری "
+                      f"{base_score:.3f} با سقف چک {eff:.3f} شد.")
+            needed = "عکس با تعداد دقیق واحد فروش"
+        elif album and album[0] == "fail":
+            cat, code = "needs_new_photo", album[1]
+            detail = ("آلبوم با عکس اصلی/تعداد فروش هماهنگ نیست؛ "
+                      "ثبت تا اصلاح آلبوم پارک است.")
+            needed = "آلبوم هماهنگ با عکس اصلی و تعداد فروش"
+        else:
+            cat, code = "needs_new_photo", "count_uncertain_review"
+            detail = ("تعداد اشیا/هماهنگی آلبوم با اطمینان تأیید نشد؛"
+                      " بازبینی بصری پیش از ثبت لازم است.")
+            needed = "بازبینی بصری تعداد و آلبوم"
+        parked.append({"pid": pid, "reason_category": cat,
+                       "reason_code": code, "detail_fa": detail,
+                       "needed_fa": needed})
+    if parked:
+        # register new park reason codes in the enum registry
+        for row in parked:
+            db.execute(
+                "INSERT OR IGNORE INTO enum_registry"
+                "(domain,value,label_fa,description,sort_order,active)"
+                " VALUES('park_reason_code',?,?,?,900,1)",
+                (row["reason_code"], row["reason_code"],
+                 "photo checks v1 2026-12-25"))
+        park_products(db, parked, now, CHECKER_VERSION)
+    return {"check_parked": len(parked)}
 
 
 def stats(db: sqlite3.Connection) -> dict:
@@ -914,6 +1695,25 @@ def stats(db: sqlite3.Connection) -> dict:
                 "SELECT reason_category, COUNT(*) "
                 "FROM basalam_registration_park_tags WHERE active=1 "
                 "GROUP BY reason_category")},
+        "checker_version": CHECKER_VERSION,
+        "photo_checks": {
+            f"{c}:{st}": n for c, st, n in db.execute(
+                "SELECT check_code,status,COUNT(*) FROM "
+                "basalam_photo_checks GROUP BY 1,2")},
+        "product_photo_checks": {
+            f"{c}:{st}": n for c, st, n in db.execute(
+                "SELECT check_code,status,COUNT(*) FROM "
+                "basalam_product_photo_checks GROUP BY 1,2")},
+        "photos_with_score_a": q(
+            "SELECT COUNT(score_a) FROM basalam_photo_scores"),
+        "photos_with_score_b": q(
+            "SELECT COUNT(score_b) FROM basalam_photo_scores"),
+        "photos_with_both_scores": q(
+            "SELECT COUNT(*) FROM basalam_photo_scores "
+            "WHERE score_a IS NOT NULL AND score_b IS NOT NULL"),
+        "mains_capped_by_checks": q(
+            "SELECT COUNT(*) FROM basalam_product_main_photo "
+            "WHERE check_cap IS NOT NULL"),
     }
 
 
@@ -1007,9 +1807,13 @@ def main() -> int:
     # drop scores for photos that no longer exist, then reselect mains
     db.execute("DELETE FROM basalam_photo_scores WHERE photo_id NOT IN "
                "(SELECT id FROM basalam_photos)")
+    check_summary = run_photo_checks(db, now, workers=args.workers,
+                                     force=args.all)
+    print(f"photo_checks {check_summary}", flush=True)
     selected = reselect_mains(db, now)
     sync_config(db, now)
     tag_delta = recompute_tags(db, now)
+    tag_delta.update(park_check_failures(db, now))
     # Daily Basalam update path: a parked product whose photo set or
     # title/unit changed since parking re-enters the queue (soft).
     park_delta = clear_stale_park_tags(db, now)

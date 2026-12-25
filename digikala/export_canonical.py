@@ -27,7 +27,8 @@ TABLES = ["enum_registry","enum_columns","schema_migrations","meta_kv","dk_produ
  "basalam_product_photo_tags","basalam_registration_park_tags",
  "basalam_photo_labels",
  "photo_outcome_feedback","basalam_photo_mask_checks",
- "photo_outcomes","photo_recalibration_runs",
+ "photo_outcomes","photo_recalibration_runs","basalam_photo_checks",
+ "basalam_product_photo_checks","photo_ab_experiments","photo_ab_assignments",
  "dk_registration_coverage","dk_registration_experience",
  "dk_registration_event_reasons","dk_field_provenance",
  "basalam_daily_snapshots","basalam_product_tracking","account_claims"]

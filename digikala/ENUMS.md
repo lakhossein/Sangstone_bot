@@ -315,3 +315,9 @@
 ## `warehouse`
 - ستون‌ها: `dk_packages.warehouse_title` (complementary), `dk_shipments.warehouse_title` (complementary)
 - مقادیر: `eslamshahr` (eslamshahr), `danesh_warehouse` (danesh_warehouse), `unspecified` (unspecified), `unknown` (نامشخص)
+
+## `photo_check_code` / `photo_check_status` / `photo_check_reason` / `checker_version`
+- ستون‌ها: `basalam_photo_checks` و `basalam_product_photo_checks` (converted، تریگر اعتبارسنجی).
+- مقادیر: duplicate_photo/object_count/album_consistency؛ pass/fail/uncertain/not_applicable؛ ok/exact_duplicate_photo/near_duplicate_photo/count_mismatch/count_uncertain/unit_not_countable/album_count_mismatch/album_duplicate_photo/album_identity_uncertain/unreadable_file؛ photo-checks-v1. (۲۰۲۶-۱۲-۲۵، بچ ۳۷۱)
+## `score_algorithm` / `ab_arm` / `ab_outcome`
+- مقادیر: photo-score-v1 (A) و photo-score-v2-checks (B)؛ A/B؛ pending/submitted/approved/in_review/needs_edit/deleted/duplicate/parked.

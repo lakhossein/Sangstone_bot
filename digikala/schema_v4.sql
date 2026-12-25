@@ -1559,3 +1559,141 @@ CREATE TRIGGER IF NOT EXISTS "enum_chk_basalam_product_tracking_first_seen_sourc
                   WHEN NEW."first_seen_source" IS NOT NULL AND NOT EXISTS(
                     SELECT 1 FROM enum_registry WHERE domain='basalam_tracking_source' AND value=NEW."first_seen_source" AND active=1)
                   BEGIN SELECT RAISE(ABORT,'enum violation: basalam_product_tracking.first_seen_source domain basalam_tracking_source (insert value into enum_registry first)'); END;
+
+-- Photo checks v1 + A/B scores (seller finding 2026-12-25, batch 371):
+-- duplicate_photo / object_count / album_consistency per photo and
+-- product, fail cap 0.50, uncertain cap 0.64; score_a (old visual
+-- algorithm) and score_b (A capped by checks) stored side by side,
+-- A never overwritten by B. Tool: digikala/score_basalam_photos.py.
+
+CREATE TABLE IF NOT EXISTS basalam_photo_checks(
+  photo_id INTEGER NOT NULL REFERENCES basalam_photos(id),
+  pid INTEGER NOT NULL REFERENCES basalam_products(pid),
+  check_code TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN
+    ('pass','fail','uncertain','not_applicable')),
+  reason_code TEXT NOT NULL,
+  declared_qty REAL,
+  visible_count REAL,
+  count_confidence REAL CHECK(count_confidence>=0 AND count_confidence<=1),
+  duplicate_pid INTEGER,
+  duplicate_photo_id INTEGER,
+  duplicate_dkp TEXT,
+  hamming INTEGER,
+  cap_score REAL,
+  detail_json TEXT NOT NULL DEFAULT '{}',
+  checker_version TEXT NOT NULL,
+  checked_at TEXT NOT NULL,
+  PRIMARY KEY(photo_id, check_code));
+CREATE INDEX IF NOT EXISTS idx_photo_checks_status
+  ON basalam_photo_checks(check_code, status, pid);
+CREATE TABLE IF NOT EXISTS basalam_product_photo_checks(
+  pid INTEGER NOT NULL REFERENCES basalam_products(pid),
+  check_code TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN
+    ('pass','fail','uncertain','not_applicable')),
+  reason_code TEXT NOT NULL,
+  main_photo_id INTEGER,
+  offending_photo_id INTEGER,
+  cap_score REAL,
+  detail_json TEXT NOT NULL DEFAULT '{}',
+  checker_version TEXT NOT NULL,
+  checked_at TEXT NOT NULL,
+  PRIMARY KEY(pid, check_code));
+CREATE INDEX IF NOT EXISTS idx_product_photo_checks_status
+  ON basalam_product_photo_checks(check_code, status);
+CREATE TABLE IF NOT EXISTS basalam_photo_fingerprints(
+  photo_id INTEGER PRIMARY KEY REFERENCES basalam_photos(id),
+  file_hash TEXT,
+  gray32 BLOB,
+  fg_rgb_json TEXT,
+  computed_at TEXT NOT NULL);
+CREATE VIEW IF NOT EXISTS v_photo_check_summary AS
+  SELECT check_code, status, reason_code, COUNT(*) AS n
+  FROM basalam_photo_checks GROUP BY check_code, status, reason_code;
+CREATE TABLE IF NOT EXISTS photo_ab_experiments(
+  experiment_id TEXT PRIMARY KEY,
+  created_at TEXT NOT NULL,
+  frozen_at TEXT,
+  score_a_version TEXT NOT NULL,
+  score_b_version TEXT NOT NULL,
+  arm_size INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'frozen',
+  metrics_json TEXT NOT NULL DEFAULT '{}',
+  note TEXT);
+CREATE TABLE IF NOT EXISTS photo_ab_assignments(
+  experiment_id TEXT NOT NULL
+    REFERENCES photo_ab_experiments(experiment_id),
+  pid INTEGER NOT NULL REFERENCES basalam_products(pid),
+  arm TEXT NOT NULL CHECK(arm IN ('A','B')),
+  rank_in_arm INTEGER NOT NULL,
+  score_a REAL, score_b REAL,
+  category TEXT, stock INTEGER,
+  assigned_account TEXT,
+  batch_no INTEGER,
+  gate_result TEXT,
+  outcome TEXT NOT NULL DEFAULT 'pending',
+  dkp TEXT,
+  submitted_at TEXT, outcome_at TEXT,
+  effort_minutes REAL, edits_count INTEGER, reuploads_count INTEGER,
+  parked INTEGER NOT NULL DEFAULT 0,
+  detail_json TEXT NOT NULL DEFAULT '{}',
+  PRIMARY KEY(experiment_id, pid),
+  UNIQUE(experiment_id, arm, rank_in_arm));
+CREATE INDEX IF NOT EXISTS idx_ab_assignments_arm
+  ON photo_ab_assignments(experiment_id, arm, outcome);
+CREATE VIEW IF NOT EXISTS v_product_photo_check_summary AS
+  SELECT check_code, status, reason_code, COUNT(*) AS n
+  FROM basalam_product_photo_checks
+  GROUP BY check_code, status, reason_code;
+
+ALTER TABLE basalam_photo_scores ADD COLUMN score_a REAL;
+ALTER TABLE basalam_photo_scores ADD COLUMN score_a_version TEXT;
+ALTER TABLE basalam_photo_scores ADD COLUMN score_a_computed_at TEXT;
+ALTER TABLE basalam_photo_scores ADD COLUMN score_b REAL;
+ALTER TABLE basalam_photo_scores ADD COLUMN score_b_version TEXT;
+ALTER TABLE basalam_photo_scores ADD COLUMN score_b_computed_at TEXT;
+ALTER TABLE basalam_photo_scores ADD COLUMN score_b_caps_json TEXT;
+ALTER TABLE basalam_photo_scores ADD COLUMN score_b_reasons_json TEXT;
+ALTER TABLE basalam_product_main_photo ADD COLUMN base_score REAL;
+ALTER TABLE basalam_product_main_photo ADD COLUMN check_cap REAL;
+ALTER TABLE basalam_product_main_photo ADD COLUMN check_status TEXT;
+ALTER TABLE basalam_product_main_photo ADD COLUMN score_a REAL;
+ALTER TABLE basalam_product_main_photo ADD COLUMN score_b REAL;
+ALTER TABLE basalam_product_main_photo ADD COLUMN score_a_version TEXT;
+ALTER TABLE basalam_product_main_photo ADD COLUMN score_b_version TEXT;
+DROP VIEW IF EXISTS v_digikala_registration_queue;
+CREATE VIEW IF NOT EXISTS v_digikala_registration_queue AS
+  SELECT p.pid, p.title, p.url, p.stock, p.price_toman,
+         p.original_price_toman, m.photo_id AS main_photo_id,
+         m.score AS best_score, m.score_a, m.score_b,
+         RANK() OVER (ORDER BY m.score_a DESC, p.pid ASC) AS rank_a,
+         RANK() OVER (ORDER BY m.score_b DESC, p.pid ASC) AS rank_b,
+         (SELECT a.arm FROM photo_ab_assignments a
+          JOIN photo_ab_experiments e
+            ON e.experiment_id = a.experiment_id
+          WHERE a.pid = p.pid AND e.status IN ('frozen','running')
+          ORDER BY e.created_at DESC LIMIT 1) AS ab_arm,
+         (SELECT a.experiment_id FROM photo_ab_assignments a
+          JOIN photo_ab_experiments e
+            ON e.experiment_id = a.experiment_id
+          WHERE a.pid = p.pid AND e.status IN ('frozen','running')
+          ORDER BY e.created_at DESC LIMIT 1) AS ab_experiment_id
+  FROM basalam_products p
+  JOIN basalam_product_main_photo m ON m.pid = p.pid
+  WHERE p.deleted_at IS NULL AND m.acceptable = 1
+    AND COALESCE(p.stock, 0) > 5
+    AND NOT EXISTS (SELECT 1 FROM matches mt
+                    WHERE mt.basalam_pid = p.pid
+                      AND mt.deleted_at IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM basalam_registration_park_tags pk
+                    WHERE pk.pid = p.pid AND pk.active = 1)
+    AND NOT EXISTS (SELECT 1 FROM duplicate_cases dc
+                    WHERE dc.basalam_pid = p.pid
+                      AND dc.status IN ('pending_decision','deletion_requested'))
+    AND NOT EXISTS (SELECT 1 FROM match_candidates mc
+                    JOIN dk_products dp ON dp.dkp = mc.dkp
+                    WHERE mc.basalam_pid = p.pid
+                      AND dp.not_in_panel = 0 AND dp.deleted_at IS NULL
+                      AND dp.panel_status NOT IN ('deleted','duplicate'))
+  ORDER BY m.score DESC, p.pid ASC;

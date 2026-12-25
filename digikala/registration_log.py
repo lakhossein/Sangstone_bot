@@ -48,7 +48,8 @@ from datetime import datetime, timezone
 # reason taxonomy: value -> (label_fa, keywords in verbatim text)
 REASON_TAXONOMY = {
     "photo_main": ("عکس اصلی", ["عکس اصلی"]),
-    "photo_album": ("عکس آلبوم", ["آلبوم", "نماد اسلامی"]),
+    "photo_album": ("عکس آلبوم", ["آلبوم", "نماد اسلامی",
+                                   "تصاویر آلبوم با عکس اصلی متفاوت"]),
     "photo_background": ("پس‌زمینه عکس",
                          ["پس‌زمینه", "پس زمینه", "لکه"]),
     "photo_shadow": ("سایه عکس", ["سایه"]),
@@ -59,7 +60,10 @@ REASON_TAXONOMY = {
     "photo_unit_count": ("تعداد واحد در عکس",
                          ["تعداد با عنوان", "مغایرت تعداد",
                           "عکس چندتایی", "عکس ریسه", "دوتایی در آلبوم",
-                          "تعداد واحد"]),
+                          "تعداد واحد",
+                          "تعداد قرار داده شده در عکس اصلی",
+                          "چند عددی فروخته می‌شود",
+                          "تعداد دقیق آن در انتهای عنوان"]),
     "photo_hand_model": ("دست/مدل در عکس",
                          ["دست در عکس", "روی دست", "انگشت", "مدلینگ",
                           "روی مچ"]),
@@ -256,8 +260,12 @@ def log_event(db, *, dkp, event_type, actor=None, batch_no=None,
         else None
     if row:
         pid = row[0]
+        main_cols = {r[1] for r in db.execute(
+            "PRAGMA table_info(basalam_product_main_photo)")}
+        score_col = "score_a" if "score_a" in main_cols else "score"
         best = db.execute(
-            "SELECT photo_id, score FROM basalam_product_main_photo "
+            f"SELECT photo_id, COALESCE({score_col}, score) "
+            "FROM basalam_product_main_photo "
             "WHERE pid=?", (pid,)).fetchone() if db.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND "
             "name='basalam_product_main_photo'").fetchone() else None

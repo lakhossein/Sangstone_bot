@@ -121,8 +121,9 @@ moderation_deleted)، شرح فارسی اقدام لازم و مبنای عنو
 محلی `digikala/score_basalam_photos.py`
 (PIL/numpy/scipy؛ بدون AI پنل و توکن)؛ هر دو جدول در خروجی عمومی
 `canonical.sql.gz` هستند. ربات v1.24.0 فهرست مشکل‌دار را برای میلاد و
-مدیرها نشان می‌دهد (فیلتر «عکس تازه لازم» = پارک‌های needs_new_photo). جزئیات و کالیبراسیون:
-`accounts/muse-main/photo-scoring-2026-12-22.md`.
+مدیرها نشان می‌دهد (فیلتر «عکس تازه لازم» = پارک‌های needs_new_photo). چک‌های عکس v1 (۲۰۲۶-۱۲-۲۵): `basalam_photo_checks` (duplicate_photo/object_count هر عکس) و `basalam_product_photo_checks` (album_consistency هر کالا) با وضعیت/دلیل enum، تعداد فروش/دیده‌شده، pid/DKP تکراری و سقف امتیاز؛ `score_a`/`score_b` کنار هم در `basalam_photo_scores` و `basalam_product_main_photo` (A هرگز با B بازنویسی نمی‌شود)؛ صف رتبه هر دو و بازوی A/B را دارد؛ آزمایش در `photo_ab_experiments`/`photo_ab_assignments`. اثر انگشت ۳۲×۳۲ در `basalam_photo_fingerprints` فقط محلی است و در خروجی عمومی نیست.
+جزئیات و کالیبراسیون:
+`accounts/muse-main/photo-scoring-2026-12-22.md` و `accounts/muse-main/photo-checks-ab-2026-12-25.md`.
 
 ## enum سراسری (v8، ۲۰۲۶-۱۲-۲۲)
 به دستور فروشنده همهٔ وضعیت/دلیل/نوع‌های متناهی enum قابل‌کوئری‌اند: `enum_registry` (دامنه/مقدار/برچسب فارسی، منبع واحد) و `enum_columns` (فهرست ستون‌های تحت قاعده). ۳۹ ستون converted با تریگر اعتبارسنجی برابر رجیستری، ۷۱ ستون complementary با ستون مکمل `<col>_enum` ایندکس‌دار و همگام‌سازی تریگری (متن خام می‌ماند؛ نامنگاشت unknown/other)، ۱۸ پرچم بولی ۰/۱. سند: `ENUMS.md`؛ مهاجرت: `enum_migration.py` (idempotent، در اسکیما و خروجی عمومی هست).
