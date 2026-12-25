@@ -263,7 +263,7 @@ async def main() -> int:
         client = DigikalaClient(mock_mode=True)
         sched = scheduler_mod.build_scheduler(client, notifier.DualNotifier("", ""))
         ids = {j.id for j in sched.get_jobs()}
-        assert ids == {"light_panel_check", "heavy_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup", "basalam_daily_compute", "basalam_daily_catchup", "basalam_morning_report", "basalam_morning_catchup"}, str(ids)
+        assert ids == {"light_panel_check", "heavy_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup", "basalam_daily_compute", "basalam_daily_catchup", "basalam_morning_report", "basalam_morning_catchup", "central_shadow"}, str(ids)
         from datetime import timedelta
         assert sched.get_job("light_panel_check").trigger.interval == timedelta(minutes=5)
         assert sched.get_job("heavy_refresh").trigger.interval == timedelta(minutes=30)
@@ -6049,6 +6049,50 @@ async def main() -> int:
         check("v1.25.4 eventlog sinks + monitoring close + off-loop sync",
               False,
               " | ".join(_tb54.format_exc().strip().splitlines()[-3:])[:300])
+
+    # 55. v1.25.5 central shadow: pipeline builder + parser +
+    # comparison logic with mocked payloads (no network), token
+    # file presence without reading its value into any log, and
+    # the scheduler wiring (interval job, off-loop fetch).
+    try:
+        import central_shadow as _cs55
+        _pipe55 = _cs55.build_pipeline()
+        assert _pipe55["requests"][0]["stmt"]["sql"] == _cs55.METRICS_SQL
+        assert _pipe55["requests"][-1] == {"type": "close"}
+        def _cell55(v):
+            return {"type": "integer", "value": str(v)}
+        _payload55 = {"results": [
+            {"type": "ok", "response": {"result": {"rows": [
+                [_cell55(3000), _cell55(6600), _cell55(2070),
+                 _cell55(430), _cell55(225), _cell55(0)]]}}},
+            {"type": "ok", "response": {"result": {"rows": [
+                [_cell55(2070), _cell55(123456), _cell55(789),
+                 _cell55(424242)]]}}},
+            {"type": "ok", "response": {"result": {"rows": []}}}]}
+        _central55 = _cs55.parse_pipeline(_payload55)
+        assert _central55["dk_products"] == 3000
+        assert _central55["claims_open"] == 225
+        assert _central55["matches_hash"] == "2070-123456-789-424242"
+        _live55 = dict(_central55, dk_products=3010, matches=2075,
+                       claims=425, claims_open=220)
+        _cmp55 = _cs55.compare(_live55, _central55)
+        assert not _cmp55["problems"], _cmp55  # expected lags only
+        _bad55 = dict(_central55, dk_products=3050)
+        assert _cs55.compare(_live55, _bad55)["problems"]
+        _tok55 = _cs55._token_path()
+        assert _tok55.exists() and _tok55.stat().st_size > 0, _tok55
+        _sched55 = (HERE / "scheduler.py").read_text(encoding="utf-8")
+        assert 'id="central_shadow"' in _sched55
+        _src55 = (HERE / "central_shadow.py").read_text(encoding="utf-8")
+        assert "asyncio.to_thread(fetch_central)" in _src55
+        assert "CENTRAL_SHADOW_ENABLED" in _src55
+        check("v1.25.5 central shadow logic", True,
+              "mocked pipeline/compare ok; expected lags not alerts; "
+              "token file present; 3h job wired off-loop")
+    except Exception:
+        import traceback as _tb55
+        check("v1.25.5 central shadow logic", False,
+              " | ".join(_tb55.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

@@ -1,3 +1,16 @@
+## 1.25.5 — 2026-12-25
+
+- Central-database shadow testing (seller 2026-12-25): every 3 hours
+  (first run 2 min after start) the bot connects to central Turso
+  over Hrana HTTPS in a worker thread, reads key counts + matches
+  pairs hash, compares with live canonical, and logs latency and
+  divergence to monitoring events. User-facing behavior still reads
+  live canonical only (parallel week); no central writes. Alerts
+  only on connection failure or unexpected divergence direction/
+  magnitude, deduped 12h with recovery. Disable:
+  CENTRAL_SHADOW_ENABLED=0; interval CENTRAL_SHADOW_INTERVAL_HOURS.
+  Manual: python central_shadow.py --once.
+
 ## 1.25.3 — 2026-12-25
 
 - monitoring export_stale now checks digikala/canonical.sql.gz (the

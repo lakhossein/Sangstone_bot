@@ -2136,7 +2136,7 @@ async def main() -> None:
         from scheduler import build_scheduler as _build_sched
         _sched = _build_sched(client, notifier)
         _job_ids = {j.id for j in _sched.get_jobs()}
-        assert _job_ids == {"light_panel_check", "heavy_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup", "basalam_daily_compute", "basalam_daily_catchup", "basalam_morning_report", "basalam_morning_catchup"}, _job_ids
+        assert _job_ids == {"light_panel_check", "heavy_refresh", "shipping_reminders", "settlements", "daily_goal", "daily_status_report", "daily_status_catchup", "basalam_daily_compute", "basalam_daily_catchup", "basalam_morning_report", "basalam_morning_catchup", "central_shadow"}, _job_ids
         _td = __import__("datetime").timedelta
         assert _sched.get_job("light_panel_check").trigger.interval == _td(minutes=5)
         assert _sched.get_job("heavy_refresh").trigger.interval == _td(minutes=30)

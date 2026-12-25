@@ -509,4 +509,20 @@ def build_scheduler(client: DigikalaClient, notifier: DualNotifier) -> AsyncIOSc
     sched.add_job(basalam_daily_job, "interval", minutes=15, args=[client, notifier], id="basalam_daily_catchup")
     sched.add_job(basalam_morning_job, CronTrigger(hour=9, minute=0, timezone="Asia/Tehran"), args=[client, notifier], id="basalam_morning_report")
     sched.add_job(basalam_morning_job, "interval", minutes=15, args=[client, notifier], id="basalam_morning_catchup")
+    # v1.25.5 central shadow testing (seller 2026-12-25): bot keeps
+    # reading live canonical; every few hours it only tests central
+    # connectivity/latency/divergence and logs it. First run 2 min
+    # after start so each deploy proves the path. Disable with
+    # CENTRAL_SHADOW_ENABLED=0.
+    from central_shadow import enabled as _shadow_enabled
+    from central_shadow import interval_hours as _shadow_hours
+    from central_shadow import run_shadow_check
+    if _shadow_enabled():
+        async def _central_shadow(notifier=notifier):
+            await run_shadow_check(notifier=notifier)
+        sched.add_job(_central_shadow, "interval",
+                      hours=_shadow_hours(), id="central_shadow",
+                      next_run_time=_now + timedelta(minutes=2),
+                      max_instances=1, coalesce=True,
+                      misfire_grace_time=600)
     return sched
