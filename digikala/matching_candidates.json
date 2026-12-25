@@ -1,8 +1,8 @@
 {
  "generated_on": "2026-12-25",
  "account": "muse-main",
- "round": "2026-12-25-am-delta",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. AM delta round 2026-12-25: no new/changed unmatched since PM round 2026-12-24 (new/title/status/main-photo delta 0 vs PM backup), 2 new Basalam products match no approved unmatched, no certain match; entries revalidated against canonical (status/title/held_by current, probabilities descending).",
+ "round": "2026-12-25-pm-delta",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. PM delta round 2026-12-25: no new/changed unmatched since AM round 2026-12-25 (new/title/status/main-photo delta 0 vs AM backup; 13 batch368 registrations already matched, 2079 total), no certain match; entries revalidated against canonical (status/title/held_by current incl. 4 held_by corrections to batch368 holders, probabilities descending). 871 old ambiguous unchanged not re-examined (Friday; full review Saturday night).",
  "examined_unmatched": 94,
  "new_certain_matches": 0,
  "remaining_unmatched": 922,
@@ -182,7 +182,11 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23636323"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -3356,7 +3360,11 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23636323"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -5819,7 +5827,11 @@
      "price_toman": 587587,
      "original_price_toman": 645700,
      "stock": 81,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23636139"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -38977,7 +38989,11 @@
      "price_toman": 576940,
      "original_price_toman": 634000,
      "stock": 9,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23636323"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
