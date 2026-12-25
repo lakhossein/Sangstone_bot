@@ -141,14 +141,19 @@ def _write_batch(items):
 
 
 def _write_batch_locked(items):
+    # v1.25.4: the SQLite sink and the rotating-file sink are
+    # independent — a failure in one must neither leak its
+    # connection nor lose the other copy, and neither failure is
+    # swallowed silently (journal line via the module logger).
     global _last_prune, _file_logger, _file_logger_path
     by_path = {}
     for rec, bot_db in items:
         by_path.setdefault(bot_db, []).append(rec)
     for bot_db, recs in by_path.items():
         canonical, logfile = _paths(bot_db)
-        try:
-            if canonical.exists():
+        if canonical.exists():
+            con = None
+            try:
                 con = connect_sync(canonical, busy_timeout_ms=30000)
                 con.execute("PRAGMA journal_mode=WAL")
                 _ensure(con)
@@ -162,7 +167,15 @@ def _write_batch_locked(items):
                         "DELETE FROM monitoring_events WHERE ts_utc < ?",
                         ((datetime.now(timezone.utc)
                           - timedelta(days=RETENTION_DAYS)).isoformat(),))
-                con.commit(); con.close()
+                con.commit()
+            except Exception:
+                logging.getLogger(__name__).exception(
+                    "eventlog: canonical write failed (%d events); "
+                    "file sink still attempted", len(recs))
+            finally:
+                if con is not None:
+                    con.close()
+        try:
             logfile.parent.mkdir(parents=True, exist_ok=True)
             if _file_logger is None or _file_logger_path != str(logfile):
                 _file_logger = logging.getLogger(
@@ -176,7 +189,9 @@ def _write_batch_locked(items):
             for r in recs:
                 _file_logger.info(json.dumps(r, ensure_ascii=False))
         except Exception:
-            pass
+            logging.getLogger(__name__).exception(
+                "eventlog: file write failed (%d events); "
+                "canonical sink already attempted", len(recs))
 
 
 def _writer_loop():

@@ -5996,6 +5996,60 @@ async def main() -> int:
         check("v1.25.3 export path + connect_sync close", False,
               " | ".join(_tb53.format_exc().strip().splitlines()[-3:])[:300])
 
+
+    # 54. v1.25.4 deep-review fixes: eventlog sinks independent
+    # (DB failure still writes the file copy and closes con),
+    # monitoring evaluate early return closes its connection,
+    # refresh shipment/canonical sync blocks run off the loop.
+    try:
+        import eventlog as _el54, tempfile as _tf54
+        from pathlib import Path as _P54
+        with _tf54.TemporaryDirectory(dir=HERE / "work"
+                                      if (HERE / "work").exists()
+                                      else None) as _td54:
+            _data54 = _P54(_td54)
+            (_data54 / "canonical.db").write_bytes(b"not a database")
+            _bot54 = str(_data54 / "bot.db")
+            _rec54 = {k: None for k in _el54._COLS}
+            _rec54.update(schema_version=1, ts_utc="2026-12-25T00:00:00+00:00",
+                          ts_tehran="x", level="info", subsystem="bot",
+                          event_type="update", outcome="check54")
+            _el54._write_batch([(_rec54, _bot54)])
+            _log54 = _data54 / "logs" / "events.jsonl"
+            assert _log54.exists() and "check54" in _log54.read_text(
+                encoding="utf-8"), "file sink lost on DB failure"
+            # monitoring early return must close the bot connection
+            import monitoring as _mon54, sqlite3 as _sq54
+            _closed54 = []
+            class _Fake54:
+                def close(self):
+                    _closed54.append(True)
+            _orig54 = _mon54._ro
+            _mon54._ro = lambda _p: _Fake54()
+            try:
+                _f54 = _mon54.evaluate(_bot54,
+                                       canonical_db=str(_data54 / "nope.db"))
+            finally:
+                _mon54._ro = _orig54
+            assert _closed54 and _f54[0]["key"] == "canonical_missing", (
+                _closed54, _f54)
+        _cache54 = (HERE / "cache.py").read_text(encoding="utf-8")
+        assert "await asyncio.to_thread(_shipments_sync)" in _cache54
+        assert "await asyncio.to_thread(sync_canonical_to_bot" in _cache54
+        _cat54 = (HERE / "catalog_sync.py").read_text(encoding="utf-8")
+        assert "await asyncio.to_thread(push_panel_catalog" in _cat54
+        assert "await asyncio.to_thread(sync_canonical_to_bot" in _cat54
+        _mon_src54 = (HERE / "monitoring.py").read_text(encoding="utf-8")
+        assert ".close()" not in _mon_src54, "manual close left in monitoring"
+        check("v1.25.4 eventlog sinks + monitoring close + off-loop sync",
+              True, "file copy survives DB failure; early return closes; "
+                    "shipment/canonical sync via to_thread")
+    except Exception:
+        import traceback as _tb54
+        check("v1.25.4 eventlog sinks + monitoring close + off-loop sync",
+              False,
+              " | ".join(_tb54.format_exc().strip().splitlines()[-3:])[:300])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

@@ -369,24 +369,31 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 # deterministic bot materialization, every refresh.
                 if not client.mock_mode and all_packages:
                     try:
-                        from canonical_sync import canonical_path
-                        from dbconn import connect_sync as _connect_sync
-                        from shipments import (
-                            materialize_shipments_to_bot,
-                            sync_shipments_canonical)
-                        _canon = _connect_sync(str(canonical_path()), busy_timeout_ms=30000)
-                        try:
-                            _sh = sync_shipments_canonical(
-                                _canon, all_packages, history,
-                                shipment_allocations, bot_db=db_path)
-                            _bot = _connect_sync(db_path, busy_timeout_ms=30000)
+                        # v1.25.4: sync shipment DB work runs in a
+                        # thread — a 30s busy_timeout wait on the
+                        # event loop would freeze both platforms.
+                        def _shipments_sync():
+                            from canonical_sync import canonical_path
+                            from dbconn import connect_sync as _cs
+                            from shipments import (
+                                materialize_shipments_to_bot,
+                                sync_shipments_canonical)
+                            _canon = _cs(str(canonical_path()),
+                                         busy_timeout_ms=30000)
                             try:
-                                _sh.update(materialize_shipments_to_bot(
-                                    _bot, _canon))
+                                _r = sync_shipments_canonical(
+                                    _canon, all_packages, history,
+                                    shipment_allocations, bot_db=db_path)
+                                _bot = _cs(db_path, busy_timeout_ms=30000)
+                                try:
+                                    _r.update(materialize_shipments_to_bot(
+                                        _bot, _canon))
+                                finally:
+                                    _bot.close()
+                                return _r
                             finally:
-                                _bot.close()
-                        finally:
-                            _canon.close()
+                                _canon.close()
+                        _sh = await asyncio.to_thread(_shipments_sync)
                         counts["shipments"] = _sh["shipments"]
                         counts["shipment_items"] = _sh["shipment_items"]
                         await set_cache_meta(
@@ -636,7 +643,8 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                     # Canonical-fresh Basalam data wins over the seed.
                     if not client.mock_mode:
                         from canonical_sync import sync_canonical_to_bot
-                        sync_canonical_to_bot(db_path)
+                        await asyncio.to_thread(sync_canonical_to_bot,
+                                                db_path)
                     _mc = await refresh_match_candidates(db_path)
                     counts["match_candidates"] = _mc["candidates"]
                     logger.info("refresh_all: match candidates: %s", _mc)

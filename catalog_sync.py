@@ -23,6 +23,7 @@ invented.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 from dbconn import connect
@@ -95,7 +96,7 @@ async def sync_catalog_if_stale(client, db_path: str,
     # showing stale matches (seller 2026-12-20 aventurine case).
     try:
         from canonical_sync import sync_canonical_to_bot
-        sync_canonical_to_bot(db_path)
+        await asyncio.to_thread(sync_canonical_to_bot, db_path)
         await apply_manual_matches(db_path)
     except Exception:
         logger.exception("canonical sync failed; keeping last materialization")
@@ -120,15 +121,16 @@ async def sync_catalog_if_stale(client, db_path: str,
         # complete materialization and fail loudly.
         from canonical_sync import (push_panel_catalog, sync_health,
                                     sync_canonical_to_bot)
-        result = push_panel_catalog(mapped, complete)
+        result = await asyncio.to_thread(push_panel_catalog,
+                                         mapped, complete)
         await _record_status_events(db_path, result.pop("events", []))
         try:
-            sync_canonical_to_bot(db_path)
+            await asyncio.to_thread(sync_canonical_to_bot, db_path)
             await apply_manual_matches(db_path)
             await reconcile_catalog_map(db_path)
-            sync_canonical_to_bot(db_path)
+            await asyncio.to_thread(sync_canonical_to_bot, db_path)
             await apply_manual_matches(db_path)
-            health = sync_health(db_path)
+            health = await asyncio.to_thread(sync_health, db_path)
         except Exception as exc:
             # Attach/materialize failure is loud, never a stale
             # silent bot (review P1).

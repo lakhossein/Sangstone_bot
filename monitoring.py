@@ -13,6 +13,7 @@ import json
 import os
 import shutil
 import sqlite3
+from contextlib import closing
 from dbconn import connect_sync
 import time
 from datetime import datetime, timedelta, timezone
@@ -57,17 +58,28 @@ def _parse(ts):
 def evaluate(bot_db: str, canonical_db: str | None = None,
              now: datetime | None = None, data_dir: str | None = None,
              repo_dir: str | None = None) -> list[dict]:
+    # v1.25.4: connections close on every path, including the
+    # canonical-missing early return and any exception.
     now = now or datetime.now(timezone.utc)
     data_dir = Path(data_dir or Path(bot_db).parent)
     canonical_db = canonical_db or str(data_dir / "canonical.db")
+    with closing(_ro(bot_db)) as bot:
+        if not Path(canonical_db).exists():
+            return _evaluate_open(bot, None, canonical_db, now,
+                                  data_dir, repo_dir)
+        with closing(_ro(canonical_db)) as can:
+            return _evaluate_open(bot, can, canonical_db, now,
+                                  data_dir, repo_dir)
+
+
+def _evaluate_open(bot, can, canonical_db, now, data_dir,
+                   repo_dir) -> list[dict]:
     F = []
 
     def add(domain, sev, key, title, detail, action=""):
         F.append(dict(domain=domain, severity=sev, key=key, title=title,
                       detail=detail, action=action))
 
-    bot = _ro(bot_db)
-    can = _ro(canonical_db) if Path(canonical_db).exists() else None
     if can is None:
         add("sync", CRITICAL, "canonical_missing", "دیتابیس اصلی پیدا نشد",
             canonical_db, "مسیر canonical.db را بررسی کنید")
@@ -354,7 +366,6 @@ def evaluate(bot_db: str, canonical_db: str | None = None,
                 f"debug حذف‌شده {sat['dropped_debug']}")
     except Exception:
         pass
-    bot.close(); can.close()
     return F
 
 
@@ -362,34 +373,34 @@ def process_alerts(bot_db: str, findings: list[dict],
                    now: datetime | None = None) -> tuple[list[str], list[str]]:
     """Dedupe/cooldown/recovery. Returns (critical_messages, recovered)."""
     now = now or datetime.now(timezone.utc)
-    con = connect_sync(bot_db)
-    con.execute("""CREATE TABLE IF NOT EXISTS monitoring_state(
-        key TEXT PRIMARY KEY, severity TEXT, signature TEXT,
-        first_seen TEXT, last_alerted TEXT, active INTEGER)""")
-    msgs, recovered = [], []
-    crit = {f["key"]: f for f in findings if f["severity"] == CRITICAL}
-    for key, f in crit.items():
-        sig = f["title"] + "|" + f["detail"]
-        row = con.execute("SELECT signature,first_seen,last_alerted,active "
-                          "FROM monitoring_state WHERE key=?", (key,)).fetchone()
-        first = _parse(row[1]) if row and row[3] else now
-        last = _parse(row[2]) if row else None
-        due = (not row or not row[3] or row[0] != sig or last is None or
-               now - last > timedelta(hours=COOLDOWN_H))
-        escalate = first and now - first > timedelta(hours=ESCALATE_H) and due
-        if due:
-            msgs.append(("🚨 " if escalate else "⚠️ ") + f["title"] + "\n" + f["detail"]
-                        + (f"\nاقدام: {f['action']}" if f["action"] else ""))
-            last = now
-        con.execute("INSERT OR REPLACE INTO monitoring_state VALUES (?,?,?,?,?,1)",
-                    (key, CRITICAL, sig, (first or now).isoformat(),
-                     (last or now).isoformat()))
-    for key, title in con.execute(
-            "SELECT key,signature FROM monitoring_state WHERE active=1").fetchall():
-        if key not in crit:
-            con.execute("UPDATE monitoring_state SET active=0 WHERE key=?", (key,))
-            recovered.append("✅ رفع شد: " + str(title).split("|")[0])
-    con.commit(); con.close()
+    with closing(connect_sync(bot_db)) as con:
+        con.execute("""CREATE TABLE IF NOT EXISTS monitoring_state(
+            key TEXT PRIMARY KEY, severity TEXT, signature TEXT,
+            first_seen TEXT, last_alerted TEXT, active INTEGER)""")
+        msgs, recovered = [], []
+        crit = {f["key"]: f for f in findings if f["severity"] == CRITICAL}
+        for key, f in crit.items():
+            sig = f["title"] + "|" + f["detail"]
+            row = con.execute("SELECT signature,first_seen,last_alerted,active "
+                              "FROM monitoring_state WHERE key=?", (key,)).fetchone()
+            first = _parse(row[1]) if row and row[3] else now
+            last = _parse(row[2]) if row else None
+            due = (not row or not row[3] or row[0] != sig or last is None or
+                   now - last > timedelta(hours=COOLDOWN_H))
+            escalate = first and now - first > timedelta(hours=ESCALATE_H) and due
+            if due:
+                msgs.append(("🚨 " if escalate else "⚠️ ") + f["title"] + "\n" + f["detail"]
+                            + (f"\nاقدام: {f['action']}" if f["action"] else ""))
+                last = now
+            con.execute("INSERT OR REPLACE INTO monitoring_state VALUES (?,?,?,?,?,1)",
+                        (key, CRITICAL, sig, (first or now).isoformat(),
+                         (last or now).isoformat()))
+        for key, title in con.execute(
+                "SELECT key,signature FROM monitoring_state WHERE active=1").fetchall():
+            if key not in crit:
+                con.execute("UPDATE monitoring_state SET active=0 WHERE key=?", (key,))
+                recovered.append("✅ رفع شد: " + str(title).split("|")[0])
+        con.commit()
     return msgs, recovered
 
 
@@ -410,11 +421,10 @@ def health_text(findings: list[dict], now: datetime | None = None,
     # change counts), between the 04:00/21:00 full snapshots.
     if bot_db:
         try:
-            con = _ro(bot_db)
-            r = con.execute(
-                "SELECT last_updated_at,note FROM cache_meta"
-                " WHERE dataset='light_panel_check'").fetchone()
-            con.close()
+            with closing(_ro(bot_db)) as con:
+                r = con.execute(
+                    "SELECT last_updated_at,note FROM cache_meta"
+                    " WHERE dataset='light_panel_check'").fetchone()
             if r:
                 _c = json.loads(r[1] or "{}")
                 lines.append(
@@ -435,20 +445,19 @@ def warning_lines(findings: list[dict]) -> list[str]:
 
 
 def save_snapshot(bot_db: str, findings: list[dict]) -> None:
-    con = connect_sync(bot_db)
-    con.execute("CREATE TABLE IF NOT EXISTS monitoring_snapshot("
-                "id INTEGER PRIMARY KEY CHECK(id=1), at TEXT, findings TEXT)")
-    con.execute("INSERT OR REPLACE INTO monitoring_snapshot VALUES (1,?,?)",
-                (datetime.now(timezone.utc).isoformat(),
-                 json.dumps(findings, ensure_ascii=False)))
-    con.commit(); con.close()
+    with closing(connect_sync(bot_db)) as con:
+        con.execute("CREATE TABLE IF NOT EXISTS monitoring_snapshot("
+                    "id INTEGER PRIMARY KEY CHECK(id=1), at TEXT, findings TEXT)")
+        con.execute("INSERT OR REPLACE INTO monitoring_snapshot VALUES (1,?,?)",
+                    (datetime.now(timezone.utc).isoformat(),
+                     json.dumps(findings, ensure_ascii=False)))
+        con.commit()
 
 
 def load_snapshot(bot_db: str) -> tuple[str | None, list[dict]]:
     try:
-        con = _ro(bot_db)
-        r = con.execute("SELECT at,findings FROM monitoring_snapshot WHERE id=1").fetchone()
-        con.close()
+        with closing(_ro(bot_db)) as con:
+            r = con.execute("SELECT at,findings FROM monitoring_snapshot WHERE id=1").fetchone()
         return (r[0], json.loads(r[1])) if r else (None, [])
     except sqlite3.Error:
         return None, []
