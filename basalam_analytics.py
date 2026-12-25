@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from dbconn import connect_sync
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 
@@ -155,9 +156,9 @@ def _now_iso() -> str:
 def connect(path=None, readonly=False):
     p = str(path or canonical_path())
     if readonly:
-        db = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+        db = connect_sync(f"file:{p}?mode=ro", uri=True)
     else:
-        db = sqlite3.connect(p, timeout=30)
+        db = connect_sync(p, busy_timeout_ms=30000)
         db.execute("PRAGMA journal_mode=WAL")
     db.row_factory = sqlite3.Row
     return db

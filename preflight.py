@@ -5904,6 +5904,65 @@ async def main() -> int:
         check("basalam report marker reliability v1.25.1", False,
               " | ".join(_tb51.format_exc().strip().splitlines()[-3:])[:300])
 
+    # 52. central DB connection helper v1.25.2: explicit
+    # busy_timeout + foreign_keys on async and sync connections,
+    # and no scattered raw connects left in runtime modules.
+    try:
+        import tempfile as _tf52
+        from dbconn import connect as _conn52, connect_sync as _cs52
+        with _tf52.TemporaryDirectory() as _td52:
+            _p52 = f"{_td52}/t.db"
+            async with _conn52(_p52) as _db52:
+                _bt = (await (await _db52.execute(
+                    "PRAGMA busy_timeout")).fetchone())[0]
+                _fk = (await (await _db52.execute(
+                    "PRAGMA foreign_keys")).fetchone())[0]
+                assert _bt == 5000 and _fk == 1, (_bt, _fk)
+                await _db52.execute(
+                    "CREATE TABLE parent(id INTEGER PRIMARY KEY)")
+                await _db52.execute(
+                    "CREATE TABLE child(pid INTEGER REFERENCES parent(id))")
+                await _db52.commit()
+                _blocked = False
+                try:
+                    await _db52.execute(
+                        "INSERT INTO child VALUES (999)")
+                    await _db52.commit()
+                except Exception:
+                    _blocked = True
+                assert _blocked, "FK violation not enforced (async)"
+            _c52 = _cs52(_p52, busy_timeout_ms=30000)
+            assert _c52.execute(
+                "PRAGMA busy_timeout").fetchone()[0] == 30000
+            assert _c52.execute(
+                "PRAGMA foreign_keys").fetchone()[0] == 1
+            _blocked = False
+            try:
+                _c52.execute("INSERT INTO child VALUES (998)")
+                _c52.commit()
+            except Exception:
+                _blocked = True
+            assert _blocked, "FK violation not enforced (sync)"
+            _c52.close()
+        import re as _re52
+        for _f52 in ("db.py", "canonical_sync.py", "cache.py",
+                     "catalog_sync.py", "match_suggest.py",
+                     "stock_queue.py", "eventlog.py", "monitoring.py",
+                     "basalam_analytics.py", "handlers/orders.py",
+                     "handlers/basalam_analytics.py",
+                     "handlers/photo_issues.py"):
+            _src52 = (HERE / _f52).read_text(encoding="utf-8")
+            assert not _re52.search(
+                r"(aiosqlite|sqlite3|_sq|_aiosqlite)\.connect\(",
+                _src52), f"raw connect left in {_f52}"
+        check("central db connection helper v1.25.2", True,
+              "busy_timeout+foreign_keys enforced async+sync, "
+              "no raw connects in runtime modules")
+    except Exception:
+        import traceback as _tb52
+        check("central db connection helper v1.25.2", False,
+              " | ".join(_tb52.format_exc().strip().splitlines()[-3:])[:300])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

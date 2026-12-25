@@ -369,17 +369,17 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                 # deterministic bot materialization, every refresh.
                 if not client.mock_mode and all_packages:
                     try:
-                        import sqlite3 as _sq
                         from canonical_sync import canonical_path
+                        from dbconn import connect_sync as _connect_sync
                         from shipments import (
                             materialize_shipments_to_bot,
                             sync_shipments_canonical)
-                        _canon = _sq.connect(str(canonical_path()))
+                        _canon = _connect_sync(str(canonical_path()), busy_timeout_ms=30000)
                         try:
                             _sh = sync_shipments_canonical(
                                 _canon, all_packages, history,
                                 shipment_allocations, bot_db=db_path)
-                            _bot = _sq.connect(db_path)
+                            _bot = _connect_sync(db_path, busy_timeout_ms=30000)
                             try:
                                 _sh.update(materialize_shipments_to_bot(
                                     _bot, _canon))
@@ -823,8 +823,10 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                             for _m in _rec:
                                 _le_al("monitoring", "recovery",
                                        outcome="sent", bot_db=db_path)
-                        except Exception:
-                            pass
+                        except Exception as _le_exc:
+                            logger.warning(
+                                "monitoring alert event log failed: %s",
+                                _le_exc)
                     except Exception as exc:
                         logger.warning("monitoring failed: %s", exc)
             _dur_ms = int((time.perf_counter() - _round_t0) * 1000)
@@ -855,8 +857,11 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                         note=json.dumps({**_changes,
                                          "duration_ms": _dur_ms},
                                         ensure_ascii=False))
-            except Exception:
-                pass
+            except Exception as _meta_exc:
+                # v1.25.2 audit: a failed freshness marker must not
+                # pass as a completed refresh in silence.
+                logger.exception(
+                    "refresh freshness marker failed: %s", _meta_exc)
             try:
                 from eventlog import log_event as _le_ref
                 _ev = {"light": "light_panel_check",
@@ -870,8 +875,8 @@ async def refresh_all(client: DigikalaClient, notifier: DualNotifier | None = No
                                 "layer": layer,
                                 "name_fa": "بررسی سبک پنل"},
                         bot_db=db_path)
-            except Exception:
-                pass
+            except Exception as _le_exc:
+                logger.warning("refresh event log failed: %s", _le_exc)
             return counts
         except Exception as exc:
             logger.exception("refresh_all failed: %s", exc)

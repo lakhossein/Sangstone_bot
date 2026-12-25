@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import aiosqlite
 
+from dbconn import connect, connect_sync  # central helper: busy_timeout+foreign_keys (v1.25.2)
+
 from utils import fmt_jalali_dt
 
 SCHEMA = """
@@ -385,13 +387,12 @@ ORDERS_EXTRA_COLUMNS = [
 
 
 async def init_db(path: str) -> None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         # v1.1.3 (performance): WAL lets refresh writes proceed without
         # blocking handler reads (measured reader p95 5.29 -> 4.33 ms
         # during writes); busy_timeout avoids SQLITE_BUSY on contention.
         # WAL is stored in the DB header, so setting it once persists.
         await db.execute("PRAGMA journal_mode=WAL")
-        await db.execute("PRAGMA busy_timeout=5000")
         await db.execute("PRAGMA synchronous=NORMAL")
         await db.executescript(SCHEMA)
         async with db.execute("PRAGMA table_info(orders)") as cur:
@@ -507,8 +508,21 @@ async def init_db(path: str) -> None:
         from canonical_sync import sync_canonical_to_bot
         sync_canonical_to_bot(path)
         await apply_manual_matches(path)
-    except Exception:
-        pass
+    except Exception as _sync_exc:
+        # v1.25.2 audit: never swallow a startup sync failure — the
+        # bot would serve a stale materialization with no trace.
+        import logging as _logging
+        _logging.getLogger(__name__).exception(
+            "startup canonical sync failed: %s", _sync_exc)
+        try:
+            from eventlog import log_event as _le_sync
+            _le_sync("sync", "canonical", level="error",
+                     outcome="error",
+                     detail={"phase": "startup",
+                             "error": type(_sync_exc).__name__},
+                     bot_db=path)
+        except Exception:
+            pass  # journal line above is the fallback record
     # v1.6.3: verified not-in-panel rows are hidden from the UI
     # from the first screen, before the first catalog sync runs.
     await flag_ghost_products_hidden(path)
@@ -520,7 +534,7 @@ async def init_db(path: str) -> None:
 async def upsert_order(path: str, order: dict) -> tuple[bool, str | None]:
     """Insert or update one order. Returns (is_new, previous_status)."""
     oid = str(order["order_id"])
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT status FROM orders WHERE order_id=?", (oid,)) as cur:
             row = await cur.fetchone()
@@ -574,7 +588,7 @@ async def update_purchase_prices(path: str) -> dict:
     Variant -> dkp (products_cache) -> basalam_map -> basalam_cache.
     Unmapped/unknown stays NULL. Called every refresh round after
     the Basalam prefetch and before PDF generation."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         cur = await db.execute(
             "UPDATE products_cache SET purchase_price_rial = ("
             f" SELECT {_PURCHASE_SQL} FROM basalam_map bm"
@@ -602,7 +616,7 @@ async def replace_order_items(path: str, order_id: str, items: list[dict]) -> No
     """v1.4.2: store the individual Digikala items of one order
     (replace-all per refresh round — items can be canceled/removed
     between rounds, and history items carry no stable item id)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute("DELETE FROM order_items WHERE order_id=?", (str(order_id),))
         await db.executemany(
             "INSERT INTO order_items(order_id, order_item_id, product_variant_id,"
@@ -639,7 +653,7 @@ async def list_order_items(path: str, order_id: str) -> list[dict]:
     from products_cache by variant id — the detail view links every
     item to its Digikala product page. Unknown variant → dkp None,
     and the caller omits the link (never guessed)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         await _ensure_procurement_table(db)
         async with db.execute(
@@ -700,7 +714,7 @@ async def set_item_procurement(path: str, order_id: str, item: dict,
     """Mark/unmark ONE item procured (v1.11.0). Tehran timestamp +
     who marked it; unmark clears procured_at (row kept)."""
     now = tehran_now_str()
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await _ensure_procurement_table(db)
         await db.execute(
             "INSERT INTO order_item_procurement(order_id, item_key,"
@@ -760,7 +774,7 @@ async def auto_mark_delivered_procurement(path: str) -> dict:
     now = tehran_now_str()
     converted = preserved = system = 0
     orders: set[str] = set()
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         await _ensure_procurement_table(db)
         async with db.execute(
@@ -835,8 +849,10 @@ async def auto_mark_delivered_procurement(path: str) -> dict:
                       detail={"count": converted,
                               "source": "processed/warehouse_received"},
                       bot_db=path)
-        except Exception:
-            pass
+        except Exception as _le_exc:
+            import logging as _logging
+            _logging.getLogger(__name__).warning(
+                "supply_marked event log failed: %s", _le_exc)
     return {"converted": converted, "preserved_manual": preserved,
             "system": system, "orders": len(orders)}
 
@@ -846,7 +862,7 @@ async def procurement_digest(path: str, since_tehran: str,
     """Daily-digest procurement numbers: items marked procured in
     the window + currently-unprocured items/orders among open
     orders (the pending procurement round)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await _ensure_procurement_table(db)
         async with db.execute(
                 "SELECT COUNT(*) FROM order_item_procurement"
@@ -874,7 +890,7 @@ async def list_order_item_images(path: str) -> list[dict]:
     """v1.4.3: (variant, image_url) for EVERY item of every order —
     the background image pass downloads one photo per distinct item
     variant, not only the aggregate order row's first variant."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT DISTINCT product_variant_id, image_url FROM order_items"
@@ -883,7 +899,7 @@ async def list_order_item_images(path: str) -> list[dict]:
 
 
 async def get_order(path: str, order_id: str) -> dict | None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM orders WHERE order_id=?", (str(order_id),)) as cur:
             row = await cur.fetchone()
@@ -903,7 +919,7 @@ async def list_orders(path: str, limit: int = 50, offset: int = 0, source: str |
     unprocured_only keeps orders with at least one unprocured item
     (the «⏳ تأمین‌نشده‌ها» filter); procured_only keeps orders
     with at least one procured item («✅ تأمین‌شده‌ها», v1.13.1)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         await _ensure_procurement_table(db)
         where = []
@@ -971,7 +987,7 @@ async def unprocured_items_by_order(
     if not ids:
         return {}
     ph = ",".join("?" * len(ids))
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         await _ensure_procurement_table(db)
         async with db.execute(
@@ -1006,7 +1022,7 @@ async def unprocured_items_by_order(
 
 
 async def count_orders(path: str, source: str | None = None) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         if source:
             async with db.execute("SELECT COUNT(*) FROM orders WHERE source=?", (source,)) as cur:
                 row = await cur.fetchone()
@@ -1032,7 +1048,7 @@ async def orders_summary(path: str, source: str = "digikala") -> dict:
     _cancel = "status IN ('canceled','rejected')"
     _return = "status = 'returned'"
     _open = "status NOT IN ('canceled','returned')"
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await _ensure_procurement_table(db)
         async with db.execute(
             "SELECT COUNT(*), COALESCE(SUM(item_count), 0),"
@@ -1122,7 +1138,7 @@ async def orders_summary(path: str, source: str = "digikala") -> dict:
 
 
 async def add_status_history(path: str, order_id: str, old_status: str | None, new_status: str, source: str = "digikala") -> None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "INSERT INTO order_status_history(order_id, old_status, new_status, source) VALUES(?,?,?,?)",
             (str(order_id), old_status, new_status, source),
@@ -1131,7 +1147,7 @@ async def add_status_history(path: str, order_id: str, old_status: str | None, n
 
 
 async def list_status_history(path: str, order_id: str, limit: int = 20) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
             "SELECT * FROM order_status_history WHERE order_id=? ORDER BY id DESC LIMIT ?",
@@ -1144,7 +1160,7 @@ async def insert_manual_order(path: str, user_id: int, order: dict) -> str:
     """Register a LOCAL manual order (never sent to Digikala). Returns its id."""
     import datetime as _dt
     today = _dt.date.today().strftime("%Y%m%d")
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
             "SELECT COUNT(*) FROM orders WHERE order_id LIKE ?", (f"LOCAL-{today}-%",)
         ) as cur:
@@ -1169,7 +1185,7 @@ async def insert_manual_order(path: str, user_id: int, order: dict) -> str:
 
 
 async def upsert_user(path: str, user_id: int, platform: str, username: str | None, first_name: str | None) -> None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "INSERT INTO users(user_id, platform, username, first_name) VALUES(?,?,?,?)"
             " ON CONFLICT(user_id) DO UPDATE SET platform=excluded.platform,"
@@ -1180,14 +1196,14 @@ async def upsert_user(path: str, user_id: int, platform: str, username: str | No
 
 
 async def list_users(path: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM users") as cur:
             return [dict(r) for r in await cur.fetchall()]
 
 
 async def set_goal(path: str, user_id: int, month: str, target: int) -> None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "INSERT INTO goals(user_id, month, target_amount) VALUES(?,?,?)"
             " ON CONFLICT(user_id, month) DO UPDATE SET target_amount=excluded.target_amount",
@@ -1197,7 +1213,7 @@ async def set_goal(path: str, user_id: int, month: str, target: int) -> None:
 
 
 async def get_goal(path: str, user_id: int, month: str) -> dict | None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
             "SELECT * FROM goals WHERE user_id=? AND month=?", (user_id, month)
@@ -1207,7 +1223,7 @@ async def get_goal(path: str, user_id: int, month: str) -> dict | None:
 
 
 async def queue_price_change(path: str, user_id: int, product_id: str, title: str, old: int, new: int) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         cur = await db.execute(
             "INSERT INTO price_changes(user_id, product_id, product_title, old_price, new_price)"
             " VALUES(?,?,?,?,?)",
@@ -1218,7 +1234,7 @@ async def queue_price_change(path: str, user_id: int, product_id: str, title: st
 
 
 async def set_price_change_status(path: str, change_id: int, status: str) -> None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "UPDATE price_changes SET status=?, applied_at=datetime('now') WHERE id=?",
             (status, change_id),
@@ -1227,7 +1243,7 @@ async def set_price_change_status(path: str, change_id: int, status: str) -> Non
 
 
 async def list_price_changes(path: str, limit: int = 20) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
             "SELECT * FROM price_changes ORDER BY id DESC LIMIT ?", (limit,)
@@ -1236,7 +1252,7 @@ async def list_price_changes(path: str, limit: int = 20) -> list[dict]:
 
 
 async def add_feature_request(path: str, user_id: int, text: str) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         cur = await db.execute(
             "INSERT INTO feature_requests(user_id, text) VALUES(?,?)", (user_id, text)
         )
@@ -1246,7 +1262,7 @@ async def add_feature_request(path: str, user_id: int, text: str) -> int:
 
 async def monthly_sales_total(path: str, month_prefix: str) -> int:
     """Sum of sales_history.amount for days starting with YYYY-MM."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
             "SELECT COALESCE(SUM(amount),0) FROM sales_history WHERE day LIKE ?",
             (month_prefix + "%",),
@@ -1256,7 +1272,7 @@ async def monthly_sales_total(path: str, month_prefix: str) -> int:
 
 
 async def daily_sales(path: str, days: int = 30) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
             "SELECT day, SUM(quantity) AS qty, SUM(amount) AS amount FROM sales_history"
@@ -1286,7 +1302,7 @@ def tehran_hhmm(value: str | None) -> str:
 
 
 async def set_cache_meta(path: str, dataset: str, row_count: int, source: str = "live", note: str = "") -> None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "INSERT INTO cache_meta(dataset, last_updated_at, row_count, source, note)"
             " VALUES(?,?,?,?,?) ON CONFLICT(dataset) DO UPDATE SET"
@@ -1298,7 +1314,7 @@ async def set_cache_meta(path: str, dataset: str, row_count: int, source: str = 
 
 
 async def get_cache_meta(path: str, dataset: str) -> dict | None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM cache_meta WHERE dataset=?", (dataset,)) as cur:
             row = await cur.fetchone()
@@ -1306,7 +1322,7 @@ async def get_cache_meta(path: str, dataset: str) -> dict | None:
 
 
 async def list_cache_meta(path: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM cache_meta ORDER BY dataset") as cur:
             return [dict(r) for r in await cur.fetchall()]
@@ -1355,7 +1371,7 @@ async def get_variant_image_url(path: str, variant_id: str) -> str | None:
     Returns None when the variant is unknown or has no image."""
     if not variant_id:
         return None
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT image_url FROM products_cache WHERE product_id=?",
                 (str(variant_id),)) as cur:
@@ -1364,7 +1380,7 @@ async def get_variant_image_url(path: str, variant_id: str) -> str | None:
 
 
 async def upsert_products_cache(path: str, products: list[dict]) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         for p in products:
             await db.execute(
                 "INSERT INTO products_cache(product_id, dkp, title, price, stock, buybox_price,"
@@ -1398,7 +1414,7 @@ async def upsert_products_cache(path: str, products: list[dict]) -> int:
 
 
 async def list_products_cache(path: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM products_cache ORDER BY title") as cur:
             return [dict(r) for r in await cur.fetchall()]
@@ -1410,7 +1426,7 @@ async def list_price_audit_rows(path: str) -> list[dict]:
     and mapped-but-uncached rows come back with NULLs and are
     counted, never guessed). Digikala price/purchase are Rial;
     Basalam cache prices are Toman."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT pc.product_id, pc.dkp, pc.title, pc.price,"
@@ -1442,7 +1458,7 @@ def load_pricing_ramp(canonical_db: str | None = None) -> dict:
         return {}
     try:
         from canonical_sync import readonly_uri as _ro_uri
-        conn = sqlite3.connect(_ro_uri(src), uri=True, timeout=2)
+        conn = connect_sync(_ro_uri(src), uri=True, busy_timeout_ms=2000)
         try:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
@@ -1464,7 +1480,7 @@ async def list_active_mapped_basalam_targets(path: str,
     """Distinct Basalam pids of active mapped variants, stalest
     cache first (never-fetched first) — drives the bounded price-
     audit Basalam prefetch in each refresh round (v1.10.0)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT bm.basalam_pid, bc.fetched_at"
@@ -1489,7 +1505,7 @@ async def weekly_sales_summary(path: str, end_day: str) -> dict:
     start = end - timedelta(days=6)
     prev_end = start - timedelta(days=1)
     prev_start = prev_end - timedelta(days=6)
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async def _window(a, b):
             async with db.execute(
@@ -1518,7 +1534,7 @@ async def weekly_sales_summary(path: str, end_day: str) -> dict:
 
 
 async def get_product_cache(path: str, product_id: str) -> dict | None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM products_cache WHERE product_id=?", (str(product_id),)) as cur:
             row = await cur.fetchone()
@@ -1565,7 +1581,7 @@ async def evaluate_low_stock_alerts(
     new: list[dict] = []
     resolved: list[dict] = []
     now = tehran_now_str()
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM low_stock_alerts") as cur:
             alerts = {r["variant_id"]: dict(r) for r in await cur.fetchall()}
@@ -1628,7 +1644,7 @@ async def list_low_stock_variants(
     """Active variants currently below the threshold, worst first,
     joined to the catalog product (for detail navigation) and the
     Basalam counterpart's cached stock."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT pc.product_id AS variant_id, pc.dkp, pc.title,"
@@ -1646,7 +1662,7 @@ async def list_low_stock_variants(
 
 async def count_low_stock_variants(
         path: str, threshold: int = LOW_STOCK_THRESHOLD) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT COUNT(*) FROM products_cache"
                 " WHERE COALESCE(active, 1) = 1 AND stock < ?",
@@ -1655,7 +1671,7 @@ async def count_low_stock_variants(
 
 
 async def upsert_questions_cache(path: str, questions: list[dict]) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         for q in questions:
             await db.execute(
                 "INSERT INTO buyer_questions(question_id, product_title, question, status, dkp, created_at)"
@@ -1681,14 +1697,14 @@ async def upsert_questions_cache(path: str, questions: list[dict]) -> int:
 
 
 async def list_questions_cache(path: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM buyer_questions ORDER BY question_id") as cur:
             return [dict(r) for r in await cur.fetchall()]
 
 
 async def get_question_cache(path: str, question_id: str) -> dict | None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM buyer_questions WHERE question_id=?", (str(question_id),)) as cur:
             row = await cur.fetchone()
@@ -1696,7 +1712,7 @@ async def get_question_cache(path: str, question_id: str) -> dict | None:
 
 
 async def upsert_returns_cache(path: str, returns: list[dict]) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         for r in returns:
             await db.execute(
                 "INSERT INTO returns_cache(return_id, order_id, product_title, reason, amount, status, updated_at)"
@@ -1712,14 +1728,14 @@ async def upsert_returns_cache(path: str, returns: list[dict]) -> int:
 
 
 async def list_returns_cache(path: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM returns_cache ORDER BY return_id") as cur:
             return [dict(r) for r in await cur.fetchall()]
 
 
 async def upsert_settlements_cache(path: str, settlements: list[dict]) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         for s in settlements:
             await db.execute(
                 "INSERT INTO settlements(settlement_id, due_date, amount, expected_amount, status)"
@@ -1735,14 +1751,14 @@ async def upsert_settlements_cache(path: str, settlements: list[dict]) -> int:
 
 
 async def list_settlements_cache(path: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM settlements ORDER BY due_date") as cur:
             return [dict(r) for r in await cur.fetchall()]
 
 
 async def upsert_sales_day(path: str, day: str, amount: int, quantity: int, product_id: str = "") -> None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "INSERT INTO sales_history(day, product_id, quantity, amount) VALUES(?,?,?,?)"
             " ON CONFLICT(day, product_id) DO UPDATE SET quantity=excluded.quantity, amount=excluded.amount",
@@ -1754,7 +1770,7 @@ async def upsert_sales_day(path: str, day: str, amount: int, quantity: int, prod
 async def upsert_sales_days(path: str, rows: list[dict]) -> int:
     """v1.1.3: batch the 30 daily sales rows into ONE connection and
     ONE commit (measured 33.6 ms per-row -> 2.4 ms batched)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.executemany(
             "INSERT INTO sales_history(day, product_id, quantity, amount) VALUES(?,?,?,?)"
             " ON CONFLICT(day, product_id) DO UPDATE SET quantity=excluded.quantity, amount=excluded.amount",
@@ -1767,7 +1783,7 @@ async def upsert_sales_days(path: str, rows: list[dict]) -> int:
 
 async def list_sales_history_db(path: str, days: int = 30) -> list[dict]:
     """Daily aggregates, oldest first (for charts/forecast)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
             "SELECT day, SUM(quantity) AS quantity, SUM(amount) AS amount FROM sales_history"
@@ -1779,7 +1795,7 @@ async def list_sales_history_db(path: str, days: int = 30) -> list[dict]:
 
 async def upsert_seller_performance(path: str, perf: dict) -> None:
     import json as _json
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "INSERT INTO seller_performance(perf_id, level, score, next_level, points_to_next, raw, updated_at)"
             " VALUES(1,?,?,?,?,?,?) ON CONFLICT(perf_id) DO UPDATE SET"
@@ -1792,7 +1808,7 @@ async def upsert_seller_performance(path: str, perf: dict) -> None:
 
 
 async def get_seller_performance(path: str) -> dict | None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM seller_performance WHERE perf_id=1") as cur:
             row = await cur.fetchone()
@@ -1812,7 +1828,7 @@ def _cache_str(value) -> str:
 
 
 async def upsert_packages_cache(path: str, packages: list[dict]) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         for p in packages:
             await db.execute(
                 "INSERT INTO packages_cache(package_id, package_number, status, status_title,"
@@ -1835,7 +1851,7 @@ async def upsert_packages_cache(path: str, packages: list[dict]) -> int:
 
 
 async def list_packages_cache(path: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM packages_cache ORDER BY package_id") as cur:
             return [dict(r) for r in await cur.fetchall()]
@@ -1843,7 +1859,7 @@ async def list_packages_cache(path: str) -> list[dict]:
 
 async def upsert_shipments_cache(path: str, shipments: list[dict], kind: str) -> int:
     import json as _json
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         for s in shipments:
             sid = str(s.get("shipment_id") or s.get("shipmentId") or s.get("id") or "")
             if not sid:
@@ -1859,7 +1875,7 @@ async def upsert_shipments_cache(path: str, shipments: list[dict], kind: str) ->
 
 
 async def list_shipments_cache(path: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM shipments_cache ORDER BY shipment_id") as cur:
             return [dict(r) for r in await cur.fetchall()]
@@ -1868,7 +1884,7 @@ async def list_shipments_cache(path: str) -> list[dict]:
 
 async def shipments_for_order(path: str, order_id: str) -> list[dict]:
     """Shipments covering one order (warehouse allocations + parcel)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         try:
             async with db.execute(
@@ -1888,7 +1904,7 @@ async def shipments_for_order(path: str, order_id: str) -> list[dict]:
 
 async def shipment_status_counts(path: str) -> dict[str, int]:
     """Live count per status_key (v1.22.0 filter buttons)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         try:
             async with db.execute(
                     "SELECT status_key, count(*) FROM shipments"
@@ -1904,7 +1920,7 @@ async def list_shipments(path: str, limit: int = 50,
                          offset: int = 0,
                          status: str | None = None
                          ) -> tuple[list[dict], int]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         try:
             where = "s.deleted_at IS NULL"
@@ -1935,7 +1951,7 @@ async def list_shipments(path: str, limit: int = 50,
 
 async def upsert_promotions_cache(path: str, promotions: list[dict]) -> int:
     import json as _json
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         ids: list[str] = []
         for p in promotions:
             pid = str(p.get("promotion_id") or p.get("id") or p.get("title") or "")
@@ -1955,14 +1971,14 @@ async def upsert_promotions_cache(path: str, promotions: list[dict]) -> int:
 
 
 async def list_promotions_cache(path: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM promotions_cache ORDER BY promotion_id") as cur:
             return [dict(r) for r in await cur.fetchall()]
 
 
 async def upsert_search_ads_cache(path: str, ads: list[dict]) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         for a in ads:
             await db.execute(
                 "INSERT INTO search_ads_cache(campaign, impressions, clicks, spend, updated_at)"
@@ -1977,14 +1993,14 @@ async def upsert_search_ads_cache(path: str, ads: list[dict]) -> int:
 
 
 async def list_search_ads_cache(path: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM search_ads_cache ORDER BY campaign") as cur:
             return [dict(r) for r in await cur.fetchall()]
 
 
 async def search_orders_db(path: str, term: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         like = f"%{term}%"
         async with db.execute(
@@ -2005,7 +2021,7 @@ async def notification_sent_once(path: str, kind: str, key: str) -> bool:
     The insert is now atomic — INSERT ... ON CONFLICT DO NOTHING
     against the UNIQUE(kind, text) index created in init_db — and
     rowcount decides. The SELECT stays as a fast path."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
             "SELECT 1 FROM notifications_log WHERE kind = ? AND text = ? LIMIT 1",
             (kind, key),
@@ -2027,7 +2043,7 @@ async def notification_already_recorded(path: str, kind: str,
     claim with notification_sent_once only after a successful send —
     a failed send leaves the marker unclaimed so the same-day
     catch-up retries instead of the report being silently lost."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
             "SELECT 1 FROM notifications_log WHERE kind = ? AND text = ?"
             " LIMIT 1", (kind, key),
@@ -2038,7 +2054,7 @@ async def notification_already_recorded(path: str, kind: str,
 async def notification_release(path: str, kind: str, key: str) -> bool:
     """v1.25.1: roll back a (kind, key) marker claim. Returns True
     when a marker row was actually removed."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         cur = await db.execute(
             "DELETE FROM notifications_log WHERE kind = ? AND text = ?",
             (kind, key))
@@ -2082,13 +2098,13 @@ async def seed_basalam_map(path: str, seed_path: str | None = None) -> int:
             if dkp and pid:
                 clean[dkp] = (pid, str(row.get("title") or ""))
     except Exception:
-        async with aiosqlite.connect(path) as db:
+        async with connect(path) as db:
             try:
                 async with db.execute("SELECT COUNT(*) FROM basalam_map") as cur:
                     return int((await cur.fetchone())[0] or 0)
             except Exception:
                 return 0
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT row_count, note FROM cache_meta WHERE dataset='basalam_map'") as cur:
             meta = await cur.fetchone()
@@ -2117,7 +2133,7 @@ async def seed_basalam_map(path: str, seed_path: str | None = None) -> int:
 
 
 async def count_basalam_map(path: str) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute("SELECT COUNT(*) FROM basalam_map") as cur:
             return int((await cur.fetchone())[0] or 0)
 
@@ -2126,7 +2142,7 @@ async def resolve_basalam_pid(path: str, variant_id: str | None = None,
                               order_title: str | None = None) -> int | None:
     """variant -> dkp -> basalam_pid; exact-title fallback only when
     exactly one distinct pid matches. None means genuinely unmapped."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         if variant_id:
             async with db.execute(
                     "SELECT bm.basalam_pid FROM products_cache pc"
@@ -2148,7 +2164,7 @@ async def resolve_basalam_pid(path: str, variant_id: str | None = None,
 
 
 async def get_basalam_cache(path: str, basalam_pid: int) -> dict | None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT * FROM basalam_cache WHERE basalam_pid=?",
@@ -2158,7 +2174,7 @@ async def get_basalam_cache(path: str, basalam_pid: int) -> dict | None:
 
 
 async def upsert_basalam_cache(path: str, info: dict) -> None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "INSERT INTO basalam_cache(basalam_pid, title, price_toman,"
             " primary_price_toman, stock, is_available, photo_url, fetched_at)"
@@ -2185,7 +2201,7 @@ async def list_open_order_basalam_targets(path: str,
     if not open_statuses:
         return []
     placeholders = ",".join("?" for _ in open_statuses)
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT product_variant_id, MIN(product_title) AS product_title,"
@@ -2244,13 +2260,13 @@ async def seed_digikala_catalog(path: str, seed_path: str | None = None) -> int:
                           str(row.get("panel_status") or ""),
                           int(pid) if pid else None))
     except Exception:
-        async with aiosqlite.connect(path) as db:
+        async with connect(path) as db:
             try:
                 async with db.execute("SELECT COUNT(*) FROM digikala_catalog") as cur:
                     return int((await cur.fetchone())[0] or 0)
             except Exception:
                 return 0
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT row_count, note FROM cache_meta WHERE dataset='digikala_catalog'") as cur:
             meta = await cur.fetchone()
@@ -2317,7 +2333,7 @@ async def flag_ghost_products_hidden(path: str) -> int:
         return 0
     if not dkps:
         return 0
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         cur = await db.execute(
             "UPDATE digikala_catalog SET not_in_panel=1"
             f" WHERE dkp IN ({','.join('?' * len(dkps))})", dkps)
@@ -2339,7 +2355,7 @@ def _canonical_pairs() -> set[tuple[str, int]] | None:
         if not src.exists():
             return None
         from canonical_sync import readonly_uri as _ro_uri
-        con = _sq.connect(_ro_uri(src), uri=True)
+        con = connect_sync(_ro_uri(src), uri=True)
         try:
             pairs = {(str(d).removeprefix("DKP-"), int(pid))
                      for d, pid in con.execute(
@@ -2362,7 +2378,7 @@ async def apply_manual_matches(path: str) -> int:
     canon = _canonical_pairs()
     canon_by_pid = {pid: dkp for dkp, pid in canon} if canon else {}
     canon_by_dkp = {dkp: pid for dkp, pid in canon} if canon else {}
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM manual_matches ORDER BY id") as cur:
             rows = [dict(r) for r in await cur.fetchall()]
@@ -2440,7 +2456,7 @@ async def reconcile_catalog_map(path: str,
     if canon_pairs:
         seed_pairs = canon_pairs
     removed = 0
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         if seed_pairs is not None:
             await db.executemany(
                 "INSERT INTO basalam_map(dkp, basalam_pid, title)"
@@ -2492,7 +2508,7 @@ async def reconcile_catalog_map(path: str,
 
 
 async def count_digikala_catalog(path: str) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute("SELECT COUNT(*) FROM digikala_catalog") as cur:
             return int((await cur.fetchone())[0] or 0)
 
@@ -2500,7 +2516,7 @@ async def count_digikala_catalog(path: str) -> int:
 async def catalog_status_counts(path: str) -> list[dict]:
     """Per-status total / matched / unmatched over the DISPLAYED
     catalog (not_in_panel rows hidden entirely, v1.6.3)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT panel_status, COUNT(*) AS total,"
@@ -2531,7 +2547,7 @@ async def list_catalog(path: str, status: str, match_filter: str = "all",
     product, unmatched is only a filter)."""
     where = {"unmatched": " AND basalam_pid IS NULL",
              "matched": " AND basalam_pid IS NOT NULL"}.get(match_filter, "")
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT * FROM digikala_catalog"
@@ -2549,7 +2565,7 @@ async def list_unmatched_catalog(path: str, status: str, limit: int = 5,
 
 async def catalog_status_map(path: str) -> dict:
     """dkp -> panel_status for every catalog row with a DKP."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT dkp, panel_status FROM digikala_catalog"
                 " WHERE dkp IS NOT NULL") as cur:
@@ -2575,7 +2591,7 @@ async def apply_catalog_sync(path: str, rows: list[dict], complete: bool,
                           str(row.get("panel_status") or ""))
     result = {"seen": len(clean), "added": 0, "updated": 0,
               "hidden": 0, "complete": bool(complete)}
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         # v1.7.0: status events for the daily report. CREATE IF NOT
         # EXISTS keeps direct apply_catalog_sync callers (tests that
         # skip init_db) working.
@@ -2648,7 +2664,7 @@ async def record_status_snapshot(path: str, counts: dict | None = None,
     if counts is None:
         counts = await catalog_counts_dict(path)
     taken_at = taken_at or _dt.now(TEHRAN).isoformat(timespec="seconds")
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "CREATE TABLE IF NOT EXISTS product_status_snapshots ("
             " id INTEGER PRIMARY KEY AUTOINCREMENT, taken_at TEXT NOT NULL,"
@@ -2664,7 +2680,7 @@ async def latest_status_snapshot(path: str,
                                  before: str | None = None) -> dict | None:
     """Newest snapshot (optionally strictly before an ISO time)."""
     import json as _json
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "CREATE TABLE IF NOT EXISTS product_status_snapshots ("
             " id INTEGER PRIMARY KEY AUTOINCREMENT, taken_at TEXT NOT NULL,"
@@ -2694,7 +2710,7 @@ async def seed_status_snapshot_baseline(path: str) -> bool:
 
 async def status_events_since(path: str, since_iso: str) -> list[dict]:
     """Status-change / first-seen events at/after an ISO time."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         await db.execute(
             "CREATE TABLE IF NOT EXISTS product_status_events ("
@@ -2733,7 +2749,7 @@ async def list_open_orders_with_items(path: str,
                 "dkp": order.get("dkp"),
                 "procured_at": None, "procured_by_name": None,
             }
-            async with aiosqlite.connect(path) as db:
+            async with connect(path) as db:
                 await _ensure_procurement_table(db)
                 async with db.execute(
                         "SELECT procured_at, procured_by_name FROM"
@@ -2755,7 +2771,7 @@ def _is_real_order(order: dict) -> bool:
 
 
 async def get_catalog_product(path: str, product_key: str) -> dict | None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT * FROM digikala_catalog WHERE product_key=?",
@@ -2785,7 +2801,7 @@ async def upsert_digikala_image_urls(path: str, rows: list[dict]) -> int:
             clean.append((dkp, url, tehran_now_str()))
     if not clean:
         return 0
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.executemany(
             "INSERT INTO digikala_image_urls(dkp, image_url, fetched_at)"
             " VALUES(?,?,?) ON CONFLICT(dkp) DO UPDATE SET"
@@ -2799,7 +2815,7 @@ async def get_digikala_image_url(path: str, dkp) -> str | None:
     dkp = str(dkp or "").removeprefix("DKP-").strip()
     if not dkp:
         return None
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT image_url FROM digikala_image_urls WHERE dkp=?",
                 (dkp,)) as cur:
@@ -2808,7 +2824,7 @@ async def get_digikala_image_url(path: str, dkp) -> str | None:
 
 
 async def count_digikala_image_urls(path: str) -> int:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT COUNT(*) FROM digikala_image_urls") as cur:
             return int((await cur.fetchone())[0] or 0)
@@ -2819,7 +2835,7 @@ async def list_catalog_missing_image_urls(path: str,
     """Catalog products (with DKP) that have no stored image URL —
     the public-API fallback queue (v1.6.1). Approved first, then
     in-review, needs-edit; oldest DKP first."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT c.dkp, c.title, c.panel_status"
@@ -2842,7 +2858,7 @@ async def list_image_prefetch_targets(path: str, limit: int = 0) -> list[dict]:
     default (<=443) — the caller filters out already-cached files
     first and only then bounds downloads per round, so cached heads
     never starve the queue."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT c.dkp, c.panel_status, u.image_url"
@@ -2866,7 +2882,7 @@ async def find_basalam_pid_holders(path: str, basalam_pid: int) -> list[dict]:
     products."""
     pid = int(basalam_pid)
     holders: dict[str, dict] = {}
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT * FROM digikala_catalog WHERE basalam_pid=?", (pid,)) as cur:
@@ -2895,7 +2911,7 @@ async def record_manual_match(path: str, product: dict, basalam_pid: int,
     A move clears the previous holder in the same transaction."""
     pid = int(basalam_pid)
     matched_at = tehran_now_str()
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         cur = await db.execute(
             "INSERT INTO manual_matches(product_key, dkp, draft_id, basalam_pid,"
             " matched_at, matched_by_platform, matched_by_chat_id, source,"
@@ -2944,8 +2960,12 @@ async def record_manual_match(path: str, product: dict, basalam_pid: int,
             export.parent.mkdir(parents=True, exist_ok=True)
             with export.open("a", encoding="utf-8") as fh:
                 fh.write(_json.dumps(record, ensure_ascii=False) + "\n")
-        except Exception:
-            pass  # DB row is the source of truth; export is for sync
+        except Exception as _exp_exc:
+            # DB row is the source of truth; export is for sync —
+            # but a failing mirror must leave a trace (v1.25.2).
+            import logging as _logging
+            _logging.getLogger(__name__).warning(
+                "jsonl export mirror failed: %s", _exp_exc)
     return record
 
 
@@ -2959,7 +2979,7 @@ async def record_duplicate_case(path: str, claimant: dict, holder: dict,
     (claimant, pid); jsonl export appended only for a new case."""
     pid = int(basalam_pid)
     recorded_at = tehran_now_str()
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         cur = await db.execute(
             "INSERT OR IGNORE INTO duplicate_cases("
@@ -3006,15 +3026,19 @@ async def record_duplicate_case(path: str, claimant: dict, holder: dict,
             export.parent.mkdir(parents=True, exist_ok=True)
             with export.open("a", encoding="utf-8") as fh:
                 fh.write(_json.dumps(record, ensure_ascii=False) + "\n")
-        except Exception:
-            pass  # DB row is the source of truth; export is for sync
+        except Exception as _exp_exc:
+            # DB row is the source of truth; export is for sync —
+            # but a failing mirror must leave a trace (v1.25.2).
+            import logging as _logging
+            _logging.getLogger(__name__).warning(
+                "jsonl export mirror failed: %s", _exp_exc)
     return record
 
 
 async def get_duplicate_case_for_product(path: str,
                                          product_key: str) -> dict | None:
     """Pending duplicate case for a claimant product, if any."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         try:
             async with db.execute(
@@ -3059,7 +3083,7 @@ async def save_pending_link_flow(path: str, platform: str, chat_id: int,
     dkp = str(product.get("dkp") or "").removeprefix("DKP-").strip() or None
     draft_id = product.get("draft_id")
     draft_id = int(draft_id) if draft_id not in (None, "") else None
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT dkp, draft_id, created_at FROM pending_link_flows"
@@ -3092,7 +3116,7 @@ async def get_pending_link_flow(path: str, platform: str,
                                 chat_id: int) -> dict | None:
     """The chat's flow row, expired or not (callers decide how to
     report expiry); None when no flow is pending."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         try:
             async with db.execute(
@@ -3120,7 +3144,7 @@ def pending_link_flow_expired(flow: dict | None) -> bool:
 
 async def delete_pending_link_flow(path: str, platform: str,
                                    chat_id: int) -> None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         try:
             await db.execute(
                 "DELETE FROM pending_link_flows WHERE chat_key=?",
@@ -3148,7 +3172,7 @@ async def add_login_code_request(path: str, platform: str, chat_id: int,
     """Register a pending login-code request; supersedes any pending one.
     Returns the new request id. No code is involved at this stage."""
     now = int(_time.time())
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "UPDATE login_code_requests SET status='superseded' WHERE status='pending'")
         cur = await db.execute(
@@ -3164,7 +3188,7 @@ async def add_login_code_request(path: str, platform: str, chat_id: int,
 async def get_pending_login_code_request(path: str) -> dict | None:
     """The latest still-pending request (expiry is checked by the caller,
     so an expired row is returned too and can be reported as expired)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
             "SELECT * FROM login_code_requests WHERE status='pending'"
@@ -3175,7 +3199,7 @@ async def get_pending_login_code_request(path: str) -> dict | None:
 
 
 async def get_login_code_request(path: str, request_id: int) -> dict | None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
             "SELECT * FROM login_code_requests WHERE id=?", (int(request_id),)
@@ -3188,7 +3212,7 @@ async def claim_login_code_request(path: str, request_id: int) -> bool:
     """Atomically claim a pending, unexpired request for delivery.
     Exactly one handler invocation can win the claim (same pattern as
     notification_sent_once: the WHERE clause + rowcount decide)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         cur = await db.execute(
             "UPDATE login_code_requests SET status='delivering'"
             " WHERE id=? AND status='pending'"
@@ -3201,7 +3225,7 @@ async def claim_login_code_request(path: str, request_id: int) -> bool:
 
 async def resolve_login_code_request(path: str, request_id: int, status: str) -> None:
     """Mark a claimed request delivered / failed / expired."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "UPDATE login_code_requests SET status=?,"
             " delivered_at=CASE WHEN ?='delivered' THEN datetime('now') ELSE delivered_at END"
@@ -3215,7 +3239,7 @@ async def release_login_code_request(path: str, request_id: int) -> None:
     """Release a claim back to pending (delivery provably did not happen,
     e.g. the destination was unreachable) so the owner can retry with a
     freshly typed code. The code itself is never re-sent from storage."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "UPDATE login_code_requests SET status='pending'"
             " WHERE id=? AND status='delivering'",
@@ -3229,7 +3253,7 @@ async def log_login_code_delivery(path: str, key: str) -> None:
     id / fallback key, platform-agnostic, no digits, no chat id. Lets
     the main-chat agent learn THAT a code was forwarded and when —
     never WHAT the code was."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "INSERT INTO notifications_log (kind, text) VALUES ('logincode_delivery', ?)"
             " ON CONFLICT DO NOTHING",
@@ -3249,7 +3273,7 @@ async def list_stock_queue_candidates(path: str) -> list[dict]:
     not already in the stock queue (any status — a decided product
     is never re-queued). Gem exclusion is applied by the caller
     (stock_queue.is_single_gem_title) so it stays unit-testable."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT c.dkp, c.title, c.basalam_pid FROM digikala_catalog c"
@@ -3265,7 +3289,7 @@ async def list_stock_queue_candidates(path: str) -> list[dict]:
 async def count_approved_no_variant(path: str) -> dict:
     """Exclusion accounting for the queue seed report: approved
     variant-less rows split into mapped / unmapped."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT COUNT(*),"
                 " SUM(CASE WHEN basalam_pid IS NULL THEN 1 ELSE 0 END)"
@@ -3286,7 +3310,7 @@ async def enqueue_stock_confirmation(path: str, dkp: str, title: str,
                                      basalam_primary_toman: int | None) -> bool:
     """Insert one pending queue row. True only when newly inserted
     (unique dkp — concurrent refresh rounds cannot duplicate)."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT COALESCE(MAX(queue_order), 0) + 1"
                 " FROM stock_confirmations") as cur:
@@ -3305,7 +3329,7 @@ async def enqueue_stock_confirmation(path: str, dkp: str, title: str,
 
 
 async def list_pending_stock_confirmations(path: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT * FROM stock_confirmations WHERE status='pending'"
@@ -3314,7 +3338,7 @@ async def list_pending_stock_confirmations(path: str) -> list[dict]:
 
 
 async def get_stock_confirmation(path: str, dkp: str) -> dict | None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT * FROM stock_confirmations WHERE dkp=?",
@@ -3324,7 +3348,7 @@ async def get_stock_confirmation(path: str, dkp: str) -> dict | None:
 
 
 async def stock_queue_counts(path: str) -> dict:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT status, COUNT(*) FROM stock_confirmations"
                 " GROUP BY status") as cur:
@@ -3334,7 +3358,7 @@ async def stock_queue_counts(path: str) -> dict:
 async def skip_stock_confirmation(path: str, dkp: str) -> bool:
     """«⏭ بعدی»: move a pending row to the end of the queue without
     a decision — it reappears after the others."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT COALESCE(MAX(queue_order), 0) + 1"
                 " FROM stock_confirmations") as cur:
@@ -3354,7 +3378,7 @@ async def decide_stock_confirmation(path: str, dkp: str, status: str,
     a monotonic decision_seq for the sync hook. Only a pending row
     can be decided; returns the decided row or None."""
     assert status in ("confirmed", "no_stock")
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         await db.execute("BEGIN IMMEDIATE")
         async with db.execute(
@@ -3394,7 +3418,7 @@ async def record_auto_stock_decision(path: str, dkp: str, title: str,
     an existing 'pending' queue row; any already-decided row is
     left untouched (dedupe — returns None)."""
     assert status == "pending_creation" or status.startswith("blocked")
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         await db.execute("BEGIN IMMEDIATE")
         async with db.execute(
@@ -3456,7 +3480,7 @@ async def mark_stock_decision_result(path: str, dkp: str, status: str,
                                      block_reason: str | None = None) -> dict | None:
     """Creation pipeline outcome: pending_creation/confirmed ->
     'done' (variant created, id recorded) or a blocked_* status."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("PRAGMA table_info(stock_confirmations)") as _cur:
             if "result_at" not in {r[1] for r in await _cur.fetchall()}:
@@ -3482,7 +3506,7 @@ async def mark_stock_decision_result(path: str, dkp: str, status: str,
 
 async def list_stock_confirmations_by_status(path: str,
                                              status: str) -> list[dict]:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT * FROM stock_confirmations WHERE status=?"
@@ -3497,7 +3521,7 @@ async def variant_digest_since(path: str, since_tehran: str) -> dict:
     done/done_existing rows whose result (fallback decision) time
     is in window; blocked = blocked_*/no_stock rows likewise;
     pending_queue = current pending_creation+confirmed+pending."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("PRAGMA table_info(stock_confirmations)") as cur:
             cols = {r[1] for r in await cur.fetchall()}
@@ -3534,7 +3558,7 @@ async def save_stock_flow_state(path: str, platform: str, chat_id: int,
                                 dkp: str | None, selected_stock: int,
                                 selected_price_rial: int | None,
                                 mode: str = "card") -> None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "INSERT INTO stock_flow_state (chat_key, platform, chat_id,"
             " dkp, selected_stock, selected_price_rial, mode, updated_at)"
@@ -3552,7 +3576,7 @@ async def save_stock_flow_state(path: str, platform: str, chat_id: int,
 
 async def get_stock_flow_state(path: str, platform: str,
                                chat_id: int) -> dict | None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT * FROM stock_flow_state WHERE chat_key=?",
@@ -3563,7 +3587,7 @@ async def get_stock_flow_state(path: str, platform: str,
 
 async def delete_stock_flow_state(path: str, platform: str,
                                   chat_id: int) -> None:
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute(
             "DELETE FROM stock_flow_state WHERE chat_key=?",
             (stock_flow_chat_key(platform, chat_id),))

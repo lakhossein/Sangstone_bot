@@ -1,3 +1,19 @@
+## 1.25.2 — 2026-12-25
+- Code-review patch (seller 2026-12-25): central SQLite connection
+  helper (dbconn.py) for every bot connection — explicit
+  busy_timeout (5s default, 30s on canonical-sync/event-log paths
+  as before) and PRAGMA foreign_keys=ON. aiosqlite's default
+  timeout already installed a busy handler; this makes the policy
+  explicit and uniform instead of 123 scattered connects.
+- except/pass audit: startup canonical-sync failure, refresh
+  freshness-marker failure, jsonl export-mirror failure and
+  event-log failures in write/sync paths now log (journal +
+  monitoring event where applicable) instead of vanishing;
+  sync_health only tolerates a missing sync_state table.
+  Intentional passes kept: shutdown close, signal handler,
+  stale-data display decoration, pre-v1.5.1 pending-flow table.
+- README version corrected 1.15.1 -> 1.25.2.
+
 ## 1.25.1 — 2026-12-23
 - Reliability patch: Basalam morning report for Milad claimed its
   once-per-day marker before sending and ignored the send result,

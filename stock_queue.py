@@ -51,6 +51,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+from dbconn import connect
 
 logger = logging.getLogger(__name__)
 
@@ -167,7 +168,7 @@ async def _variants_cache_trusted(db_path: str,
                - updated).total_seconds() / 60.0
     if age_min > max_age_minutes:
         return False
-    async with aiosqlite.connect(db_path) as db:
+    async with connect(db_path) as db:
         async with db.execute(
                 "SELECT COUNT(*) FROM products_cache") as cur:
             count = int((await cur.fetchone())[0])

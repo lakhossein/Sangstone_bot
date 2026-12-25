@@ -18,6 +18,7 @@ import logging
 import queue
 import re
 import sqlite3
+from dbconn import connect_sync
 import threading
 import time
 import uuid
@@ -148,8 +149,7 @@ def _write_batch_locked(items):
         canonical, logfile = _paths(bot_db)
         try:
             if canonical.exists():
-                con = sqlite3.connect(canonical, timeout=30)
-                con.execute("PRAGMA busy_timeout=30000")
+                con = connect_sync(canonical, busy_timeout_ms=30000)
                 con.execute("PRAGMA journal_mode=WAL")
                 _ensure(con)
                 con.executemany(
@@ -264,7 +264,7 @@ def query_events(bot_db, entity=None, subsystem=None, level=None,
     canonical, _ = _paths(bot_db)
     if not canonical.exists():
         return []
-    con = sqlite3.connect(f"file:{canonical}?mode=ro", uri=True)
+    con = connect_sync(f"file:{canonical}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
         if not con.execute("SELECT name FROM sqlite_master WHERE "
@@ -287,7 +287,7 @@ def event_counts(bot_db, hours=24):
     canonical, _ = _paths(bot_db)
     if not canonical.exists():
         return {}
-    con = sqlite3.connect(f"file:{canonical}?mode=ro", uri=True)
+    con = connect_sync(f"file:{canonical}?mode=ro", uri=True)
     try:
         if not con.execute("SELECT name FROM sqlite_master WHERE "
                            "name='monitoring_events'").fetchone():
@@ -305,7 +305,7 @@ def red_metrics(bot_db, hours=24):
     canonical, _ = _paths(bot_db)
     if not canonical.exists():
         return {}
-    con = sqlite3.connect(f"file:{canonical}?mode=ro", uri=True)
+    con = connect_sync(f"file:{canonical}?mode=ro", uri=True)
     try:
         if not con.execute("SELECT name FROM sqlite_master WHERE "
                            "name='monitoring_events'").fetchone():

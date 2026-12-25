@@ -127,6 +127,8 @@ async def notify_order_alert(notifier, text: str, kind: str,
                           "count": sum(1 for ok in result.values() if ok),
                           "order_id": str(order_id) if order_id else None},
                   bot_db=bot_db)
-    except Exception:
-        pass
+    except Exception as _le_exc:
+        import logging as _logging
+        _logging.getLogger(__name__).warning(
+            "alert_sent event log failed: %s", _le_exc)
     return result

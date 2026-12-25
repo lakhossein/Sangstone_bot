@@ -93,8 +93,8 @@ async def _error_handler(update, context) -> None:
         _le_err("bot", "handler_error", level="error",
                 detail={"error": type(context.error).__name__},
                 bot_db=_set_err.database_path)
-    except Exception:
-        pass
+    except Exception as _le_exc:
+        logger.warning("handler_error event log failed: %s", _le_exc)
     try:
         if update is not None and update.effective_message is not None:
             await update.effective_message.reply_text(
@@ -132,8 +132,8 @@ def register_handlers(app: Application) -> None:
             log_event("bot", "update", actor=context.bot_data.get(
                 "platform", "unknown"), entity=what,
                 bot_db=_s.database_path)
-        except Exception:
-            pass
+        except Exception as _le_exc:
+            logger.warning("update event log failed: %s", _le_exc)
     app.add_handler(TypeHandler(Update, _event_log, block=False), group=-2)
     app.add_handler(TypeHandler(Update, access_gate, block=True), group=-1)
     app.add_handler(CommandHandler("start", menu.start, block=False))

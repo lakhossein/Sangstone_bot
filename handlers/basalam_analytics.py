@@ -13,6 +13,7 @@ The only write is the alert «دیده شد» ack.
 from __future__ import annotations
 
 import sqlite3
+from dbconn import connect_sync
 from datetime import date
 from html import escape
 
@@ -58,7 +59,7 @@ def can_see_basalam_analytics(update, context) -> bool:
 
 
 def _connect():
-    db = sqlite3.connect(readonly_uri(canonical_path()), uri=True)
+    db = connect_sync(readonly_uri(canonical_path()), uri=True)
     db.row_factory = sqlite3.Row
     return db
 

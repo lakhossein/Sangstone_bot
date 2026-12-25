@@ -132,8 +132,10 @@ async def fetch_product(pid: int, timeout: float = FETCH_TIMEOUT) -> dict | None
                 "is_available": 1,
                 "photo_url": "",
             }
-    except Exception:
-        pass
+    except Exception as _cfg_exc:
+        # v1.25.2 audit: a config read failure must not silently
+        # fall through to a live fetch.
+        logger.warning("mock-mode config check failed: %s", _cfg_exc)
     try:
         import httpx
         proxy = os.environ.get("https_proxy") or os.environ.get("HTTPS_PROXY") or None

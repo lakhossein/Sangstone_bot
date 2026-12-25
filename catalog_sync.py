@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timedelta, timezone
+from dbconn import connect
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +38,7 @@ async def _record_status_events(db_path: str, events: list) -> None:
     from datetime import datetime
     from zoneinfo import ZoneInfo
     now = datetime.now(ZoneInfo("Asia/Tehran")).isoformat(timespec="seconds")
-    async with aiosqlite.connect(db_path) as db:
+    async with connect(db_path) as db:
         await db.execute(
             "CREATE TABLE IF NOT EXISTS product_status_events ("
             " id INTEGER PRIMARY KEY AUTOINCREMENT, dkp TEXT NOT NULL,"

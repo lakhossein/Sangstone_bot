@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from dbconn import connect_sync
 from html import escape
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
@@ -80,7 +81,7 @@ def can_see_photo_issues(update, context) -> bool:
 
 
 def _connect():
-    db = sqlite3.connect(readonly_uri(canonical_path()), uri=True)
+    db = connect_sync(readonly_uri(canonical_path()), uri=True)
     db.row_factory = sqlite3.Row
     return db
 

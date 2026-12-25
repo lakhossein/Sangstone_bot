@@ -13,6 +13,7 @@ import json
 import os
 import shutil
 import sqlite3
+from dbconn import connect_sync
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -28,7 +29,7 @@ T = dict(poll_age_s=300, refresh_stale_min=15, heavy_stale_min=70, panel_scan_st
 
 
 def _ro(path):
-    return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    return connect_sync(f"file:{path}?mode=ro", uri=True)
 
 
 def _q(con, sql, args=()):
@@ -297,7 +298,7 @@ def evaluate(bot_db: str, canonical_db: str | None = None,
         add("infra", WARNING, "backup_old", "بکاپ تازه دیتابیس نیست",
             backups[-1].name if backups else "بدون بکاپ")
     if repo_dir:
-        exp = Path(repo_dir) / "digikala" / "canonical.sql.gz"
+        exp = Path(repo_dir) / "digikala" / "canonical.sql"
         if exp.exists() and time.time() - exp.stat().st_mtime > T["export_stale_h"] * 3600:
             add("infra", WARNING, "export_stale", "خروجی ریپازیتوری کهنه است",
                 f"{int((time.time()-exp.stat().st_mtime)//3600)} ساعت")
@@ -361,7 +362,7 @@ def process_alerts(bot_db: str, findings: list[dict],
                    now: datetime | None = None) -> tuple[list[str], list[str]]:
     """Dedupe/cooldown/recovery. Returns (critical_messages, recovered)."""
     now = now or datetime.now(timezone.utc)
-    con = sqlite3.connect(bot_db)
+    con = connect_sync(bot_db)
     con.execute("""CREATE TABLE IF NOT EXISTS monitoring_state(
         key TEXT PRIMARY KEY, severity TEXT, signature TEXT,
         first_seen TEXT, last_alerted TEXT, active INTEGER)""")
@@ -434,7 +435,7 @@ def warning_lines(findings: list[dict]) -> list[str]:
 
 
 def save_snapshot(bot_db: str, findings: list[dict]) -> None:
-    con = sqlite3.connect(bot_db)
+    con = connect_sync(bot_db)
     con.execute("CREATE TABLE IF NOT EXISTS monitoring_snapshot("
                 "id INTEGER PRIMARY KEY CHECK(id=1), at TEXT, findings TEXT)")
     con.execute("INSERT OR REPLACE INTO monitoring_snapshot VALUES (1,?,?)",

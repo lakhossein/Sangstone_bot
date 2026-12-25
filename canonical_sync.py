@@ -42,6 +42,7 @@ from __future__ import annotations
 import logging, os, sqlite3
 from pathlib import Path
 from urllib.parse import quote
+from dbconn import connect_sync
 logger = logging.getLogger(__name__)
 
 # bare-number normalization for a bot-side dkp column/expression
@@ -270,8 +271,8 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
         return {"skipped": True, "reason": "canonical missing"}
     # uri=True is required or the ATTACH URI is a literal filename
     # and canon.* silently points at an empty DB (review P1).
-    db = sqlite3.connect("file:" + quote(str(Path(bot_db).resolve())),
-                         uri=True, timeout=30)
+    db = connect_sync("file:" + quote(str(Path(bot_db).resolve())),
+                         uri=True, busy_timeout_ms=30000)
     try:
         db.execute("ATTACH DATABASE ? AS canon", (readonly_uri(src),))
         # Prove the attach really is canonical before touching data.
@@ -441,8 +442,9 @@ def sync_canonical_to_bot(bot_db: str, canonical_db: str | None = None) -> dict:
                         "rows": out.get("digikala_catalog"),
                         "count": out.get("basalam_catalog")},
                 bot_db=bot_db)
-        except Exception:
-            pass
+        except Exception as _le_exc:
+            logger.warning("canonical sync event log failed: %s",
+                           _le_exc)
         return out
     finally:
         db.close()
@@ -468,7 +470,7 @@ def push_panel_catalog(rows: list[dict], complete: bool,
         dkp = str(r.get("dkp") or "").removeprefix("DKP-").strip()
         if dkp.isdigit():
             clean[dkp] = r
-    db = sqlite3.connect(src, timeout=30)
+    db = connect_sync(src, busy_timeout_ms=30000)
     try:
         before = {str(r[0])[4:]: (r[1], int(r[2] or 0)) for r in db.execute(
             "SELECT dkp,panel_status,not_in_panel FROM dk_products")}
@@ -576,8 +578,9 @@ def push_panel_catalog(rows: list[dict], complete: bool,
                         "updated": out["updated"], "hidden": out["hidden"],
                         "complete": bool(complete)},
                 bot_db=_s.database_path)
-        except Exception:
-            pass
+        except Exception as _le_exc:
+            logger.warning("catalog sync event log failed: %s",
+                           _le_exc)
         return out
     finally:
         db.close()
@@ -594,8 +597,8 @@ def sync_health(bot_db: str, canonical_db: str | None = None) -> dict:
     catalog. Drafts counted separately (bot-only by design until
     submitted). Returns {ok, domains:{name:(canon,bot)}, problems}."""
     src = Path(canonical_db) if canonical_db else canonical_path()
-    canon = sqlite3.connect(readonly_uri(src), uri=True)
-    bot = sqlite3.connect(readonly_uri(bot_db), uri=True)
+    canon = connect_sync(readonly_uri(src), uri=True)
+    bot = connect_sync(readonly_uri(bot_db), uri=True)
     try:
         domains, problems = {}, []
         def cmp(name, c, b):
@@ -687,8 +690,13 @@ def sync_health(bot_db: str, canonical_db: str | None = None) -> dict:
                 " WHERE key='bidirectional_error'").fetchone()
             if _err and _err[0]:
                 problems.append(f"bidirectional sync incomplete: {_err[0]}")
-        except Exception:
-            pass  # no sync_state yet (pre-v1.16.7 bot DB)
+        except Exception as _ss_exc:
+            # Only a missing sync_state table (pre-v1.16.7 bot DB)
+            # is benign; anything else must not hide a recorded
+            # bidirectional_error from health (v1.25.2 audit).
+            if "no such table" not in str(_ss_exc):
+                problems.append(
+                    f"sync_state read failed: {_ss_exc}")
         # Canonical-side completeness probes (attach failure zeroes).
         for _t in ("dk_photos", "dk_buyer_questions", "duplicate_cases"):
             try:
@@ -819,7 +827,7 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
     Idempotent; DKP prefix normalized both ways. Ephemeral UI
     state (pending link flows, login-code requests, notification
     log) deliberately stays bot-local."""
-    canon = sqlite3.connect(src, timeout=30)
+    canon = connect_sync(src, busy_timeout_ms=30000)
     canon.row_factory = sqlite3.Row
     bot.row_factory = sqlite3.Row
     stats: dict[str, int] = {}
@@ -1203,8 +1211,9 @@ def _bidirectional(bot: sqlite3.Connection, src: Path) -> dict:
                     outcome="ok",
                     detail={"count": stats["manual_matches_completed"]},
                     bot_db=_s.database_path)
-        except Exception:
-            pass
+        except Exception as _le_exc:
+            logger.warning("manual match event log failed: %s",
+                           _le_exc)
         return stats
     finally:
         canon.close()

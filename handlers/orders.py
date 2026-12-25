@@ -1356,7 +1356,7 @@ async def _fill_missing_purchase_prices(orders: list[dict]) -> None:
                         str(_i.get("product_title") or ""))
                 _missing.setdefault(_key, []).append(_i)
     if _missing:
-        import aiosqlite as _aiosqlite
+        from dbconn import connect as _db_connect
         _sem = asyncio.Semaphore(5)
 
         async def _fill(_key, _items):
@@ -1374,7 +1374,7 @@ async def _fill_missing_purchase_prices(orders: list[dict]) -> None:
                     return
                 for _i in _items:
                     _i["purchase_price_rial"] = _price
-                async with _aiosqlite.connect(
+                async with _db_connect(
                         settings.database_path) as _db:
                     await _db.execute(
                         "UPDATE order_items SET purchase_price_rial=?"
@@ -1497,8 +1497,8 @@ async def _send_order_pdf(update, context, query, order_id: str,
             "procured_at": None,
         }]
         from db import procurement_item_key as _pkey
-        import aiosqlite as _aiosqlite
-        async with _aiosqlite.connect(settings.database_path) as _db:
+        from dbconn import connect as _db_connect
+        async with _db_connect(settings.database_path) as _db:
             async with _db.execute(
                     "SELECT procured_at FROM order_item_procurement"
                     " WHERE order_id=? AND item_key=?",
@@ -1748,8 +1748,8 @@ async def orders_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                     "procured_at": None}]
                 # aggregate fallback: read current mark
                 from db import procurement_item_key as _pkey
-                import aiosqlite as _aiosqlite
-                async with _aiosqlite.connect(
+                from dbconn import connect as _db_connect
+                async with _db_connect(
                         settings.database_path) as _db:
                     async with _db.execute(
                             "SELECT procured_at FROM"

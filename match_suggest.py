@@ -40,6 +40,8 @@ from pathlib import Path
 
 import aiosqlite
 
+from dbconn import connect
+
 # Similarity floor for a candidate to be shown at all. Calibrated
 # on the live catalog 2026-12-20: below ~0.35 the top hit is
 # usually a different stone/type and would mislead more than help.
@@ -214,14 +216,14 @@ async def seed_basalam_catalog(path: str,
                 str(row.get("photo_url") or ""),
                 EXPECTED_VENDOR))
     except Exception:
-        async with aiosqlite.connect(path) as db:
+        async with connect(path) as db:
             try:
                 async with db.execute(
                         "SELECT COUNT(*) FROM basalam_catalog") as cur:
                     return int((await cur.fetchone())[0] or 0)
             except Exception:
                 return 0
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         async with db.execute(
                 "SELECT row_count, note FROM cache_meta"
                 " WHERE dataset='basalam_catalog'") as cur:
@@ -338,7 +340,7 @@ async def refresh_match_candidates(path: str) -> dict:
     import asyncio
 
     from db import tehran_now_str
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT product_key, title FROM digikala_catalog"
@@ -355,7 +357,7 @@ async def refresh_match_candidates(path: str) -> dict:
     recorded = load_recorded_candidates()
     rows = await asyncio.to_thread(_compute, unmatched, catalog, recorded)
     now = tehran_now_str()
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         await db.execute("DELETE FROM match_candidates")
         await db.executemany(
             "INSERT INTO match_candidates(product_key, basalam_pid,"
@@ -373,7 +375,7 @@ async def get_match_candidates(path: str, product_key: str) -> list[dict]:
     """Candidates for one product (best first) with catalog info
     and, when the pid is already matched elsewhere, the holder.
     javaheri_masih rows only."""
-    async with aiosqlite.connect(path) as db:
+    async with connect(path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute(
                 "SELECT mc.basalam_pid AS pid, mc.score, mc.rank,"
