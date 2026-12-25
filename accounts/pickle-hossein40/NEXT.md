@@ -26,3 +26,13 @@ Last updated: 2026-12-25 (batch 370: 5/6 submitted · batch 371: 3/6 submitted; 
 - Re-check Digikala approval results for all **8 submitted** items (~up to 7 h review window).
 - Confirm unit-count / photo policy for the 4 held items (`MG015`, `MG18501`, `LB8`, `BST02`).
 - Always `git pull origin main` and check Turso `account_claims` before picking Batch 372+.
+
+## دسته ۳۷۵ — بازبینی متعادل A/B (`2026-12-25`)
+- ادعای مرکزی Turso: ردیف `438` (`pickle-hossein40-batch375-ab-neededit-2026-12-25`) — **بسته‌شده**.
+- ترکیب: ۴ کالا از بازوی A (`score_a>=0.955`, سقف‌خورده در B `<=0.64`) + ۴ کالا از بازوی B (`score_b>=0.949`, قبول در هر سه چک جدید). مصرف توکن AI: `0` (موجودی `900`).
+- **ارسال‌شده (۵/۸):**
+  - بازوی A: `DKP-23578807` (`IMG_18638362`)، `DKP-23173628` (`IMG_18638427` — مثبت کاذب B روی ۲ گوشواره هفت‌سنگ که `8` شیء شمارش شد).
+  - بازوی B: `DKP-23563073` (`IMG_18638275`)، `DKP-23559145` (`IMG_18638206`)، `DKP-23563138` (`IMG_18638152`).
+- **نگه‌داشته‌شده (۳/۸):**
+  - `DKP-23171628` (`PY28`، تشخیص درست B `1->45`، بدون عکس تک‌مهره)، `DKP-23170086` (`CH05`، عنوان اصلاح و ذخیره شد ولی عکس تخت کامل با قفل ندارد)، `DKP-23244247` (`js26`، **منفی کاذب مهم B**: ~۴۰ مهره در `pos1` را `pass 1->1` داد ولی کارشناس برای مغایرت تعداد و دست عکاس رد کرد).
+- گزارش کامل و فیدبک‌های عین‌به‌عین: `digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md`.
