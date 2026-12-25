@@ -307,6 +307,19 @@ def load_sources():
     canon_path = Path(os.environ.get(
         "CANONICAL_DB",
         str(Path.home() / "workspace/sangstonebot/data/canonical.db")))
+    _tmp_canon = None
+    if not canon_path.exists():
+        # GitHub-only account: rebuild canonical from the public
+        # export (account_claims included since 2026-12-25) so the
+        # gate sees matches/candidates/claims, not only archives.
+        gz = REPO / "digikala/canonical.sql.gz"
+        if gz.exists():
+            import gzip as _gz
+            _tmp_canon = tempfile.TemporaryDirectory()
+            canon_path = Path(_tmp_canon.name) / "canonical.db"
+            con = sqlite3.connect(canon_path)
+            con.executescript(_gz.open(gz, "rt", encoding="utf-8").read())
+            con.close()
     if canon_path.exists():
         con = sqlite3.connect(f"file:{canon_path}?mode=ro", uri=True)
         try:
@@ -376,6 +389,33 @@ def load_sources():
                 if live_status.get(dkp) not in (None, "deleted",
                                                 "duplicate"):
                     cand.setdefault(int(pid), []).append((dkp, prob, why))
+            # Database claims (2026-12-24 rule): an open claim
+            # <=7 days old naming this pid blocks, same as the old
+            # claim files. Central is authority; the export carries
+            # account_claims for GitHub-only accounts.
+            try:
+                for actor, key, claimed, note in con.execute(
+                        "SELECT actor, claim_key, claimed_at, note"
+                        " FROM account_claims WHERE released_at IS NULL"):
+                    text = f"{key} {note or ''}"
+                    pids = {int(x) for x in
+                            re.findall(r"basalam\.com/p/(\d+)", text)}
+                    pids |= {int(x) for x in re.findall(
+                        r"\bpid[:= ]+(\d{6,9})\b", text)}
+                    if not pids:
+                        continue
+                    try:
+                        age = now - datetime.datetime.fromisoformat(
+                            claimed).replace(tzinfo=datetime.timezone.utc)
+                    except ValueError:
+                        age = datetime.timedelta(0)
+                    blocks = age <= CLAIM_MAX_AGE
+                    for pid in pids:
+                        claims.setdefault(pid, []).append(
+                            (f"account_claims:{actor}:{key}", blocks,
+                             f"open db claim, {age.days}d old"))
+            except sqlite3.Error:
+                pass
             matched_pids = {int(r[0]) for r in con.execute(
                 "SELECT basalam_pid FROM matches"
                 " WHERE deleted_at IS NULL")}
