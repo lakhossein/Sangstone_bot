@@ -1,3 +1,9 @@
+## 1.25.3 — 2026-12-25
+
+- monitoring export_stale now checks digikala/canonical.sql.gz (the
+  gzip export replaced canonical.sql; the stale check never fired).
+- dbconn.connect_sync closes the connection if PRAGMA setup raises.
+
 ## 1.25.2 — 2026-12-25
 - Code-review patch (seller 2026-12-25): central SQLite connection
   helper (dbconn.py) for every bot connection — explicit

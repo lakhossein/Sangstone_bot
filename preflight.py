@@ -5963,6 +5963,39 @@ async def main() -> int:
         check("central db connection helper v1.25.2", False,
               " | ".join(_tb52.format_exc().strip().splitlines()[-3:])[:300])
 
+    # 53. v1.25.3 review fixes: monitoring export_stale must look at
+    # canonical.sql.gz (gzip export replaced canonical.sql, so the
+    # stale check silently never fired), and dbconn.connect_sync must
+    # close the connection when PRAGMA setup raises.
+    try:
+        _mon53 = (HERE / "monitoring.py").read_text(encoding="utf-8")
+        assert '"canonical.sql.gz"' in _mon53, "export path not .gz"
+        assert '"canonical.sql"' not in _mon53, "stale canonical.sql path"
+        import dbconn as _dbc53
+        _closed53 = []
+        class _FakeCon53:
+            def execute(self, *_a):
+                raise RuntimeError("pragma boom")
+            def close(self):
+                _closed53.append(True)
+        _orig53 = _dbc53.sqlite3.connect
+        _dbc53.sqlite3.connect = lambda *a, **k: _FakeCon53()
+        try:
+            _raised53 = False
+            try:
+                _dbc53.connect_sync("ignored.db")
+            except RuntimeError:
+                _raised53 = True
+        finally:
+            _dbc53.sqlite3.connect = _orig53
+        assert _raised53 and _closed53, (_raised53, _closed53)
+        check("v1.25.3 export path + connect_sync close", True,
+              "canonical.sql.gz watched; PRAGMA failure closes con")
+    except Exception:
+        import traceback as _tb53
+        check("v1.25.3 export path + connect_sync close", False,
+              " | ".join(_tb53.format_exc().strip().splitlines()[-3:])[:300])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

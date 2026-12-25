@@ -1,4 +1,4 @@
-"""Central SQLite connection helper (v1.25.2).
+"""Central SQLite connection helper (v1.25.2, hardened v1.25.3).
 
 Code-review finding: 123 aiosqlite.connect() calls in db.py, only one
 set PRAGMA busy_timeout, and foreign_keys was never enabled in bot
@@ -41,10 +41,14 @@ def connect_sync(path, *, busy_timeout_ms: int = DEFAULT_BUSY_TIMEOUT_MS,
                  row_factory=None) -> sqlite3.Connection:
     """Sync connection with explicit busy_timeout + foreign_keys."""
     con = sqlite3.connect(path, timeout=busy_timeout_ms / 1000, uri=uri)
-    con.execute(f"PRAGMA busy_timeout={int(busy_timeout_ms)}")
-    con.execute(
-        "PRAGMA foreign_keys=ON" if foreign_keys
-        else "PRAGMA foreign_keys=OFF")
+    try:
+        con.execute(f"PRAGMA busy_timeout={int(busy_timeout_ms)}")
+        con.execute(
+            "PRAGMA foreign_keys=ON" if foreign_keys
+            else "PRAGMA foreign_keys=OFF")
+    except BaseException:
+        con.close()
+        raise
     if row_factory is not None:
         con.row_factory = row_factory
     return con
