@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Deterministic PUBLIC export of canonical.db -> digikala/canonical.sql.
+"""Deterministic PUBLIC export of canonical.db -> digikala/canonical.sql.gz
+(gzip, mtime=0; plain SQL exceeded GitHub 100MiB limit 2026-12-25.
+Rebuild: gunzip -c digikala/canonical.sql.gz | sqlite3 canonical.db).
 
 Privacy (review P0, 2026-12-21): operational tables are EXCLUDED —
 orders/items/packages/shipments/settlements/procurement/goals/stock
@@ -10,7 +12,7 @@ rows never enter the public repo). Schema still creates them empty
 so a restore works; operational data re-syncs from the bot/panel.
 Sorted rows, stable quoting; export->import->export identical."""
 from __future__ import annotations
-import argparse, hashlib, sqlite3
+import argparse, gzip, hashlib, sqlite3
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TABLES = ["enum_registry","enum_columns","schema_migrations","meta_kv","dk_products","dk_variants",
@@ -39,14 +41,14 @@ def q(v):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--db",default=str(Path.home()/"workspace/sangstonebot/data/canonical.db"))
-    ap.add_argument("--out",default=str(HERE/"canonical.sql"))
+    ap.add_argument("--out",default=str(HERE/"canonical.sql.gz"))
     a=ap.parse_args()
     db=sqlite3.connect(f"file:{a.db}?mode=ro",uri=True)
     # Freshness stamp (seller 2026-12-22: freshest data in the DB, no
     # inter-account discrepancy). Derived only from DB content, so the
     # export stays deterministic: any account can compare the stamp in
-    # the pulled canonical.sql against its local DB before working and
-    # must rebuild from canonical.sql when the stamp is newer.
+    # the pulled canonical.sql.gz against its local DB before working
+    # and must rebuild from it (gunzip) when the stamp is newer.
     # digikala/check_data_freshness.py verifies stamp vs canonical.db.
     meta=dict(db.execute("SELECT key,value FROM meta_kv"))
     pairs=db.execute("SELECT dkp,basalam_pid FROM matches "
@@ -76,6 +78,11 @@ def main():
               for row in db.execute(f"SELECT {order} FROM {t}")]
         lines.extend(sorted(rows))
     lines += ["COMMIT;","PRAGMA foreign_keys=ON;"]
-    Path(a.out).write_text("\n".join(lines)+"\n")
+    text="\n".join(lines)+"\n"
+    if a.out.endswith(".gz"):
+        with open(a.out,"wb") as f:
+            f.write(gzip.compress(text.encode(),compresslevel=9,mtime=0))
+    else:
+        Path(a.out).write_text(text)
     print("wrote",a.out,Path(a.out).stat().st_size)
 if __name__=="__main__": main()

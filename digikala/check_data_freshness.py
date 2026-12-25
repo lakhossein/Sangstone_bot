@@ -3,7 +3,7 @@
 «به‌روزترین داده‌ها در دیتابیس باید ذخیره شده باشه. نباید اختلافی بین
 دو اکانت باشه از این بابت.»).
 
-canonical.db (muse-main) is the baseline; digikala/canonical.sql is its
+canonical.db (muse-main) is the baseline; digikala/canonical.sql.gz is its
 deterministic export and carries a `-- freshness ...` stamp derived
 from DB content. This check fails (exit 1) when the export lags
 canonical on substantive data, so a stale export is caught before
@@ -11,22 +11,30 @@ another account builds work on it.
 
 Usage:
   check_data_freshness.py            stamp-level (fast): stamp in
-                                     canonical.sql vs canonical.db
-  check_data_freshness.py --full     also imports canonical.sql and
+                                     canonical.sql.gz vs canonical.db
+  check_data_freshness.py --full     also imports canonical.sql.gz and
                                      compares key tables content-level
                                      (fetched_at/updated_at churn ignored)
   check_data_freshness.py --stamp    print the stamp only (other
                                      accounts: compare with your local
                                      DB; newer stamp = pull + rebuild
-                                     from canonical.sql before working)
+                                     from canonical.sql.gz (gunzip) before working)
 """
 from __future__ import annotations
-import argparse, hashlib, re, sqlite3, sys, tempfile
+import argparse, gzip, hashlib, re, sqlite3, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_DB = Path.home() / "workspace/sangstonebot/data/canonical.db"
-EXPORT = HERE / "canonical.sql"
+EXPORT = HERE / "canonical.sql.gz"
+if not EXPORT.exists():
+    EXPORT = HERE / "canonical.sql"  # legacy fallback
+
+
+def export_text() -> str:
+    if EXPORT.suffix == ".gz":
+        return gzip.decompress(EXPORT.read_bytes()).decode("utf-8")
+    return EXPORT.read_text(encoding="utf-8")
 CHURN = {"fetched_at", "updated_at"}
 # Columns export_canonical.py redacts for the public repo (identity).
 REDACTED = {"manual_matches": {"matched_by"},
@@ -36,7 +44,8 @@ FULL_TABLES = ["matches", "duplicate_cases", "dk_products", "dk_variants",
 
 
 def read_stamp(path: Path) -> dict:
-    with path.open(encoding="utf-8") as f:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8") as f:
         for _ in range(5):
             line = f.readline()
             if line.startswith("-- freshness "):
@@ -65,7 +74,7 @@ def full_compare(can: sqlite3.Connection) -> list[str]:
     problems = []
     with tempfile.NamedTemporaryFile(suffix=".db", delete=True) as tmp:
         repo = sqlite3.connect(tmp.name)
-        repo.executescript(EXPORT.read_text(encoding="utf-8"))
+        repo.executescript(export_text())
         for t in FULL_TABLES:
             cols = [r[1] for r in can.execute(f"PRAGMA table_info({t})")
                     if r[1] not in CHURN and r[1] not in REDACTED.get(t, set())]
@@ -92,7 +101,7 @@ def main() -> int:
         print(" ".join(f"{k}={v}" for k, v in stamp.items()) or "NO STAMP")
         return 0 if stamp else 1
     if not stamp:
-        print("DIVERGED: canonical.sql has no freshness stamp; "
+        print("DIVERGED: canonical.sql.gz has no freshness stamp; "
               "regenerate with digikala/export_canonical.py")
         return 1
     if not Path(a.db).exists():

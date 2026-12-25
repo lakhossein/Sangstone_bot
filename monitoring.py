@@ -297,7 +297,7 @@ def evaluate(bot_db: str, canonical_db: str | None = None,
         add("infra", WARNING, "backup_old", "بکاپ تازه دیتابیس نیست",
             backups[-1].name if backups else "بدون بکاپ")
     if repo_dir:
-        exp = Path(repo_dir) / "digikala" / "canonical.sql"
+        exp = Path(repo_dir) / "digikala" / "canonical.sql.gz"
         if exp.exists() and time.time() - exp.stat().st_mtime > T["export_stale_h"] * 3600:
             add("infra", WARNING, "export_stale", "خروجی ریپازیتوری کهنه است",
                 f"{int((time.time()-exp.stat().st_mtime)//3600)} ساعت")

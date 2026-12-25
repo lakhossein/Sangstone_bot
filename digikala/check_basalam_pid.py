@@ -38,7 +38,7 @@ duplicate-registration hole those checks close.
 Sources checked (freshest first): canonical.db matches +
 dk_products + open duplicate_cases (single source of truth;
 ~/workspace/sangstonebot/data/canonical.db or $CANONICAL_DB),
-digikala/canonical.sql fallback, digikala/matching_updates.json,
+digikala/canonical.sql.gz fallback (gunzip), digikala/matching_updates.json,
 digikala/products.sql digikala_basalam_matches + digikala_products,
 digikala/duplicate_inventory.json, digikala/claims/*.md (pid claimed
 for registration), bot DB digikala_catalog/basalam_map/manual_matches
