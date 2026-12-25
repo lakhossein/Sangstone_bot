@@ -1,32 +1,27 @@
-# پلن و گام آینده — pickle-hossein40
+# `pickle-hossein40` — NEXT.md
 
-## هویت و ثبت
+Last updated: 2026-12-25 (batch 370 complete: 5/6 submitted, 1 held)
 
-- اکانت: `pickle-hossein40`
-- تاریخ ثبت در ریپازیتوری: ۲۰۲۶-۱۲-۲۵
-- ثبت اولیه: ردیف اکانت در `accounts/README.md` اضافه شد و پوشه `accounts/pickle-hossein40/` ساخته شد.
+## Current Status
+- Account registered on `main` (`0981a10`).
+- Live Turso `account_claims` connected (`TURSO_CENTRAL_TOKEN` in vault).
+- Seller panel (`seller.digikala.com`, «سنگستوون») authenticated via email OTP (`Ekhtesasiyek@gmail.com`).
+- AI tokens balance: **900** (0 spent).
 
-## حوزه کاری
+## Batch 370 (`pickle-hossein40-batch370-neededit-2026-12-25`, Turso row `431`)
+Full verbatim reviewer feedback & image QA log:
+`digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md`
 
-- ثبت و اصلاح کالا در پنل فروشندگان دیجی‌کالا، فقط در دامنه‌های بدون هم‌پوشانی با ادعاهای فعال و با هماهنگی ورود فروشنده.
-- رعایت کامل `PROTOCOL.md` در همه کارها:
-  - ورود به پنل فقط با ایمیل و توسط خود فروشنده، هرگز با پیامک؛ اگر نشست منقضی شد کار متوقف و ورود از فروشنده خواسته می‌شود و شماره موبایل وارد نمی‌شود.
-  - پیش از شروع هر کار روی منبع مشترک، ادعا در جدول `account_claims` دیتابیس مرکزی ثبت می‌شود؛ ادعای باز دیگری روی همان کلید شروع نمی‌شود.
-  - ثبت الزامی هر علت رد یا مانع کالا با کد enum از `catalog_issue_codes` و شرح دقیق در جدول `catalog_issues` پیش از رفتن به کالای بعدی.
-  - رعایت قواعد ممیزی عنوان و عکس اصلی و چک‌لیست اجباری پیش از ارسال.
+- **SUBMITTED (5/6)**:
+  - `DKP-23557685` (`ATR14`) — `IMG_18632074` main (deleted `IMG_18631726`)
+  - `DKP-23556378` (`NG179`) — `IMG_18632191` main (deleted `IMG_18631709`)
+  - `DKP-23558902` (`AV338`) — category fixed to `آویز زنانه`, attrs/title fixed, `IMG_18632987` main (deleted `IMG_18033603`)
+  - `DKP-23190706` (`AM01`) — `IMG_18633061` main (deleted `IMG_14751051`)
+  - `DKP-23562417` (`MG16524`) — `IMG_18633077` main (deleted `IMG_18033849`)
+- **HELD (1/6)**:
+  - `DKP-23533208` (`MG015`, `pid=16752519`) — Basalam sells 1 loose 6 mm bead (`1 g` net, `25 g` packaged), but Digikala had `ریسه سنگ` selected and rejects resubmitting `6x6x6` verbatim; `pos2.jpg` also shows ~40 loose beads. Held cleanly without fabricating specs.
 
-## وضعیت فعلی
-
-- ثبت اکانت در ریپازیتوری انجام شد (۲۰۲۶-۱۲-۲۵).
-- در انتظار ورود فروشنده به پنل فروشندگان دیجی‌کالا و تعیین/ادعای اولین دسته بدون هم‌پوشانی.
-
-## گام بعدی
-
-1. هماهنگی ورود فروشنده به پنل دیجی‌کالا (فقط ایمیل، توسط فروشنده) و بررسی تازگی داده طبق `PROTOCOL.md`.
-2. بررسی پلن‌ها و ادعاهای فعال اکانت‌های دیگر (`accounts/*/NEXT.md` و `account_claims`) و انتخاب دسته/مجموعه بدون هم‌پوشانی.
-3. ثبت ادعای دسته پیش از شروع کار و اجرای کار طبق `PROTOCOL.md` با ثبت `catalog_issues`.
-
-## محدودیت‌ها
-
-- هیچ پوشه، `NEXT.md` یا گزارش اکانت دیگری ویرایش نمی‌شود.
-- `digikala/products.sql`، `digikala/README.md` و کد ربات جز در چارچوب مجاز `PROTOCOL.md` تغییر داده نمی‌شوند.
+## Next
+- Re-check Digikala approval results for the 5 submitted items in Batch 370 (~up to 7 h review window).
+- Resolve `DKP-23533208` (`MG015`) single-bead photo & package dims/weight decision before resubmitting.
+- Always `git pull origin main` and check Turso `account_claims` before picking Batch 371+.
