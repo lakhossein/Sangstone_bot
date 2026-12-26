@@ -81,9 +81,48 @@ def ensure_schema(db: sqlite3.Connection) -> None:
                "VALUES(5, ?, 'pricing_ramp weekly 5% ramp 2026-12-20')", (now_iso(),))
     db.commit()
 
+def sync_purchase_prices(db: sqlite3.Connection) -> dict:
+    """Keep every purchase-price surface equal to the matched Basalam
+    source (70% of undiscounted price, Rial, nearest 100).
+
+    Root cause 2026-12-26: dk_products.purchase_price_rial was only
+    written at canonical build time, so 120 matched products showed
+    empty purchase in bot monitoring while basalam_products and
+    pricing_ramp held the price for 98 of them. This sweep runs on
+    every --plan (daily 03:00) so the columns cannot diverge again.
+    Rows whose Basalam source price is genuinely unknown stay NULL.
+    """
+    cur = db.execute("""
+        UPDATE basalam_products
+        SET purchase_price_rial =
+            CAST(round(coalesce(nullif(original_price_toman,0),
+                                price_toman) * 7.0 / 100) * 100 AS INTEGER)
+        WHERE coalesce(nullif(original_price_toman,0), price_toman) > 0
+          AND coalesce(purchase_price_rial,0) <>
+            CAST(round(coalesce(nullif(original_price_toman,0),
+                                price_toman) * 7.0 / 100) * 100 AS INTEGER)""")
+    basalam_fixed = cur.rowcount
+    cur = db.execute("""
+        UPDATE dk_products
+        SET purchase_price_rial = (
+            SELECT b.purchase_price_rial FROM matches m
+            JOIN basalam_products b ON b.pid = m.basalam_pid
+            WHERE m.dkp = dk_products.dkp AND m.deleted_at IS NULL)
+        WHERE dkp IN (SELECT dkp FROM matches WHERE deleted_at IS NULL)
+          AND coalesce(purchase_price_rial,0) <> coalesce((
+            SELECT b.purchase_price_rial FROM matches m
+            JOIN basalam_products b ON b.pid = m.basalam_pid
+            WHERE m.dkp = dk_products.dkp AND m.deleted_at IS NULL),0)""")
+    dk_fixed = cur.rowcount
+    db.commit()
+    print(f"purchase-price sync: basalam_fixed={basalam_fixed} "
+          f"dk_fixed={dk_fixed}")
+    return {"basalam_fixed": basalam_fixed, "dk_fixed": dk_fixed}
+
 def recompute(db: sqlite3.Connection) -> list[dict]:
     """Refresh pricing_ramp for ALL matched products; return ramping rows."""
     ensure_schema(db)
+    sync_purchase_prices(db)
     prev = {r[0]: r for r in db.execute(
         "SELECT variant_id, blocked_count, blocked_reason, last_raised_at, step_pct "
         "FROM pricing_ramp WHERE variant_id IS NOT NULL")}
