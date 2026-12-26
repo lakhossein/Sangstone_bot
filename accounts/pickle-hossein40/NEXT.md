@@ -1,6 +1,8 @@
 # `pickle-hossein40` — NEXT.md
 
-Last updated: 2026-12-26 (batch 415: 5 in review at 21:07 — 23254277, 23188872, 23254390/AVM107, 23256373/AVM108, 23275527/AVM109; 3 held pre-submit — 23254517, 23256892, 23577627; 0 quick returns; batch411 re-check: 3 still in review; batch407 re-check: 23256532 in review; 0 AI tokens, balance 900)
+Last updated: 2026-12-26 (batch 418: 4 in review at 21:54 — 23275419/AV714, 23272026/AVM104, 23636258/NG20638, 23272641/heart glow; 0 quick returns; pool re-scan: 21 pass/uncertain + 37 non-pass inspected, all unusable -> pool exhausted; batch415 re-check 21:53: 4 of 5 returned (23254277, 23254390, 23256373, 23275527) with speck+reflection+layout(dkp-23228901), 23188872 in review; batch411: 23556071 in review; batch407: 23256532 in review; 0 AI tokens, balance 900)
+
+Previous (batch 415: 5 in review at 21:07 — 23254277, 23188872, 23254390/AVM107, 23256373/AVM108, 23275527/AVM109; 3 held pre-submit — 23254517, 23256892, 23577627; batch411 re-check: 3 still in review; batch407 re-check: 23256532 in review; 0 AI tokens, balance 900)
 
 Previous (batch 411: 3 in review 23556071/23275419/23272026 at 20:04, 2 quick returns 23559943/23557212, 3 held pre-submit 23586829/23586885/23256303; batch407 re-check: 23253524 APPROVED, 23256532 in review; 0 AI tokens, balance 900)
 
@@ -9,6 +11,15 @@ Previous (batch 411: 3 in review 23556071/23275419/23272026 at 20:04, 2 quick re
 - Live Turso `account_claims` connected (`TURSO_CENTRAL_TOKEN` in vault).
 - Seller panel (`seller.digikala.com`, «سنگستوون») authenticated via email OTP (`Ekhtesasiyek@gmail.com`).
 - AI tokens balance: **900** (0 spent).
+
+
+## دسته ۴۱۸ (2026-12-26) — «نیاز به ویرایش»: برگشتی‌های ۴۱۱ + تلاش مجدد فنی (row 488)
+- ادعای مرکزی Turso: ردیف `488` (`pickle-hossein40-batch418-neededit-2026-12-26`، batch `418`؛ ردیف‌های باز ۴۸۴/۴۸۵/۴۸۶ = batch 416/416/417) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-26-batch418.sql` (۲۴ ردیف، idempotent، اعتبارسنجی‌شده).
+- **استخر تازه (canonical ۲۱:۰۴)**: پس از حذف ادعاها/گزارش‌ها/NEXT/duplicate: ۲۱ `pass/uncertain` + ۳۷ non-pass = ۵۸ نامزد؛ هر ۵۸ عکس اصلی از `pool1-3.jpg` بصری بررسی شد → همه ریسه/چندمهره‌ای برای واحد ۱، عکس مچ/کف دست، <۱٬۱۰۰px یا متن/زمینهٔ طرح‌دار. **استخر عملاً تمام شد** — دسته‌های بعدی فقط از برگشتی‌ها/کالای تازهٔ اسنپ‌شات.
+- **در حال بررسی در ۲۱:۵۴ (۴):** `DKP-23275419` (AV714؛ برگشتی batch411؛ ماسک تازه: `(S>0.10&V<0.97)|(V<0.50)|(bail poly & V<bgV−0.035)`، چرخش −۶۲٫۲°؛ عکس `IMG_18772597`، حذف اصلی قدیم `IMG_18770171` و آلبوم چندطرح `IMG_18770173`)؛ `DKP-23272026` (AVM104؛ برگشتی batch411؛ بیضی برازش‌شده روی دیسک `1520,1472` + گیره چندضلعی، چرخش −۶۲٫۲°؛ عکس `IMG_18772695`، حذف `IMG_18770210`)؛ `DKP-23636258` (NG20638؛ تلاش مجدد batch403؛ GrabCut با بذر بیضی + گاوسی sigma 9 برای پوشش دیوارهٔ تیره و رفع بریدگی، چرخش ۱۵۰٫۹°، مقیاس ۰٫۹۹۸؛ عکس `IMG_18772749`، حذف `IMG_18742257`)؛ `DKP-23272641` (قلب شبتاب؛ تلاش مجدد batch405؛ عکس تخت گالری ۲ `27766236_2.jpg` ۲۵۹۶px؛ GrabCut قلب + گیره با آستانهٔ `V>0.86|V<0.40` + گاوسی sigma 10؛ عکس `IMG_18772806`، حذف `IMG_18749645`).
+- **برگشتی‌های batch415 در ۲۱:۵۳ (۴ از ۵):** `23254277`، `23254390`، `23256373`، `23275527` با همان سه‌گانهٔ «لکه/کثیفی پس‌زمینه + بازتاب + چیدمان (نمونه `dkp-23228901`)» برگشتند (با اینکه پس‌زمینه سفید خالص `#FFFFFF` است)؛ `23188872` تا ۲۱:۵۳ در حال بررسی. → برای گوی‌های صیقلی عکس تازهٔ تخت فروشنده لازم است؛ بازفرستادن با همین منبع تکراری است.
+- **بازبینی ۲۱:۵۴:** `23556071` (batch411) و `23256532` (batch407) در حال بررسی.
+- یافته‌ها: آستانهٔ `V<bgV−0.035 | S>0.10` سایهٔ ریخته‌شده روی کاغذ روشن را بیرون می‌گذارد؛ برای دیسک غیرکره `cv2.fitEllipse` روی نقاط گرادیانی (با حذف ۲۰٪ پرت) از `refine_circle` کامل‌تر است؛ GrabCut با بذر داخلی + گاوسی sigma 9–10 دیوارهٔ تیرهٔ سنگ هم‌رنگ کاغذ را کامل می‌گیرد و «بریدگی» را رفع می‌کند؛ عکس گالری ۲ `23272641` منبع بهتری بود؛ «فروش با طرح‌های مختلف» در آلبوم `23275419` با حذف آن عکس رفع شد؛ «مشکلی پیش آمده است.» در حذف عکس با رفرش صفحه حل شد.
 
 ## دسته ۴۱۵ (2026-12-26) — «نیاز به ویرایش» (row 483) — آخرین ۶ کاندیدای تک‌شیء استخر
 - ادعای مرکزی Turso: ردیف `483` (`pickle-hossein40-batch415-neededit-2026-12-26`، batch `415`؛ ۴۱۲ thomas، ۴۱۳ javad، ۴۱۴ thomas موج۵ بود) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-26-batch415.sql` (۲۱ ردیف، idempotent، اعتبارسنجی‌شده).
