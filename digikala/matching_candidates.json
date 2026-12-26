@@ -1,16 +1,15 @@
 {
  "generated_on": "2026-12-26",
  "account": "muse-main",
- "round": "2026-12-26-am-delta",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. AM delta round 2026-12-26: no new/changed unmatched since PM round 2026-12-25 (new/title/status/main-photo delta 0 vs PM backup; all 42 main-photo and 22 moderation changes were on matched products; 3 new Basalam kerkush pids 72840112/72840401/72841164 have no certain counterpart among approved unmatched), no certain match among 94 approved unmatched/no-variant (17 strong candidates 0.8-0.9 all held by other identities, max free probability 0.257); entries revalidated against canonical (status/title/candidate price/stock/held_by current, probabilities descending). 871 old ambiguous unchanged not re-examined (Saturday morning; full review Saturday night 2026-12-26).",
- "examined_unmatched": 94,
+ "round": "2026-12-26-pm-saturday-full",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Saturday full review 2026-12-26 PM: all 922 unmatched re-examined (871 old ambiguous + 51 approved unmatched; plus 59 panel approved-no-variant, 57 already matched, unique scope 979) with fresh evidence: title/model-code recompute against 6599 javaheri_masih products, main-photo 32x32 correlation for 904 unmatched vs 16754 Basalam fingerprints (exact file-hash matches 0), candidate price/stock/holder refresh. No certain match: the only exact-title free pids (23699805, 18094889) each have two duplicate claimants with deletion cases 39/41/51/52; model-code free pids are different products (code collisions); photo corr 1.0 free cases are pack/month/title mismatches. 259 entries moved in_review->needs_edit by the 2026-12-26 classification fix. Matches stay 2079.",
+ "examined_unmatched": 922,
  "new_certain_matches": 0,
  "remaining_unmatched": 922,
  "remaining_by_status": {
   "approved": 51,
-  "in_review": 259,
+  "needs_edit": 800,
   "duplicate": 29,
-  "needs_edit": 541,
   "deleted": 40,
   "needs_reedit": 2
  },
@@ -108,7 +107,7 @@
   },
   "DKP-23168449": {
    "title": "دستبند آمیتیست طبیعی بافت چرم پالمیرا مدل AM49",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -208,7 +207,7 @@
   },
   "DKP-23168480": {
    "title": "دستبند اوناکیت دفرمه کشویی مدل ON80",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -4231,7 +4230,7 @@
   },
   "DKP-23174370": {
    "title": "دستبند جید آبرنگی رنگین کمان دو رج مدل 23174370",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -29163,7 +29162,7 @@
   },
   "DKP-23559856": {
    "title": "آویز زنانه گوی جید بنفش بدون زنجیر مدل AVM008",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -32821,7 +32820,7 @@
   },
   "DKP-23576178": {
    "title": "تسبیح پیریت ۳۳ دانه سایز ۸ کرکوش استیل مدل TST236",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -33615,7 +33614,7 @@
   },
   "DKP-23577389": {
    "title": "دستبند بافت چرمی سنگ لاجورد افغانستان و وود جاسپر مدل DB746",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -33903,7 +33902,7 @@
   },
   "DKP-23577507": {
    "title": "دستبند بافت چرمی سنگ لابرادوریت مدل DB759",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -33973,7 +33972,7 @@
   },
   "DKP-23577593": {
    "title": "دستبند گارنت سرخ کشی مدل DB811",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -34643,7 +34642,7 @@
   },
   "DKP-23577790": {
    "title": "دستبند کشویی آبسیدین دونه‌برفی دفرمه مدل DB806",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -37691,7 +37690,7 @@
   },
   "DKP-23578777": {
    "title": "کرکوش سر تسبیح زنجیر استیل ترک با مهره سیترین طلایی مدل KR19278",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -37905,7 +37904,7 @@
   },
   "DKP-23578798": {
    "title": "آویز زنانه قلب جفت حدید بدون زنجیر متفرقه مدل AV19223",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -37971,7 +37970,7 @@
   },
   "DKP-23578856": {
    "title": "نگین جید سرخ مدل NG983",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -38049,7 +38048,7 @@
   },
   "DKP-23578857": {
    "title": "آویز زنانه عاج حدید بدون زنجیر متفرقه مدل AV19224",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -39119,7 +39118,7 @@
   },
   "DKP-23580524": {
    "title": "تسبیح آمیتیست ۳۳ دانه سایز ۸ مدل TST349",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -39485,7 +39484,7 @@
   },
   "DKP-23580632": {
    "title": "تسبیح رودونیت ۳۳ دانه سایز ۸ مدل TST352",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -39633,7 +39632,7 @@
   },
   "DKP-23587005": {
    "title": "دستبند آبسیدین لکه برفی دفرمه کشویی مدل DB1260",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -43589,7 +43588,7 @@
   },
   "DKP-23589316": {
    "title": "آویز زنانه گوی سنگ خون بدون زنجیر مدل AV20003",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -43667,7 +43666,7 @@
   },
   "DKP-23589328": {
    "title": "آویز زنانه شب تاب طرح گل چهارپر بدون زنجیر مدل AV20007",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -43737,7 +43736,7 @@
   },
   "DKP-23589375": {
    "title": "انگشتر زنانه طلاروس طرحدار برگ مدل AN20018",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -46827,7 +46826,7 @@
   },
   "DKP-23591501": {
    "title": "گوشواره جفتی آبسیدین دانه برفی طبیعی مدل GS20316",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -46901,7 +46900,7 @@
   },
   "DKP-23591835": {
    "title": "کرکوش سر تسبیح حدید گندمی مدل KR20328",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -46983,7 +46982,7 @@
   },
   "DKP-23591860": {
    "title": "کرکوش سر تسبیح سیترین برفی مدل KR20329",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47065,7 +47064,7 @@
   },
   "DKP-23591882": {
    "title": "کرکوش سر تسبیح گارنت سرخ مدل KR20330",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47147,7 +47146,7 @@
   },
   "DKP-23591909": {
    "title": "کرکوش سر تسبیح کوارتز اسموکی مدل KR20331",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47229,7 +47228,7 @@
   },
   "DKP-23591935": {
    "title": "کرکوش سر تسبیح تورمالین هندوانه‌ای مدل KR20332",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47303,7 +47302,7 @@
   },
   "DKP-23591961": {
    "title": "کرکوش سر تسبیح عقیق آبی رنگ‌شده مدل KR20333",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47385,7 +47384,7 @@
   },
   "DKP-23591983": {
    "title": "کرکوش سر تسبیح لابرادوریت مدل KR20334",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47467,7 +47466,7 @@
   },
   "DKP-23592005": {
    "title": "کرکوش سر تسبیح کوارتز طلایی مدل KR20335",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47549,7 +47548,7 @@
   },
   "DKP-23592035": {
    "title": "کرکوش سر تسبیح جاسپر دالمیشن خالدار مدل KR20336",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47623,7 +47622,7 @@
   },
   "DKP-23592087": {
    "title": "کرکوش سر تسبیح آبسیدین برفی مدل KR20337",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47705,7 +47704,7 @@
   },
   "DKP-23592143": {
    "title": "کرکوش سر تسبیح عقیق سرخ مدل KR20338",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47787,7 +47786,7 @@
   },
   "DKP-23592198": {
    "title": "کرکوش سر تسبیح عقیق کارنلین مدل KR20339",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47869,7 +47868,7 @@
   },
   "DKP-23592226": {
    "title": "کرکوش سر تسبیح شب‌چراغ زرد مدل KR20340",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -47935,7 +47934,7 @@
   },
   "DKP-23592437": {
    "title": "کرکوش سر تسبیح آونتورین نارنجی مدل KR20341",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48017,7 +48016,7 @@
   },
   "DKP-23592505": {
    "title": "کرکوش سر تسبیح جاسپر توت‌فرنگی مدل KR20342",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48099,7 +48098,7 @@
   },
   "DKP-23592584": {
    "title": "کرکوش سر تسبیح آپاتیت مدل KR20343",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48181,7 +48180,7 @@
   },
   "DKP-23592618": {
    "title": "کرکوش سر تسبیح جاسپر پیکاسو مدل KR20344",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48263,7 +48262,7 @@
   },
   "DKP-23592645": {
    "title": "کرکوش سر تسبیح گلدن آبسیدین مدل KR20345",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48345,7 +48344,7 @@
   },
   "DKP-23592710": {
    "title": "کرکوش سر تسبیح کوارتز توت‌فرنگی مدل KR20346",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48427,7 +48426,7 @@
   },
   "DKP-23592749": {
    "title": "کرکوش سر تسبیح چری کوارتز سنتتیک مدل KR20347",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48509,7 +48508,7 @@
   },
   "DKP-23592799": {
    "title": "کرکوش سر تسبیح پیریت طلایی مدل KR20348",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48591,7 +48590,7 @@
   },
   "DKP-23592832": {
    "title": "کرکوش سر تسبیح سودالیت مدل KR20350",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48673,7 +48672,7 @@
   },
   "DKP-23592866": {
    "title": "کرکوش سر تسبیح فلوریت سبز مدل KR20351",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48755,7 +48754,7 @@
   },
   "DKP-23592897": {
    "title": "کرکوش سر تسبیح لیمون کوارتز مدل KR20355",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48837,7 +48836,7 @@
   },
   "DKP-23592923": {
    "title": "کرکوش سر تسبیح لاروکیت مدل KR20356",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -48919,7 +48918,7 @@
   },
   "DKP-23592954": {
    "title": "کرکوش سر تسبیح عقیق سبز مدل KR20357",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49001,7 +49000,7 @@
   },
   "DKP-23593855": {
    "title": "گوشواره جفتی آمازونیت طبیعی مدل GS20501",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49071,7 +49070,7 @@
   },
   "DKP-23593944": {
    "title": "گوشواره جفتی لاجورد طبیعی مدل GS20502",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49145,7 +49144,7 @@
   },
   "DKP-23593994": {
    "title": "گوشواره جفتی لابرادوریت طبیعی مدل GS20503",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49223,7 +49222,7 @@
   },
   "DKP-23594016": {
    "title": "گوشواره جفتی در نجف طبیعی مدل GS20504",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49301,7 +49300,7 @@
   },
   "DKP-23594048": {
    "title": "کرکوش سر تسبیح حدید مدل KR20506",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49383,7 +49382,7 @@
   },
   "DKP-23594078": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح پروانه سه‌رج مدل KR20507",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49465,7 +49464,7 @@
   },
   "DKP-23594109": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح گل سه‌رج مدل KR20508",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49547,7 +49546,7 @@
   },
   "DKP-23594175": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح بته‌جقه سه‌رج مدل KR20510",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49625,7 +49624,7 @@
   },
   "DKP-23594240": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح ستاره سه‌رج مدل KR20511",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49707,7 +49706,7 @@
   },
   "DKP-23594276": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح اسب دورج مدل KR20512",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49789,7 +49788,7 @@
   },
   "DKP-23594520": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح ستاره دورج مدل KR20513",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49871,7 +49870,7 @@
   },
   "DKP-23594614": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح گل دورج مدل KR20514",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -49953,7 +49952,7 @@
   },
   "DKP-23594706": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح پروانه دورج مدل KR20515",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -50035,7 +50034,7 @@
   },
   "DKP-23594786": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح ستاره دورج مدل KR20517",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -50117,7 +50116,7 @@
   },
   "DKP-23594812": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح بته‌جقه دورج مدل KR20518",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -50195,7 +50194,7 @@
   },
   "DKP-23594845": {
    "title": "کرکوش سر تسبیح لاجورد بدخشان مدل KR20520",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -50277,7 +50276,7 @@
   },
   "DKP-23594891": {
    "title": "کرکوش سر تسبیح در نجف مدل KR20521",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -50359,7 +50358,7 @@
   },
   "DKP-23594926": {
    "title": "کرکوش سر تسبیح آونتورین سبز مدل KR20523",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -50441,7 +50440,7 @@
   },
   "DKP-23595231": {
    "title": "دستبند دفرمه آمیتیست طبیعی مدل MD20602",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -50515,7 +50514,7 @@
   },
   "DKP-23595327": {
    "title": "تسبیح سیترین طلایی ۱۰۱ دانه مدل TST20608",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -50589,7 +50588,7 @@
   },
   "DKP-23595358": {
    "title": "گوشواره جفتی یاقوت سرخ اناری تراش جواهری پایه استیل مدل GS20611",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -50655,7 +50654,7 @@
   },
   "DKP-23595431": {
    "title": "کرکوش سر تسبیح حدید طبیعی مدل KR20613",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -50737,7 +50736,7 @@
   },
   "DKP-23595452": {
    "title": "کرکوش سر تسبیح یاقوت ارغوانی مدل KR20614",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -50815,7 +50814,7 @@
   },
   "DKP-23595582": {
    "title": "دستبند کشویی رزکوارتز کریستال کوارتز طبیعی مدل DK20702",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -50893,7 +50892,7 @@
   },
   "DKP-23595792": {
    "title": "گوشواره جفتی آمیتیست طبیعی مدل GS20705",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -50967,7 +50966,7 @@
   },
   "DKP-23595858": {
    "title": "گوشواره جفتی اونیکس سیاه طبیعی مدل GS20706",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -51049,7 +51048,7 @@
   },
   "DKP-23595914": {
    "title": "گوشواره جفتی پیریت طبیعی مدل GS20707",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -51131,7 +51130,7 @@
   },
   "DKP-23595973": {
    "title": "گوشواره جفتی حدید هماتیت طبیعی مدل GS20708",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -51213,7 +51212,7 @@
   },
   "DKP-23596008": {
    "title": "کرکوش سر تسبیح شب‌تاب سبز سنتتیک مدل KR20709",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -51295,7 +51294,7 @@
   },
   "DKP-23596042": {
    "title": "کرکوش سر تسبیح زنجیر استیل مدل KR20710",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -51369,7 +51368,7 @@
   },
   "DKP-23596078": {
    "title": "کرکوش سر تسبیح تورمالین سیاه مدل KR20711",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -51451,7 +51450,7 @@
   },
   "DKP-23596147": {
    "title": "کرکوش سر تسبیح وود جاسپر مدل KR20712",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -51533,7 +51532,7 @@
   },
   "DKP-23596172": {
    "title": "کرکوش سر تسبیح رزکوارتز طبیعی مدل KR20713",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -51615,7 +51614,7 @@
   },
   "DKP-23596340": {
    "title": "دستبند نوزادی صدف آبالون چشم نظر مدل DK20805",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -51763,7 +51762,7 @@
   },
   "DKP-23596407": {
    "title": "دستبند سودالیت طبیعی بند چرمی مدل DK20808",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -51833,7 +51832,7 @@
   },
   "DKP-23596454": {
    "title": "دستبند دفرمه لیمون کوارتز طبیعی بند چرمی مدل MD20809",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -51911,7 +51910,7 @@
   },
   "DKP-23596510": {
    "title": "دستبند دفرمه اوناکیت طبیعی بند چرمی مدل MD20810",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -51985,7 +51984,7 @@
   },
   "DKP-23596571": {
    "title": "دستبند دفرمه جید سبز طبیعی بند چرمی مدل MD20811",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -52055,7 +52054,7 @@
   },
   "DKP-23596602": {
    "title": "دستبند دفرمه در مویی طبیعی بند چرمی مدل MD20812",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -52129,7 +52128,7 @@
   },
   "DKP-23596625": {
    "title": "دستبند دفرمه شاه مقصود طبیعی بند چرمی مدل MD20813",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -52199,7 +52198,7 @@
   },
   "DKP-23596664": {
    "title": "دستبند دفرمه عقیق سیاه طبیعی بند چرمی مدل MD20815",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -52273,7 +52272,7 @@
   },
   "DKP-23596694": {
    "title": "دستبند دفرمه پرهنیت طبیعی بند چرمی مدل MD20817",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -52343,7 +52342,7 @@
   },
   "DKP-23596723": {
    "title": "دستبند استرابری کوارتز طبیعی بند چرمی مدل DK20818",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -52413,7 +52412,7 @@
   },
   "DKP-23596758": {
    "title": "دستبند دفرمه چشم ببر طبیعی بند چرمی مدل MD20819",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -52487,7 +52486,7 @@
   },
   "DKP-23596830": {
    "title": "دستبند دفرمه هائولیت طبیعی بند چرمی مدل MD20820",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -52561,7 +52560,7 @@
   },
   "DKP-23596855": {
    "title": "دستبند دفرمه آبسیدین ماهگونی طبیعی بند چرمی مدل MD20821",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -52635,7 +52634,7 @@
   },
   "DKP-23597027": {
    "title": "گوشواره جفتی زنانه فیروزه عقیق لاجورد آمیتیست مدل GS18495",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -52705,7 +52704,7 @@
   },
   "DKP-23597039": {
    "title": "دستبند مون استون طبیعی بند چرمی مدل DK20822",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -52775,7 +52774,7 @@
   },
   "DKP-23597042": {
    "title": "گوشواره جفتی زنانه مروارید کاراملی نامنظم مدل GS18499",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -52845,7 +52844,7 @@
   },
   "DKP-23597058": {
    "title": "کرکوش سنگ شبتاب صورتی مدل KR19270",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -52927,7 +52926,7 @@
   },
   "DKP-23597064": {
    "title": "دستبند دفرمه دلربا بند چرمی مدل MD20823",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -53005,7 +53004,7 @@
   },
   "DKP-23597080": {
    "title": "نیم ست گردنبند و گوشواره آونتورین سبز مدل NS223",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -53075,7 +53074,7 @@
   },
   "DKP-23597082": {
    "title": "دستبند رودونیت صورتی طبیعی بند چرمی مدل DK20825",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -53157,7 +53156,7 @@
   },
   "DKP-23597114": {
    "title": "نیم‌ست گردنبند و دستبند اپالین سنتتیک مدل NS227",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -53227,7 +53226,7 @@
   },
   "DKP-23597134": {
    "title": "دستبند دفرمه سنگ خون سیاه طبیعی بند چرمی مدل MD20826",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -53301,7 +53300,7 @@
   },
   "DKP-23597172": {
    "title": "دستبند دفرمه مالاکیت طبیعی بند چرمی مدل MD20827",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -53371,7 +53370,7 @@
   },
   "DKP-23597177": {
    "title": "ست گردنبند و دستبند سیترین آونتورین رزکوارتز چشم ببر مدل NS238",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -53449,7 +53448,7 @@
   },
   "DKP-23597209": {
    "title": "ست دستبند گردنبند و گوشواره دلربا سنتتیک سرمه‌ای دوردیفی مدل NS249",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -53519,7 +53518,7 @@
   },
   "DKP-23597216": {
    "title": "دستبند دفرمه عقیق خزه‌ای طبیعی بند چرمی مدل MD20828",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -53589,7 +53588,7 @@
   },
   "DKP-23597243": {
    "title": "نیم‌ست گردنبند دستبند آمیتیست دفرمه قفل آسانسوری مدل NS261",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -53659,7 +53658,7 @@
   },
   "DKP-23597252": {
    "title": "دستبند دفرمه آمازونیت طبیعی بند چرمی مدل MD20829",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -53729,7 +53728,7 @@
   },
   "DKP-23597281": {
    "title": "نیم‌ست گردنبند گوشواره یشم درخت زندگی مدل NS263",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -53795,7 +53794,7 @@
   },
   "DKP-23597292": {
    "title": "دستبند دفرمه آونتورین نارنجی طبیعی بند چرمی مدل MD20830",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -53865,7 +53864,7 @@
   },
   "DKP-23597296": {
    "title": "نیم‌ست گوشواره گردنبند چشم ببر سیترین آمیتیست مدل NS264",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -53943,7 +53942,7 @@
   },
   "DKP-23597313": {
    "title": "کرکوش سر تسبیح سنگ لاوا زنجیر استیل مدل KR20831",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -54021,7 +54020,7 @@
   },
   "DKP-23597315": {
    "title": "نیم‌ست دستبند گردنبند گوشواره آکوامارین مدل NS265",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -54091,7 +54090,7 @@
   },
   "DKP-23597327": {
    "title": "نیم‌ست دستبند گردنبند گوشواره لاجورد مدل NS266",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -54161,7 +54160,7 @@
   },
   "DKP-23597339": {
    "title": "نیم‌ست دستبند گردنبند گوشواره چشم ببر مدل NS267",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -54235,7 +54234,7 @@
   },
   "DKP-23597467": {
    "title": "دستبند رز کوارتز قفل آسانسوری استیل مدل DB1168",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -54313,7 +54312,7 @@
   },
   "DKP-23597484": {
    "title": "دستبند جاسپر پیکاسو و وودجاسپر دفرمه مدل DB1031",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -54387,7 +54386,7 @@
   },
   "DKP-23597554": {
    "title": "تسبیح سان‌استون 33 دانه سایز 8 مدل TST364",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -54461,7 +54460,7 @@
   },
   "DKP-23597570": {
    "title": "دستبند سودالیت بند چرمی قفل‌دار مدل DB20222",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -54535,7 +54534,7 @@
   },
   "DKP-23597589": {
    "title": "دستبند لیمون کوارتز دفرمه بند چرمی قفل‌دار مدل DB20223",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -54613,7 +54612,7 @@
   },
   "DKP-23597603": {
    "title": "دستبند اوناکیت دفرمه بند چرمی قفل‌دار مدل DB20224",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -54691,7 +54690,7 @@
   },
   "DKP-23597620": {
    "title": "دستبند در مویی دفرمه بند چرمی قفل‌دار مدل DB20225",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -54769,7 +54768,7 @@
   },
   "DKP-23597646": {
    "title": "دستبند شاه مقصود دفرمه بند چرمی قفل‌دار مدل DB20226",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -54847,7 +54846,7 @@
   },
   "DKP-23597666": {
    "title": "دستبند عقیق سیاه دفرمه بند چرمی قفل‌دار مدل DB20227",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -54921,7 +54920,7 @@
   },
   "DKP-23597677": {
    "title": "دستبند پرهنیت دفرمه بند چرمی قفل‌دار مدل DB20228",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -54995,7 +54994,7 @@
   },
   "DKP-23597693": {
    "title": "دستبند استرابری کوارتز بند چرمی قفل‌دار مدل DB20229",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -55069,7 +55068,7 @@
   },
   "DKP-23597714": {
    "title": "دستبند هائولیت دفرمه بند چرمی قفل‌دار مدل DB20230",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -55143,7 +55142,7 @@
   },
   "DKP-23597965": {
    "title": "دستبند مهره گرد سیترین طلایی طبیعی سایز ۸ مدل DK20902",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -55217,7 +55216,7 @@
   },
   "DKP-23598165": {
    "title": "کرکوش سر تسبیح سانسالیت بنفش مدل KR20352",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -55447,7 +55446,7 @@
   },
   "DKP-23598171": {
    "title": "تسبیح سیترین چشم ببر حدید طبیعی ۳۳ دانه مدل TST21001",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -55517,7 +55516,7 @@
   },
   "DKP-23598176": {
    "title": "دستبند دورج چشم ببر آبی رنگ‌شده بند کشویی مدل DK20118",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -55599,7 +55598,7 @@
   },
   "DKP-23598189": {
    "title": "دستبند بافت چرم آونتورین طبیعی مدل DB20915",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -55743,7 +55742,7 @@
   },
   "DKP-23598202": {
    "title": "کرکوش سر تسبیح مون استون قهوه‌ای سنتتیک مدل KR20354",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -55821,7 +55820,7 @@
   },
   "DKP-23598206": {
    "title": "تسبیح چشم ببر و سیترین 33 دانه‌ای با کرکوش فلزی مدل TST391",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -55895,7 +55894,7 @@
   },
   "DKP-23598214": {
    "title": "تسبیح حدید تراش گندمی ۳۳ دانه کرکوش استیل مدل TST21002",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -56269,7 +56268,7 @@
   },
   "DKP-23598250": {
    "title": "دستبند چشم ببر طبیعی سایز ۸ بند بافت مدل DK21003",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -56347,7 +56346,7 @@
   },
   "DKP-23598256": {
    "title": "تسبیح سیترین آمیتیست رز کوارتز طبیعی ۳۳ دانه سایز ۸ مدل TST20401",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -56495,7 +56494,7 @@
   },
   "DKP-23598258": {
    "title": "دستبند کشویی جاسپر سرخ، سیترین، سودالیت، آونتورین، لاجورد، آمیتیست و چشم ببر سایز 8 میلی‌متر مدل DK911",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -56651,7 +56650,7 @@
   },
   "DKP-23598275": {
    "title": "دستبند کشویی آمیتیست طبیعی مدل DK20929",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -56725,7 +56724,7 @@
   },
   "DKP-23598292": {
    "title": "دستبند کریستال کوارتز طبیعی مدل DK21004",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -56795,7 +56794,7 @@
   },
   "DKP-23598294": {
    "title": "خرج‌کار گوشواره عصایی استیل نقره‌ای پک ۲ عددی مدل GS19701",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -56869,7 +56868,7 @@
   },
   "DKP-23598303": {
    "title": "دستبند کشویی دلربا سرمه‌ای سایز ۸ مدل DK20923",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -56947,7 +56946,7 @@
   },
   "DKP-23598306": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طلایی طرح برگ دورج مدل KR20505",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -57029,7 +57028,7 @@
   },
   "DKP-23598309": {
    "title": "تسبیح عقیق چشم ببر سان‌استون طبیعی ۳۳ دانه مدل TST20136",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -57177,7 +57176,7 @@
   },
   "DKP-23598331": {
    "title": "گوشواره جفتی یاقوت سرخ اناری پایه استیل مدل GS19704",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -57247,7 +57246,7 @@
   },
   "DKP-23598332": {
    "title": "دستبند کشویی چشم ببر آمیتیست لاجورد آونتورین عقیق سیترین رزکوارتز جاسپر مدل DK20930",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -57325,7 +57324,7 @@
   },
   "DKP-23598357": {
    "title": "کرکوش سر تسبیح سنگ مون‌استون رنگی سنتتیک زنجیر استیل مدل KR19729",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -57485,7 +57484,7 @@
   },
   "DKP-23598386": {
    "title": "کرکوش سر تسبیح سنگ اونیکس یخی زنجیر استیل مدل KR19731",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -57563,7 +57562,7 @@
   },
   "DKP-23598410": {
    "title": "تسبیح یشم آمیتیست حدید طبیعی ۳۳ دانه مدل TST20137",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -57637,7 +57636,7 @@
   },
   "DKP-23598416": {
    "title": "دستبند دفرمه چشم گربه بند چرمی مدل MD21005",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -57711,7 +57710,7 @@
   },
   "DKP-23598423": {
    "title": "کرکوش سر تسبیح سنگ یشم افغانستان زنجیر استیل مدل KR19733",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -57785,7 +57784,7 @@
   },
   "DKP-23598431": {
    "title": "کرکوش سر تسبیح سیترین طلایی مدل KR20519",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -57863,7 +57862,7 @@
   },
   "DKP-23598492": {
    "title": "دستبند دفرمه کشویی چشم ببر لاجورد کارنلین سیترین آمیتیست عقیق سودالیت آونتورین عقیق سیاه طبیعی مدل MD20926",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -57945,7 +57944,7 @@
   },
   "DKP-23598494": {
    "title": "دستبند مهره گرد روبی زئوسیت مدل DK19805",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -58023,7 +58022,7 @@
   },
   "DKP-23598498": {
    "title": "کرکوش سر تسبیح یاقوت سرخ مدل KR20522",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -58187,7 +58186,7 @@
   },
   "DKP-23598503": {
    "title": "دستبند دفرمه آبسیدین شفاف بند چرمی مدل MD21006",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -58261,7 +58260,7 @@
   },
   "DKP-23598513": {
    "title": "تسبیح لاجورد آمازونیت آپاتیت طبیعی ۳۳ دانه مدل TST20139",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -58327,7 +58326,7 @@
   },
   "DKP-23598518": {
    "title": "تسبیح ۳۳ عددی تورمالین سیاه حدید کریستال کوارتز مدل TST19811",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -58401,7 +58400,7 @@
   },
   "DKP-23598519": {
    "title": "دستبند دفرمه تورمالین مشکی طبیعی مدل MD20927",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -58479,7 +58478,7 @@
   },
   "DKP-23598520": {
    "title": "تسبیح مون‌استون آکوامارین رز کوارتز طبیعی ۳۳ دانه مدل TST20138",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -58619,7 +58618,7 @@
   },
   "DKP-23598527": {
    "title": "دستبند عقیق بند چرمی مدل DK21007",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -58685,7 +58684,7 @@
   },
   "DKP-23598645": {
    "title": "تسبیح ۳۳ عددی حدید طلایی مدل TST19814",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -58833,7 +58832,7 @@
   },
   "DKP-23598653": {
    "title": "دستبند کشویی یشم و جاسپر سرخ و لاجورد و فیروزه و رزکوارتز و کوارتز سبز و آکوامارین و حدید و آونتورین مهر مدل DB020",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "weak_generic_title",
    "candidates": [
     {
@@ -58911,7 +58910,7 @@
   },
   "DKP-23598666": {
    "title": "آویز زنانه یشم عباس آباد هبهاب طرح پیچ بدون زنجیر مدل AV20008",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -58973,7 +58972,7 @@
   },
   "DKP-23598671": {
    "title": "کرکوش سر تسبیح سنگ اپالین سنتتیک زنجیر استیل مدل KR19746",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -59047,7 +59046,7 @@
   },
   "DKP-23598674": {
    "title": "دستبند بافت چرمی آمیتیست حدید مدل DB20157",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -59129,7 +59128,7 @@
   },
   "DKP-23598684": {
    "title": "دستبند دوردیفی آبسیدین لکه‌برفی هائولیت طبیعی مدل DK20205",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -59199,7 +59198,7 @@
   },
   "DKP-23598686": {
    "title": "دستبند کشویی آکوامارین و آمیتیست و آونتورین و سان‌استون و زبرجد و کریستال کوارتز و یشم و عقیق سیاه و مون‌استون اسفند مدل DB023",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "weak_generic_title",
    "candidates": [
     {
@@ -59265,7 +59264,7 @@
   },
   "DKP-23598695": {
    "title": "دستبند چشم ببر کوارتز چری طرح فانتوم سایز ۸ مدل DK20207",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -59343,7 +59342,7 @@
   },
   "DKP-23598705": {
    "title": "دستبند کشویی گارنت و فیروزه و کارنلین و کریستال کوارتز و چشم ببر و لاجورد و حدید و آپاتیت دی مدل DK736",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "weak_generic_title",
    "candidates": [
     {
@@ -59417,7 +59416,7 @@
   },
   "DKP-23598714": {
    "title": "دستبند دفرمه آپاتیت بند چرمی مدل MD20210",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -59647,7 +59646,7 @@
   },
   "DKP-23598759": {
    "title": "دستبند بافت چرم شاه مقصود مدل DB20215",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -59807,7 +59806,7 @@
   },
   "DKP-23598788": {
    "title": "دستبند بافت چرم شاه مقصود سبز تیره مدل DB20216",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -59885,7 +59884,7 @@
   },
   "DKP-23598796": {
    "title": "دستبند بافت چرمی لاوا سایز ۸ مدل LVA02",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -59959,7 +59958,7 @@
   },
   "DKP-23598803": {
    "title": "دستبند بافت چرم عقیق سلیمانی قهوه‌ای عقیق جزع سایز ۱۰ مدل DB20218",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -60037,7 +60036,7 @@
   },
   "DKP-23598817": {
    "title": "دستبند زبرجد گرد سایز ۸ مدل DK20222",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -60119,7 +60118,7 @@
   },
   "DKP-23598821": {
    "title": "دستبند دفرمه آمازونیت و لاجورد و آمیتیست و لیمون کوارتز و آونتورین سبز و یشم و سیترین و آونتورین نارنجی و کارنلین و مرجان و رزکوارتز و عقیق خزه‌ای و در کوهی و چشم ببر مدل MD463",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "weak_generic_title",
    "candidates": [
     {
@@ -60201,7 +60200,7 @@
   },
   "DKP-23598854": {
    "title": "دستبند دفرمه رزکوارتز مدل MD20223",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -60279,7 +60278,7 @@
   },
   "DKP-23598859": {
    "title": "دستبند ابسیدین و آونتورین و گارنت و سودالیت و روبی کوارتز و لاجورد و آمیتیست و لابرادوریت و فیروزه و زبرجد آذر مدل HS89",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "weak_generic_title",
    "candidates": [
     {
@@ -60349,7 +60348,7 @@
   },
   "DKP-23598909": {
    "title": "دستبند دفرمه چشم ببر و لاجورد و کارنالین و سیترین و آمیتیست و عقیق و سودالیت و آونتورین و عقیق سیاه با قفل کشویی مدل HS01",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -60431,7 +60430,7 @@
   },
   "DKP-23598941": {
    "title": "دستبند چشم ببر آبی سایز ۸ میلی‌متر مدل DK914",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -60513,7 +60512,7 @@
   },
   "DKP-23598961": {
    "title": "دستبند دفرمه رزکوارتز و آمیتیست و لاجورد و عقیق خزه‌ای و سیترین و چشم ببر و مرجان قرمز مدل MD601",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -60747,7 +60746,7 @@
   },
   "DKP-23599180": {
    "title": "دستبند بافت چرم حدید طبیعی مشکی مدل DB21101",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -60903,7 +60902,7 @@
   },
   "DKP-23599246": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح سکه‌ای دو زنجیره مدل KR17525",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -60985,7 +60984,7 @@
   },
   "DKP-23599280": {
    "title": "کرکوش سر تسبیح تمام‌فلزی طرح سکه‌ای سه زنجیره مدل KR17531",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -61137,7 +61136,7 @@
   },
   "DKP-23599643": {
    "title": "ست دستبند گردنبند گوشواره چشم ببر طبیعی مدل ST21319",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -61211,7 +61210,7 @@
   },
   "DKP-23599668": {
    "title": "ست دستبند گردنبند گوشواره لاجورد افغانستان طبیعی مدل ST21324",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -61281,7 +61280,7 @@
   },
   "DKP-23599680": {
    "title": "انگشتر زنانه طلاروس مدل AN21334",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -61355,7 +61354,7 @@
   },
   "DKP-23599693": {
    "title": "انگشتر زنانه طلاروس طرحدار مدل AN21335",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -61429,7 +61428,7 @@
   },
   "DKP-23599711": {
    "title": "انگشتر زنانه طلاروس مدل گل مدل AN21336",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "equally_strong_candidates",
    "candidates": [
     {
@@ -61503,7 +61502,7 @@
   },
   "DKP-23599756": {
    "title": "نگین مرجان سرخ طبیعی مدل NG21338",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -61585,7 +61584,7 @@
   },
   "DKP-23600225": {
    "title": "انگشتر زنانه طلاروس طرحدار مدل AN21424",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
@@ -61737,7 +61736,7 @@
   },
   "DKP-23600661": {
    "title": "تسبیح جید سنتتیک سرمه‌ای رنگ‌شده ۳۳ دانه سایز ۸ مدل TST21605",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -61815,7 +61814,7 @@
   },
   "DKP-23600687": {
    "title": "تسبیح جید سنتتیک طرح عقیق زرد ۳۳ دانه سایز ۸ مدل TST21606",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -61897,7 +61896,7 @@
   },
   "DKP-23600754": {
    "title": "کرکوش سر تسبیح سنگ زمرد زنجیر استیل مدل KR21619",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -61975,7 +61974,7 @@
   },
   "DKP-23600853": {
    "title": "گردنبند لاجورد چشم ببر طبیعی سایز ۶ مدل GN21710",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62049,7 +62048,7 @@
   },
   "DKP-23601068": {
    "title": "ست دستبند گردنبند گوشواره عقیق قرمز طبیعی مدل ST21801",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62123,7 +62122,7 @@
   },
   "DKP-23601140": {
    "title": "تسبیح یشم آمیتیست سیترین گارنت سرخ کوارتز شفاف لابرادوریت طبیعی ۳۳ دانه آبان مدل TST21838",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62193,7 +62192,7 @@
   },
   "DKP-23601332": {
    "title": "کرکوش سر تسبیح سنگ مرجان سرخ زنجیر استیل مدل KR21919",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62271,7 +62270,7 @@
   },
   "DKP-23601530": {
    "title": "دستبند آبسیدین دانه‌برفی سایز ۸ کشی مدل DK22011",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62345,7 +62344,7 @@
   },
   "DKP-23601923": {
    "title": "دستبند دفرمه سودالیت طبیعی بند چرمی مدل MD22134",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62415,7 +62414,7 @@
   },
   "DKP-23602118": {
    "title": "انگشتر زنانه طلاروس طرح پروانه فیروزه‌کوب مدل AN22149",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62489,7 +62488,7 @@
   },
   "DKP-23602430": {
    "title": "آویز زنانه زبرجد طبیعی گوی مرداد مدل AV22218",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -62507,7 +62506,7 @@
   },
   "DKP-23603442": {
    "title": "دستبند حدید مشکی هماتیت طبیعی کشویی مدل DB20230",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -62536,7 +62535,7 @@
   },
   "DKP-23603498": {
    "title": "دستبند سیترین دفرمه طبیعی معدنی کشویی مدل DB20341",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -62580,7 +62579,7 @@
   },
   "DKP-23603567": {
    "title": "دستبند رز کوارتز دفرمه طبیعی کشویی مدل DB20342",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -62642,7 +62641,7 @@
   },
   "DKP-23604510": {
    "title": "دستبند حدید تراش جواهر بافت چرمی کشویی مدل DB28501",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62664,7 +62663,7 @@
   },
   "DKP-23604523": {
    "title": "ست دو عددی دستبند چشم ببر و لاوا سایز 8 کشی مدل DB28502",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62686,7 +62685,7 @@
   },
   "DKP-23604549": {
    "title": "دستبند حدید مشکی کشویی مدل DB28503",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -62704,7 +62703,7 @@
   },
   "DKP-23604556": {
    "title": "دستبند عقیق خزه‌ای دفرمه کشویی مدل DB28504",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -62748,7 +62747,7 @@
   },
   "DKP-23604564": {
    "title": "دستبند اونیکس سیاه کوارتز آمیتیست عقیق چشم ببر سیترین آونتورین و لاجورد سایز 8 کشویی مدل DB28505",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -62777,7 +62776,7 @@
   },
   "DKP-23604706": {
    "title": "دستبند آونتورین بند چرمی قفل‌دار مدل DB28509",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -62806,7 +62805,7 @@
   },
   "DKP-23604752": {
    "title": "دستبند عقیق سیاه بند چرمی قفل‌دار مدل DB28510",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62828,7 +62827,7 @@
   },
   "DKP-23604864": {
    "title": "دستبند لاروکیت بند چرمی قفل‌دار مدل DB28514",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62850,7 +62849,7 @@
   },
   "DKP-23605293": {
    "title": "دستبند لاوا و اونیکس طبیعی سایز ۸ بند کشویی مدل DK22821",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62872,7 +62871,7 @@
   },
   "DKP-23605379": {
    "title": "دستبند رز کوارتز طبیعی زنجیر استیل طلایی مدل DK22827",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -62901,7 +62900,7 @@
   },
   "DKP-23606021": {
    "title": "دستبند جاسپر سرخپوستی بند چرمی مدل MD23003",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62923,7 +62922,7 @@
   },
   "DKP-23606123": {
    "title": "تسبیح سیترین طبیعی ۳۳ دانه سایز ۱۰ کرکوش استیل مدل TST23024",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -62945,7 +62944,7 @@
   },
   "DKP-23606132": {
    "title": "تسبیح لاروکیت طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23031",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62967,7 +62966,7 @@
   },
   "DKP-23606150": {
    "title": "تسبیح چری کوارتز سنتتیک ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23032",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -62989,7 +62988,7 @@
   },
   "DKP-23606296": {
    "title": "تسبیح سودالیت طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23034",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63033,7 +63032,7 @@
   },
   "DKP-23606359": {
    "title": "تسبیح چشم ببر بنفش رنگ‌شده ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23036",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63055,7 +63054,7 @@
   },
   "DKP-23606371": {
    "title": "تسبیح لاوا طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23037",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -63077,7 +63076,7 @@
   },
   "DKP-23606383": {
    "title": "تسبیح گارنت طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23039",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63099,7 +63098,7 @@
   },
   "DKP-23606394": {
    "title": "تسبیح هائولیت طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23040",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63121,7 +63120,7 @@
   },
   "DKP-23606424": {
    "title": "تسبیح کلسیت زرد طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23042",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -63202,7 +63201,7 @@
   },
   "DKP-23606560": {
    "title": "دستبند کوارتز بند چرمی قفل‌دار مدل DB28803",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63224,7 +63223,7 @@
   },
   "DKP-23606579": {
    "title": "دستبند جاسپر اوشن بند چرمی قفل‌دار مدل DB28804",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63246,7 +63245,7 @@
   },
   "DKP-23606587": {
    "title": "دستبند بافت چرم در نجف طبیعی مدل DB23106",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63268,7 +63267,7 @@
   },
   "DKP-23606628": {
    "title": "دستبند چشم ببر طبیعی مدل DK23108",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -63290,7 +63289,7 @@
   },
   "DKP-23606657": {
    "title": "دستبند کریستال کوارتز دفرمه زنجیردار مدل DB28808",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -63308,7 +63307,7 @@
   },
   "DKP-23606668": {
    "title": "تسبیح سیترین 33 دانه سایز 8 با منگوله مدل TST28801",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -63337,7 +63336,7 @@
   },
   "DKP-23607337": {
    "title": "دستبند دفرمه سودالیت طبیعی بند چرمی مدل MD23618",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63359,7 +63358,7 @@
   },
   "DKP-23607480": {
    "title": "دستبند گارنت سرخ دفرمه بافت کشویی مدل DB28902",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63381,7 +63380,7 @@
   },
   "DKP-23607534": {
    "title": "تسبیح وودجاسپر 33 دانه سایز 8 کرکوش استیل مدل TST28903",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63403,7 +63402,7 @@
   },
   "DKP-23607590": {
    "title": "گوشواره جفتی آمازونیت طبیعی مدل GS23718",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63425,7 +63424,7 @@
   },
   "DKP-23607985": {
    "title": "دستبند دو رج عقیق کارنلین و رز کوارتز طبیعی بند کشویی مدل DK23908",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63447,7 +63446,7 @@
   },
   "DKP-23607999": {
    "title": "دستبند دلربا سرمه‌ای و پیریت سایز ۸ بند کشویی مدل DK23910",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63469,7 +63468,7 @@
   },
   "DKP-23608178": {
    "title": "تسبیح چشم ببر آبی طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST24010",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63491,7 +63490,7 @@
   },
   "DKP-23608221": {
    "title": "دستبند کشی دلربا سرمه‌ای دفرمه مدل DK20615",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -63513,7 +63512,7 @@
   },
   "DKP-23608256": {
    "title": "تسبیح سیترین طلایی طبیعی ۳۳ دانه سایز ۸ کرکوش استیل مدل TST24011",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63535,7 +63534,7 @@
   },
   "DKP-23608257": {
    "title": "دستبند چرمی بافت هفت سنگ مدل DB20618",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -63557,7 +63556,7 @@
   },
   "DKP-23608304": {
    "title": "دستبند کشی در کریستال مدل DK20622",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -63579,7 +63578,7 @@
   },
   "DKP-23608315": {
    "title": "دستبند چرمی بافت حدید مدل DB20623",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -63601,7 +63600,7 @@
   },
   "DKP-23608353": {
    "title": "دستبند دوردیفی بلاداستون و لاوا مدل DK20626",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -63623,7 +63622,7 @@
   },
   "DKP-23608415": {
    "title": "دستبند سیترین دفرمه مدل DK20628",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
     {
@@ -63645,7 +63644,7 @@
   },
   "DKP-23608354": {
    "title": "دستبند دو رج گارنت طبیعی بند کشویی مدل DK24103",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63689,7 +63688,7 @@
   },
   "DKP-23609181": {
    "title": "دستبند دفرمه مرجان سرخ طبیعی بند کشویی مدل MD24804",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "strong_but_not_certain",
    "candidates": [
     {
@@ -63789,7 +63788,7 @@
   },
   "DKP-23609284": {
    "title": "دستبند دفرمه رز کوارتز و دلربا قهوه‌ای بند کشویی مدل MD24830",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63811,7 +63810,7 @@
   },
   "DKP-23609950": {
    "title": "دستبند بافت چرمی سنگ لاوا طبیعی سایز ۸ مدل DB25203",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63848,7 +63847,7 @@
   },
   "DKP-23609971": {
    "title": "دستبند دو رج حدید طبیعی بند کشویی مدل DK25204",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -63892,7 +63891,7 @@
   },
   "DKP-23612313": {
    "title": "دستبند بافت چرمی حدید طبیعی مدل DB26401",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -64091,7 +64090,7 @@
   },
   "DKP-23616211": {
    "title": "تسبیح حدید طبیعی تراش گندمی ۱۰۱ دانه مدل TST28309",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -64124,7 +64123,7 @@
   },
   "DKP-23616230": {
    "title": "تسبیح حدید طبیعی تراش هلی پیچ ۳۳ دانه مدل TST28311",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -64176,7 +64175,7 @@
   },
   "DKP-23616652": {
    "title": "دستبند گارنت و آمیتیست بند کشویی مدل DK28603",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -64209,7 +64208,7 @@
   },
   "DKP-23618289": {
    "title": "دستبند فیروزه نیشابور و فیروزه آفریقایی بند کشویی مدل DK29906",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -64242,7 +64241,7 @@
   },
   "DKP-23619533": {
    "title": "دستبند آکوامارین دفرمه زنجیر استیل مدل MD30838",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -64275,7 +64274,7 @@
   },
   "DKP-23619559": {
    "title": "دستبند یاقوت سرخ دفرمه زنجیر استیل مدل MD30840",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -64312,7 +64311,7 @@
   },
   "DKP-23619887": {
    "title": "تسبیح سنگ جید سنتتیک طرح رزکوارتز ۳۳ دانه سایز ۸ مدل TST31007",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
@@ -64334,7 +64333,7 @@
   },
   "DKP-23620252": {
    "title": "آویز زنانه سنتتیک اشکی قرمز مدل AV31125",
-   "panel_status": "in_review",
+   "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
     {
