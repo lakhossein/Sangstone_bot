@@ -1,6 +1,6 @@
 # `pickle-hossein40` — NEXT.md
 
-Last updated: 2026-12-26 (batch 403: 6 submitted — 4 in review, 2 returned in quick re-review (quality / cut edge); 2 held; **0 AI tokens spent**, balance 900)
+Last updated: 2026-12-26 (batch 403: 6 submitted — 3 in review at 17:01 (23258618, 23259180, 23560333), 3 returned in quick re-review (23253351 quality, 23636258 cut edge, 23254107 background speck), 2 held; **0 AI tokens spent**, balance 900)
 
 ## Current Status
 - Account registered on `main` (`0981a10`).
@@ -9,10 +9,10 @@ Last updated: 2026-12-26 (batch 403: 6 submitted — 4 in review, 2 returned in 
 - AI tokens balance: **900** (0 spent).
 
 ## دسته ۴۰۳ (2026-12-26) — تازه‌های «نیاز به ویرایش» بعد از کمپین ۸۰تایی (rows 468/469/470)
-- ادعای مرکزی Turso: ردیف `471` (`pickle-hossein40-batch403-neededit-2026-12-26`، batch `403`) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-26-batch403.sql` (۲۰ ردیف، idempotent، اعتبارسنجی‌شده).
+- ادعای مرکزی Turso: ردیف `471` (`pickle-hossein40-batch403-neededit-2026-12-26`، batch `403`) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-26-batch403.sql` (۲۱ ردیف، idempotent، اعتبارسنجی‌شده).
 - انتخاب: صدر ۸۰تایی `score_b` را Thomas (`468`/batch401) و muse-main (`469`/batch400) و javad (`470`/batch402) گرفته بودند؛ پس از حذف عددیِ کاملِ یادداشت همهٔ ادعاهای باز/۴۴۶+ → ۲۳۹ نامزد (عمدتاً `uncertain` با `object_count` ۱→۲ برای بیل/مهره‌ها)؛ برگهٔ تماس ۱۱۱ `pass` + ۲۴ `uncertain` صدر بررسی شد. موجودی زنده: 97, 30, 8, 9, 16, 9, 170, 10.
-- **در حال بررسی (۴):** `DKP-23254107` تسبیح سیترین (`IMG_18742018`، حذف `IMG_18739080`)، `DKP-23258618` آویز صدف شبتاب (‎−۱۵٫۹°، `IMG_18741700`)، `DKP-23259180` آویز اشک شبتاب (+۳۶٫۵°، `IMG_18741921`)، `DKP-23560333` آویز آمیتیست (ابعاد ۳٫۱×۱×۰٫۸ + `IMG_18741851`).
-- **برگشت سریع در بازبینی مجدد (۲):** `DKP-23253351` دلربا `d11` (کیفیت — قاب منبع فقط ~۹۸۴px و بزرگ‌نمایی ۱٫۰۶×)؛ `DKP-23636258` چشم گربه `NG20638` (بریده‌شدن — آستانهٔ `S/V` لبهٔ خاکستری را برید؛ تلاش دوم GrabCut+trim چکهٔ سایه گذاشت و ارسال نشد).
+- **در حال بررسی در ۱۷:۰۱ تهران (۳):** `DKP-23258618` آویز صدف شبتاب (‎−۱۵٫۹°، `IMG_18741700`→`IMG_18742287`)، `DKP-23259180` آویز اشک شبتاب (+۳۶٫۵°، `IMG_18741921`→`IMG_18742294`)، `DKP-23560333` آویز آمیتیست (ابعاد ۳٫۱×۱×۰٫۸ + `IMG_18741851`→`IMG_18742323`).
+- **برگشت سریع در بازبینی مجدد (۳):** `DKP-23254107` تسبیح سیترین (لکه/کثیفی پس‌زمینه — لکهٔ خاکستری پشت استوانهٔ فلزی و حاشیهٔ مهره‌ها؛ `IMG_18742018`→`IMG_18742310`)؛ `DKP-23253351` دلربا `d11` (کیفیت — قاب منبع فقط ~۹۸۴px و بزرگ‌نمایی ۱٫۰۶×؛ `IMG_18742207`)؛ `DKP-23636258` چشم گربه `NG20638` (بریده‌شدن — آستانهٔ `S/V` لبهٔ خاکستری را برید؛ تلاش دوم GrabCut+trim چکهٔ سایه گذاشت و ارسال نشد؛ `IMG_18742257`).
 - **نگه‌داشته (۲):** `DKP-23609266` دستبند سلنایت (تنها عکس تخت باسلام در لبهٔ پایین بریده است؛ ۲ عکس دیگر در دست)، `DKP-23608457` تسبیح ۳۳ دانه (تنها منبع ۱۲۶۲px با مهره‌های شفاف روی سفید).
 - یافته‌ها: یادداشت ادعاها DKP را بدون `DKP-` هم می‌نویسد → استخراج اعداد ۷–۸ رقمی؛ شناسهٔ عکس بعد از ذخیره عوض می‌شود (`IMG_18741452`→`IMG_18742207` و …)؛ بازبینی سریع ۱–۳ دقیقه‌ای دوباره تأیید شد؛ برای سنگ سفید/شفاف «GrabCut چندضلعی + هموارسازی سنگین + trim ناحیهٔ بیل» تنها روش تمیز بود.
 
@@ -85,7 +85,7 @@ Last updated: 2026-12-26 (batch 403: 6 submitted — 4 in review, 2 returned in 
     - `DKP-23567904` (`MG18501`, album mismatch + identical `pos2.jpg` with `MG015`)
 
 ## Next
-- Re-check Digikala approval results for batch 403: 4 in review (`23254107`, `23258618`, `23259180`, `23560333`) and 2 quick returns (`23253351` quality — needs higher-res seller photo; `23636258` cut edge — needs careful GrabCut mask or new source). Batch 398's 8 remain to be re-checked too.
+- Re-check Digikala approval results for batch 403: 3 in review (`23258618`, `23259180`, `23560333`) and 3 quick returns (`23254107` background speck — trim the grey patch behind the metal cylinder + tighter bead mask; `23253351` quality — needs higher-res seller photo; `23636258` cut edge — needs careful GrabCut mask or new source). Batch 398's 8 remain to be re-checked too.
 - Held for new seller photos: `23609266` (flat source cut at bottom), `23608457` (clear beads on white).
 - Re-check Digikala approval results for all **8 submitted** items (~up to 7 h review window) — note that a quick re-review within minutes is possible (2 of the 8 returned once and were resubmitted; verify status again before starting the next batch).
 - Propose `AVM101` (`DKP-23273522`) to be added to `model_codes` by the table owner.
