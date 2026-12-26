@@ -1,8 +1,8 @@
 {
- "generated_on": "2026-12-25",
+ "generated_on": "2026-12-26",
  "account": "muse-main",
- "round": "2026-12-25-pm-delta",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. PM delta round 2026-12-25: no new/changed unmatched since AM round 2026-12-25 (new/title/status/main-photo delta 0 vs AM backup; 13 batch368 registrations already matched, 2079 total), no certain match; entries revalidated against canonical (status/title/held_by current incl. 4 held_by corrections to batch368 holders, probabilities descending). 871 old ambiguous unchanged not re-examined (Friday; full review Saturday night).",
+ "round": "2026-12-26-am-delta",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. AM delta round 2026-12-26: no new/changed unmatched since PM round 2026-12-25 (new/title/status/main-photo delta 0 vs PM backup; all 42 main-photo and 22 moderation changes were on matched products; 3 new Basalam kerkush pids 72840112/72840401/72841164 have no certain counterpart among approved unmatched), no certain match among 94 approved unmatched/no-variant (17 strong candidates 0.8-0.9 all held by other identities, max free probability 0.257); entries revalidated against canonical (status/title/candidate price/stock/held_by current, probabilities descending). 871 old ambiguous unchanged not re-examined (Saturday morning; full review Saturday night 2026-12-26).",
  "examined_unmatched": 94,
  "new_certain_matches": 0,
  "remaining_unmatched": 922,
@@ -2300,7 +2300,7 @@
      "score": 0.801,
      "price_toman": 723450,
      "original_price_toman": 795000,
-     "stock": 67,
+     "stock": 66,
      "held_by": [
       {
        "dkp": "23169959"
@@ -5163,7 +5163,7 @@
      "score": 0.922,
      "price_toman": 4368,
      "original_price_toman": 4800,
-     "stock": 325,
+     "stock": 315,
      "held_by": [
       {
        "dkp": "23181584"
@@ -8950,7 +8950,7 @@
      "score": 0.804,
      "price_toman": 5915,
      "original_price_toman": 6500,
-     "stock": 921,
+     "stock": 909,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -12206,7 +12206,7 @@
      "score": 0.892,
      "price_toman": 5915,
      "original_price_toman": 6500,
-     "stock": 921,
+     "stock": 909,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -16664,7 +16664,7 @@
      "score": 0.744,
      "price_toman": 5915,
      "original_price_toman": 6500,
-     "stock": 63,
+     "stock": 56,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -16675,7 +16675,7 @@
      "score": 0.744,
      "price_toman": 5915,
      "original_price_toman": 6500,
-     "stock": 746,
+     "stock": 741,
      "held_by": [],
      "reason": "title_similarity"
     }
@@ -17879,7 +17879,7 @@
      "score": 0.797,
      "price_toman": 160069,
      "original_price_toman": 175900,
-     "stock": 375,
+     "stock": 374,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -18666,7 +18666,7 @@
      "score": 0.513,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -19242,7 +19242,7 @@
      "score": 0.552,
      "price_toman": 160069,
      "original_price_toman": 175900,
-     "stock": 375,
+     "stock": 374,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -19835,7 +19835,7 @@
      "score": 1.0,
      "price_toman": 194376,
      "original_price_toman": 213600,
-     "stock": 194,
+     "stock": 193,
      "held_by": [
       {
        "dkp": "23568904"
@@ -22475,7 +22475,7 @@
      "score": 0.505,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -23793,7 +23793,7 @@
      "score": 1.0,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -23849,7 +23849,7 @@
      "score": 0.62,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -24031,7 +24031,7 @@
      "score": 1.0,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -24046,7 +24046,7 @@
      "score": 1.0,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -30867,7 +30867,7 @@
      "score": 0.619,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -30945,7 +30945,7 @@
      "score": 0.633,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -31019,7 +31019,7 @@
      "score": 0.547,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -31112,7 +31112,7 @@
      "score": 0.514,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -31186,7 +31186,7 @@
      "score": 0.514,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -31260,7 +31260,7 @@
      "score": 0.514,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -31334,7 +31334,7 @@
      "score": 0.514,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -31408,7 +31408,7 @@
      "score": 0.514,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -31482,7 +31482,7 @@
      "score": 0.514,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -31641,7 +31641,7 @@
      "score": 0.472,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -31656,7 +31656,7 @@
      "score": 0.411,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -31723,7 +31723,7 @@
      "score": 0.411,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -31738,7 +31738,7 @@
      "score": 0.358,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -32265,7 +32265,7 @@
      "score": 0.567,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -32291,7 +32291,7 @@
      "score": 0.506,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -32313,7 +32313,7 @@
      "score": 0.654,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -32387,7 +32387,7 @@
      "score": 0.654,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -37701,7 +37701,7 @@
      "score": 0.544,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -38755,7 +38755,7 @@
      "score": 0.829,
      "price_toman": 793338,
      "original_price_toman": 871800,
-     "stock": 7,
+     "stock": 6,
      "held_by": [
       {
        "dkp": "23589807"
@@ -41294,7 +41294,7 @@
      "score": 0.619,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -41372,7 +41372,7 @@
      "score": 0.633,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -41465,7 +41465,7 @@
      "score": 0.505,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -41528,7 +41528,7 @@
      "score": 0.547,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -41606,7 +41606,7 @@
      "score": 0.539,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -41684,7 +41684,7 @@
      "score": 0.51,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -41747,7 +41747,7 @@
      "score": 1.0,
      "price_toman": 205023,
      "original_price_toman": 225300,
-     "stock": 199,
+     "stock": 187,
      "held_by": [
       {
        "dkp": "23591681"
@@ -41762,7 +41762,7 @@
      "score": 0.589,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -41840,7 +41840,7 @@
      "score": 0.634,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -41918,7 +41918,7 @@
      "score": 0.575,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -41996,7 +41996,7 @@
      "score": 0.547,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42074,7 +42074,7 @@
      "score": 0.549,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42152,7 +42152,7 @@
      "score": 0.564,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42230,7 +42230,7 @@
      "score": 0.578,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42323,7 +42323,7 @@
      "score": 0.636,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42386,7 +42386,7 @@
      "score": 0.561,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42464,7 +42464,7 @@
      "score": 0.5,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42542,7 +42542,7 @@
      "score": 0.584,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42620,7 +42620,7 @@
      "score": 0.605,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42698,7 +42698,7 @@
      "score": 0.646,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42776,7 +42776,7 @@
      "score": 0.597,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42854,7 +42854,7 @@
      "score": 0.569,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -42932,7 +42932,7 @@
      "score": 0.553,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -43010,7 +43010,7 @@
      "score": 0.618,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -43088,7 +43088,7 @@
      "score": 0.63,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -43306,7 +43306,7 @@
      "score": 0.42,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -43332,7 +43332,7 @@
      "score": 0.386,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -43384,7 +43384,7 @@
      "score": 0.406,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -43425,7 +43425,7 @@
      "score": 0.373,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -43462,7 +43462,7 @@
      "score": 0.534,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -43540,7 +43540,7 @@
      "score": 0.495,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -44459,7 +44459,7 @@
      "score": 0.713,
      "price_toman": 232050,
      "original_price_toman": 255000,
-     "stock": 9,
+     "stock": 8,
      "held_by": [
       {
        "dkp": "23589571"
@@ -44663,7 +44663,7 @@
      "score": 0.76,
      "price_toman": 232050,
      "original_price_toman": 255000,
-     "stock": 9,
+     "stock": 8,
      "held_by": [
       {
        "dkp": "23579041"
@@ -45816,7 +45816,7 @@
      "score": 0.596,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -45831,7 +45831,7 @@
      "score": 0.596,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -47008,7 +47008,7 @@
      "score": 0.592,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -47053,7 +47053,7 @@
      "score": 0.592,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -47090,7 +47090,7 @@
      "score": 0.618,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -47135,7 +47135,7 @@
      "score": 0.618,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -47187,7 +47187,7 @@
      "score": 0.587,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -47328,7 +47328,7 @@
      "score": 0.671,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -47373,7 +47373,7 @@
      "score": 0.671,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -47410,7 +47410,7 @@
      "score": 0.76,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -47455,7 +47455,7 @@
      "score": 0.76,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -47537,7 +47537,7 @@
      "score": 0.655,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -47648,7 +47648,7 @@
      "score": 0.572,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -47693,7 +47693,7 @@
      "score": 0.572,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -47730,7 +47730,7 @@
      "score": 0.699,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -47775,7 +47775,7 @@
      "score": 0.699,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -47812,7 +47812,7 @@
      "score": 0.629,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -47857,7 +47857,7 @@
      "score": 0.629,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -47879,7 +47879,7 @@
      "score": 0.768,
      "price_toman": 194376,
      "original_price_toman": 213600,
-     "stock": 194,
+     "stock": 193,
      "held_by": [
       {
        "dkp": "23568904"
@@ -47960,7 +47960,7 @@
      "score": 0.582,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48005,7 +48005,7 @@
      "score": 0.582,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -48087,7 +48087,7 @@
      "score": 0.452,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48124,7 +48124,7 @@
      "score": 0.714,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48169,7 +48169,7 @@
      "score": 0.714,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -48221,7 +48221,7 @@
      "score": 0.582,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48288,7 +48288,7 @@
      "score": 0.536,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48333,7 +48333,7 @@
      "score": 0.536,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -48482,7 +48482,7 @@
      "score": 0.592,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48564,7 +48564,7 @@
      "score": 0.56,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48616,7 +48616,7 @@
      "score": 0.729,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48661,7 +48661,7 @@
      "score": 0.729,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -48698,7 +48698,7 @@
      "score": 0.59,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48743,7 +48743,7 @@
      "score": 0.59,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -48795,7 +48795,7 @@
      "score": 0.566,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48862,7 +48862,7 @@
      "score": 0.697,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48907,7 +48907,7 @@
      "score": 0.697,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -48944,7 +48944,7 @@
      "score": 0.663,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -48989,7 +48989,7 @@
      "score": 0.663,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -49326,7 +49326,7 @@
      "score": 0.779,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -49356,7 +49356,7 @@
      "score": 0.779,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -49408,7 +49408,7 @@
      "score": 0.45,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -49438,7 +49438,7 @@
      "score": 0.311,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -49490,7 +49490,7 @@
      "score": 0.466,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -49520,7 +49520,7 @@
      "score": 0.322,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -49587,7 +49587,7 @@
      "score": 0.384,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -49613,7 +49613,7 @@
      "score": 0.266,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -49650,7 +49650,7 @@
      "score": 0.463,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -49747,7 +49747,7 @@
      "score": 0.515,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -49762,7 +49762,7 @@
      "score": 0.356,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -49814,7 +49814,7 @@
      "score": 0.541,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -49896,7 +49896,7 @@
      "score": 0.545,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -49926,7 +49926,7 @@
      "score": 0.377,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -49978,7 +49978,7 @@
      "score": 0.523,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -50008,7 +50008,7 @@
      "score": 0.362,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -50060,7 +50060,7 @@
      "score": 0.541,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -50157,7 +50157,7 @@
      "score": 0.437,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -50183,7 +50183,7 @@
      "score": 0.302,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -50220,7 +50220,7 @@
      "score": 0.613,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -50265,7 +50265,7 @@
      "score": 0.613,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -50302,7 +50302,7 @@
      "score": 0.756,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -50347,7 +50347,7 @@
      "score": 0.756,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -50384,7 +50384,7 @@
      "score": 0.612,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -50429,7 +50429,7 @@
      "score": 0.612,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -50680,7 +50680,7 @@
      "score": 0.779,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -50710,7 +50710,7 @@
      "score": 0.779,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -50773,7 +50773,7 @@
      "score": 0.56,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -51268,7 +51268,7 @@
      "score": 0.489,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -51305,7 +51305,7 @@
      "score": 1.0,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -51394,7 +51394,7 @@
      "score": 0.627,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -51439,7 +51439,7 @@
      "score": 0.627,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -51491,7 +51491,7 @@
      "score": 0.606,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -51543,7 +51543,7 @@
      "score": 0.779,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -51588,7 +51588,7 @@
      "score": 0.779,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -53953,7 +53953,7 @@
      "score": 0.798,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -55242,7 +55242,7 @@
      "score": 0.519,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -55287,7 +55287,7 @@
      "score": 0.519,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -55831,7 +55831,7 @@
      "score": 0.533,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -56957,7 +56957,7 @@
      "score": 0.5,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -57002,7 +57002,7 @@
      "score": 0.345,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -57335,7 +57335,7 @@
      "score": 0.597,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -57495,7 +57495,7 @@
      "score": 0.647,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -57721,7 +57721,7 @@
      "score": 0.743,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -57851,7 +57851,7 @@
      "score": 0.636,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -58063,7 +58063,7 @@
      "score": 0.65,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -58983,7 +58983,7 @@
      "score": 0.794,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -60943,7 +60943,7 @@
      "score": 0.467,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -60958,7 +60958,7 @@
      "score": 0.408,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -61025,7 +61025,7 @@
      "score": 0.461,
      "price_toman": 180453,
      "original_price_toman": 198300,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23170292"
@@ -61040,7 +61040,7 @@
      "score": 0.402,
      "price_toman": 103194,
      "original_price_toman": 113400,
-     "stock": 64,
+     "stock": 63,
      "held_by": [
       {
        "dkp": "23170048"
@@ -61922,7 +61922,7 @@
      "score": 0.849,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
@@ -62218,7 +62218,7 @@
      "score": 0.735,
      "price_toman": 222768,
      "original_price_toman": 244800,
-     "stock": 15,
+     "stock": 14,
      "held_by": [
       {
        "dkp": "23568645"
