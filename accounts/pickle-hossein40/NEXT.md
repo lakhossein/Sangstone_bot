@@ -1,12 +1,20 @@
 # `pickle-hossein40` — NEXT.md
 
-Last updated: 2026-12-26 (batch 403: 6 submitted — 3 in review at 17:01 (23258618, 23259180, 23560333), 3 returned in quick re-review (23253351 quality, 23636258 cut edge, 23254107 background speck), 2 held; **0 AI tokens spent**, balance 900)
+Last updated: 2026-12-26 (batch 405: 5 submitted — 3 in review at 17:58 (23253641, 23275869, 23272641), 1 quick-returned then held for quality (23556446), 1 quick-returned then held for background speck (23636156), 2 held before submit (23250822, 23566419, 23578595 → 3 held); **0 AI tokens spent**, balance 900)
 
 ## Current Status
 - Account registered on `main` (`0981a10`).
 - Live Turso `account_claims` connected (`TURSO_CENTRAL_TOKEN` in vault).
 - Seller panel (`seller.digikala.com`, «سنگستوون») authenticated via email OTP (`Ekhtesasiyek@gmail.com`).
 - AI tokens balance: **900** (0 spent).
+
+## دسته ۴۰۵ (2026-12-26) — «نیاز به ویرایش» با منبع تک‌شیء با وضوح بالا (row 473)
+- ادعای مرکزی Turso: ردیف `473` (`pickle-hossein40-batch405-neededit-2026-12-26`، batch `405`؛ `pickle-javad` سه دقیقه قبل ردیف `472`/batch `404` را گرفته بود) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-26-batch405.sql` (۳۲ ردیف، idempotent، اعتبارسنجی‌شده).
+- انتخاب: فهرست ۲۳۳ نامزد پس از حذف همهٔ DKPهای ادعاهای ≥۴۴۶؛ ~۱۴۰ نامزد بصری بررسی شد؛ صدر `pass` عملاً قابل‌استفاده نبود (چندتایی/ریسه برای واحد ۱، دست/مدل، متن، زمینهٔ طرح‌دار). موجودی زنده: 14, 9, 107, 17, 90, 10, 6, 8.
+- **در حال بررسی در ۱۷:۵۸ (۳):** `DKP-23253641` سنگ چشم گربه بنفش `g30` (اصلی `IMG_18749287` + آلبوم کراپ `IMG_18749106`)؛ `DKP-23275869` کریزوکلا (اصلی `IMG_18749604` + آلبوم `IMG_18749526`)؛ `DKP-23272641` قلب شبتاب (دسته→آویز زنانه 9410، عنوان/شرح/مشخصات بازنویسی، عکس `IMG_18747666`).
+- **برگشت سریع و نگه‌داشته (۲):** `DKP-23556446` کوارتز دودی `NG202` (اول عکس قبول و **عنوان** رد شد → «نگین زینتی ... مدل NG202» اصلاح؛ بعد **کیفیت** عکس `IMG_18749891` رد شد → منبع نرم است)، `DKP-23636156` تسبیح ده سنگ `TS20635` (**لکه/هالهٔ پس‌زمینه**؛ هالهٔ سایه هم‌محدوده با مهره‌های شفاف کوارتز → جداسازی محلی ممکن نشد).
+- **نگه‌داشتهٔ پیش از ارسال (۳):** `DKP-23250822` چشم گربه سبز `g23` (دستهٔ درست «سنگ زینتی» شناسایی شد ولی قطر سنگ در منبع ۷۱۰–۷۵۱px و بزرگ‌نمایی ۱٫۴۲× لازم بود)، `DKP-23566419` تسبیح عقیق سرخ (بهترین تخت ۷۱۱px)، `DKP-23578595` تسبیح دلربا طلایی (بهترین تخت ۷۱۱–۷۳۲px).
+- یافته‌ها: برگشت سریع «آلبوم با عکس اصلی متفاوت است» به‌خاطر عکس آلبوم چندشیء/خط‌کش → آلبوم باید با عکس اصلی هماهنگ شود؛ حذف آلبوم تنها وقتی ممکن است که ≥۲ عکس دیگر باشد؛ حذف عکس اصلی علامت‌خورده فقط بعد از اصلی‌شدن عکس دیگر؛ آپلود مجدد فایل با هش یکسان بی‌صدا رد می‌شود (بازکدگذاری لازم)؛ در عنوان سنگ زینتی ابعاد میلی‌متری نباشد؛ محدب‌سازی (hull) ماسک رفع‌کنندهٔ بریدگی گوشهٔ براق و نوار گربه‌چشم است؛ تایپ فارسی سریع در پنل نویسه می‌اندازد → تکه‌تکه + بررسی `activeElement.value` + `Backspace`/تایپ دوباره.
 
 ## دسته ۴۰۳ (2026-12-26) — تازه‌های «نیاز به ویرایش» بعد از کمپین ۸۰تایی (rows 468/469/470)
 - ادعای مرکزی Turso: ردیف `471` (`pickle-hossein40-batch403-neededit-2026-12-26`، batch `403`) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-26-batch403.sql` (۲۱ ردیف، idempotent، اعتبارسنجی‌شده).
@@ -85,6 +93,7 @@ Last updated: 2026-12-26 (batch 403: 6 submitted — 3 in review at 17:01 (23258
     - `DKP-23567904` (`MG18501`, album mismatch + identical `pos2.jpg` with `MG015`)
 
 ## Next
+- Re-check batch 405: in review `23253641`, `23275869`, `23272641` (17:58); quick-returned & held `23556446` (quality — needs sharper seller photo), `23636156` (shadow haze vs clear quartz beads); held before submit `23250822` (division→سنگ زینتی pending + needs 1.42x upscale), `23566419` (711px), `23578595` (711px).
 - Re-check Digikala approval results for batch 403: 3 in review (`23258618`, `23259180`, `23560333`) and 3 quick returns (`23254107` background speck — trim the grey patch behind the metal cylinder + tighter bead mask; `23253351` quality — needs higher-res seller photo; `23636258` cut edge — needs careful GrabCut mask or new source). Batch 398's 8 remain to be re-checked too.
 - Held for new seller photos: `23609266` (flat source cut at bottom), `23608457` (clear beads on white).
 - Re-check Digikala approval results for all **8 submitted** items (~up to 7 h review window) — note that a quick re-review within minutes is possible (2 of the 8 returned once and were resubmitted; verify status again before starting the next batch).
