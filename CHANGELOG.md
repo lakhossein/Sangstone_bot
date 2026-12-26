@@ -1,3 +1,13 @@
+## 1.25.6 — 2026-12-26
+
+- Classification fix (seller approved 2026-12-26): canonical_sync
+  no longer preserves the previous panel_status when moderation is
+  in_review. Mapping is direct: waiting_for_confirm = in_review,
+  in_review = needs_edit. One-time flip of 716 in_review/in_review
+  rows to needs_edit with dk_status_history (action 430), no bot
+  digest events. Canonical now matches the panel filter:
+  in_review 40, needs_edit 2,266.
+
 ## 1.25.5 — 2026-12-25
 
 - Central-database shadow testing (seller 2026-12-25): every 3 hours

@@ -482,13 +482,13 @@ def push_panel_catalog(rows: list[dict], complete: bool,
             img = str(r.get("image_url") or "") or None
             if dkp in before:
                 old, was_hidden = before[dkp]
-                # API moderation 'in_review' is ambiguous: panel
-                # needs_edit and freshly-submitted in_review both
-                # carry it. Never regress a known canonical panel
-                # status on that value alone.
-                if (r.get("moderation_status") == "in_review"
-                        and old in ("in_review", "needs_edit")):
-                    status = old
+                # Moderation mapping is direct (seller-approved fix
+                # 2026-12-26): waiting_for_confirm = panel in_review,
+                # in_review = panel needs_edit (catalog_sync mapping,
+                # verified 2026-12-18 cross-tab + batch391 12/12
+                # waiting_for_confirm). No status preservation: the
+                # old rule kept 716 needs-edit products classified
+                # in_review in canonical vs the panel filter.
                 if was_hidden:
                     events.append((dkp, "not_in_panel", status))
                 elif old != status:
