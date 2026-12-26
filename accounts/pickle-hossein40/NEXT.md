@@ -1,14 +1,23 @@
 # `pickle-hossein40` — NEXT.md
 
-Last updated: 2026-12-26 (batch 407: 2 in review 23256532/23253524, 4 quick returns 23561076/23561133/23257148/23271644, 2 held pre-submit 23256408/23561220; 0 AI tokens, balance 900)
+Last updated: 2026-12-26 (batch 411: 3 in review 23556071/23275419/23272026 at 20:04, 2 quick returns 23559943/23557212, 3 held pre-submit 23586829/23586885/23256303; batch407 re-check: 23253524 APPROVED, 23256532 in review; 0 AI tokens, balance 900)
 
-Previous (batch 405: 5 submitted — 3 in review at 17:58 (23253641, 23275869, 23272641), 1 quick-returned then held for quality (23556446), 1 quick-returned then held for background speck (23636156), 2 held before submit (23250822, 23566419, 23578595 → 3 held); **0 AI tokens spent**, balance 900)
+Previous (batch 407: 2 submitted 23256532/23253524 — 23253524 approved, 23256532 in review; 4 quick returns 23561076/23561133/23257148/23271644, 2 held pre-submit 23256408/23561220; 0 AI tokens, balance 900)
 
 ## Current Status
 - Account registered on `main` (`0981a10`).
 - Live Turso `account_claims` connected (`TURSO_CENTRAL_TOKEN` in vault).
 - Seller panel (`seller.digikala.com`, «سنگستوون») authenticated via email OTP (`Ekhtesasiyek@gmail.com`).
 - AI tokens balance: **900** (0 spent).
+
+## دسته ۴۱۱ (2026-12-26) — «نیاز به ویرایش» (row 479) — برگشت به استخر check-fail
+- ادعای مرکزی Turso: ردیف `479` (`pickle-hossein40-batch411-neededit-2026-12-26`، batch `411`؛ ۴۰۸ javad، ۴۰۹ thomas، ۴۱۰ muse-main باز بودند) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-26-batch411.sql` (۳۶ ردیف، idempotent، اعتبارسنجی‌شده).
+- انتخاب: موج‌های ۴۰۹ (`score_b 0.64..0.5811`) و ۴۱۰ (`0.64`) کل صدر را گرفته بودند؛ از ۲۱۷ نامزد `pass/uncertain`، ۱۶۲ کالای `<0.58` تقریباً همه ریسه/چندشیء یا عکس انگشتیِ کوچک بودند. ۸ کالای تک‌شیء ۲۰۵۳–۳۰۰۰px از استخر بدون ردیف چک عکس (`check_status=fail`) انتخاب شد. موجودی زنده: 98, 90, 6, 9, 9, 999, 1000, 8.
+- **در حال بررسی در ۲۰:۰۴–۲۰:۰۵ (۳):** `DKP-23556071` (NG032؛ `اصل` + عکس `IMG_18760619`، حذف `IMG_18031872`؛ گام عنوان سبز بود و «زینتی» در عنوان نیست)، `DKP-23275419` (عنوان «آویز گردنبند زنانه سنگ اوناکیت استوانه‌ای مدل AV714» + شرح ۱۷۸ نویسه‌ای + عکس `IMG_18761311`، حذف `IMG_18758019`؛ فیلد مدلِ گام سبز دست‌نخورده)، `DKP-23272026` (عنوان «... سنگ شب تاب صورتی مدل AVM104» + شرح ۱۶۰ نویسه‌ای + عکس `IMG_18761695`، حذف `IMG_18757953`).
+- **برگشت سریع → نگه‌داشته (۲):** `DKP-23559943` (GNM011؛ عکس `IMG_18760247`→پس از ذخیره `IMG_18761771`، حذف `IMG_18757936`؛ ۴ ایراد: لکه + بازتاب + چیدمان نمونه `dkp-23228901` + دوربری)؛ `DKP-23557212` (AV208؛ اصل + عنوان/مدل AV208 + عکس `IMG_18760462`→`IMG_18761793`، حذف `IMG_18758007`؛ ۲ ایراد: لکه + چیدمان نمونه `dkp-23228901`).
+- **نگه‌داشتهٔ پیش از ارسال (۳):** `DKP-23586829` (DB1110) و `DKP-23586885` (DB1115): منبع ۳۰۰۰px دستبند بند چرمی از لبهٔ پایین کادر بریده (حلقه ناقص) و گالری فقط عکس روی مچ دارد؛ `DKP-23256303` (جمجمه فیروزه): باکس کالا ~۶۴۰×۷۴۰px (بزرگ‌نمایی ۱٫۴×) و ابعاد `1×1×1` بدون مقدار معتبر در منبع.
+- یافته‌ها: کاغذ خاکستری روشنایی نایکداشت دارد و سایهٔ رنگی هم‌هیو با سنگ است → برازش دایره + فیلتر زاویه‌ای گیره؛ فلز روی کاغذ خاکستری هم‌روشنایی است → آستانهٔ هم‌ساخت `S>0.14|V>bV−0.085|V>bV+0.09`؛ کلیک «فروش کالای اصل» فیلد برند را پاک می‌کند (باید دوباره «متفرقه» انتخاب شود)؛ تایپ فارسی در textarea فقط تکه‌ای (۴–۱۳ نویسه) قابل اطمینان است؛ `AVM104` و `AV714` استفاده شد — **افزودن به `model_codes` پیشنهاد می‌شود**.
+- **بازبینی دستهٔ ۴۰۷:** `DKP-23253524` **تایید شد** ✅ («سنگ زینتی جید تراش اشک مدل NG1028»)؛ `DKP-23256532` در حال بررسی.
 
 ## دسته ۴۰۷ (2026-12-26) — «نیاز به ویرایش» (row 475)
 - ادعای مرکزی Turso: ردیف `475` (`pickle-hossein40-batch407-neededit-2026-12-26`، batch `407`؛ `muse-thomas` ردیف `474`/batch406 و `pickle-javad` ردیف `472`/batch404 باز بودند) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-26-batch407.sql` (۳۳ ردیف، idempotent، اعتبارسنجی‌شده).
@@ -104,13 +113,15 @@ Previous (batch 405: 5 submitted — 3 in review at 17:58 (23253641, 23275869, 2
     - `DKP-23567904` (`MG18501`, album mismatch + identical `pos2.jpg` with `MG015`)
 
 ## Next
-- Re-check batch 407: in review `23256532` and `23253524` (18:55); quick-returned & held `23561076`, `23561133` (glossy ball reflection, single source), `23257148`, `23271644` (directional-light complaint on palm photos); held pre-submit `23256408` (1.25x upscale), `23561220` (bail over skin + 1.04x).
+- Re-check batch 411 at 20:04: in review `23556071` (NG032), `23275419` (AV714), `23272026` (AVM104) — up to 7 h window; quick returns held `23559943` (gnm011 reflection/layout), `23557212` (av208 clip shadow/layout); held pre-submit `23586829`, `23586885` (source loop cut), `23256303` (small object bbox + unknown dims).
+- Batch 407: `23253524` approved 20:05; `23256532` still in review 20:05.
+- Re-check batch 407 old notes (historical): quick-returned & held `23561076`, `23561133` (glossy ball reflection, single source), `23257148`, `23271644` (directional-light complaint on palm photos); held pre-submit `23256408` (1.25x upscale), `23561220` (bail over skin + 1.04x).
 - Batch 405: `23253641` and `23275869` **approved** (18:33); `23272641` returned again (background speck + jagged cutout on `IMG_18749645`) — re-fix next round (flat photo c1_10433).
 - Held for new seller photos (all need flat high-res, evenly lit, no reflection): `23561076`, `23561133`, `23257148`, `23271644`, `23256408`, `23561220`, `23556446`, `23636156`, `23250822`, `23566419`, `23578595`, `23609266`, `23608457`.
 - Re-check Digikala approval results for batch 403: 3 in review (`23258618`, `23259180`, `23560333`) and 3 quick returns (`23254107` background speck — trim the grey patch behind the metal cylinder + tighter bead mask; `23253351` quality — needs higher-res seller photo; `23636258` cut edge — needs careful GrabCut mask or new source). Batch 398's 8 remain to be re-checked too.
 - Held for new seller photos: `23609266` (flat source cut at bottom), `23608457` (clear beads on white).
 - Re-check Digikala approval results for all **8 submitted** items (~up to 7 h review window) — note that a quick re-review within minutes is possible (2 of the 8 returned once and were resubmitted; verify status again before starting the next batch).
-- Propose `AVM101` (`DKP-23273522`) to be added to `model_codes` by the table owner.
+- Propose `AVM101`–`AVM104` and `AV714` (batch 411: `DKP-23272026`/`DKP-23275419`) to be added to `model_codes` by the table owner.
 - Confirm unit-count / photo policy for the 4 held items (`MG015`, `MG18501`, `LB8`, `BST02`).
 - Always `git pull origin main` and check Turso `account_claims` before picking the next batch.
 
