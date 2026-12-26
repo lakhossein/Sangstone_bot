@@ -1,12 +1,25 @@
 # `pickle-hossein40` — NEXT.md
 
-Last updated: 2026-12-26 (batch 390: 4/5 returns of batches 370/371 resubmitted · 1/5 held · A/B v4 Arm B batch385: 0/8 registered, 8/8 parked; **0 AI tokens spent**)
+Last updated: 2026-12-26 (batch 392: 6/8 fresh `score_b` needs-edit items submitted · 2/8 held; **0 AI tokens spent**, balance 900)
 
 ## Current Status
 - Account registered on `main` (`0981a10`).
 - Live Turso `account_claims` connected (`TURSO_CENTRAL_TOKEN` in vault).
 - Seller panel (`seller.digikala.com`, «سنگستوون») authenticated via email OTP (`Ekhtesasiyek@gmail.com`).
 - AI tokens balance: **900** (0 spent).
+
+## دسته ۳۹۲ (2026-12-26) — تازه‌های «نیاز به ویرایش» صدر `score_b`
+- ادعای مرکزی Turso: ردیف `458` (`pickle-hossein40-batch392-neededit-2026-12-26`) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-26-batch392.sql`.
+- انتخاب: `needs_edit` + تطبیق فعال + stock کاننیکال >۵ + `photo-checks-v1` pass + `score_b` نزولی، بدون هم‌پوشانی با ادعاهای باز (۴۴۸/۴۵۴/۴۵۶) و دسته‌های ۳۷۰/۳۷۱/۳۷۵/۳۹۰/۳۸۵/۳۸۲-۳۸۳ و duplicate بازنده/در انتظار. موجودی زندهٔ هر ۸ از API باسلام >۵.
+- **ارسال‌شده (۶/۸):**
+  - `DKP-23274978` (یشم): فروش کالای اصل + مدل `کد 16650040` + عنوان «آویز گردنبند زنانه یشم کد 16650040» + شرح ۱۹۱ نویسه‌ای تازه؛ عکس دست‌نخورده.
+  - `DKP-23272940` (`AV713`): عکس اصلی `IMG_18711868` (عمودی، بیل بالا، ۱۲۰۰×۱۲۰۰ سفید خالص)، حذف `IMG_18706473`.
+  - `DKP-23270812` (`N812`): ابعاد ۲.۴×۱.۴×۱.۴ سانتی‌متر + عکس اصلی `IMG_18711667`، حذف `IMG_18706501`.
+  - `DKP-23254188` (`ST022`): ابعاد ۱۸×۱۳×۵ میلی‌متر (واحد پیش‌فرض mm؛ منبع ۱۳×۱۸میل) + وزن ۲ گرم.
+  - `DKP-23251184` (`AZ01`): عنوان دقیق کارشناس «آویز گردنبند زنانه آزوریت مالاکیت مدل AZ01» + ابعاد ۲.۶×۱.۳×۱.۳ سانتی‌متر.
+  - `DKP-23271155` (`N155`): عکس اصلی `IMG_18712062` (عمودی، بیل بالا)، حذف `IMG_18706553`.
+- **نگه‌داشته (۲/۸):** `DKP-23558517` (`ATR39`: منبع باسلام فقط ۸۱۵×۸۱۵؛ بزرگ‌نمایی ~۲.۷× لازم، «کیفیت پایین» با همین منبع تکرار می‌شود)، `DKP-23271607` (`N607`: کوارتز نیمه‌شفاف با سایه چسبیده؛ جداسازی تمیز محلی ممکن نشد). هر دو عکس تازه/تمیز فروشنده می‌خواهند.
+- یافته: `photo-checks-v1` (`object_count`) برای چند نامزد بالای امتیاز (مثل `DKP-23275187` با ۰.۹۴۰۲) که عکس چندتایی برای واحد ۱ دارند pass داده بود (منفی کاذب).
 
 ## Completed Batches
 - **Batch 370** (`digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md`, Turso row `431` released):
