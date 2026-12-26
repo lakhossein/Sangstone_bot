@@ -9,6 +9,7 @@
 | dot-catalog | اصلاح عکس اصلی کالاهای قبلاً ثبت‌شده | [dot-catalog/NEXT.md](dot-catalog/NEXT.md) | `accounts/dot-catalog/` و گزارش بازبینی عکس اصلی |
 | muse-thomas | تکمیل کالاهای تکمیل‌نشده دیجی‌کالا، سپس اصلاح کالاهای تکمیل‌شده تأییدنشده و وارد کردن محصولات جدید از `products.sql`، فقط در دامنه‌های بدون هم‌پوشانی با ادعاهای فعال | [muse-thomas/NEXT.md](muse-thomas/NEXT.md) | `accounts/muse-thomas/`، ادعاها و گزارش‌های خودش |
 | pickle-hossein40 | ثبت و اصلاح کالا در پنل فروشندگان دیجی‌کالا (فقط در دامنه‌های بدون هم‌پوشانی با ادعاهای فعال و با هماهنگی ورود فروشنده) | [pickle-hossein40/NEXT.md](pickle-hossein40/NEXT.md) | `accounts/pickle-hossein40/`، ادعاها و گزارش‌های خودش |
+| pickle-javad | کالاهای «نیاز به ویرایش» دیجی‌کالا در دسته‌های بدون هم‌پوشانی با ادعاهای فعال، طبق `PROTOCOL.md` (همکاری از طریق جواد `@mhmdjwdmswmy8`) | [pickle-javad/NEXT.md](pickle-javad/NEXT.md) | `accounts/pickle-javad/`، ادعاها و گزارش‌های خودش |
 
 ## ثبت اکانت تازه
 
