@@ -1,12 +1,26 @@
 # `pickle-hossein40` — NEXT.md
 
-Last updated: 2026-12-26 (batch 393: 5/8 fresh `score_b` needs-edit items submitted · 3/8 held; **0 AI tokens spent**, balance 900)
+Last updated: 2026-12-26 (batch 397: 8/8 submitted — all 8 in review; 2 of them returned once and were re-fixed and resubmitted; **0 AI tokens spent**, balance 900)
 
 ## Current Status
 - Account registered on `main` (`0981a10`).
 - Live Turso `account_claims` connected (`TURSO_CENTRAL_TOKEN` in vault).
 - Seller panel (`seller.digikala.com`, «سنگستوون») authenticated via email OTP (`Ekhtesasiyek@gmail.com`).
 - AI tokens balance: **900** (0 spent).
+
+## دسته ۳۹۷ (2026-12-26) — تازه‌های «نیاز به ویرایش» صدر `score_b`
+- ادعای مرکزی Turso: ردیف `465` (`pickle-hossein40-batch397-neededit-2026-12-26`) — بسته‌شده. ابتدا با `batch_no=396` ثبت شد و پس از ثبت ردیف `464` توسط `muse-thomas` (که شمارهٔ ۳۹۶ را ۳ دقیقه قبل‌تر گرفته بود) به `397` تغییر یافت؛ هم‌پوشانی کالا صفر. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-26-batch397.sql` (۲۶ ردیف، idempotent).
+- انتخاب: `needs_edit` + تطبیق فعال + stock کاننیکال >۵ + `photo-checks-v1` pass + `score_b` نزولی، ۱۵۸۸ DKP در مجموعهٔ حذف (ادعاهای باز ۴۴۸/۴۶۲/۴۶۳/۴۶۴ و دسته‌های ۳۸۲–۳۹۵ و گزارش‌های خودم/توماس/duplicateها) → ۱۳۳ نامزد؛ برگهٔ تماس ۴۲ نامزد صدر پیش از ادعا بصری بررسی شد. موجودی زندهٔ هر ۸ >۵: ۱۰۰، ۹۶، ۹۰، ۹۶، ۷۸، ۸۳، ۹۲، ۱۰۵.
+- **ارسال‌شده (۸/۸؛ همه در حال بررسی):**
+  - `DKP-23561364` (`AVM088` فلوریت): عکس اصلی `IMG_18721852` (چرخش −۶۸°، کانتور هیو + چندضلعی بیل + بیضی مهره)، حذف `IMG_18719999`.
+  - `DKP-23258977` (آویز گوی جاسپر): عکس اصلی `IMG_18722007` (چرخش +۴۵°، Hough circle r=411 + چندضلعی بیل)، حذف `IMG_18720118`.
+  - `DKP-23254321` (آویز گوی آمیتیست): ابعاد `1.7 × 1 × 1` سانتی‌متر + عکس اصلی `IMG_18724521` (چرخش −۱۲°، Hough + بیل)، حذف `IMG_18720145`.
+  - `DKP-23275382` (آویز کریستال کوارتز): عکس اصلی `IMG_18724746` (چرخش +۹۰°، Hough r=304 + بیل)، حذف `IMG_18720231`.
+  - `DKP-23259760` (`ya13` یاقوت سنتتیک سرخ): «دسته بندی کالا» → سنگ زینتی (رفع نامگذاری خودکار) + عکس `IMG_18724982`؛ پس از برگشت سریع (سایه/تغییر رنگ/کیفیت) ماسک اشباع‌محور دور دوم `IMG_18726327`، حذف `IMG_18725859`.
+  - `DKP-23259745` (`NG1027` جید زرد فنسی): «دسته بندی کالا» → سنگ زینتی + عکس `IMG_18725209`؛ پس از برگشت سریع (دوربری دندانه‌دار) ماسک اشباع‌محور دور دوم `IMG_18726092`، حذف `IMG_18725934`.
+  - `DKP-23273522` (آویز گوی رودونیت): مدل `AVM101` + عنوان «آویز گردنبند زنانه سنگ رودونیت مدل AVM101» + عکس اصلی `IMG_18725482` (چرخش −۱۴°، Hough + بیل/حلقه)، حذف `IMG_18720270`.
+  - `DKP-23556120` (`NG037` چشم گربه مشکی): عکس اصلی `IMG_18725631` (محدب‌سازی کانتور ماسک فرسوده‌شده برای رفع لبهٔ شانه‌دار)، حذف `IMG_18720297`.
+- **یافته‌ها:** بازبینی می‌تواند ظرف چند دقیقه برگردد (دو مورد ظرف ~۵ دقیقه با شناسه‌های عکس تازه برگشتند)؛ در این جلسه شناسهٔ تصاویر پس از ذخیره/بازبینی عوض شد (`IMG_18724982` → `IMG_18725859`). برای سنگ‌های رنگی پراشباع، ماسک `S>0.25` + هموارسازی کانتور از آستانه/GrabCut تمیزتر است. «نامگذاری خودکار/ماهیت کالا» در دستهٔ سنگ زینتی = فیلد «دسته بندی کالا» که باید «سنگ زینتی» باشد نه «ریسه سنگ زینتی». `AVM101` برای `DKP-23273522` تعریف شد — افزودن آن به `model_codes` توسط مالک جدول پیشنهاد می‌شود.
 
 ## دسته ۳۹۳ (2026-12-26) — تازه‌های «نیاز به ویرایش» صدر `score_b`
 - ادعای مرکزی Turso: ردیف `461` (`pickle-hossein40-batch393-neededit-2026-12-26`) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-26-batch393.sql` (۲۱ ردیف، اعتبارسنجی و idempotent).
@@ -48,9 +62,10 @@ Last updated: 2026-12-26 (batch 393: 5/8 fresh `score_b` needs-edit items submit
     - `DKP-23567904` (`MG18501`, album mismatch + identical `pos2.jpg` with `MG015`)
 
 ## Next
-- Re-check Digikala approval results for all **8 submitted** items (~up to 7 h review window).
+- Re-check Digikala approval results for all **8 submitted** items (~up to 7 h review window) — note that a quick re-review within minutes is possible (2 of the 8 returned once and were resubmitted; verify status again before starting the next batch).
+- Propose `AVM101` (`DKP-23273522`) to be added to `model_codes` by the table owner.
 - Confirm unit-count / photo policy for the 4 held items (`MG015`, `MG18501`, `LB8`, `BST02`).
-- Always `git pull origin main` and check Turso `account_claims` before picking Batch 372+.
+- Always `git pull origin main` and check Turso `account_claims` before picking the next batch.
 
 ## دسته ۳۹۰ (2026-12-26) — اصلاح ۴ برگشتی ۳۷۰/۳۷۱ + بازوی B تست A/B v4 (batch385)
 - ادعای مرکزی Turso: ردیف `455` (`pickle-hossein40-batch390-returns-370-371-and-ab-v4-arm-b-2026-12-26`) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`).
