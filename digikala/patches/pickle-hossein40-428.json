@@ -1,0 +1,52 @@
+{
+  "account": "pickle-hossein40",
+  "batch": 428,
+  "kind": "new_registration",
+  "date": "2026-12-26",
+  "claim_row": 498,
+  "claim_key": "pickle-hossein40-batch428-new-2026-12-26",
+  "note": "Single-writer patch per PROTOCOL.md (2026-12-22): pickle-hossein40 registered 2 new products in the panel from the 84 unscored unmatched Basalam pool (score_b NULL in canonical; scored locally in a scratch copy of canonical with digikala/score_basalam_photos.py + photo-checks-v1; 12/84 reached score_b>=0.65). The account did not write canonical; muse-main applies: (1) two exact one-to-one matches DKP<->basalam pid with both links; (2) model_codes DK20650/DK20651 (global sequence 20650, 20651; 20615-20649 already consumed by batch276/368); (3) two registration-log 'submitted' events (batch 428, status_before=null -> status_after=in_review, certain panel readback after publishing: both rows show 'در حال بررسی' in product-management); (4) recommended park tags for the 10 screened-out score_b>=0.65 candidates (no DKP/draft exists, so catalog_issues cannot hold them — batch368 precedent). No AI panel tokens spent (balance 900 before/after).",
+  "rows": [
+    {
+      "dkp": "DKP-23651942",
+      "basalam_pid": 20348375,
+      "basalam_url": "https://basalam.com/p/20348375",
+      "digikala_url": "https://www.digikala.com/product/dkp-23651942/",
+      "match_method": "new_registration",
+      "evidence": "batch428 new registration by pickle-hossein40: title دستبند کشی هفت سنگ آمیتیست لاجورد مرجان سرخ سیترین چشم ببر آونتورین فیروزه مدل DK20650; source Basalam 20348375 (دستبند 7 سنگ مجمع الخواص هفت سنگ), live inventory 30 at 2026-12-26 23:20 Tehran, vendor javaheri_masih; scratch score_b 0.9525 (photo 16923+); draftProductId 9260910; main IMG_18781532 + album IMG_18781547",
+      "matched_on": "2026-12-26",
+      "matched_by": "pickle-hossein40"
+    },
+    {
+      "dkp": "DKP-23652116",
+      "basalam_pid": 26894721,
+      "basalam_url": "https://basalam.com/p/26894721",
+      "digikala_url": "https://www.digikala.com/product/dkp-23652116/",
+      "match_method": "new_registration",
+      "evidence": "batch428 new registration by pickle-hossein40: title دستبند کشی زبرجد افغان دفرمه مدل DK20651; source Basalam 26894721 (دستبند زبرجد افغان طبیعی سنگ نماد حیات), live inventory 48 at 2026-12-26 23:20 Tehran, vendor javaheri_masih; scratch score_b 0.9364; draftProductId 9261001; main IMG_18782273 + album IMG_18782300",
+      "matched_on": "2026-12-26",
+      "matched_by": "pickle-hossein40"
+    }
+  ],
+  "model_codes": [
+    {"code": "DK20650", "prefix": "DK", "sequence": 20650, "category": "bracelet", "issued_to_account": "pickle-hossein40", "dkp": "DKP-23651942", "basalam_pid": 20348375, "issued_at": "2026-12-26"},
+    {"code": "DK20651", "prefix": "DK", "sequence": 20651, "category": "bracelet", "issued_to_account": "pickle-hossein40", "dkp": "DKP-23652116", "basalam_pid": 26894721, "issued_at": "2026-12-26"}
+  ],
+  "registration_events": [
+    {"dkp": "DKP-23651942", "pid": 20348375, "model": "DK20650", "event_type": "submitted", "actor": "pickle-hossein40", "batch_no": 428, "status_before": null, "status_after": "in_review", "reason_text": null, "reasons": [], "source": "registration-log:batch428", "event_at": "2026-12-26T20:19:00+00:00", "confidence": "high", "note": "new registration from 84-unscored pool; panel readback after publish: در حال بررسی (product-management, refreshed)"},
+    {"dkp": "DKP-23652116", "pid": 26894721, "model": "DK20651", "event_type": "submitted", "actor": "pickle-hossein40", "batch_no": 428, "status_before": null, "status_after": "in_review", "reason_text": null, "reasons": [], "source": "registration-log:batch428", "event_at": "2026-12-26T20:48:00+00:00", "confidence": "high", "note": "new registration from 84-unscored pool; panel readback after publish: در حال بررسی (product-management, refreshed)"}
+  ],
+  "park_recommendations": [
+    {"pid": 27311931, "reason_category": "sale_unit_pack", "reason_code": "unit1_box12_photo", "detail_fa": "عکس جعبه با ۱۲ بند عینک برای واحد فروش ۱ عدد", "needed_fa": "عکس تک‌بند یا اصلاح واحد فروش", "score_b": 0.9386},
+    {"pid": 21838084, "reason_category": "needs_new_photo", "reason_code": "hand_model_text", "detail_fa": "عکس روی مچ دست با متن 7 SANG و طرح گندم", "needed_fa": "عکس تخت تک‌دستبند روی سفید", "score_b": 0.9312},
+    {"pid": 21921869, "reason_category": "other", "reason_code": "unit_gram_multi_stone", "detail_fa": "واحد فروش گرم ۳٫۰ و عکس حدود ۹ سنگ رها؛ تعداد/واحد نامعلوم", "needed_fa": "تعیین واحد فروش و عکس هم‌تعداد", "score_b": 0.9212},
+    {"pid": 25257766, "reason_category": "sale_unit_pack", "reason_code": "unit1_box_multi_item", "detail_fa": "عکس جعبه با چندین بند عینک برای واحد فروش ۱", "needed_fa": "عکس تک‌بند", "score_b": 0.9132},
+    {"pid": 21659560, "reason_category": "needs_new_photo", "reason_code": "collage_text", "detail_fa": "عکس نمودار/کلاژ با متن و طرح حیوانات", "needed_fa": "عکس واقعی تخت دستبند", "score_b": 0.8534},
+    {"pid": 22630183, "reason_category": "needs_new_photo", "reason_code": "cutout_shadow_cord", "detail_fa": "سایهٔ صورتی‌ـ‌خاکستری چسبیده زیر مهره‌ها و بند نخی نازک؛ جداسازی تمیز ممکن نشد", "needed_fa": "عکس تخت با نور یکنواخت روی سفید بدون سایه", "score_b": 0.8159},
+    {"pid": 23701108, "reason_category": "other", "reason_code": "counterpart_and_bust", "detail_fa": "گیت: همتای موجود DB744 تأییدشده/ST21324؛ عکس روی مجسمهٔ سیاه", "needed_fa": "روشن‌شدن همتا و عکس تخت بدون استند", "score_b": 0.8074},
+    {"pid": 26596212, "reason_category": "other", "reason_code": "counterpart_and_collage", "detail_fa": "گیت: همتای موجود سه گردنبند شب‌تاب SH؛ عکس کلاژ سه‌پنلی با متن", "needed_fa": "روشن‌شدن همتا و عکس تک‌آویز", "score_b": 0.7566},
+    {"pid": 21986104, "reason_category": "other", "reason_code": "unit_gram_scene", "detail_fa": "واحد فروش گرم ۱۴٫۴۴ و عکس صحنه‌آرایی چندسنگ با ظرف چوبی و کتاب", "needed_fa": "تعیین واحد و عکس هم‌تعداد", "score_b": 0.7439},
+    {"pid": 18603711, "reason_category": "other", "reason_code": "counterpart_possible", "detail_fa": "گیت: possible existing counterpart با DKP-23577946/DKP-23606628/DKP-23278007 (عکس‌ها متفاوت‌اند) + متن فارسی زیر دستبند", "needed_fa": "روشن‌شدن همتا توسط مالک تطبیق", "score_b": 0.9549}
+  ],
+  "excluded_low_pool": "342 unmatched live items with score_b<0.65 (all tagged digikala_photo_unregistrable) not registered per PROTOCOL threshold rule; top 21 visually checked 2026-12-26 (work/batch426/lowA.jpg, lowB.jpg)"
+}
