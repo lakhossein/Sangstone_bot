@@ -5462,5 +5462,50 @@
   "status": "pending_decision",
   "canonical_case_id": 379,
   "evidence": "AV31125 photo exact: DK main = cutout of basalam photo 2, red synthetic teardrop pendant; holder needs_edit AV19217, claimant in_review; neither approved, survivor proposal claimant (in_review>needs_edit); no transfer"
+ },
+ {
+  "claimant_dkp": "DKP-23533905",
+  "claimant_title": "مهره دستبند مدل کوارتز چری",
+  "claimant_status": "needs_reedit",
+  "holder_dkp": "DKP-23474604",
+  "holder_title": "مهره مدل کوارتز چری سایز6",
+  "holder_status": "needs_edit",
+  "basalam_pid": 17720120,
+  "basalam_url": "https://basalam.com/p/17720120",
+  "recorded_at": "2026-12-26",
+  "recorded_by_platform": null,
+  "source": "bot_duplicate_registry",
+  "status": "pending_decision",
+  "bot_case_id": 592522
+ },
+ {
+  "claimant_dkp": "DKP-23534055",
+  "claimant_title": "مهره دستبند مدل سیترین برزیلی",
+  "claimant_status": "needs_reedit",
+  "holder_dkp": "DKP-23277453",
+  "holder_title": "مهره سیترین زرد سایز ۶ متفرقه مدل CT6",
+  "holder_status": "needs_edit",
+  "basalam_pid": 16446230,
+  "basalam_url": "https://basalam.com/p/16446230",
+  "recorded_at": "2026-12-26",
+  "recorded_by_platform": null,
+  "source": "bot_duplicate_registry",
+  "status": "pending_decision",
+  "bot_case_id": 592523
+ },
+ {
+  "claimant_dkp": "DKP-23534055",
+  "claimant_title": "مهره دستبند مدل سیترین برزیلی",
+  "claimant_status": "needs_reedit",
+  "holder_dkp": "DKP-23474743",
+  "holder_title": "مهره مدل سیترین برزیلی طلایی سایز6",
+  "holder_status": "needs_edit",
+  "basalam_pid": 23272320,
+  "basalam_url": "https://basalam.com/p/23272320",
+  "recorded_at": "2026-12-26",
+  "recorded_by_platform": null,
+  "source": "bot_duplicate_registry",
+  "status": "pending_decision",
+  "bot_case_id": 592524
  }
 ]
