@@ -8947,5 +8947,25 @@
   "batch": "batch368",
   "title": "دستبند دفرمه سنگ‌های طبیعی مدل DK20645",
   "panel_status": "in_review"
+ },
+ "DKP-23651942": {
+  "basalam_pid": 20348375,
+  "method": "new_registration",
+  "evidence": "batch428 new registration by pickle-hossein40: title دستبند کشی هفت سنگ آمیتیست لاجورد مرجان سرخ سیترین چشم ببر آونتورین فیروزه مدل DK20650; source Basalam 20348375 (دستبند 7 سنگ مجمع الخواص هفت سنگ), live inventory 30 at 2026-12-26 23:20 Tehran, vendor javaheri_masih; scratch score_b 0.9525 (photo 16923+); draftProductId 9260910; main IMG_18781532 + album IMG_18781547",
+  "matched_on": "2026-12-26",
+  "account": "pickle-hossein40",
+  "batch": "batch428",
+  "title": "دستبند کشی هفت سنگ آمیتیست لاجورد مرجان سرخ سیترین چشم ببر آونتورین فیروزه مدل DK20650",
+  "panel_status": "in_review"
+ },
+ "DKP-23652116": {
+  "basalam_pid": 26894721,
+  "method": "new_registration",
+  "evidence": "batch428 new registration by pickle-hossein40: title دستبند کشی زبرجد افغان دفرمه مدل DK20651; source Basalam 26894721 (دستبند زبرجد افغان طبیعی سنگ نماد حیات), live inventory 48 at 2026-12-26 23:20 Tehran, vendor javaheri_masih; scratch score_b 0.9364; draftProductId 9261001; main IMG_18782273 + album IMG_18782300",
+  "matched_on": "2026-12-26",
+  "account": "pickle-hossein40",
+  "batch": "batch428",
+  "title": "دستبند کشی زبرجد افغان دفرمه مدل DK20651",
+  "panel_status": "in_review"
  }
 }

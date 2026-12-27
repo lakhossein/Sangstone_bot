@@ -1,5 +1,11 @@
 # پلن و گام آینده — muse-main
 
+## وضعیت ۲۷ دسامبر ۲۰۲۶ ۱۰:۴۷ — پچ تک‌نویسنده دسته ۴۲۸ اعمال شد
+- پچ JSON ‏`digikala/patches/pickle-hossein40-428.json` فقط با `json.load` خوانده و پس از pull اعمال و به `digikala/patches/applied/` منتقل شد. هر دو DKP-23651942/pid 20348375 و DKP-23652116/pid 26894721 پیش از اعمال آزاد و یک‌به‌یک بودند، هر دو pid فروشنده javaheri_masih و هر دو کالا در canonical ‏`in_review`/`waiting_for_confirm` بودند.
+- canonical: تطبیق فعال ۲٬۰۷۹ ← ۲٬۰۸۱ (فقط +۲، حذف/تغییر جفت صفر)، مدل‌های DK20650/DK20651، رویداد submitted ‏۲ (score_b ‏۰٫۹۵۲۵/۰٫۹۳۶۴)، اقدام ۴۴۴ با ۲ پیوند registered + ۱۰ پیوند پارک، تگ پارک فعال batch428 ‏۱۰ و مجموع پارک فعال ۲۱۱. enumهای actor/method/source/reason تازه در registry، تریگرهای canonical و `schema_v4.sql` ثبت شدند؛ `_enum` ردیف‌های تازه unknown نیست.
+- خروجی‌ها: `products.sql` matches=2081 و pair-set برابر canonical، `canonical.sql.gz` ‏۱۰٬۳۵۵٬۲۴۱ بایت، seed ربات ۲٬۰۸۱؛ واردات هر دو خروجی integrity/FK سالم و freshness --full سالم. بدون‌تطبیق داخل پنل در اسکن جاری ۹۰۴.
+- گام آینده: برگشتی‌های نیازبه‌ویرایش طبق دستور فروشنده؛ اصلاح متادیتای ادعای ۴۵۲ و تعیین تکلیف برخورد شماره‌های ۳۹۳/۴۱۶ و نتیجه دسته ۴۲۷ pickle-javad همچنان باز است.
+
 ## وضعیت ۲۷ دسامبر ۲۰۲۶ ۰۵:۲۱ — به‌روزرسانی روزانه ریپازیتوری main
 - pull --rebase: Already up to date (کامیت تازه‌ای با این pull نیامد). خروجی‌ها از canonical زنده بازتولید شد: `canonical.sql.gz` ‏۱۰٬۳۰۰٬۵۱۴ بایت؛ `products.sql` matches=2079 (pair-set برابر canonical)، basalam=6603. freshness --full سالم (export stamp == canonical.db؛ panel_scan_last_complete ‏2026-12-27T01:53:18+00:00 seen=2986).
 - شمارش جاری (طبقه‌بندی مستقیم moderation، داخل پنل ۲٬۹۸۶): تأییدشده ۴۶۹، در حال بررسی ۱۵۸، نیازبه‌ویرایش ۲٬۱۲۵، نیازبه‌ویرایش‌مجدد ۴۹، حذف‌شده ۱۳۲، تکراری ۵۳؛ باسلام حذف‌نشده ۶٬۵۷۴؛ تطبیق فعال ۲٬۰۷۹، بدون‌تطبیق داخل پنل ۹۰۶.
