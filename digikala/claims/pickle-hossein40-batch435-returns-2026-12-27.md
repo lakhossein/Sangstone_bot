@@ -87,4 +87,5 @@
 - گزارش: `digikala/claims/pickle-hossein40-batch435-returns-2026-12-27.md`
 - لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-27-batch435.sql`
 - NEXT.md به‌روزرسانی شد.
+- کامیت: `d372ac8` روی `main` (گزارش + NEXT.md + issues SQL)؛ `released_at` ردیف ۵۰۵ = `2026-12-27 11:33:40 UTC` (۱۵:۰۳:۴۰ تهران).
 - توکن AI: **۹۰۰** (۰ مصرف)
