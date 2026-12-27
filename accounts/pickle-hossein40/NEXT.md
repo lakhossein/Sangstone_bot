@@ -1,6 +1,6 @@
 # `pickle-hossein40` — NEXT.md
 
-Last updated: 2026-12-27 00:20 Tehran (batch 428 NEW registration: 2 submitted in review — DKP-23651942 (pid 20348375, DK20650, دستبند کشی هفت سنگ ...) and DKP-23652116 (pid 26894721, DK20651, دستبند کشی زبرجد افغان دفرمه); source: 84 unscored unmatched pool scored locally in scratch (12/84 >=0.65), gate: only old closed phase3 claims; 10 of 12 held (18603711/23701108/26596212 counterpart, 22630183 cutout shadow, 6 photo/unit issues); top 21 low pool (<0.65) all unusable; 0 AI tokens, balance 900)
+Last updated: 2026-12-27 15:03 Tehran (batch 435 returns: 0 submitted — 10 clean white-background main photos prepared locally (ATR23, ATR29, KR17518, DK30001, TST235, GS17607/16/05/01/08) — blocked since 14:29 by panel HTTP 500 on /api/v2/product-creation/temp_images/product/{id} (edit page never loads); 21 candidates parked with reasons; claim row 505; 0 AI tokens, balance 900)
 
 Previous (batch 418: 4 in review at 21:54 — 23275419/AV714, 23272026/AVM104, 23636258/NG20638, 23272641/heart glow; 0 quick returns; pool re-scan: 21 pass/uncertain + 37 non-pass inspected, all unusable -> pool exhausted; batch415 re-check 21:53: 4 of 5 returned (23254277, 23254390, 23256373, 23275527) with speck+reflection+layout(dkp-23228901), 23188872 in review; batch411: 23556071 in review; batch407: 23256532 in review; 0 AI tokens, balance 900)
 
@@ -14,6 +14,14 @@ Previous (batch 411: 3 in review 23556071/23275419/23272026 at 20:04, 2 quick re
 - Seller panel (`seller.digikala.com`, «سنگستوون») authenticated via email OTP (`Ekhtesasiyek@gmail.com`).
 - AI tokens balance: **900** (0 spent).
 
+
+## دسته ۴۳۵ (2026-12-27) — برگشتی‌های «نیاز به ویرایش» (ردیف 505) — مسدود با خطای ۵۰۰ پنل
+- ادعای مرکزی Turso: ردیف `505` (`pickle-hossein40-batch435-returns-neededit-2026-12-27`، batch `435`، ۱۴:۲۰:۳۶ تهران) — در پایان با `released_at` و خلاصه آزاد شد. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch435-returns-2026-12-27.md`؛ لاگ مشکل: `accounts/pickle-hossein40/issues-2026-12-27-batch435.sql` (۳۱ ردیف، اعتبارسنجی‌شده با `build_catalog_issues.py`).
+- **انتخاب**: `needs_edit` + تطبیق یک‌به‌یک فعال `javaheri_masih` + stock کاننیکال >۵ و `in_stock=1` + `check_status` pass/uncertain + `score_b ≥ ۰٫۵۰` در اسنپ‌شات `09:35:46 UTC` (canonical HEAD `24c6457`) → ۵۲۶؛ منهای ۱۲۰ کالای ۴۳۲ (فرد ۱–۷۹) + ۴۳۳ (۸۱–۱۲۰) + ۴۳۴ (ردیف ۵۰۴، زوج ۲–۸۰) → ۴۴۵؛ منهای پرونده‌های تکراری باز → ۳۳۵؛ غربال ۱۶۰ عکس اصلی از `statics.basalam.com` بر پایهٔ سهم سفید → ۱۹ با پس‌زمینهٔ سفید واقعی؛ ۲۱ نامزد اولیه + ۱۰ نامزد سفید گسترش‌یافته = ۳۱ کالا در یادداشت ادعا. موجودی زندهٔ باسلام هر ۳۱ >۵.
+- **مانع**: از ۱۴:۲۹ تهران `GET /api/v2/product-creation/temp_images/product/{id}` برای همهٔ کالاها **HTTP 500** می‌دهد؛ صفحهٔ ویرایش (`/pwa/product/edit/{dkp}/step_image`) روی لودینگ می‌ماند و هیچ آپلود/ذخیره/ارسال ممکن نیست (تلاش مکرر تا ۱۵:۰۳). `product-edit` و لیست مدیریت کالا سالم‌اند؛ فیدبک کارشناسان ۵ کالا از `product-edit` خوانده شد (ATR23/ATR29: کیفیت پایین + دوربری دندانه‌دار؛ SO05: سایه + کیفیت؛ GS17601: نورپردازی/تغییر رنگ + محو؛ GS17616: عنوان ناقص + نورپردازی).
+- **۱۰ عکس اصلی تمیز آماده (۰ توکن AI)** در `work/batch435/out/` (همه سفید خالص، پرشدگی ۸۵٪، بدون متن/دست/سایه): `atr23_v5.jpg` (۱۲۰۰px، منبع 2876)، `atr29_0.14.jpg` (۱۲۰۰px، منبع 2964)، `kr17518_v1.jpg` (۷۰۰px)، `dk30001_v1.jpg` (۱۰۰۰px، منبع 2832)، `tasbih_v2.jpg` (۸۰۰px)، `g17607_v2.jpg`، `g17616_v1.jpg`، `g17605_v1.jpg`، `g17601_v1.jpg`، `g17608_v1.jpg` (۶۰۰px). اسکریپت‌ها: `ring_mask.py`، `auto_ear.py`.
+- **۲۱ کالای پارک‌شده** (کدهای `PHOTO_BACKGROUND`/`PHOTO_LAYOUT`/`PHOTO_SOURCE_MISSING`/`PHOTO_COUNT`/`PHOTO_CROP`/`DUPLICATE_PRODUCT` — جدول کامل در گزارش).
+- **بعدی**: وقتی `temp_images` برگشت، همان ۱۰ کالای آماده را با `work/batch435/out/*.jpg` ویرایش/ارسال و در لیست «در حال بررسی» راستی‌آزمایی کن (عنوان GS17616 طبق قالب کارشناس اصلاح شود؛ برای GS17601/GS17607/… اگر `step_title` قرمز بود قالب «گوشواره جفتی … متفرقه مدل GS…»).
 
 ## دسته ۴۲۸ (2026-12-26) — ثبت کالای جدید (ردیف 498)
 - ادعای مرکزی Turso: ردیف `498` (`pickle-hossein40-batch428-new-2026-12-26`, batch `428`; هم‌زمان muse-main ردیف 496/batch426 و pickle-javad ردیف 497/batch427 گرفته بودند) — بسته‌شده. مصرف توکن AI: `0` (موجودی `900`). گزارش: `digikala/claims/pickle-hossein40-batch428-new-2026-12-26.md`؛ پچ تک‌نویسنده: `digikala/patches/pickle-hossein40-428.json` (۲ تطبیق + مدل‌های DK20650/DK20651 + رویدادهای submitted + پیشنهاد پارک ۱۰ کالا).
