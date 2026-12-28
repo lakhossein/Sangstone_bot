@@ -1,4 +1,4 @@
-# `pickle-javad` — NEXT.md
+Last updated: 2026-12-28 23:18 Asia/Tehran (batch443 executed 22:56–23:14: 8/8 panel saves; 1 fast-bounced back to needs_edit [23184403 codes 4,5,101,73, sample dkp-23673809], 7 still waiting_for_confirm [23277061, 23275481, 23561340, 23560198, 23258789, 23254182, 23277119]; 23277119 title also fixed; claim row 516 released; reason audit now 346 rows)
 
 Last updated: 2026-12-28 21:35 Asia/Tehran (batch441 executed 20:53–21:29: 8/8 panel saves; 5 fast-bounced back to needs_edit [23569343, 23569841, 23569862 codes 5; 23277934 codes 4,73; 23577939 codes 5,73], 3 still waiting_for_confirm [23559622, 23567397, 23563238]; claim row 513 released; reason audit now 325 rows; batch reports 395–441 on `main`)
 
@@ -27,6 +27,7 @@ Local report folder names are not always equal to `batch_no` in `account_claims`
 | `batch425/RESULT.md` | 495 | 425 | 8 | 6 | 0 | 6 (`23187181`, `23556353`, `23259284`, `23176624`, `23277462`, `23254588`) | 0 | 2 (`23278116`, `23279187`) |
 | `batch440/RESULT.md` | 511 | 440 | 8 | 8 | — (in review) | — | — | 0 |
 | `batch441/RESULT.md` | 513 | 441 | 8 | 3 (in review: 23559622, 23567397, 23563238) | — | 5 fast-bounced (23569343[5], 23569841[5], 23569862[5], 23277934[4,73], 23577939[5,73]) | 0 | 0 |
+| `batch443/RESULT.md` | 516 | 443 | 8 | 7 (in review: 23277061, 23275481, 23561340, 23560198, 23258789, 23254182, 23277119) | — | 1 fast-bounced (23184403[4,5,101,73]) | 0 | 0 |
 | **Total** | | | **88** | **57** | **5** | **43** | **1** | **31** |
 
 - As of the 2026-12-28 07:34 Tehran morning scan: 49 submitted = **5 `approved`** + **43 returned `needs_edit`** + **1 `deleted`/`removed`** (`DKP-23519843`, reason text not read). All 31 HOLD items are still `needs_edit`.
@@ -67,6 +68,17 @@ Local report folder names are not always equal to `batch_no` in `account_claims`
 - Reason rows: 23 new (16 initial + 7 fast-bounce; `photo_background`×8, `photo_quality`×6, `photo_crop_frame`×3, `photo_halo_edge`×2, `photo_occupancy`×2, `photo_lighting_color`×1, `photo_shadow`×1; 0 unknown, 0 other) appended to `digikala/claims/pickle-javad-reason-audit-2026-12-28.json` (now 325 rows) + `.md` section 9.
 - Fast-bounce lesson: kerkoosh cutouts with flood-fill still carried faint gray contact shadow around metal/beads -> reason 5. Gradient-based masks (`batch441/check/x_*.jpg`, `y_*.jpg`, `gthr=55/70`) remove shadow but cut white bites on shiny beads; not re-uploaded. Next attempt: bead-safe mask (manual circles/polygons over beads) or new seller photo. For 23277934 shadow/layout fixed but source softness still triggers 4,73; for 23577939 crop fixed but faint chain shadow and 73 remain.
 - Report: `batch441/RESULT.md` = `digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md`; local photos `batch441/new/*_main.jpg`.
+
+
+## batch443 (claim row 516) — 2026-12-28, 22:47–23:18 Tehran — 8/8 panel saves; 1 fast-bounced, 7 in review
+- Claim row `516` (`actor=pickle-javad`, `claim_kind=digikala_batch`, `batch_no=443`, `claim_key='pickle-javad-batch443-neededit-2026-12-28'`, claimed 2026-12-28 19:18:08 UTC = 22:48:08 Tehran; MAX(batch_no) before insert 442/row 515 released; released 19:47:32 UTC = 23:17:32 Tehran). Panel writes 22:57:46–23:08:03 Tehran (after the 22:32–22:47 reserved window, before 23:32); 0 AI tokens (balance 900).
+- Pool: needs_edit + active 1-1 javaheri_masih match + stock>5 = 1105 -> 187 after numeric exclusion (2295 numbers; claims>=400 + 65 local report/NEXT/push-ready files) + duplicate_cases + park tags; all 187 photo-tagged (acceptable=1 remaining zero); downloaded 375 source photos for all 187; selected single-object ball pendants + 1 beaded pendant + 1 bead bracelet from the 93 pass/uncertain items.
+- **Item swap before any panel write**: insert note listed `23596810` (pid 26063376) but its only source photo is cut off at bottom (code 4 risk); replaced by `23277119` (pid 21815259, title fixed). `23596810` untouched needs_edit. Correct list: `23277061|21814944 AV709`, `23275481|21815111`, `23561340|21813600 AVM085`, `23560198|21726519 AVM034`, `23258789|21815052`, `23254182|26838389`, `23184403|26365832 DB044`, `23277119|21815259`.
+- Live Basalam inventory 22:47 Tehran: 21814944=96, 21815111=94, 21813600=100, 21726519=98, 21815052=92, 26838389=8, 26365832=41, 21815259=91 (all >5, javaheri_masih).
+- Outcomes (API 23:08–23:14): `23277061` waiting_for_confirm; `23275481` waiting_for_confirm; `23561340` waiting_for_confirm; `23560198` waiting_for_confirm; `23258789` waiting_for_confirm; `23254182` waiting_for_confirm; `23277119` waiting_for_confirm (title edit + new main); `23184403` **fast-bounced to in_review [4,5,101,73, sample dkp-23673809]**. 0 HOLD.
+- Reason rows: 21 new (17 initial + 4 fast-bounce; `photo_occupancy`×8, `photo_halo_edge`×5, `photo_background`×3, `photo_reflection_glare`×2, `photo_crop_frame`×1, `photo_quality`×1, `title_format`×1; 0 unknown, 0 other) appended to `digikala/claims/pickle-javad-reason-audit-2026-12-28.json` (now 346 rows) + `.md` section 10. Initial samples: dkp-23646241 (layout for 23277061/23275481/23560198/23258789/23254182), dkp-23578820 (23561340), dkp-14380580 (title 23277119).
+- Lesson: cutting the ball/bail pendants from in-hand photos with geometric masks produced clean single-object mains and none fast-bounced except the palm-held ruby bracelet, which the expert still flagged for crop/background/quality/layout (source only 1891² and hand-held). Kerkoosh/multi-bead/hand photos were skipped per batch441 lesson.
+- Report: `batch443/RESULT.md` = `digikala/claims/pickle-javad-batch443-neededit-2026-12-28.md`; local photos `batch443/new/*_main.jpg` (all 900×900 pure white corners V=255).
 
 ## Standing Rules (read `PROTOCOL.md` in full before a run)
 - Always `git pull origin main` (or `pull --rebase`) before starting; read other accounts' `accounts/*/NEXT.md`, recent claims in live Turso `account_claims`, and previous local reports; pick only items with no overlap.
