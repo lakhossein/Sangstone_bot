@@ -1,8 +1,8 @@
 {
- "generated_on": "2026-12-27",
+ "generated_on": "2026-12-28",
  "account": "muse-main",
- "round": "2026-12-27-pm-delta",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2026-12-27 PM (Sunday, not Saturday full review): scope 51 approved unmatched (33 in panel + 18 outside panel) + 72 approved no-variant in panel (2 overlap; 121 unique) + 0 new/changed unmatched since morning round; 871 old ambiguous unchanged not re-examined. Fresh title/model/photo/price evidence: zero certain new matches; code-in-title pids all held by other identities, no transfer. Candidate stock/price/holder refreshed for all 922 entries.",
+ "round": "2026-12-28-am-delta",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2026-12-28 AM (Monday, not Saturday full review): scope 51 approved unmatched (33 in panel + 18 outside panel) + 72 approved no-variant in panel (2 overlap; 121 unique) + 0 new/changed unmatched since 2026-12-27 PM round (panel snapshot 04:00 unchanged); 871 old ambiguous unchanged not re-examined. Fresh title/model/photo/price evidence vs 6569 live javaheri_masih products: zero certain new matches; exact main-photo hash 0; best free photo correlation 0.939 (DKP-23474625, equally strong candidates); code-in-title pids 55138013/55141494/56029043/17552169/17319831/17320586 all held by other identities, no transfer. Candidate stock/price/holder refreshed for all 922 entries.",
  "examined_unmatched": 51,
  "new_certain_matches": 0,
  "remaining_unmatched": 922,
@@ -1283,7 +1283,7 @@
      "score": 0.729,
      "price_toman": 552300,
      "original_price_toman": null,
-     "stock": 1,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23169831"
@@ -3187,7 +3187,7 @@
      "score": 1.0,
      "price_toman": 5900,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 75,
      "held_by": [
       {
        "dkp": "23176638"
@@ -3202,7 +3202,7 @@
      "score": 1.0,
      "price_toman": 5900,
      "original_price_toman": null,
-     "stock": 114,
+     "stock": 106,
      "held_by": [
       {
        "dkp": "23181047"
@@ -4877,7 +4877,7 @@
      "score": 0.903,
      "price_toman": 78400,
      "original_price_toman": null,
-     "stock": 15,
+     "stock": 11,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -7888,7 +7888,7 @@
      "score": 0.821,
      "price_toman": 5900,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 75,
      "held_by": [
       {
        "dkp": "23176638"
@@ -7903,7 +7903,7 @@
      "score": 0.821,
      "price_toman": 5900,
      "original_price_toman": null,
-     "stock": 114,
+     "stock": 106,
      "held_by": [
       {
        "dkp": "23181047"
@@ -14225,7 +14225,8 @@
      "original_price_toman": 656900,
      "stock": 1,
      "held_by": [],
-     "reason": "title_similarity"
+     "reason": "title_similarity",
+     "basalam_deleted": true
     },
     {
      "pid": 25753716,
@@ -14396,7 +14397,8 @@
      "original_price_toman": 220200,
      "stock": 2,
      "held_by": [],
-     "reason": "title_similarity"
+     "reason": "title_similarity",
+     "basalam_deleted": true
     },
     {
      "pid": 21530614,
@@ -14778,7 +14780,8 @@
      "original_price_toman": 220200,
      "stock": 2,
      "held_by": [],
-     "reason": "title_similarity"
+     "reason": "title_similarity",
+     "basalam_deleted": true
     },
     {
      "pid": 21530614,
@@ -15857,7 +15860,7 @@
      "score": 0.837,
      "price_toman": 55700,
      "original_price_toman": null,
-     "stock": 11,
+     "stock": 5,
      "held_by": [
       {
        "dkp": "23532690"
@@ -16422,7 +16425,7 @@
      "score": 0.51,
      "price_toman": 100200,
      "original_price_toman": null,
-     "stock": 93,
+     "stock": 90,
      "held_by": [
       {
        "dkp": "23275910"
@@ -16470,7 +16473,7 @@
      "score": 0.586,
      "price_toman": 100200,
      "original_price_toman": null,
-     "stock": 93,
+     "stock": 90,
      "held_by": [
       {
        "dkp": "23275910"
@@ -16963,7 +16966,7 @@
      "score": 0.427,
      "price_toman": 220200,
      "original_price_toman": null,
-     "stock": 46,
+     "stock": 45,
      "held_by": [
       {
        "dkp": "23186226"
@@ -18650,7 +18653,7 @@
      "score": 1.0,
      "price_toman": 287500,
      "original_price_toman": null,
-     "stock": 191,
+     "stock": 192,
      "held_by": [
       {
        "dkp": "23568878"
@@ -22556,7 +22559,7 @@
      "score": 0.559,
      "price_toman": 5900,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 75,
      "held_by": [
       {
        "dkp": "23176638"
@@ -23275,7 +23278,8 @@
        "dkp": "23273421"
       }
      ],
-     "reason": "title_similarity"
+     "reason": "title_similarity",
+     "basalam_deleted": true
     },
     {
      "pid": 19266934,
@@ -23807,7 +23811,7 @@
      "score": 1.0,
      "price_toman": 109000,
      "original_price_toman": null,
-     "stock": 72,
+     "stock": 70,
      "held_by": [
       {
        "dkp": "23243057"
@@ -24060,7 +24064,7 @@
      "score": 0.715,
      "price_toman": 109000,
      "original_price_toman": null,
-     "stock": 72,
+     "stock": 70,
      "held_by": [
       {
        "dkp": "23243057"
@@ -24264,7 +24268,7 @@
      "score": 0.729,
      "price_toman": 552300,
      "original_price_toman": null,
-     "stock": 1,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23169831"
@@ -28295,7 +28299,7 @@
      "score": 0.534,
      "price_toman": 68600,
      "original_price_toman": null,
-     "stock": 70,
+     "stock": 66,
      "held_by": [
       {
        "dkp": "23533970"
@@ -29650,7 +29654,7 @@
      "score": 0.755,
      "price_toman": 331500,
      "original_price_toman": null,
-     "stock": 93,
+     "stock": 92,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -31670,7 +31674,7 @@
      "score": 0.318,
      "price_toman": 109000,
      "original_price_toman": null,
-     "stock": 72,
+     "stock": 70,
      "held_by": [
       {
        "dkp": "23243057"
@@ -31752,7 +31756,7 @@
      "score": 0.277,
      "price_toman": 109000,
      "original_price_toman": null,
-     "stock": 72,
+     "stock": 70,
      "held_by": [
       {
        "dkp": "23243057"
@@ -46090,7 +46094,7 @@
      "score": 0.375,
      "price_toman": 5900,
      "original_price_toman": null,
-     "stock": 114,
+     "stock": 106,
      "held_by": [
       {
        "dkp": "23181047"
@@ -52899,7 +52903,7 @@
      "score": 0.647,
      "price_toman": 213600,
      "original_price_toman": null,
-     "stock": 197,
+     "stock": 195,
      "held_by": [
       {
        "dkp": "23568914"
@@ -55956,7 +55960,7 @@
      "score": 0.555,
      "price_toman": 552300,
      "original_price_toman": null,
-     "stock": 1,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23169831"
@@ -58904,7 +58908,8 @@
        "dkp": "23181429"
       }
      ],
-     "reason": "title_similarity"
+     "reason": "title_similarity",
+     "basalam_deleted": true
     }
    ]
   },
@@ -60972,7 +60977,7 @@
      "score": 0.315,
      "price_toman": 109000,
      "original_price_toman": null,
-     "stock": 72,
+     "stock": 70,
      "held_by": [
       {
        "dkp": "23243057"
@@ -61054,7 +61059,7 @@
      "score": 0.311,
      "price_toman": 109000,
      "original_price_toman": null,
-     "stock": 72,
+     "stock": 70,
      "held_by": [
       {
        "dkp": "23243057"
@@ -61348,7 +61353,8 @@
        "dkp": "23273421"
       }
      ],
-     "reason": "title_similarity"
+     "reason": "title_similarity",
+     "basalam_deleted": true
     }
    ]
   },
@@ -61496,7 +61502,8 @@
        "dkp": "23273421"
       }
      ],
-     "reason": "title_similarity"
+     "reason": "title_similarity",
+     "basalam_deleted": true
     }
    ]
   },
@@ -61527,7 +61534,7 @@
      "score": 1.0,
      "price_toman": 211600,
      "original_price_toman": null,
-     "stock": 54,
+     "stock": 53,
      "held_by": [
       {
        "dkp": "23560334"
