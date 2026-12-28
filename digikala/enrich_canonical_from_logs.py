@@ -106,7 +106,16 @@ def enrich(db, repo, now):
                  AND e.event_type IN ('photo_rejected',
                    'non_photo_rejected','rejected_unknown')
                  AND e.reason_text IS NOT NULL
+                 AND e.reason_text NOT LIKE 'outcome=%'
+                 AND e.reason_text NOT LIKE '%هنوز خوانده نشده%'
                  AND e.reason_text NOT LIKE '%→%'
+                 AND NOT EXISTS(
+                   SELECT 1 FROM dk_registration_experience s
+                   WHERE s.dkp=e.dkp AND s.deleted_at IS NULL
+                     AND s.event_type IN ('correction_submitted',
+                                          'submitted')
+                     AND COALESCE(s.event_at, s.source_date) >
+                         COALESCE(e.event_at, e.source_date))
                ORDER BY CASE e.event_type
                           WHEN 'rejected_unknown' THEN 1 ELSE 0 END,
                         e.event_at DESC, e.id DESC LIMIT 1""",

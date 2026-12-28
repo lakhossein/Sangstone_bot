@@ -489,7 +489,8 @@ CREATE TABLE IF NOT EXISTS photo_outcomes(
   scorer_version TEXT, threshold REAL, submitted_at TEXT,
   outcome TEXT NOT NULL CHECK(outcome IN
     ('approved','photo_rejected','non_photo_rejected',
-     'in_review_pending','photo_parked','deleted_unknown')),
+     'unknown_rejected','in_review_pending','photo_parked',
+     'deleted_unknown')),
   reason_codes TEXT, outcome_at TEXT, source TEXT NOT NULL,
   captured_at TEXT NOT NULL, UNIQUE(pid, dkp, outcome, source));
 CREATE INDEX IF NOT EXISTS idx_photo_outcomes_outcome

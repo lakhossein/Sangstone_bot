@@ -181,11 +181,11 @@
 
 ## `photo_outcome`
 - ستون‌ها: `photo_outcome_feedback.outcome` (converted), `photo_outcomes.outcome` (converted)
-- مقادیر: `approved` (تأییدشده), `deleted_unknown` (حذف‌شدهٔ ممیزی (دلیل نامشخص)), `in_review_pending` (در حال بررسی (در انتظار نتیجه)), `non_photo_rejected` (ردشده غیرعکسی), `photo_rejected` (ردشده به دلیل عکس)
+- مقادیر: `approved` (تأییدشده), `deleted_unknown` (حذف‌شدهٔ ممیزی (دلیل نامشخص)), `in_review_pending` (در حال بررسی (در انتظار نتیجه)), `non_photo_rejected` (ردشده غیرعکسی), `photo_rejected` (ردشده به دلیل عکس), `unknown_rejected` (ردشده (دلیل خوانده نشده)), `photo_parked` (پارک عکسی)
 
 ## `photo_reason_code`
 - ستون‌ها: `photo_outcomes.reason_codes` (complementary)
-- مقادیر: `none` (هیچ‌کدام), `moderation_removed` (moderation_removed), `photo` (عکس), `other` (سایر)
+- مقادیر: `none` (هیچ‌کدام), `moderation_removed` (moderation_removed), `photo` (عکس), `other` (سایر), `unknown` (نامشخص)
 
 ## `photo_score_reason`
 - ستون‌ها: `basalam_photo_scores.reasons_json` (complementary)

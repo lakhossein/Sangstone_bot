@@ -54,14 +54,17 @@ def fixture():
                    "(?,?,?,?,?,?,NULL)",
                    (pid, f"title {pid}", f"https://basalam.com/p/{pid}",
                     50, 1000, 1000))
-        db.execute("INSERT INTO basalam_photos VALUES (?,?,?,?)",
+        db.execute("INSERT INTO basalam_photos(id,pid,url,file_hash) "
+                   "VALUES (?,?,?,?)",
                    (pid * 10, pid, f"https://img/{pid}", f"hash{pid}"))
         db.execute("INSERT INTO dk_products VALUES (?,?,?,NULL)",
                    (dkp, status, "removed" if status == "deleted"
                     else "waiting_for_confirm"))
         db.execute("INSERT INTO matches VALUES (?,?,NULL)", (dkp, pid))
-        db.execute("INSERT INTO basalam_product_main_photo VALUES "
-                   "(?,?,0.96,1,?,'best_score')", (pid, pid * 10, NOW))
+        db.execute("INSERT INTO basalam_product_main_photo"
+                   "(pid,photo_id,score,acceptable,selected_at,method) "
+                   "VALUES (?,?,0.96,1,?,'best_score')",
+                   (pid, pid * 10, NOW))
         db.execute("INSERT INTO basalam_photo_scores"
                    "(photo_id,pid,score,score_percent,acceptable,"
                    "components_json,reasons_json,scorer_version,"
@@ -112,8 +115,8 @@ def main():
          "reason_code": "single_bead_no_single_photo",
          "detail_fa": "عکس تازه لازم", "needed_fa": "عکس تک‌مهره"},
     ], NOW, "test")
-    db.execute("INSERT INTO basalam_photos VALUES (31,3,"
-               "'https://img/3b','hash3b')")
+    db.execute("INSERT INTO basalam_photos(id,pid,url,file_hash) "
+               "VALUES (31,3,'https://img/3b','hash3b')")
     db.commit()
     res = sbp.clear_stale_park_tags(db, NOW)
     active = {r[0] for r in db.execute(

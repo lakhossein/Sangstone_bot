@@ -473,7 +473,8 @@ class Miner:
                    "non_photo_rejected": "non_photo_rejected",
                    "in_review_pending": "in_review",
                    "photo_parked": "photo_parked",
-                   "deleted_unknown": "deleted"}
+                   "deleted_unknown": "deleted",
+                   "unknown_rejected": "rejected_unknown"}
         for dkp, outcome, source, outcome_at, codes in \
                 self.db.execute(
                     "SELECT dkp, outcome, source, outcome_at, "
@@ -607,8 +608,8 @@ class Miner:
                        "duplicate": "non_photo_rejected",
                        "approved": "approved",
                        "in_review": "in_review_pending",
-                       "needs_edit": "non_photo_rejected",
-                       "needs_reedit": "non_photo_rejected"}.get(status)
+                       "needs_edit": "unknown_rejected",
+                       "needs_reedit": "unknown_rejected"}.get(status)
             if not outcome:
                 continue
             # a mined photo rejection outranks the generic class
@@ -616,14 +617,16 @@ class Miner:
                 "SELECT 1 FROM dk_registration_experience "
                 "WHERE dkp=? AND event_type='photo_rejected' "
                 "LIMIT 1", (dkp,)).fetchone()
-            if mined and outcome == "non_photo_rejected":
+            if mined and outcome == "unknown_rejected":
                 outcome = "photo_rejected"
             src = "legacy-backfill:2026-12-23"
             self.add_outcome_label(
                 dkp, outcome, src, self.now[:10],
                 ["photo"] if outcome == "photo_rejected" else
                 ["moderation_removed_no_reason"] if outcome ==
-                "deleted_unknown" else [])
+                "deleted_unknown" else
+                ["unknown"] if outcome == "unknown_rejected"
+                else [])
             explicit[outcome] = explicit.get(outcome, 0) + 1
         return {"scoreless_filled": filled, "explicit": explicit}
 

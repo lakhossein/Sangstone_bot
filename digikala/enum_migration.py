@@ -43,6 +43,7 @@ FA = {
  "deletion_requested":"درخواست حذف ثبت‌شده","no_action":"بدون اقدام","resolved":"تعیین تکلیف‌شده",
  "photo_rejected":"ردشده به دلیل عکس","non_photo_rejected":"ردشده غیرعکسی",
  "in_review_pending":"در حال بررسی (در انتظار نتیجه)","deleted_unknown":"حذف‌شدهٔ ممیزی (دلیل نامشخص)",
+ "unknown_rejected":"ردشده (دلیل خوانده نشده)",
  "ramping":"در حال افزایش پلکانی","reached":"به هدف رسیده","above":"بالاتر از هدف",
  "blocked":"مسدود","inactive":"غیرفعال","excluded":"حذف‌شده از رمپ","no_variant":"بدون تنوع","no_price":"بدون قیمت",
  "needs_new_photo":"عکس تازه لازم","sale_unit_pack":"واحد فروش/پک ناهمخوان",

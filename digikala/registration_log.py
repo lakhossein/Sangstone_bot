@@ -240,7 +240,8 @@ def _dedupe_key(dkp, event, source, event_at, reason):
 def log_event(db, *, dkp, event_type, actor=None, batch_no=None,
               status_before=None, status_after=None, reason_text=None,
               reasons=None, source="registration-log:manual",
-              event_at=None, confidence="high", now=None):
+              event_at=None, confidence="high", now=None,
+              enrich=True):
     """Append one clean event + its reason rows. Idempotent on
     (dkp,event,source,event_at,reason). Returns event id or None if
     the identical event already exists. Score/photo are resolved
@@ -315,7 +316,9 @@ def log_event(db, *, dkp, event_type, actor=None, batch_no=None,
     # trigger syncs _enum) and empty outcome reason_codes, so the
     # fields and the log can never diverge again. The unknown
     # placeholder never overwrites a real reason.
-    if reason_text and "هنوز خوانده نشده" not in reason_text \
+    if enrich and reason_text \
+            and not reason_text.startswith("outcome=") \
+            and "هنوز خوانده نشده" not in reason_text \
             and "آن را ویرایش کنید" not in reason_text \
             and event_type in ("photo_rejected",
                                "non_photo_rejected",
