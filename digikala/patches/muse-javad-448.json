@@ -1,0 +1,511 @@
+{
+ "account": "muse-javad",
+ "batch": 448,
+ "claim_key": "muse-javad-batch448-approved-title-stone-2026-12-29",
+ "claim_row": 521,
+ "date": "2026-12-29",
+ "kind": "approved_title_stone_tickets",
+ "rows": [
+  {
+   "row": 1,
+   "dkp": "DKP-23167380",
+   "basalam_pid": 39154394,
+   "verdict": "missing_stone",
+   "current_title": "دستبند چرم طبیعی مدل HE80",
+   "proposed_title": "دستبند چرم طبیعی حدید مدل HE80",
+   "ticket_code": "S-6409130",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 2,
+   "dkp": "DKP-23169756",
+   "basalam_pid": 25875496,
+   "verdict": "missing_stone",
+   "current_title": "تسبیح سلنایت 33 دانه مدل TST377",
+   "proposed_title": "تسبیح سلنایت و رزکوارتز 33 دانه مدل TST377",
+   "ticket_code": "S-6409131",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 3,
+   "dkp": "DKP-23170035",
+   "basalam_pid": 40348709,
+   "verdict": "missing_stone",
+   "current_title": "تسبیح سنگ طبیعی 33 دانه مدل DN35",
+   "proposed_title": "تسبیح در نجف ۳۳ دانه مدل DN35",
+   "ticket_code": "S-6409129",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 4,
+   "dkp": "DKP-23170211",
+   "basalam_pid": 55374380,
+   "verdict": "missing_stone",
+   "current_title": "تسبیح چهار سنگ ماه تولد دی مدل DI11",
+   "proposed_title": "تسبیح چشم ببر و گارنت و حدید و مالاکیت سنتتیک مدل DI11",
+   "ticket_code": "S-6409132",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 5,
+   "dkp": "DKP-23170291",
+   "basalam_pid": 23073851,
+   "verdict": "missing_stone",
+   "current_title": "آویز گردنبند زنانه سنگ زینتی طرح قلبی مدل CB91",
+   "proposed_title": "آویز گردنبند زنانه سنگ زینتی طرح قلبی چشم ببر مدل CB91",
+   "ticket_code": "S-6409134",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 6,
+   "dkp": "DKP-23171648",
+   "basalam_pid": 21317602,
+   "verdict": "missing_stone",
+   "current_title": "دستبند سنگی متفرقه مدل نجوای جنگل NJ48",
+   "proposed_title": "دستبند سنگی آپاتیت و پرهنیت و مالاکیت و آمازونیت مدل نجوای جنگل NJ48",
+   "ticket_code": "S-6409135",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 7,
+   "dkp": "DKP-23172621",
+   "basalam_pid": 14799026,
+   "verdict": "missing_stone",
+   "current_title": "آویز قلب زنانه و مردانه مدل RZ21",
+   "proposed_title": "آویز قلب زنانه و مردانه رزکوارتز مدل RZ21",
+   "ticket_code": "S-6409138",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 8,
+   "dkp": "DKP-23172630",
+   "basalam_pid": 9970942,
+   "verdict": "missing_stone",
+   "current_title": "نگین شرف الشمس دامله مدل SS30",
+   "proposed_title": "نگین عقیق زرد شرف الشمس دامله مدل SS30",
+   "ticket_code": "S-6409139",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 9,
+   "dkp": "DKP-23177259",
+   "basalam_pid": 17316515,
+   "verdict": "missing_stone",
+   "current_title": "دستبند سنگی مدل دفرمه کشی کد DK006",
+   "proposed_title": "دستبند سنگی سیترین و زبرجد و لابرادوریت و عقیق و چشم ببر مدل دفرمه کشی کد DK006",
+   "ticket_code": "S-6409140",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 10,
+   "dkp": "DKP-23178865",
+   "basalam_pid": 53596867,
+   "verdict": "missing_stone",
+   "current_title": "دستبند سنگی زنانه مدل MD036",
+   "proposed_title": "دستبند سنگی زنانه آمیتیست و آپاتیت مدل MD036",
+   "ticket_code": "S-6409141",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 11,
+   "dkp": "DKP-23179973",
+   "basalam_pid": 17317649,
+   "verdict": "missing_stone",
+   "current_title": "دستبند سنگی زنانه و مردانه مدل DK011",
+   "proposed_title": "دستبند سنگی زنانه و مردانه یاقوت سرخ مدل DK011",
+   "ticket_code": "S-6409142",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 12,
+   "dkp": "DKP-23181304",
+   "basalam_pid": 17320634,
+   "verdict": "missing_stone",
+   "current_title": "دستبند مدل MD045",
+   "proposed_title": "دستبند تورمالین مدل MD045",
+   "ticket_code": "S-6409143",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 13,
+   "dkp": "DKP-23181583",
+   "basalam_pid": 55142813,
+   "verdict": "missing_stone",
+   "current_title": "دستبند سنگ زینتی طرح شکوفه مدل 55142813",
+   "proposed_title": "دستبند سنگ زینتی طرح شکوفه گارنت مدل 55142813",
+   "ticket_code": "S-6409144",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 14,
+   "dkp": "DKP-23184431",
+   "basalam_pid": 17316732,
+   "verdict": "missing_stone",
+   "current_title": "دستبند کشی مدل DK020",
+   "proposed_title": "دستبند کشی عقیق شفت‌العبد مدل DK020",
+   "ticket_code": "S-6409146",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 15,
+   "dkp": "DKP-23253133",
+   "basalam_pid": 23337068,
+   "verdict": "missing_stone",
+   "current_title": "آویز زنانه استوانه سنگ مدل BL03",
+   "proposed_title": "آویز زنانه استوانه سنگ خون مدل BL03",
+   "ticket_code": "S-6409147",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 16,
+   "dkp": "DKP-23256288",
+   "basalam_pid": 19174489,
+   "verdict": "missing_stone",
+   "current_title": "آویز گردنبند زنانه مدل MD037",
+   "proposed_title": "آویز گردنبند زنانه عاج فیل مدل MD037",
+   "ticket_code": "S-6409148",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 17,
+   "dkp": "DKP-23260478",
+   "basalam_pid": 16650024,
+   "verdict": "missing_stone",
+   "current_title": "آویز گردنبند زنانه مدل JA07",
+   "proposed_title": "آویز گردنبند زنانه یشم مدل JA07",
+   "ticket_code": "S-6409149",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 18,
+   "dkp": "DKP-23531056",
+   "basalam_pid": 21858563,
+   "verdict": "missing_stone",
+   "current_title": "دستبند بافت مدل DB003",
+   "proposed_title": "دستبند دالمیشن جاسپر دفرمه مدل DB003",
+   "ticket_code": "S-6409150",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 19,
+   "dkp": "DKP-23532921",
+   "basalam_pid": 25003273,
+   "verdict": "missing_stone",
+   "current_title": "گوشواره زنانه مدل SN2921",
+   "proposed_title": "گوشواره زنانه رزکوارتز مدل SN2921",
+   "ticket_code": "S-6409152",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 20,
+   "dkp": "DKP-23556867",
+   "basalam_pid": 19719840,
+   "verdict": "missing_stone",
+   "current_title": "دستبند کشویی مهره مدل DK110",
+   "proposed_title": "دستبند کشویی مهره لاجورد مدل DK110",
+   "ticket_code": "S-6409153",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 21,
+   "dkp": "DKP-23559055",
+   "basalam_pid": 27946798,
+   "verdict": "missing_stone",
+   "current_title": "دستبند کشویی مدل KS342",
+   "proposed_title": "دستبند کشویی یشم و چشم ببر و آمیتیست و آکوامارین و جاسپر و اونیکس مدل KS342",
+   "ticket_code": "S-6409154",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 22,
+   "dkp": "DKP-23559153",
+   "basalam_pid": 55138013,
+   "verdict": "wrong_stone",
+   "current_title": "دستبند دفرمه کشویی لاجورد و آکوامارین و آپاتیت مدل شکوفه کد MD369",
+   "proposed_title": "دستبند دفرمه کشویی لاجورد و آکوامارین مدل شکوفه کد MD369",
+   "ticket_code": "S-6409155",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 23,
+   "dkp": "DKP-23559174",
+   "basalam_pid": 55140289,
+   "verdict": "wrong_stone",
+   "current_title": "دستبند دفرمه کشویی آمیتیست و آپاتیت و لابرادوریت مدل شکوفه کد MD370",
+   "proposed_title": "دستبند دفرمه کشویی آمیتیست و آپاتیت مدل شکوفه کد MD370",
+   "ticket_code": "S-6409156",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 24,
+   "dkp": "DKP-23559324",
+   "basalam_pid": 17320482,
+   "verdict": "missing_stone",
+   "current_title": "دستبند مدل MD409",
+   "proposed_title": "دستبند دلربا و سان‌استون مدل MD409",
+   "ticket_code": "S-6409158",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 25,
+   "dkp": "DKP-23562262",
+   "basalam_pid": 49867382,
+   "verdict": "missing_stone",
+   "current_title": "دستبند بافت چرمی سبز تیره مدل DB16802",
+   "proposed_title": "دستبند بافت چرمی شاه مقصود مدل DB16802",
+   "ticket_code": "S-6396292",
+   "ticket_status": "در انتظار جزئیات (موافقت ثبت شد)"
+  },
+  {
+   "row": 26,
+   "dkp": "DKP-23563766",
+   "basalam_pid": 63693889,
+   "verdict": "missing_stone",
+   "current_title": "کرکوش سر تسبیح زنجیر استیل سنتتیک آویز برگ مدل TST110",
+   "proposed_title": "کرکوش سر تسبیح زنجیر استیل سنتتیک آویز برگ مون‌استون مدل TST110",
+   "ticket_code": "S-6409159",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 27,
+   "dkp": "DKP-23565328",
+   "basalam_pid": 62551275,
+   "verdict": "missing_stone",
+   "current_title": "دستبند دفرمه کشویی مدل MD17932",
+   "proposed_title": "دستبند دفرمه کشویی یشم و آکوامارین و آمیتیست و لاجورد و جاسپر و فلوریت و آپاتیت مدل MD17932",
+   "ticket_code": "S-6409160",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 28,
+   "dkp": "DKP-23566804",
+   "basalam_pid": 55761617,
+   "verdict": "missing_stone",
+   "current_title": "گوشواره میخی زنانه مدل GS17609",
+   "proposed_title": "گوشواره میخی زنانه کارنلین مدل GS17609",
+   "ticket_code": "S-6409161",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 29,
+   "dkp": "DKP-23568878",
+   "basalam_pid": 64003511,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل اشکی کد KR19209",
+   "proposed_title": "آویز تسبیح فیروزه مدل اشکی کد KR19209",
+   "ticket_code": "S-6409162",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 30,
+   "dkp": "DKP-23568904",
+   "basalam_pid": 63744772,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل سنتتیک برگ کد KR19218",
+   "proposed_title": "آویز تسبیح شب چراغ مدل سنتتیک برگ کد KR19218",
+   "ticket_code": "S-6409163",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 31,
+   "dkp": "DKP-23569092",
+   "basalam_pid": 61606069,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19230",
+   "proposed_title": "آویز تسبیح جاسپر مدل KR19230",
+   "ticket_code": "S-6409164",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 32,
+   "dkp": "DKP-23569188",
+   "basalam_pid": 61608791,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19232",
+   "proposed_title": "آویز تسبیح جاسپر مدل KR19232",
+   "ticket_code": "S-6409165",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 33,
+   "dkp": "DKP-23569197",
+   "basalam_pid": 61609165,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19233",
+   "proposed_title": "آویز تسبیح آمازونیت مدل KR19233",
+   "ticket_code": "S-6409166",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 34,
+   "dkp": "DKP-23569207",
+   "basalam_pid": 61609582,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19234",
+   "proposed_title": "آویز تسبیح سپتارین مدل KR19234",
+   "ticket_code": "S-6409167",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 35,
+   "dkp": "DKP-23569216",
+   "basalam_pid": 61609868,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19235",
+   "proposed_title": "آویز تسبیح سنگ سفید مشکی سنتتیک مدل KR19235",
+   "ticket_code": "S-6409168",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 36,
+   "dkp": "DKP-23569254",
+   "basalam_pid": 61612093,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19239",
+   "proposed_title": "آویز تسبیح کریزوکلا مدل KR19239",
+   "ticket_code": "S-6409169",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 37,
+   "dkp": "DKP-23569349",
+   "basalam_pid": 63698794,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19250",
+   "proposed_title": "آویز تسبیح عقیق مدل KR19250",
+   "ticket_code": "S-6409170",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 38,
+   "dkp": "DKP-23569856",
+   "basalam_pid": 63751074,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19264",
+   "proposed_title": "آویز تسبیح جاسپر مدل KR19264",
+   "ticket_code": "S-6409171",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 39,
+   "dkp": "DKP-23578073",
+   "basalam_pid": 27944909,
+   "verdict": "missing_stone",
+   "current_title": "دستبند دو رج سنگ عقیق و لاوا مدل DB861",
+   "proposed_title": "دستبند دو رج سنگ خون و عقیق و لاوا مدل DB861",
+   "ticket_code": "S-6409172",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 40,
+   "dkp": "DKP-23578579",
+   "basalam_pid": 55374034,
+   "verdict": "missing_stone",
+   "current_title": "تسبیح سنتتیک مدل TST278 کد 55374034",
+   "proposed_title": "تسبیح زبرجد و آمیتیست و فیروزه و آونتورین مدل TST278 کد 55374034",
+   "ticket_code": "S-6409174",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 41,
+   "dkp": "DKP-23578751",
+   "basalam_pid": 64000786,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19276",
+   "proposed_title": "آویز تسبیح آمیتیست مدل KR19276",
+   "ticket_code": "S-6409175",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 42,
+   "dkp": "DKP-23578763",
+   "basalam_pid": 64001241,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19277",
+   "proposed_title": "آویز تسبیح یاقوت سرخ مدل KR19277",
+   "ticket_code": "S-6409176",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 43,
+   "dkp": "DKP-23578770",
+   "basalam_pid": 63710424,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19269 کد 63710424",
+   "proposed_title": "آویز تسبیح مرجان مدل KR19269 کد 63710424",
+   "ticket_code": "S-6409178",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 44,
+   "dkp": "DKP-23578864",
+   "basalam_pid": 63997752,
+   "verdict": "missing_stone",
+   "current_title": "آویز تسبیح مدل KR19274 کد 63997752",
+   "proposed_title": "آویز تسبیح زمرد مدل KR19274 کد 63997752",
+   "ticket_code": "S-6409179",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 45,
+   "dkp": "DKP-23579022",
+   "basalam_pid": 71600454,
+   "verdict": "missing_stone",
+   "current_title": "تسبیح جید سنتتیک مدل TST301 کد 71600454",
+   "proposed_title": "تسبیح جید سنتتیک طرح آونتورین 33 دانه سایز 8 مدل TST301 کد 71600454",
+   "ticket_code": "S-6409180",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 46,
+   "dkp": "DKP-23587049",
+   "basalam_pid": 55372509,
+   "verdict": "missing_stone",
+   "current_title": "تسبیح سنگی زبرجد 33 دانه مدل TST19611",
+   "proposed_title": "تسبیح سنگی زبرجد 33 دانه سان‌استون و چشم ببر و گارنت مدل TST19611",
+   "ticket_code": "S-6409181",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 47,
+   "dkp": "DKP-23587326",
+   "basalam_pid": 55372139,
+   "verdict": "missing_stone",
+   "current_title": "تسبیح سیترین جاسپر مدل TST19618",
+   "proposed_title": "تسبیح سیترین جاسپر مون‌استون و رزکوارتز مدل TST19618",
+   "ticket_code": "S-6409182",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 48,
+   "dkp": "DKP-23589782",
+   "basalam_pid": 69922764,
+   "verdict": "missing_stone",
+   "current_title": "دستبند چشم ببر و آبسیدین مدل DK20120",
+   "proposed_title": "دستبند چشم ببر و آبسیدین و حدید مدل DK20120",
+   "ticket_code": "S-6409183",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 49,
+   "dkp": "DKP-23589787",
+   "basalam_pid": 69887929,
+   "verdict": "missing_stone",
+   "current_title": "دستبند مدل DK20121",
+   "proposed_title": "دستبند سنگ خون مدل DK20121",
+   "ticket_code": "S-6409184",
+   "ticket_status": "جدید"
+  },
+  {
+   "row": 50,
+   "dkp": "DKP-848627",
+   "basalam_pid": 21052356,
+   "verdict": "missing_stone",
+   "current_title": "دستبند مدل hematit",
+   "proposed_title": "دستبند حدید مدل hematit",
+   "ticket_code": "S-6409185",
+   "ticket_status": "جدید"
+  }
+ ],
+ "note": "Single-writer patch per PROTOCOL.md: muse-main to record 49 new dk_tickets (S-6409129 + S-6409130..S-6409185 with gaps) category 'درج و ویرایش کالا > اصلاح مشخصات کالای تایید شده' status جدید, related_dkps per row, plus support_ticket_filed actions; S-6396292 agreement reply recorded. All approved titles sampled in panel are locked (AI-generated, no manual edit, AI token not spent). Audit: 499 approved (481 panel + 18 not_in_panel), 377 ok, 48 missing_stone, 2 wrong_stone, 8 ambiguous seven-stone, 41 unmatched, 23 no_stone_in_source. Prior title tickets checked live: S-6394616/S-6394618 awaiting support, S-6390854 done per support, S-6376485 unanswered on titles, S-6374284/S-6374285 closed."
+}
