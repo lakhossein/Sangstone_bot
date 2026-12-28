@@ -24,8 +24,10 @@ Idempotent: safe to re-run; triggers are dropped/recreated, registry
 rows upserted, enum columns added only if missing, backfill recomputed.
 """
 from __future__ import annotations
-import argparse, sqlite3
+import argparse, sqlite3, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import registration_log as rl  # single-source reason taxonomy
 
 # ---------------------------------------------------------------- domains
 # domain -> {value: label_fa}; values also seeded from live distincts.
@@ -77,6 +79,8 @@ FA = {
  "live":"زنده",
  "stock_cap_intent":"قصد سقف موجودی","stock_cap_applied":"سقف موجودی اعمال شد",
 }
+FA.update({v: label_fa for v, (_g, label_fa, _o, _p)
+           in rl.REASON_TAXONOMY.items()})
 def label(v): return FA.get(v, v)
 
 # converted: (table, column, domain, extra_values)
@@ -146,7 +150,9 @@ CONVERTED = [
  ("photo_outcomes","outcome","photo_outcome",[]),
  ("photo_outcome_feedback","outcome","photo_outcome",[]),
  ("pricing_ramp","status","pricing_ramp_status",["blocked","no_price"]),
- ("rejection_reasons","category","rejection_category",["title","category","spec","duplicate","prohibited_or_approved_price"]),
+ ("rejection_reasons","category","rejection_category",
+   ["title","category","spec","duplicate","prohibited_or_approved_price"]
+   + list(rl.REASON_TAXONOMY)),
  # v1.25.0 Basalam-only analytics for Milad (schema v9)
  ("basalam_alerts","alert_type","basalam_alert_type",["price_jump","stock_cover","discount_ending","removed_with_sales"]),
  ("basalam_alerts","status","basalam_alert_status",["new","seen","resolved"]),
@@ -178,9 +184,13 @@ MOD = ["approved","in_review","removed","waiting_for_confirm","in_review_after_a
 comp("dk_products","moderation_status","moderation_status",code_map("{c}",MOD),MOD+["unknown"])
 comp("dk_products","site_status","site_status",code_map("{c}",["marketable","unmarketable"]),["marketable","unmarketable","unknown"])
 comp("dk_products","dimension_level","dimension_level",code_map("{c}",["product","item"]),["product","item","unknown"])
+# full rejection-reason taxonomy (seller 2026-12-28): trigger CASE
+# generated from registration_log patterns, specific before generic,
+# 'other' only for read-but-unclassifiable, unread -> 'unknown';
+# legacy coarse 'photo' stays registered for old rows
 comp("dk_products","rejection_reason","rejection_reason_code",
-     like_map("{c}",[("ممنوعه","prohibited_or_approved_price"),("عکس","photo"),("عنوان","title")]),
-     ["prohibited_or_approved_price","photo","title","other"])
+     rl._reason_case_sql("{c}"),
+     list(rl.REASON_TAXONOMY) + ["photo"])
 CAT = [("دستبند زنانه و مردانه","bracelet_unisex"),("دستبند زنانه","bracelet_women"),
  ("دستبند مردانه","bracelet_men"),("دستبند","bracelet"),("ملزومات زیورآلات زنانه","accessory_women"),
  ("ملزومات زیورآلات","accessory"),("سنگ زینتی","gemstone"),("سنگ راف","rough_stone"),

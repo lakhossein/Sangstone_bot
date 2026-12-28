@@ -210,8 +210,10 @@ def main():
         reasons = {r[0] for r in db.execute(
             "SELECT reason_enum FROM dk_registration_event_reasons "
             "WHERE event_id=?", (eid,))}
-        assert {"title", "category", "photo_shadow",
-                "photo_main"} <= reasons, reasons
+        # 2026-12-28 taxonomy: title split to title_format,
+        # generic photo_main suppressed by specific photo_shadow
+        assert {"title_format", "category",
+                "photo_shadow"} <= reasons, reasons
         row = db.execute(
             "SELECT batch_no, actor, status_before, status_after, "
             "score FROM dk_registration_experience WHERE id=?",

@@ -64,15 +64,16 @@ def candidates(db, repo):
 
     shorthand = {"BG": "photo_background", "SHADOW": "photo_shadow",
                  "QUALITY": "photo_quality", "CUT": "photo_crop_frame",
-                 "ARRANGE": "photo_crop_frame",
-                 "LIGHT": "photo_quality", "title": "title",
+                 "ARRANGE": "photo_occupancy",
+                 "LIGHT": "photo_lighting_color",
+                 "title": "title",
                  "photo": "photo_other"}
 
     def add(dkp, date, source, text):
         if not date:
             return
         codes = [c for c in rl.classify_reasons(text)
-                 if c != "unknown"]
+                 if c not in ("unknown", "other")]
         for token, code in shorthand.items():
             if token in text and code not in codes:
                 codes.append(code)
@@ -189,7 +190,8 @@ def run(db, repo, now, dry_run=False):
                    for t in existing_text.get(dkp, [])):
                 continue
             event = ("photo_rejected"
-                     if any(c.startswith("photo_") for c in codes)
+                     if any(rl.reason_group(c) == "photo"
+                            for c in codes)
                      else "non_photo_rejected")
             if not dry_run:
                 eid = rl.log_event(

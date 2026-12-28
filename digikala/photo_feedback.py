@@ -189,6 +189,7 @@ def reason_evidence(db):
         if db.execute("SELECT 1 FROM sqlite_master WHERE "
                       "type='table' AND name="
                       "'dk_registration_event_reasons'").fetchone():
+            import registration_log as _rl
             for dkp, code in db.execute(
                     "SELECT DISTINCT r.dkp, r.reason_enum "
                     "FROM dk_registration_event_reasons r "
@@ -197,10 +198,12 @@ def reason_evidence(db):
                     "WHERE r.deleted_at IS NULL "
                     "AND e.deleted_at IS NULL "
                     "AND e.event_type IN ('non_photo_rejected',"
-                    "'rejected_unknown','photo_rejected') "
-                    "AND r.reason_enum NOT LIKE 'photo_%' "
-                    "AND r.reason_enum != 'unknown'"):
-                nonphoto.setdefault(dkp, set()).add(code)
+                    "'rejected_unknown','photo_rejected')"):
+                # group mapping, not prefixes: 'other'/'unknown'
+                # are never evidence either way
+                if _rl.reason_group(code) in (
+                        "non_photo", "moderation", "duplicate"):
+                    nonphoto.setdefault(dkp, set()).add(code)
     photo_dkps |= {r[0] for r in db.execute(
         "SELECT DISTINCT dkp FROM photo_outcomes "
         "WHERE outcome='photo_rejected' AND dkp IS NOT NULL")}
@@ -221,10 +224,11 @@ def reason_evidence(db):
             if not _is_real_reason_text(text):
                 continue
             codes = classify(text)
-            if any(c.startswith("photo_") for c in codes):
+            if any(rl.reason_group(c) == "photo" for c in codes):
                 photo_dkps.add(dkp)
             for c in codes:
-                if not c.startswith("photo_") and c != "unknown":
+                if rl.reason_group(c) in (
+                        "non_photo", "moderation", "duplicate"):
                     nonphoto.setdefault(dkp, set()).add(c)
     return photo_dkps, nonphoto
 
@@ -379,13 +383,40 @@ def reason_completeness(db) -> dict:
                     if _is_real_reason_text(text))
         classified = sum(1 for text, e in rows
                          if _is_real_reason_text(text)
-                         and e and e != "other")
+                         and e and e not in ("other", "unknown",
+                                             "photo"))
         out[status] = {
             "total": len(rows), "exact_reason_text": exact,
             "classified_enum": classified,
             "unknown": len(rows) - exact,
             "exact_share": round(exact / len(rows), 4)
             if rows else None}
+    # 'other' review list: read reasons the taxonomy could not
+    # classify yet, exact text kept so the taxonomy keeps improving
+    # (seller 2026-12-28: complete enum, 'other' rarely used)
+    out["other_review"] = []
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                  "AND name='dk_products'").fetchone():
+        out["other_review"] = [
+            {"dkp": dkp, "text": (text or "")[:200]}
+            for dkp, text in db.execute(
+                "SELECT dkp, rejection_reason FROM dk_products "
+                "WHERE deleted_at IS NULL "
+                "AND rejection_reason_enum='other' "
+                "ORDER BY dkp LIMIT 20")]
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                  "AND name='dk_registration_event_reasons'"
+                  ).fetchone():
+        out["event_reasons_by_enum"] = dict(db.execute(
+            "SELECT reason_enum, COUNT(*) "
+            "FROM dk_registration_event_reasons "
+            "WHERE deleted_at IS NULL GROUP BY reason_enum"))
+        out["other_event_texts"] = [
+            (t or "")[:200] for (t,) in db.execute(
+                "SELECT DISTINCT reason_text "
+                "FROM dk_registration_event_reasons "
+                "WHERE deleted_at IS NULL AND reason_enum='other' "
+                "LIMIT 20")]
     out["outcomes_by_type"] = dict(db.execute(
         "SELECT outcome, COUNT(*) FROM photo_outcomes "
         "GROUP BY outcome"))

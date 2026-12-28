@@ -28,6 +28,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
+import sys
+sys.path.insert(0, str(HERE))
+import registration_log as rl  # single-source reason classifier
 
 FIELDS = [("dk_products.rejection_reason", "دلیل رد کالا"),
           ("dk_products.deleted_reason", "دلیل حذف کالا"),
@@ -128,7 +131,9 @@ def enrich(db, repo, now):
                     "canonical": existing[:200],
                     "log": ev[0][:200], "log_source": ev[1]})
             continue
-        if not ev:
+        if not ev or rl.classify_reasons(ev[0]) == ["unknown"]:
+            # unread placeholder / status-transition note is not a
+            # reason; never fill it as one (2026-12-28 taxonomy)
             unknown += 1
             continue
         db.execute("UPDATE dk_products SET rejection_reason=? "
