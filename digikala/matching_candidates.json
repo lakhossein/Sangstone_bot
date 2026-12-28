@@ -1,26 +1,26 @@
 {
  "generated_on": "2026-12-28",
  "account": "muse-main",
- "round": "2026-12-28-am-delta",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2026-12-28 AM (Monday, not Saturday full review): scope 51 approved unmatched (33 in panel + 18 outside panel) + 72 approved no-variant in panel (2 overlap; 121 unique) + 0 new/changed unmatched since 2026-12-27 PM round (panel snapshot 04:00 unchanged); 871 old ambiguous unchanged not re-examined. Fresh title/model/photo/price evidence vs 6569 live javaheri_masih products: zero certain new matches; exact main-photo hash 0; best free photo correlation 0.939 (DKP-23474625, equally strong candidates); code-in-title pids 55138013/55141494/56029043/17552169/17319831/17320586 all held by other identities, no transfer. Candidate stock/price/holder refreshed for all 922 entries.",
- "examined_unmatched": 51,
+ "round": "2026-12-28-pm-delta",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2026-12-28 PM (Monday, not Saturday full review): scope 112 unique (41 approved unmatched incl. 18 outside panel + 72 approved no-variant, overlap 1; new/changed unmatched since AM round 0 - 24 status-changed products all matched); approved-keeper audit clause 3b rechecked: only DKP-23614028 pid17320501 held by needs_edit remains ambiguous (no Basalam photo, bead form unconfirmed), rest both-approved or generic; 0 certain new matches; evening approved-keeper sweep 10 matches (actions 455-456) now reflected: 10 stale entries removed, 8 duplicate losers added.",
+ "examined_unmatched": 41,
  "new_certain_matches": 0,
- "remaining_unmatched": 922,
+ "remaining_unmatched": 920,
  "remaining_by_status": {
-  "approved": 51,
-  "needs_edit": 800,
+  "approved": 41,
+  "needs_edit": 806,
   "duplicate": 29,
-  "deleted": 40,
-  "needs_reedit": 2
+  "deleted": 41,
+  "needs_reedit": 3
  },
  "remaining_by_reason": {
-  "equally_strong_candidates": 125,
-  "duplicate_claimant_deletion_requested": 167,
+  "equally_strong_candidates": 124,
+  "duplicate_claimant_deletion_requested": 170,
   "deleted_or_duplicate_status": 64,
-  "pid_held_by_other_identity": 345,
+  "pid_held_by_other_identity": 344,
   "strong_but_not_certain": 71,
-  "duplicate_claimant_pending_decision": 117,
-  "weak_generic_title": 33
+  "duplicate_claimant_pending_decision": 118,
+  "weak_generic_title": 29
  },
  "entries": {
   "DKP-18089715": {
@@ -330,7 +330,11 @@
      "price_toman": 2781700,
      "original_price_toman": null,
      "stock": 21,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23600468"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -2070,18 +2074,6 @@
      "reason": "title_similarity"
     },
     {
-     "pid": 15377907,
-     "title": "تسبیح شاه مقصود ممتاز 101 عددی اصل افغانستان به شرط کارشناسی  دانه دست تراش شکیل کلکسیونی معدن قندهار به شرط کارشناسی ",
-     "probability": 0.236,
-     "score": 1.0,
-     "price_toman": 8100183,
-     "original_price_toman": 8901300,
-     "stock": 1,
-     "held_by": [],
-     "reason": "title_similarity",
-     "basalam_deleted": true
-    },
-    {
      "pid": 12011605,
      "title": "تسبیح شاه مقصود اصل افغانستان 33عددی قندهار افغانستان ",
      "probability": 0.16,
@@ -2906,7 +2898,7 @@
      "stock": 48,
      "held_by": [
       {
-       "dkp": "23254237"
+       "dkp": "23172637"
       }
      ],
      "reason": "title_similarity"
@@ -3792,76 +3784,6 @@
     }
    ]
   },
-  "DKP-23172637": {
-   "title": "نگین سنگ زینتی یاقوت مصنوعی مدل ya12",
-   "panel_status": "approved",
-   "reason": "duplicate_claimant_pending_decision",
-   "candidates": [
-    {
-     "pid": 16081748,
-     "title": "یاقوت سرخ مصنوعی سنتتیک تراش الماس سایز7کدya12",
-     "probability": 0.9,
-     "score": 0.718,
-     "price_toman": 22800,
-     "original_price_toman": null,
-     "stock": 48,
-     "held_by": [
-      {
-       "dkp": "23254237"
-      }
-     ],
-     "reason": "duplicate_claimant"
-    },
-    {
-     "pid": 55690011,
-     "title": "نگین یاقوت سرخ مصنوعی سنتتیک تراش باگت",
-     "probability": 0.253,
-     "score": 0.937,
-     "price_toman": 21300,
-     "original_price_toman": null,
-     "stock": 250,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 16081964,
-     "title": "یاقوت سرخ مصنوعی سنتتیک تراش اشک 5قیراط کدya13",
-     "probability": 0.194,
-     "score": 0.718,
-     "price_toman": 55700,
-     "original_price_toman": null,
-     "stock": 78,
-     "held_by": [
-      {
-       "dkp": "23259760"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 55671621,
-     "title": "سنگ یاقوت کبود سنتتیک تراش الماس مصنوعی",
-     "probability": 0.194,
-     "score": 0.718,
-     "price_toman": 19100,
-     "original_price_toman": null,
-     "stock": 301,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14683582,
-     "title": "اپال  سیاه درشت 37 قیراطی تلألو عالی سنتتیک و مصنوعی",
-     "probability": 0.116,
-     "score": 0.432,
-     "price_toman": 656500,
-     "original_price_toman": null,
-     "stock": 1,
-     "held_by": [],
-     "reason": "title_similarity"
-    }
-   ]
-  },
   "DKP-23173617": {
    "title": "دستبند یا خلخال ناد علی مدل NA17",
    "panel_status": "needs_edit",
@@ -4073,6 +3995,28 @@
       }
      ],
      "reason": "title_similarity"
+    }
+   ]
+  },
+  "DKP-23173627": {
+   "title": "دستبند سنگی لاجورد مدل LJ27",
+   "panel_status": "needs_edit",
+   "reason": "duplicate_claimant_deletion_requested",
+   "candidates": [
+    {
+     "pid": 23763686,
+     "title": "دستبند مردانه مدل لاجورد افغانستان بافت چرمی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 887700,
+     "original_price_toman": null,
+     "stock": 5,
+     "held_by": [
+      {
+       "dkp": "23577368"
+      }
+     ],
+     "reason": "photo_title"
     }
    ]
   },
@@ -5448,22 +5392,6 @@
    "reason": "pid_held_by_other_identity",
    "candidates": [
     {
-     "pid": 16081044,
-     "title": "مهره شب چراغ سایز8سنگ شب چراغ سبز فسفری",
-     "probability": 0.219,
-     "score": 0.464,
-     "price_toman": 28483,
-     "original_price_toman": 31300,
-     "stock": 24,
-     "held_by": [
-      {
-       "dkp": "23567953"
-      }
-     ],
-     "reason": "title_similarity",
-     "basalam_deleted": true
-    },
-    {
      "pid": 17161394,
      "title": "مهره شب چراغ سایز8سنگ شب تاب سبز فسفری",
      "probability": 0.219,
@@ -6036,6 +5964,28 @@
      "stock": 8,
      "held_by": [],
      "reason": "title_similarity"
+    }
+   ]
+  },
+  "DKP-23179974": {
+   "title": "دستبند ابسیدین دانه‌برفی آونتورین سبز آمیتیست سیترین تورمالین سیاه اوناکیت لاروکیت لاجورد فلورین بنفش عقیق خزه‌ای جاسپر زرد جاسپر سبز جاسپر قرمز گلدن ابسیدین رزکوارتز رودونیت چشم ببر فیروزه سرپانتین سودالیت لابرادوریت کشویی مدل HS21",
+   "panel_status": "needs_edit",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 21328536,
+     "title": "دستبند هفت سنگ مدل 21سنگه طبیعی و معدنی ",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 632900,
+     "original_price_toman": null,
+     "stock": 12,
+     "held_by": [
+      {
+       "dkp": "23598260"
+      }
+     ],
+     "reason": "photo_title"
     }
    ]
   },
@@ -7971,22 +7921,6 @@
      "reason": "title_similarity"
     },
     {
-     "pid": 16081044,
-     "title": "مهره شب چراغ سایز8سنگ شب چراغ سبز فسفری",
-     "probability": 0.19,
-     "score": 0.879,
-     "price_toman": 28483,
-     "original_price_toman": 31300,
-     "stock": 24,
-     "held_by": [
-      {
-       "dkp": "23567953"
-      }
-     ],
-     "reason": "title_similarity",
-     "basalam_deleted": true
-    },
-    {
      "pid": 16081066,
      "title": "مهره شب چراغ سایز8 سنگ شب چراغ زرد",
      "probability": 0.19,
@@ -8777,22 +8711,6 @@
      "stock": 1,
      "held_by": [],
      "reason": "title_similarity"
-    },
-    {
-     "pid": 25753931,
-     "title": "نگین زمرد 14.45 قیراطی زمرد هندوستان تراش جواهری ",
-     "probability": 0.19,
-     "score": 0.8,
-     "price_toman": 585312,
-     "original_price_toman": 643200,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": "23271438"
-      }
-     ],
-     "reason": "title_similarity",
-     "basalam_deleted": true
     },
     {
      "pid": 25754016,
@@ -9803,6 +9721,28 @@
     }
    ]
   },
+  "DKP-23183597": {
+   "title": "دستبند هفت سنگ مدل HS89",
+   "panel_status": "deleted",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 21659697,
+     "title": "دستبند هفت سنگ پرانرژی سنگ متولدین آذر ماه",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 634000,
+     "original_price_toman": null,
+     "stock": 85,
+     "held_by": [
+      {
+       "dkp": "23598167"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
   "DKP-23184406": {
    "title": "مهره زینتی سنگ لاوا سایز 8 مدل LV-01",
    "panel_status": "needs_edit",
@@ -10028,7 +9968,7 @@
      "stock": 88,
      "held_by": [
       {
-       "dkp": "23622986"
+       "dkp": "23599113"
       }
      ],
      "reason": "title_similarity"
@@ -13857,6 +13797,28 @@
     }
    ]
   },
+  "DKP-23254237": {
+   "title": "سنگ زینتی یاقوت سرخ مصنوعی سنتتیک تراش الماس سایز 7 مدل ya12",
+   "panel_status": "needs_reedit",
+   "reason": "duplicate_claimant_deletion_requested",
+   "candidates": [
+    {
+     "pid": 16081748,
+     "title": "یاقوت سرخ مصنوعی سنتتیک تراش الماس سایز7کدya12",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 22800,
+     "original_price_toman": null,
+     "stock": 48,
+     "held_by": [
+      {
+       "dkp": "23172637"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
   "DKP-23259005": {
    "title": "سنگ زینتی چشم گربه مدل MC008",
    "panel_status": "needs_edit",
@@ -14069,18 +14031,6 @@
    "reason": "weak_generic_title",
    "candidates": [
     {
-     "pid": 16382106,
-     "title": "یاقوت رز تراش جواهری 6.10 قیراطya6 یاقوت صورتی",
-     "probability": 0.196,
-     "score": 0.356,
-     "price_toman": 627900,
-     "original_price_toman": 690000,
-     "stock": 1,
-     "held_by": [],
-     "reason": "title_similarity",
-     "basalam_deleted": true
-    },
-    {
      "pid": 16414757,
      "title": "یاقوت کبود آفریقایی جواهری 6.95 قیراط سختی بالا",
      "probability": 0.189,
@@ -14217,18 +14167,6 @@
      "reason": "title_similarity"
     },
     {
-     "pid": 21941832,
-     "title": "زمرد 15.70 قیراطی زمرد برزیل اشرافی کد zb43",
-     "probability": 0.195,
-     "score": 0.697,
-     "price_toman": 597779,
-     "original_price_toman": 656900,
-     "stock": 1,
-     "held_by": [],
-     "reason": "title_similarity",
-     "basalam_deleted": true
-    },
-    {
      "pid": 25753716,
      "title": "زمرد 9.90 قیراطی کدzh10 زمرد هندوستان تراش جواهری ",
      "probability": 0.18,
@@ -14276,22 +14214,6 @@
    "panel_status": "needs_edit",
    "reason": "duplicate_claimant_pending_decision",
    "candidates": [
-    {
-     "pid": 25753931,
-     "title": "نگین زمرد 14.45 قیراطی زمرد هندوستان تراش جواهری ",
-     "probability": 0.9,
-     "score": 1.0,
-     "price_toman": 585312,
-     "original_price_toman": 643200,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": "23271438"
-      }
-     ],
-     "reason": "duplicate_claimant",
-     "basalam_deleted": true
-    },
     {
      "pid": 21467605,
      "title": "زمرد 14.30 قیراطی کدzh9 زمرد هندوستان تراش جواهری ",
@@ -14387,18 +14309,6 @@
      "stock": 1,
      "held_by": [],
      "reason": "title_similarity"
-    },
-    {
-     "pid": 21530333,
-     "title": "یاقوت سرخ 5 قیراطی یاقوت تراش جواهری هندوستان ",
-     "probability": 0.19,
-     "score": 0.819,
-     "price_toman": 200382,
-     "original_price_toman": 220200,
-     "stock": 2,
-     "held_by": [],
-     "reason": "title_similarity",
-     "basalam_deleted": true
     },
     {
      "pid": 21530614,
@@ -14770,18 +14680,6 @@
      "stock": 1,
      "held_by": [],
      "reason": "title_similarity"
-    },
-    {
-     "pid": 21530333,
-     "title": "یاقوت سرخ 5 قیراطی یاقوت تراش جواهری هندوستان ",
-     "probability": 0.19,
-     "score": 0.814,
-     "price_toman": 200382,
-     "original_price_toman": 220200,
-     "stock": 2,
-     "held_by": [],
-     "reason": "title_similarity",
-     "basalam_deleted": true
     },
     {
      "pid": 21530614,
@@ -15299,22 +15197,6 @@
    "panel_status": "needs_edit",
    "reason": "duplicate_claimant_deletion_requested",
    "candidates": [
-    {
-     "pid": 19373064,
-     "title": "آویز چشم گربه بال فرشته چشم گربه آبی",
-     "probability": 0.9,
-     "score": 1.0,
-     "price_toman": 151970,
-     "original_price_toman": 167000,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": "23504930"
-      }
-     ],
-     "reason": "duplicate_claimant",
-     "basalam_deleted": true
-    },
     {
      "pid": 19372952,
      "title": "آویز چشم گربه بال فرشته چشم گربه سفید",
@@ -22175,7 +22057,11 @@
      "price_toman": 712100,
      "original_price_toman": null,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23599198"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -23264,22 +23150,6 @@
       }
      ],
      "reason": "title_similarity"
-    },
-    {
-     "pid": 19243858,
-     "title": "انگشتر زنانه طلاروس با سنگ عقیق سیاه کد atr27",
-     "probability": 0.214,
-     "score": 1.0,
-     "price_toman": 300573,
-     "original_price_toman": 330300,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": "23273421"
-      }
-     ],
-     "reason": "title_similarity",
-     "basalam_deleted": true
     },
     {
      "pid": 19266934,
@@ -27074,7 +26944,11 @@
      "price_toman": 2781700,
      "original_price_toman": null,
      "stock": 21,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23600468"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -32491,7 +32365,11 @@
      "price_toman": 712100,
      "original_price_toman": null,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23599198"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -32561,7 +32439,11 @@
      "price_toman": 712100,
      "original_price_toman": null,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23599198"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -32667,6 +32549,28 @@
      "stock": 3,
      "held_by": [],
      "reason": "title_similarity"
+    }
+   ]
+  },
+  "DKP-23576068": {
+   "title": "تسبیح دلربا قهوه‌ای سنتتیک ۳۳ دانه سایز ۸ کرکوش استیل مدل TST229",
+   "panel_status": "needs_edit",
+   "reason": "duplicate_claimant_deletion_requested",
+   "candidates": [
+    {
+     "pid": 51932359,
+     "title": "تسبیح دلربا سنگ دلرباقهوه ای کرکوش استیل سایز8-33عددی",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 1283300,
+     "original_price_toman": null,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23606312"
+      }
+     ],
+     "reason": "photo_title"
     }
    ]
   },
@@ -33534,88 +33438,6 @@
     }
    ]
   },
-  "DKP-23577368": {
-   "title": "دستبند بافت چرمی سنگ لاجورد افغانستان مدل DB744",
-   "panel_status": "approved",
-   "reason": "duplicate_claimant_pending_decision",
-   "candidates": [
-    {
-     "pid": 23763686,
-     "title": "دستبند مردانه مدل لاجورد افغانستان بافت چرمی",
-     "probability": 0.9,
-     "score": 1.0,
-     "price_toman": 887700,
-     "original_price_toman": null,
-     "stock": 5,
-     "held_by": [
-      {
-       "dkp": "23173627"
-      }
-     ],
-     "reason": "duplicate_claimant"
-    },
-    {
-     "pid": 22081453,
-     "title": "دستبند لاجورد افغانستان بافت شمبالا مکرومه لاجورد طبیعی",
-     "probability": 0.18,
-     "score": 0.774,
-     "price_toman": 1221600,
-     "original_price_toman": null,
-     "stock": 498,
-     "held_by": [
-      {
-       "dkp": "23577452"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 23072061,
-     "title": "دستبند لاجورد افغانستان بافت شمبالا مهره8میل گرد لاجوردطبیعی",
-     "probability": 0.18,
-     "score": 0.774,
-     "price_toman": 856100,
-     "original_price_toman": null,
-     "stock": 498,
-     "held_by": [
-      {
-       "dkp": "23188864"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 23699939,
-     "title": "دستبند لاجورد افغانستان بافت مکرومه لاپیز اصل",
-     "probability": 0.18,
-     "score": 0.774,
-     "price_toman": 1206200,
-     "original_price_toman": null,
-     "stock": 5,
-     "held_by": [
-      {
-       "dkp": "23577624"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 23701001,
-     "title": "دستبند لاجورد افغانستان بافت شمبالا چرم مشکی آبی",
-     "probability": 0.18,
-     "score": 0.774,
-     "price_toman": 976500,
-     "original_price_toman": null,
-     "stock": 5,
-     "held_by": [
-      {
-       "dkp": "23577356"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
   "DKP-23577389": {
    "title": "دستبند بافت چرمی سنگ لاجورد افغانستان و وود جاسپر مدل DB746",
    "panel_status": "needs_edit",
@@ -33631,7 +33453,7 @@
      "stock": 5,
      "held_by": [
       {
-       "dkp": "23173627"
+       "dkp": "23577368"
       }
      ],
      "reason": "title_similarity"
@@ -38521,6 +38343,28 @@
      "stock": 1,
      "held_by": [],
      "reason": "title_similarity"
+    }
+   ]
+  },
+  "DKP-23579013": {
+   "title": "تسبیح جید سنتتیک زرد پررنگ 33 دانه سایز 8 مدل TST306",
+   "panel_status": "needs_edit",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 71587525,
+     "title": "تسبیح جید طرح شرف شمس پرنگ سنگ 33عددی-سایز8",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 255000,
+     "original_price_toman": null,
+     "stock": 8,
+     "held_by": [
+      {
+       "dkp": "23589566"
+      }
+     ],
+     "reason": "photo_title"
     }
    ]
   },
@@ -43890,76 +43734,6 @@
     }
    ]
   },
-  "DKP-23589566": {
-   "title": "تسبیح سنگ جید سنتتیک۳۳ دانه مدل TST20102",
-   "panel_status": "approved",
-   "reason": "duplicate_claimant_pending_decision",
-   "candidates": [
-    {
-     "pid": 71602787,
-     "title": "تسبیح جیدطرح شرف شمس شرف الشمس سنگ 33عددی-سایز8",
-     "probability": 0.9,
-     "score": 1.0,
-     "price_toman": 255000,
-     "original_price_toman": null,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23579002"
-      }
-     ],
-     "reason": "duplicate_claimant"
-    },
-    {
-     "pid": 15365089,
-     "title": "تسبیح جید سفید جنس سنگ 33عددی سایز8",
-     "probability": 0.186,
-     "score": 0.904,
-     "price_toman": 255000,
-     "original_price_toman": null,
-     "stock": 2,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 15365301,
-     "title": "تسبیح جید لیمویی جنس سنگ 33عددی سایز8",
-     "probability": 0.186,
-     "score": 0.904,
-     "price_toman": 255000,
-     "original_price_toman": null,
-     "stock": 9,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 15365356,
-     "title": "تسبیح سنگی جید سرمه ای آبرنگی 33 عددی",
-     "probability": 0.186,
-     "score": 0.904,
-     "price_toman": 250100,
-     "original_price_toman": null,
-     "stock": 7,
-     "held_by": [
-      {
-       "dkp": "23586848"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 15365451,
-     "title": "تسبیح جید آبی طرح دار جنس سنگ 33عدی ",
-     "probability": 0.186,
-     "score": 0.904,
-     "price_toman": 255000,
-     "original_price_toman": null,
-     "stock": 3,
-     "held_by": [],
-     "reason": "title_similarity"
-    }
-   ]
-  },
   "DKP-23589576": {
    "title": "تسبیح سنگ جید سنتتیک طرح آکوامارین ۳۳ دانه سایز ۸ مدل TST20104",
    "panel_status": "needs_edit",
@@ -44279,7 +44053,7 @@
      "stock": 8,
      "held_by": [
       {
-       "dkp": "23579013"
+       "dkp": "23589566"
       }
      ],
      "reason": "duplicate_claimant"
@@ -44769,7 +44543,7 @@
      "stock": 8,
      "held_by": [
       {
-       "dkp": "23579013"
+       "dkp": "23589566"
       }
      ],
      "reason": "title_similarity"
@@ -45755,7 +45529,7 @@
      "stock": 8,
      "held_by": [
       {
-       "dkp": "23576068"
+       "dkp": "23606312"
       }
      ],
      "reason": "title_similarity"
@@ -53463,7 +53237,11 @@
      "price_toman": 2781700,
      "original_price_toman": null,
      "stock": 21,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23600468"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -55374,80 +55152,6 @@
     }
    ]
   },
-  "DKP-23598167": {
-   "title": "دستبند بند کشویی مهره گرد ابسیدین و اونتورین و گارنت و سودالیت و روبی و کوارتز و لاجورد و آمیتیست و لابرادوریت و فیروزه و زبرجد مدل DK19627",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 21917859,
-     "title": "دستبند لاجورد افغانستان درجه یک+چشم ببر آمیتیست اونتورین کریستال کوارتز فیروزه",
-     "probability": 0.256,
-     "score": 0.312,
-     "price_toman": 654900,
-     "original_price_toman": null,
-     "stock": 5,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21436487,
-     "title": "دستبند سنگ زبرجد گارنت عقیق و آمیتیست دفرمه",
-     "probability": 0.189,
-     "score": 0.231,
-     "price_toman": 525600,
-     "original_price_toman": null,
-     "stock": 4,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 22841698,
-     "title": "دستبند هفت سنگ آمیتیست سیترین آونتورین سودالیت لاجورد چشم ببرطبیعی اصلی سایز 8",
-     "probability": 0.174,
-     "score": 0.212,
-     "price_toman": 793500,
-     "original_price_toman": null,
-     "stock": 13,
-     "held_by": [
-      {
-       "dkp": "23177257"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 18059330,
-     "title": "دستبند هفت سنگ کوارتز چشم ببر آمیتیست مرجان آپاتیت اونتورین سیترین",
-     "probability": 0.166,
-     "score": 0.202,
-     "price_toman": 444600,
-     "original_price_toman": null,
-     "stock": 78,
-     "held_by": [
-      {
-       "dkp": "23179376"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 31822914,
-     "title": "دستبند آمیتیست رزکوارتز اونتورین طبیعی امیتیست رز کوارتز ",
-     "probability": 0.166,
-     "score": 0.202,
-     "price_toman": 658400,
-     "original_price_toman": null,
-     "stock": 3,
-     "held_by": [
-      {
-       "dkp": "23181586"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
   "DKP-23598171": {
    "title": "تسبیح سیترین چشم ببر حدید طبیعی ۳۳ دانه مدل TST21001",
    "panel_status": "needs_edit",
@@ -56570,84 +56274,6 @@
      "original_price_toman": null,
      "stock": 9,
      "held_by": [],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23598260": {
-   "title": "دستبند بند کشویی مهره گرد ابسیدین دونه‌برفی اونتورین سبز آمیتیست سیترین تورمالین اوناکیت لاروکیت لاجورد فلورین عقیق خزه‌ای جاسپر زرد جاسپر جاسپر ابسیدین رز کوارتز رودونیت چشم ببر فیروزه سرپانتین سودالیت لابرادوریت مدل DK19632",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 21917859,
-     "title": "دستبند لاجورد افغانستان درجه یک+چشم ببر آمیتیست اونتورین کریستال کوارتز فیروزه",
-     "probability": 0.206,
-     "score": 0.176,
-     "price_toman": 654900,
-     "original_price_toman": null,
-     "stock": 5,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 18059330,
-     "title": "دستبند هفت سنگ کوارتز چشم ببر آمیتیست مرجان آپاتیت اونتورین سیترین",
-     "probability": 0.203,
-     "score": 0.173,
-     "price_toman": 444600,
-     "original_price_toman": null,
-     "stock": 78,
-     "held_by": [
-      {
-       "dkp": "23179376"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17320451,
-     "title": "دستبند آبسیدین دونه برفی ابسیدین اصلی دفرمه کشویی ",
-     "probability": 0.192,
-     "score": 0.164,
-     "price_toman": 665300,
-     "original_price_toman": null,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23577922"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 22841698,
-     "title": "دستبند هفت سنگ آمیتیست سیترین آونتورین سودالیت لاجورد چشم ببرطبیعی اصلی سایز 8",
-     "probability": 0.179,
-     "score": 0.153,
-     "price_toman": 793500,
-     "original_price_toman": null,
-     "stock": 13,
-     "held_by": [
-      {
-       "dkp": "23177257"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17551075,
-     "title": "دستبند هفت سنگ آمیتیست سیترین آونتورین فیروزه لاجورد چشم ببرطبیعی اصلی سایز 8",
-     "probability": 0.17,
-     "score": 0.145,
-     "price_toman": 854900,
-     "original_price_toman": null,
-     "stock": 6,
-     "held_by": [
-      {
-       "dkp": "23180915"
-      }
-     ],
      "reason": "title_similarity"
     }
    ]
@@ -58894,22 +58520,6 @@
       }
      ],
      "reason": "title_similarity"
-    },
-    {
-     "pid": 24764826,
-     "title": "دستبند رزکوارتز آکوامارین اصلی طبیعی اکوامارین رز کوارتز ",
-     "probability": 0.188,
-     "score": 0.262,
-     "price_toman": 632900,
-     "original_price_toman": null,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": "23181429"
-      }
-     ],
-     "reason": "title_similarity",
-     "basalam_deleted": true
     }
    ]
   },
@@ -60597,158 +60207,6 @@
     }
    ]
   },
-  "DKP-23599113": {
-   "title": "دستبند کشویی مات عقیق سلیمانی و سرپانتین و چشم شاهین و رزکوارتز و لاجورد و جاسپر و آمیتیست و سودالیت و چشم ببر و حدید مدل DK915",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 34864771,
-     "title": "دستبند چشم ببر + چشم شاهین + حدید ",
-     "probability": 0.201,
-     "score": 0.333,
-     "price_toman": 634000,
-     "original_price_toman": null,
-     "stock": 6,
-     "held_by": [
-      {
-       "dkp": "23180733"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 69304234,
-     "title": "دستبند چشم ببر چشم شاهین حدید طبیعی چرم",
-     "probability": 0.201,
-     "score": 0.333,
-     "price_toman": 767800,
-     "original_price_toman": null,
-     "stock": 3,
-     "held_by": [
-      {
-       "dkp": "23559260"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14143638,
-     "title": "دستبند هفت سنگ اصل مدل مرجان انتورین یا شاه مقصود چشم ببر جید حدید و عقیق قفل کشویی فیری سایز ",
-     "probability": 0.191,
-     "score": 0.316,
-     "price_toman": 321200,
-     "original_price_toman": null,
-     "stock": 7,
-     "held_by": [
-      {
-       "dkp": "23533785"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17319997,
-     "title": "دستبند چشم شاهین طبیعی ومعدنی سنگ چشم عقاب کشویی",
-     "probability": 0.181,
-     "score": 0.3,
-     "price_toman": 634000,
-     "original_price_toman": null,
-     "stock": 10,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14143595,
-     "title": "دستبند هفت سنگ اصل مرجان آونتورین شاه مقصود چشم ببر جید حدید و عقیق  آمیتیست سنگ خون ",
-     "probability": 0.175,
-     "score": 0.29,
-     "price_toman": 321200,
-     "original_price_toman": null,
-     "stock": 49,
-     "held_by": [
-      {
-       "dkp": "23277743"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23599160": {
-   "title": "دستبند بافت چرمی جاسپر پیکاسو و یشم و عقیق و روبی و گارنت و آمیتیست و لاجورد و فیروزه و آونتورین و چشم ببر و آونتورین و عقیق و وود جاسپر و مون‌استون و حدید و جاسپر سایز ۸ میلی‌متر مدل DB1305",
-   "panel_status": "approved",
-   "reason": "weak_generic_title",
-   "candidates": [
-    {
-     "pid": 14143595,
-     "title": "دستبند هفت سنگ اصل مرجان آونتورین شاه مقصود چشم ببر جید حدید و عقیق  آمیتیست سنگ خون ",
-     "probability": 0.218,
-     "score": 0.252,
-     "price_toman": 321200,
-     "original_price_toman": null,
-     "stock": 49,
-     "held_by": [
-      {
-       "dkp": "23277743"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17551075,
-     "title": "دستبند هفت سنگ آمیتیست سیترین آونتورین فیروزه لاجورد چشم ببرطبیعی اصلی سایز 8",
-     "probability": 0.198,
-     "score": 0.228,
-     "price_toman": 854900,
-     "original_price_toman": null,
-     "stock": 6,
-     "held_by": [
-      {
-       "dkp": "23180915"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 22329422,
-     "title": "دستبند عقیق سیاه چشم ببر سیترین بافت چرمی",
-     "probability": 0.188,
-     "score": 0.217,
-     "price_toman": 864900,
-     "original_price_toman": null,
-     "stock": 491,
-     "held_by": [
-      {
-       "dkp": "23596400"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17555072,
-     "title": "دستبنددفرمه هفت سنگ آمیتیست سیترین آونتورین فیروزه لاجورد چشم ببرطبیعی اصلی",
-     "probability": 0.174,
-     "score": 0.201,
-     "price_toman": 444600,
-     "original_price_toman": null,
-     "stock": 9,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 23071733,
-     "title": "دستبند سنگ آمیتیست مون استون و یشم اکوامارین دفرمه طبیعی",
-     "probability": 0.172,
-     "score": 0.198,
-     "price_toman": 675600,
-     "original_price_toman": null,
-     "stock": 499,
-     "held_by": [],
-     "reason": "title_similarity"
-    }
-   ]
-  },
   "DKP-23599180": {
    "title": "دستبند بافت چرم حدید طبیعی مشکی مدل DB21101",
    "panel_status": "needs_edit",
@@ -60825,80 +60283,6 @@
      "held_by": [
       {
        "dkp": "23577467"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23599198": {
-   "title": "تسبیح سنگ لاوا ۳۳ دانه مدل TST221",
-   "panel_status": "approved",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 51926092,
-     "title": "تسبیح لاوا سنگ لاوا اصلی کرکوش استیل سایز8-33عددی",
-     "probability": 0.226,
-     "score": 0.597,
-     "price_toman": 426800,
-     "original_price_toman": null,
-     "stock": 7,
-     "held_by": [
-      {
-       "dkp": "23607544"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 51926528,
-     "title": "تسبیح لاوا سنگ لاوا اصلی کرکوش استیل سایز10-33عددی",
-     "probability": 0.226,
-     "score": 0.597,
-     "price_toman": 712100,
-     "original_price_toman": null,
-     "stock": 8,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 51925629,
-     "title": "تسبیح لاوا سنگ لاوا اصلی سایز8- 33 عددی",
-     "probability": 0.177,
-     "score": 0.468,
-     "price_toman": 284000,
-     "original_price_toman": null,
-     "stock": 8,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 54551240,
-     "title": "کرکوش سنگ لاوا سرتسبیح منگوله تسبیح شیخک",
-     "probability": 0.169,
-     "score": 0.445,
-     "price_toman": 179100,
-     "original_price_toman": null,
-     "stock": 199,
-     "held_by": [
-      {
-       "dkp": "23568890"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 25874779,
-     "title": "تسبیح حدید 33عددی سنگ حدید طبیعی کرکوش استیل",
-     "probability": 0.152,
-     "score": 0.401,
-     "price_toman": 582100,
-     "original_price_toman": null,
-     "stock": 64,
-     "held_by": [
-      {
-       "dkp": "23170297"
       }
      ],
      "reason": "title_similarity"
@@ -61339,22 +60723,6 @@
       }
      ],
      "reason": "title_similarity"
-    },
-    {
-     "pid": 19243858,
-     "title": "انگشتر زنانه طلاروس با سنگ عقیق سیاه کد atr27",
-     "probability": 0.19,
-     "score": 1.0,
-     "price_toman": 300573,
-     "original_price_toman": 330300,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": "23273421"
-      }
-     ],
-     "reason": "title_similarity",
-     "basalam_deleted": true
     }
    ]
   },
@@ -61488,22 +60856,6 @@
       }
      ],
      "reason": "title_similarity"
-    },
-    {
-     "pid": 19243858,
-     "title": "انگشتر زنانه طلاروس با سنگ عقیق سیاه کد atr27",
-     "probability": 0.19,
-     "score": 0.681,
-     "price_toman": 300573,
-     "original_price_toman": 330300,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": "23273421"
-      }
-     ],
-     "reason": "title_similarity",
-     "basalam_deleted": true
     }
    ]
   },
@@ -61657,84 +61009,6 @@
      "held_by": [
       {
        "dkp": "23558405"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23600468": {
-   "title": "ست دستبند گردنبند و گوشواره دلربای سرمه‌ای دورج مدل NS21521",
-   "panel_status": "approved",
-   "reason": "pid_held_by_other_identity",
-   "candidates": [
-    {
-     "pid": 21659072,
-     "title": "ست دستبند گلدستون دلربای سرمه ای و قهوه ای",
-     "probability": 0.253,
-     "score": 0.659,
-     "price_toman": 887700,
-     "original_price_toman": null,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23557246"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21699645,
-     "title": "گردنبند گوی دلربای سرمه ای اصلی متولدین خرداد آذر بهمن  ",
-     "probability": 0.201,
-     "score": 0.523,
-     "price_toman": 64600,
-     "original_price_toman": null,
-     "stock": 93,
-     "held_by": [
-      {
-       "dkp": "23251109"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21985710,
-     "title": " ست عقیق خزه ای گوشواره دستبند گردنبند طبیعی ",
-     "probability": 0.186,
-     "score": 0.485,
-     "price_toman": 2223100,
-     "original_price_toman": null,
-     "stock": 5,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14934151,
-     "title": "گوشواره دلربای طلا کوب یا گلدستون قهوه ای طلا کوب",
-     "probability": 0.163,
-     "score": 0.424,
-     "price_toman": 153600,
-     "original_price_toman": null,
-     "stock": 4,
-     "held_by": [
-      {
-       "dkp": "23170517"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21511822,
-     "title": " ست دستبند گردنبند و گوشواره اوناکیت طبیعی ومعدنی",
-     "probability": 0.147,
-     "score": 0.383,
-     "price_toman": 2223100,
-     "original_price_toman": null,
-     "stock": 5,
-     "held_by": [
-      {
-       "dkp": "23278211"
       }
      ],
      "reason": "title_similarity"
@@ -63015,28 +62289,6 @@
     }
    ]
   },
-  "DKP-23606312": {
-   "title": "تسبیح دلربا سنتتیک ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23035",
-   "panel_status": "approved",
-   "reason": "duplicate_claimant_pending_decision",
-   "candidates": [
-    {
-     "pid": 51932359,
-     "title": "تسبیح دلربا سنگ دلرباقهوه ای کرکوش استیل سایز8-33عددی",
-     "probability": 0.9,
-     "score": 0.9,
-     "price_toman": 1283300,
-     "original_price_toman": null,
-     "stock": 8,
-     "held_by": [
-      {
-       "dkp": "23576068"
-      }
-     ],
-     "reason": "duplicate_claimant"
-    }
-   ]
-  },
   "DKP-23606359": {
    "title": "تسبیح چشم ببر بنفش رنگ‌شده ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23036",
    "panel_status": "needs_edit",
@@ -63429,6 +62681,28 @@
     }
    ]
   },
+  "DKP-23607701": {
+   "title": "دستبند بافت چرم مشکی جاسپر پیکاسو یشم عقیق روبی گارنت آمیتیست لاجورد فیروزه آونتورین چشم ببر آونتورین نارنجی عقیق سرخ وود جاسپر مون استون حدید جاسپر قرمز متفرقه مدل DB23806",
+   "panel_status": "needs_edit",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 54244230,
+     "title": "دستبند چرمی سنگ های طبیعی اصلی هفت سنگ",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 854900,
+     "original_price_toman": null,
+     "stock": 38,
+     "held_by": [
+      {
+       "dkp": "23599160"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
   "DKP-23607985": {
    "title": "دستبند دو رج عقیق کارنلین و رز کوارتز طبیعی بند کشویی مدل DK23908",
    "panel_status": "needs_edit",
@@ -63554,7 +62828,7 @@
      "stock": 38,
      "held_by": [
       {
-       "dkp": "23607701"
+       "dkp": "23599160"
       }
      ],
      "reason": "photo_title"
@@ -64354,6 +63628,28 @@
      "held_by": [
       {
        "dkp": "23578804"
+      }
+     ],
+     "reason": "photo_title"
+    }
+   ]
+  },
+  "DKP-23622986": {
+   "title": "دستبند عقیق سلیمانی سرپانتین چشم شاهین رزکوارتز لاجورد جاسپر آمیتیست سودالیت چشم ببر حدید کشویی مدل DK32411",
+   "panel_status": "needs_edit",
+   "reason": "duplicate_claimant_pending_decision",
+   "candidates": [
+    {
+     "pid": 21658394,
+     "title": "دستبند هفت سنگ مجمع الخواص سنگ های مات ",
+     "probability": 0.9,
+     "score": 0.9,
+     "price_toman": 634000,
+     "original_price_toman": null,
+     "stock": 88,
+     "held_by": [
+      {
+       "dkp": "23599113"
       }
      ],
      "reason": "photo_title"

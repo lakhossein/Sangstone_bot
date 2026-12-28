@@ -8967,5 +8967,113 @@
   "batch": "batch428",
   "title": "دستبند کشی زبرجد افغان دفرمه مدل DK20651",
   "panel_status": "in_review"
+ },
+ "DKP-23599160": {
+  "basalam_pid": 54244230,
+  "method": "seller_approved_keeper_swap",
+  "evidence": "registered by muse-main from photo-score queue top-35 claim batch276; model DB20618; panel verified in_review 2026-12-22 | seller decision 2026-12-22 16:09 Tehran duplicate rule: keeper DKP-23607701 stays, claimant DKP-23608257 deletion requested (case 352); match transferred to keeper | seller instruction 2026-12-28 18:20 Tehran: Basalam https://basalam.com/p/54244230 set for DKP-23599160; verified javaheri_masih, Basalam main photo = approved DKP-23599160 brown bracelet (DB1305, 3 active variants 15,748,800 Rial), previous holder DKP-23607701 needs_edit DB23806 black version; match transferred to approved keeper per duplicate rule; gate check_basalam_pid BLOCKED for new registration (holder DKP-23607701, open duplicate case 352 claimant DKP-23608257)",
+  "matched_on": "2026-12-28",
+  "account": "muse-main",
+  "batch": "approved-keeper-sweep-2026-12-28",
+  "title": "دستبند بافت چرمی جاسپر پیکاسو و یشم و عقیق و روبی و گارنت و آمیتیست و لاجورد و فیروزه و آونتورین و چشم ببر و آونتورین و عقیق و وود جاسپر و مون‌استون و حدید و جاسپر سایز ۸ میلی‌متر مدل DB1305",
+  "panel_status": "approved",
+  "move_from": "DKP-23607701"
+ },
+ "DKP-23577368": {
+  "basalam_pid": 23763686,
+  "method": "seller_approved_keeper_swap",
+  "evidence": "digikala/claims/dot-catalog-batch94.md | approved-unmatched sweep 2026-12-28 seller order: case92 decision keeper=approved DB744 loser=needs_edit LJ27; Basalam title lapis Afghanistan leather woven; variant price = Basalam x1.7 exactly; action 456",
+  "matched_on": "2026-12-28",
+  "account": "muse-main",
+  "batch": "approved-keeper-sweep-2026-12-28",
+  "title": "دستبند بافت چرمی سنگ لاجورد افغانستان مدل DB744",
+  "panel_status": "approved",
+  "move_from": "DKP-23173627"
+ },
+ "DKP-23172637": {
+  "basalam_pid": 16081748,
+  "method": "seller_approved_keeper_swap",
+  "evidence": "| DKP-23254237 | 16081748 | منبع و سابقه | YA12 در منبع دقیق است و به‌صراحت سنتتیک؛ شناسه عمومی سنگ طبیعی ناسازگار است و شناسهٔ دقیق مصنوعی هنوز تأیید نشده؛ بدون بازگشایی پرونده. | | approved-unmatched sweep 2026-12-28 seller order: case108 decision keeper=approved ya12 loser=needs_reedit ya12; model code ya12 exact in Basalam title; DK main photos identical; action 456",
+  "matched_on": "2026-12-28",
+  "account": "muse-main",
+  "batch": "approved-keeper-sweep-2026-12-28",
+  "title": "نگین سنگ زینتی یاقوت مصنوعی مدل ya12",
+  "panel_status": "approved",
+  "move_from": "DKP-23254237"
+ },
+ "DKP-23606312": {
+  "basalam_pid": 51932359,
+  "method": "seller_approved_keeper_swap",
+  "evidence": "matching advance 2026-12-20: structured claim table / exact x1.7 price+unique title | approved-unmatched sweep 2026-12-28 seller order: case322 decision keeper=approved TST23035 loser=needs_edit TST229; photo brown goldstone tasbih = Basalam brown pid (navy pid51931792 excluded); price x1.7 exactly; action 456",
+  "matched_on": "2026-12-28",
+  "account": "muse-main",
+  "batch": "approved-keeper-sweep-2026-12-28",
+  "title": "تسبیح دلربا سنتتیک ۳۳ دانه سایز ۸ کرکوش استیل مدل TST23035",
+  "panel_status": "approved",
+  "move_from": "DKP-23576068"
+ },
+ "DKP-23598260": {
+  "basalam_pid": 21328536,
+  "method": "seller_approved_keeper_swap",
+  "evidence": "accounts/dot-catalog/remediation-2026-12-16-batch93-progress.sql; accounts/muse-thomas/batch138-bracelets-submission-2026-12-17.md; digikala/claims/dot-catalog-batch93.md | approved-unmatched sweep 2026-12-28 seller order: 21-stone list title jac=0.65 vs holder HS21; approved/holder/Basalam photos same bead sequence; price x1.7 exactly; holder needs_edit; action 456",
+  "matched_on": "2026-12-28",
+  "account": "muse-main",
+  "batch": "approved-keeper-sweep-2026-12-28",
+  "title": "دستبند بند کشویی مهره گرد ابسیدین دونه‌برفی اونتورین سبز آمیتیست سیترین تورمالین اوناکیت لاروکیت لاجورد فلورین عقیق خزه‌ای جاسپر زرد جاسپر جاسپر ابسیدین رز کوارتز رودونیت چشم ببر فیروزه سرپانتین سودالیت لابرادوریت مدل DK19632",
+  "panel_status": "approved",
+  "move_from": "DKP-23179974"
+ },
+ "DKP-23599113": {
+  "basalam_pid": 21658394,
+  "method": "seller_approved_keeper_swap",
+  "evidence": "registration claim digikala/claims/muse-thomas-batch324-new-imports-2026-12-23.md: model DK32411 pid 21658394 submitted as DKP-23622986; pid free, javaheri_masih only | matching round 2026-12-23 PM delta | approved-unmatched sweep 2026-12-28 seller order: matte stone list title jac=0.93 vs holder DK32411; approved/holder/Basalam photos same bead sequence; Basalam title matte stones; price x1.7 exactly; holder needs_edit; action 456",
+  "matched_on": "2026-12-28",
+  "account": "muse-main",
+  "batch": "approved-keeper-sweep-2026-12-28",
+  "title": "دستبند کشویی مات عقیق سلیمانی و سرپانتین و چشم شاهین و رزکوارتز و لاجورد و جاسپر و آمیتیست و سودالیت و چشم ببر و حدید مدل DK915",
+  "panel_status": "approved",
+  "move_from": "DKP-23622986"
+ },
+ "DKP-23598167": {
+  "basalam_pid": 21659697,
+  "method": "seller_approved_keeper_swap",
+  "evidence": "accounts/muse-thomas/batch119-bracelets-submission-2026-12-17.md; accounts/muse-thomas/issues-batch119.sql; digikala/claims/muse-main-batch27.md | approved-unmatched sweep 2026-12-28 seller order: Azar-month stone list; approved/holder/Basalam photos same bead sequence; price x1.7 exactly; holder deleted; action 456",
+  "matched_on": "2026-12-28",
+  "account": "muse-main",
+  "batch": "approved-keeper-sweep-2026-12-28",
+  "title": "دستبند بند کشویی مهره گرد ابسیدین و اونتورین و گارنت و سودالیت و روبی و کوارتز و لاجورد و آمیتیست و لابرادوریت و فیروزه و زبرجد مدل DK19627",
+  "panel_status": "approved",
+  "move_from": "DKP-23183597"
+ },
+ "DKP-23589566": {
+  "basalam_pid": 71587525,
+  "method": "seller_approved_keeper_swap",
+  "evidence": "Basalam pid 71587525 embedded as کد in Digikala title; Basalam title «تسبیح جید طرح شرف شمس پرنگ سنگ 33عددی-سایز8» compatible; live-verified javaheri_masih via Basalam connector 2026-12-20 | approved-unmatched sweep 2026-12-28 seller order: bright-yellow jade tasbih photo = Basalam bold-yellow pid (pale-yellow pid71567109 and lemon pid15365301 excluded); price x1.7 exactly; holder needs_edit; action 456",
+  "matched_on": "2026-12-28",
+  "account": "muse-main",
+  "batch": "approved-keeper-sweep-2026-12-28",
+  "title": "تسبیح سنگ جید سنتتیک۳۳ دانه مدل TST20102",
+  "panel_status": "approved",
+  "move_from": "DKP-23579013"
+ },
+ "DKP-23600468": {
+  "basalam_pid": 27945636,
+  "method": "photo_title",
+  "evidence": "approved-unmatched sweep 2026-12-28 seller order: free pid; navy goldstone set photo = Basalam set photo; title set bracelet/necklace/earrings; price x1.7 exactly; action 456",
+  "matched_on": "2026-12-28",
+  "account": "muse-main",
+  "batch": "approved-keeper-sweep-2026-12-28",
+  "title": "ست دستبند گردنبند و گوشواره دلربای سرمه‌ای دورج مدل NS21521",
+  "panel_status": "approved"
+ },
+ "DKP-23599198": {
+  "basalam_pid": 51926528,
+  "method": "photo_title",
+  "evidence": "approved-unmatched sweep 2026-12-28 seller order: free pid; lava tasbih photo = Basalam lava tasbih steel karkush; implied Basalam price unique; price x1.7 exactly; action 456",
+  "matched_on": "2026-12-28",
+  "account": "muse-main",
+  "batch": "approved-keeper-sweep-2026-12-28",
+  "title": "تسبیح سنگ لاوا ۳۳ دانه مدل TST221",
+  "panel_status": "approved"
  }
 }
