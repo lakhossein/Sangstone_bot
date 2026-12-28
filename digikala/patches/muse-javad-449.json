@@ -1,0 +1,240 @@
+{
+ "account": "muse-javad",
+ "batch": 449,
+ "claim_key": "muse-javad-batch449-acceptable-resolution-2026-12-29",
+ "claim_row": 522,
+ "date": "2026-12-29",
+ "false_candidates": [
+  {
+   "basalam_pid": 39157999,
+   "candidates": "gate duplicate counterparts (round tiger-eye bracelets)",
+   "evidence": "woven leather tiger-eye bracelet vs round-bead counterparts; visually false; conditional-ready after resolution"
+  },
+  {
+   "basalam_pid": 16163163,
+   "candidates": [
+    "DKP-23556807",
+    "DKP-23577785",
+    "DKP-23577612"
+   ],
+   "evidence": "citrine chip bracelet with orange cord vs round citrine / green prehnite / hematite; different; conditional-ready after resolution"
+  },
+  {
+   "basalam_pid": 23324363,
+   "candidates": [
+    "DKP-23170104",
+    "DKP-23579196",
+    "DKP-23587949"
+   ],
+   "evidence": "pearl necklace+earrings set vs single pearl earrings; different; conditional-ready after resolution"
+  },
+  {
+   "basalam_pid": 21918765,
+   "candidates": [
+    "DKP-23558247",
+    "DKP-23588290"
+   ],
+   "evidence": "green chip set vs aventurine ball earrings; type and design differ; set park remains valid"
+  },
+  {
+   "basalam_pid": 17316892,
+   "candidates": [
+    "DKP-23577618"
+   ],
+   "evidence": "green/black dragon bracelet on hand vs brown sample; bead color differs; hand photo blocked"
+  },
+  {
+   "basalam_pid": 45194632,
+   "candidates": [
+    "DKP-23591935",
+    "DKP-23277458"
+   ],
+   "evidence": "multicolor tourmaline chip bracelet vs kerkoosh and red round bracelet; different; chip cutout on sandy ground not clean"
+  },
+  {
+   "basalam_pid": 22041150,
+   "candidates": [
+    "DKP-23589316"
+   ],
+   "evidence": "pink glitter glass ball with gold chain vs bloodstone ball pendant; different; chain cropped"
+  },
+  {
+   "basalam_pid": 24976042,
+   "candidates": [
+    "DKP-23598666",
+    "DKP-23578860"
+   ],
+   "evidence": "gray rectangular hehbab block vs screw and engraved oval pendants; different; photo shadow not clean"
+  },
+  {
+   "basalam_pid": 22041199,
+   "candidates": [
+    "DKP-23578966"
+   ],
+   "evidence": "yellow glitter glass ball vs yellow jade ball pendant; different; chain cropped"
+  },
+  {
+   "basalam_pid": 17320393,
+   "candidates": [
+    "DKP-23577793",
+    "DKP-23577810",
+    "DKP-23598686"
+   ],
+   "evidence": "dark round larvikite bracelet on hand vs sunstone/chip/multicolor; different; hand photo"
+  },
+  {
+   "basalam_pid": 18094970,
+   "candidates": [
+    "DKP-23180741"
+   ],
+   "evidence": "white bracelet with three turquoise beads vs all-turquoise bracelet; different; white-on-white unreadable"
+  },
+  {
+   "basalam_pid": 17553695,
+   "candidates": [
+    "DKP-23188870"
+   ],
+   "evidence": "clear quartz chip bracelet vs clear round bracelet; different; transparent chips on black not cleanly cuttable"
+  },
+  {
+   "basalam_pid": 27946664,
+   "candidates": [
+    "DKP-23578366",
+    "DKP-23578095",
+    "DKP-23578412"
+   ],
+   "evidence": "double-row tiger-eye+larvikite on cylinder vs all tiger-eye samples; different; hidden part on stand"
+  },
+  {
+   "basalam_pid": 18059196,
+   "candidates": [
+    "DKP-23578957"
+   ],
+   "evidence": "multiple purple amethyst pendants vs black septarian ball pendant; different; multi-item photo"
+  },
+  {
+   "basalam_pid": 13058451,
+   "candidates": [
+    "DKP-23558690",
+    "DKP-23559098",
+    "DKP-23566888",
+    "DKP-23593994",
+    "DKP-23594016",
+    "DKP-23558828"
+   ],
+   "evidence": "gold pin findings vs stone earrings; different; two-piece unit vs single/pile photo mismatch"
+  },
+  {
+   "basalam_pid": 21986016,
+   "candidates": [
+    "DKP-23188025",
+    "DKP-23188858"
+   ],
+   "evidence": "seven-stone leather woven bracelet vs multi-bracelet roll; construction differs; plate/background not clean"
+  },
+  {
+   "basalam_pid": 21635604,
+   "candidates": [
+    "DKP-23556590",
+    "DKP-23557378"
+   ],
+   "evidence": "seven-stone leather woven bracelet vs hematite and smaller sample; different; textured beige ground not clean"
+  },
+  {
+   "basalam_pid": 23339270,
+   "candidates": [
+    "DKP-23270484"
+   ],
+   "evidence": "green moss agate cylinders vs blue lapis cylinder; different; pile/hand photo"
+  },
+  {
+   "basalam_pid": 13058649,
+   "candidates": [
+    "DKP-23170155"
+   ],
+   "evidence": "pile of gold jump rings vs hematite ring; different; two-piece unit vs pile mismatch"
+  },
+  {
+   "basalam_pid": 25480516,
+   "candidates": [
+    "DKP-23595358"
+   ],
+   "evidence": "red ruby necklace in box vs ruby earrings; different; box photo and thin chain"
+  }
+ ],
+ "kind": "acceptable_resolution",
+ "model_codes": [],
+ "note": "Single-writer patch per PROTOCOL.md: resolution of the 73 acceptable unmatched stock>5 Basalam javaheri_masih products blocked from registration (39 active parks, 35 live counterpart candidates, queue 0). Visual photo comparison of both sides. muse-main to apply: (1) 9 exact one-to-one matches below (all Digikala listings needs_edit; fresh registration of these pids is forbidden, fix the existing listing); (2) 20 false-counterpart resolutions (19 live candidates + 1 duplicate park 39157999) below so the pid gate stops blocking on those candidates (3 conditional-ready pids 39157999, 16163163, 23324363 still need live stock>5 recheck and photo QC before registration; 16 remain photo/unit blocked); (3) 7 uncertain pids stay blocked; (4) 0 stale parks (title and photo hashes equal baseline for all 39). Three gate-FREE pids (17554753, 18049479, 14373856) failed independent photo QC (contact-shadow halo and eaten edges on transparent chips; 14373856 also score_b 0.588 and ambiguous stone identity) and are HOLD for fresh seller photos. Basalam live API was 503 throughout; product pages show in-stock without exact count, which does not satisfy the live stock>5 rule. No panel writes, no AI panel tokens.",
+ "park_recommendations": [],
+ "photo_hold_gate_free": [
+  17554753,
+  18049479,
+  14373856
+ ],
+ "registration_events": [],
+ "rows": [
+  {
+   "basalam_pid": 24463980,
+   "dkp": "DKP-23557067",
+   "evidence": "batch449: sequence and shape of multicolor abalone shell chip pendant identical on both sides; listing needs_edit",
+   "match_method": "exact_photo_comparison"
+  },
+  {
+   "basalam_pid": 23700481,
+   "dkp": "DKP-23557648",
+   "evidence": "batch449: minimal labradorite chip bracelet with black sliding cord, identical design; listing needs_edit",
+   "match_method": "exact_photo_comparison"
+  },
+  {
+   "basalam_pid": 19269087,
+   "dkp": "DKP-23181428",
+   "evidence": "batch449: bronze hirz tube with identical engraving and form; ring candidate false; listing needs_edit",
+   "match_method": "exact_photo_comparison"
+  },
+  {
+   "basalam_pid": 39159863,
+   "dkp": "DKP-23557762",
+   "evidence": "batch449: black leather woven bracelet with purple amethyst and hematite beads, identical design; listing needs_edit",
+   "match_method": "exact_photo_comparison"
+  },
+  {
+   "basalam_pid": 49729953,
+   "dkp": "DKP-23609971",
+   "evidence": "batch449: double-row hematite bracelet with sliding cord, identical design; listing needs_edit",
+   "match_method": "exact_photo_comparison"
+  },
+  {
+   "basalam_pid": 21725487,
+   "dkp": "DKP-23557640",
+   "evidence": "batch449: white shell ball pendant with identical bail and same-family photo angle; listing needs_edit",
+   "match_method": "exact_photo_comparison"
+  },
+  {
+   "basalam_pid": 22086231,
+   "dkp": "DKP-23170208",
+   "evidence": "batch449: pile of small blue kyanite gems with identical pile form; listing needs_edit",
+   "match_method": "exact_photo_comparison"
+  },
+  {
+   "basalam_pid": 21811209,
+   "dkp": "DKP-23558191",
+   "evidence": "batch449: brown moss agate ball pendant with identical bail; listing needs_edit",
+   "match_method": "exact_photo_comparison"
+  },
+  {
+   "basalam_pid": 24464071,
+   "dkp": "DKP-23557081",
+   "evidence": "batch449: yellow lemon quartz chip pendant with chain, identical design; listing needs_edit",
+   "match_method": "exact_photo_comparison"
+  }
+ ],
+ "uncertain_blocked": [
+  17319648,
+  17319882,
+  25512495,
+  25512439,
+  23333358,
+  22842167,
+  14423785
+ ]
+}
