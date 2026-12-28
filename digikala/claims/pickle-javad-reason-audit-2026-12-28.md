@@ -3,12 +3,12 @@
 - **اکانت**: `pickle-javad`
 - **دستور**: بازبینی دلایل رد ثبت‌شدهٔ دسته‌های `pickle-javad` با طبقه‌بندی ۶۳ مقداری `REASON_TAXONOMY` (`digikala/registration_log.py`، کامیت `4b5d6ca`) و آماده‌سازی نقشهٔ JSON برای `muse-main`، هم‌راستا با الگوی `digikala/claims/pickle-hossein40-reason-audit-2026-12-28.{md,json}` (کامیت `5f1c1ea`).
 - **محدودیت‌ها**: **صفر نوشتن روی Turso**، صفر تغییر در پنل دیجی‌کالا، بدون مرورگر. کل کار روی گزارش‌های دسته و داده‌های محلی از قبل ثبت‌شده انجام شد.
-- **دامنه**: ۱۰ گزارش دستهٔ ۲۶ دسامبر (`batch395` تا `batch425`، ۸۰ کالا) + گزارش `batch427` (۸ کالا) + گزارش `batch440` (۸ کالای ۲۸ دسامبر) = **۹۶ کالا**.
+- **دامنه**: ۱۰ گزارش دستهٔ ۲۶ دسامبر (`batch395` تا `batch425`، ۸۰ کالا) + گزارش `batch427` (۸ کالا) + گزارش `batch440` (۸ کالای ۲۸ دسامبر) + گزارش `batch441` (۸ کالای ۲۸ دسامبر، افزودهٔ ۲۱:۳۰ تهران) = **۱۰۴ کالا**.
 - **خروجی‌ها**:
   - این گزارش.
-  - ۱۲ فایل گزارش دسته در `digikala/claims/pickle-javad-batch<N>-neededit-<date>.md` که هر کدام بخش `REASONS-REVIEW-4b5d6ca` (جدول یک‌ردیف‌به‌دلیل با کد ۶۳گانه و متن دلیل) دارند.
-  - نقشهٔ ماشین‌خوان: `digikala/claims/pickle-javad-reason-audit-2026-12-28.json` — **۳۰۲ ردیف دلیل** (۹۶ DKP) با متن دلیل، کد ۶۳گانهٔ پیشنهادی و کد `catalog_issues` (فقط از ۲۵ کد مجاز FK).
-- **نتیجهٔ عددی**: ۳۰۲ ردیف دلیل (۲۶۲ ردیف با کد مشخص ۶۳گانه + ۴۰ ردیف `unknown` خوانده‌نشده؛ **۰ ردیف `other`**). هیچ کد ۶۳گانه‌ای وارد جدول/فایل SQL مربوط به `catalog_issues` نشد (محدودیت FK جدول `catalog_issues` — فقط ۲۵ کد بزرگ `catalog_issue_codes` — رعایت شد).
+  - ۱۳ فایل گزارش دسته در `digikala/claims/pickle-javad-batch<N>-neededit-<date>.md` که هر کدام بخش `REASONS-REVIEW-4b5d6ca` (جدول یک‌ردیف‌به‌دلیل با کد ۶۳گانه و متن دلیل) دارند.
+  - نقشهٔ ماشین‌خوان: `digikala/claims/pickle-javad-reason-audit-2026-12-28.json` — **۳۲۵ ردیف دلیل** (۱۰۴ DKP) با متن دلیل، کد ۶۳گانهٔ پیشنهادی و کد `catalog_issues` (فقط از ۲۵ کد مجاز FK).
+- **نتیجهٔ عددی**: ۳۲۱ ردیف دلیل (۲۸۱ ردیف با کد مشخص ۶۳گانه + ۴۰ ردیف `unknown` خوانده‌نشده؛ **۰ ردیف `other`**). هیچ کد ۶۳گانه‌ای وارد جدول/فایل SQL مربوط به `catalog_issues` نشد (محدودیت FK جدول `catalog_issues` — فقط ۲۵ کد بزرگ `catalog_issue_codes` — رعایت شد).
 
 ---
 
@@ -168,3 +168,14 @@
 - `pickle-javad-reason-audit-2026-12-28.json`: ۳۰۲ ردیف، ۹۶ DKP یکتا، ۳۰۲ `issue_id` یکتا و ۳۰۲ زوج `(source_event_id, catalog_code)` یکتا؛ همهٔ `catalog_code`ها عضو ۲۵ کد `catalog_issue_codes`؛ همهٔ `suggested_reason_enum`ها عضو ۶۳ مقدار `REASON_TAXONOMY`ِ `digikala/registration_log.py@4b5d6ca`؛ `observed_on` همه با قالب `YYYY-MM-DD`.
 - شمارش ردیف‌ها با جمع ردیف‌های جدول‌های `REASONS-REVIEW-4b5d6ca` در ۱۲ گزارش دسته برابر است (۲۸۸ + ۱۴ = ۳۰۲).
 - هیچ فایلی بیرون از `accounts/pickle-javad/` و `digikala/claims/pickle-javad-*` تغییر نکرد؛ Turso و پنل دست‌نخورده؛ توکن/کلید/داده خصوصی در فایل‌ها نیست.
+
+
+---
+
+## ۹) افزودهٔ دستهٔ ۴۴۱ — ۲۸ دسامبر ۲۰۲۶ (۲۱:۳۰ تهران)
+
+- **۲۳ ردیف تازه** برای ۸ کالای دستهٔ ۴۴۱ (`batch_no=441`, ردیف ادعا `account_claims.id=513`): **۱۶ ردیف رد اولیه** (پیش از ویرایش، خوانده‌شده از `GET /api/v2/product-edit/<dkp>` در ۲۰:۵۳–۲۰:۵۹ تهران) + **۷ ردیف برگشت سریع** (fast-bounce) روی عکس اصلی تازه پس از ارسال (۳ کد 5؛ `DKP-23277934` کدهای 4,73؛ `DKP-23577939` کدهای 5,73).
+- کدهای ۶۳گانه (۲۳ ردیف): `photo_background`×۸ (۴ اولیه + ۴ برگشت سریع)، `photo_quality`×۶ (۴ اولیه + ۲ برگشت سریع)، `photo_crop_frame`×۳ (۲ اولیه + ۱ برگشت سریع)، `photo_halo_edge`×۲، `photo_occupancy`×۲، `photo_lighting_color`×۱، `photo_shadow`×۱؛ ۰ ردیف `unknown`، ۰ ردیف `other`.
+- هر ۱۶ ردیف اولیه فقط `step_image` بودند (`step_title`, `step_category`, `step_basic_info`, `step_attribute` همه false). دو یادداشت کلی کارشناس (لینک نمونهٔ عکس اصلی) ثبت شد: `DKP-23567397` → `https://www.digikala.com/product/dkp-22628857` و `DKP-23277934` → `https://www.digikala.com/product/dkp-22704718`؛ یادداشت متنی `DKP-23563238`: «ادیت عکس اصلی کالا را به شکل بهتری انجام دهید کالا در برخی قسمت ها محو شده است ».
+- نتیجهٔ برگشت سریع (بررسی ۲۱:۱۶–۲۱:۲۹ تهران): ۵ کالا برگشت سریع خوردند — `DKP-23569343` [5]، `DKP-23569841` [5]، `DKP-23569862` [5]، `DKP-23277934` [4,73]، `DKP-23577939` [5,73]؛ ۳ کالا (`DKP-23559622`, `DKP-23567397`, `DKP-23563238`) در وضعیت «در حال بررسی» (`waiting_for_confirm`) ماندند.
+- JSON کل: **۳۲۵ ردیف** (۳۰۲ قبلی + ۲۳ تازه)؛ همهٔ `catalog_code`ها عضو ۲۵ کد `catalog_issue_codes` و همهٔ `suggested_reason_enum`ها عضو ۶۳ مقدار `REASON_TAXONOMY`؛ بدون فایل `issues-*.sql` تازه.

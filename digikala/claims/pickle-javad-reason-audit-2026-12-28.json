@@ -4830,5 +4830,373 @@
   "classification_source": "manual-review: exact panel quote (batch440 table)",
   "evidence_ref": "digikala/claims/pickle-javad-batch440-neededit-2026-12-28.md",
   "source_event_id": "pickle-javad-b440-23561439"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23559622-PHOTO_MASK",
+  "dkp": "DKP-23559622",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23559622"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23569343-PHOTO_BACKGROUND",
+  "dkp": "DKP-23569343",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23569343"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23569343-PHOTO_BACKGROUND-photo_background",
+  "dkp": "DKP-23569343",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 fast_bounce_after_resubmit_21:16-21:18)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23569343-photo_background"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23569841-PHOTO_BACKGROUND",
+  "dkp": "DKP-23569841",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23569841"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23569841-PHOTO_BACKGROUND-photo_background",
+  "dkp": "DKP-23569841",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 fast_bounce_after_resubmit_21:16-21:18)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23569841-photo_background"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23569862-PHOTO_BACKGROUND",
+  "dkp": "DKP-23569862",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23569862"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23569862-PHOTO_BACKGROUND-photo_background",
+  "dkp": "DKP-23569862",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 fast_bounce_after_resubmit_21:16-21:18)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23569862-photo_background"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23567397-OTHER_REVIEW",
+  "dkp": "DKP-23567397",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23567397"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23567397-PHOTO_MASK",
+  "dkp": "DKP-23567397",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23567397"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23567397-PHOTO_LAYOUT",
+  "dkp": "DKP-23567397",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال ‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23567397"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23563238-PHOTO_COLOR",
+  "dkp": "DKP-23563238",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23563238"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23563238-OTHER_REVIEW",
+  "dkp": "DKP-23563238",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23563238"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23277934-PHOTO_CROP",
+  "dkp": "DKP-23277934",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بخشی از کالای شما در عکس اصلی بریده شده یا از کادر عکس خارج شده است. لطفاً دوربری عکس را با دقت بیشتری انجام دهید تا کالا به‌طور کامل قابل مشاهده باشد.",
+  "suggested_reason_enum": [
+   "photo_crop_frame"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23277934"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23277934-OTHER_REVIEW",
+  "dkp": "DKP-23277934",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23277934"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23277934-PHOTO_LAYOUT",
+  "dkp": "DKP-23277934",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال ‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23277934"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23277934-PHOTO_SHADOW",
+  "dkp": "DKP-23277934",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23277934"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23277934-PHOTO_CROP-photo_crop_frame",
+  "dkp": "DKP-23277934",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بخشی از کالای شما در عکس اصلی بریده شده یا از کادر عکس خارج شده است. لطفاً دوربری عکس را با دقت بیشتری انجام دهید تا کالا به‌طور کامل قابل مشاهده باشد.",
+  "suggested_reason_enum": [
+   "photo_crop_frame"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 fast_bounce_after_resubmit_21:16-21:18)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23277934-photo_crop_frame"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23277934-OTHER_REVIEW-photo_quality",
+  "dkp": "DKP-23277934",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 fast_bounce_after_resubmit_21:16-21:18)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23277934-photo_quality"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23577939-OTHER_REVIEW",
+  "dkp": "DKP-23577939",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23577939"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23577939-PHOTO_CROP",
+  "dkp": "DKP-23577939",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بخشی از کالای شما در عکس اصلی بریده شده یا از کادر عکس خارج شده است. لطفاً دوربری عکس را با دقت بیشتری انجام دهید تا کالا به‌طور کامل قابل مشاهده باشد.",
+  "suggested_reason_enum": [
+   "photo_crop_frame"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23577939"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23577939-PHOTO_BACKGROUND",
+  "dkp": "DKP-23577939",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 initial_rejection_before_edit)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23577939"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23577939-PHOTO_BACKGROUND-photo_background",
+  "dkp": "DKP-23577939",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 fast_bounce_after_resubmit_21:16-21:18)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23577939-photo_background"
+ },
+ {
+  "issue_id": "pickle-javad-b441-23577939-OTHER_REVIEW-photo_quality",
+  "dkp": "DKP-23577939",
+  "batch_no": 441,
+  "observed_on": "2026-12-28",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "manual-review: exact panel moderationReasons quote (batch441 fast_bounce_after_resubmit_21:16-21:18)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch441-neededit-2026-12-28.md",
+  "source_event_id": "pickle-javad-b441-23577939-photo_quality"
  }
 ]
