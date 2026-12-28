@@ -557,6 +557,28 @@ def score_image(path: str, title: str) -> dict:
     metrics["skin_blob_frac"] = round(skin_blob, 4)
     metrics["small_components"] = small_comps
     metrics["caps_applied"] = caps
+    # v3 features (2026-12-28): explicit shadow attached to the mask
+    # ring, glare/blown pixels inside the foreground, continuous
+    # occupancy/margin. Metrics only — score_a (v1) is unchanged.
+    try:
+        from scipy import ndimage as _ndi
+        _ring = _ndi.binary_dilation(fg, iterations=3) & ~fg
+        metrics["shadow_ring"] = round(float(
+            ((gray < bg_lum - 18) & (sat < 0.25) & _ring).sum()
+            / max(_ring.sum(), 1)), 4)
+    except Exception:
+        metrics["shadow_ring"] = 0.0
+    _fg_n = max(int(fg.sum()), 1)
+    metrics["blown_fg"] = round(float(
+        ((gray > 248) & fg).sum() / _fg_n), 4)
+    metrics["glare_fg"] = round(float(
+        ((gray > 235) & (sat < 0.12) & fg).sum() / _fg_n), 4)
+    metrics["occ_raw"] = round(float(occupancy), 4)
+    metrics["margin_raw"] = round(float(margin), 4)
+    if metrics["shadow_ring"] > 0.35:
+        reasons.append("shadow_gradient")
+    if metrics["blown_fg"] > 0.02:
+        reasons.append("reflection_risk")
     return {"score": round(clamp(score), 4), "components": comps_score,
             "reasons": sorted(set(reasons)), "width": width,
             "height": height, "metrics": metrics,
@@ -654,9 +676,9 @@ def reselect_mains(db: sqlite3.Connection, now: str) -> int:
                              ELSE 'pass' END AS check_status,
                         ROW_NUMBER() OVER (
                           PARTITION BY s.pid
-                          ORDER BY MIN(s.score,
+                          ORDER BY COALESCE(s.score_b, MIN(s.score,
                                        COALESCE(pc.cap, 1.0),
-                                       COALESCE(ac.cap_score, 1.0))
+                                       COALESCE(ac.cap_score, 1.0)))
                                      DESC,
                                    s.score DESC, ph.position ASC,
                                    COALESCE(s.width,0)*
@@ -915,7 +937,7 @@ def clear_stale_park_tags(db, now: str) -> dict:
 # queryable enums (photo_check_* domains in enum_registry).
 CHECKER_VERSION = "photo-checks-v1"
 SCORE_A_VERSION = "photo-score-v1"          # old algorithm (visual)
-SCORE_B_VERSION = "photo-score-v2-checks"   # A capped by photo checks
+SCORE_B_VERSION = "photo-score-v3-checks"   # v3 model blended with v2 (A capped by checks); see photo_score_v3.py
 CAP_FAIL = 0.50
 CAP_UNCERTAIN = 0.64
 CHECK_ENUMS = {
@@ -940,7 +962,8 @@ CHECK_ENUMS = {
         ("unreadable_file", "فایل عکس خوانا نیست")],
     "checker_version": [("photo-checks-v1", "photo-checks-v1")],
     "score_algorithm": [("photo-score-v1", "الگوریتم قبلی A"),
-                        ("photo-score-v2-checks", "الگوریتم جدید B")],
+                        ("photo-score-v2-checks", "الگوریتم B نسخه ۲"),
+                        ("photo-score-v3-checks", "الگوریتم B نسخه ۳")],
     "ab_arm": [("A", "بازوی A — الگوریتم قبلی"),
                ("B", "بازوی B — الگوریتم جدید")],
     "ab_outcome": [("pending", "در انتظار ثبت"),
@@ -1136,6 +1159,20 @@ def analyze_count(path, title, unit_type, unit_quantity):
         out["count_confidence"] = 0.9
         if comp_count == declared:
             return {**out, "status": "pass", "reason_code": "ok"}
+        # Category-aware (2026-12-28): earrings are sold as a pair —
+        # two separated earrings with declared 1 is the pair, not a
+        # mismatch. Composite single items (bracelet/tasbih/necklace)
+        # fragment into several components; separated-component
+        # evidence alone must not hard-fail them (count-check
+        # precision vs panel unit_count was 10%) — uncertain instead.
+        if cat == "earring" and declared == 1 and comp_count == 2:
+            return {**out, "status": "pass", "reason_code": "ok",
+                    "count_confidence": 0.85}
+        if cat in ("bracelet", "tasbih", "necklace") \
+                and declared == 1:
+            return {**out, "status": "uncertain",
+                    "reason_code": "count_uncertain",
+                    "count_confidence": 0.5}
         if declared == 1 and comp_count >= 3:
             return {**out, "status": "fail",
                     "reason_code": "count_mismatch"}
@@ -1515,6 +1552,30 @@ def run_photo_checks(db, now, workers=4, force=False):
                 WHERE c.photo_id = basalam_photo_scores.photo_id
                   AND c.status IN ('fail','uncertain')), '[]')""",
         (SCORE_B_VERSION, now))
+    # v3 blend (2026-12-28): score_b = 0.7*v3 + 0.3*v2 where v3
+    # metrics exist; score_a untouched. See photo_score_v3.py for
+    # evidence (CV AUC 0.624 vs B 0.556, top100/200 improved,
+    # false-registrable @0.65 175 vs 265).
+    try:
+        from photo_score_v3 import final_score_b as _v3_final
+    except ImportError:
+        from digikala.photo_score_v3 import final_score_b as _v3_final
+    _upd = []
+    for _pid_photo, _sa, _sb, _cj in db.execute(
+            "SELECT photo_id, score_a, score_b, components_json "
+            "FROM basalam_photo_scores"):
+        try:
+            _payload = json.loads(_cj or "{}")
+        except Exception:
+            continue
+        _metrics = _payload.pop("_metrics", {})
+        _payload.pop("_weights", None)
+        _final, _applied = _v3_final(_payload, _metrics, _sa, _sb)
+        if _applied:
+            _upd.append((round(_final, 4), _pid_photo))
+    db.executemany(
+        "UPDATE basalam_photo_scores SET score_b=? WHERE photo_id=?",
+        _upd)
     db.commit()
     summary = {}
     for code, status, n in db.execute(
