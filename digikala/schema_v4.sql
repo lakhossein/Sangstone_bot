@@ -1701,3 +1701,11 @@ CREATE VIEW IF NOT EXISTS v_digikala_registration_queue AS
                       AND dp.not_in_panel = 0 AND dp.deleted_at IS NULL
                       AND dp.panel_status NOT IN ('deleted','duplicate'))
   ORDER BY m.score DESC, p.pid ASC;
+
+-- batch449 (2026-12-29): counterpart resolutions; gate suppresses
+-- false_counterpart pairs, exact pairs are also matches rows.
+CREATE TABLE IF NOT EXISTS counterpart_resolutions(
+  basalam_pid INTEGER NOT NULL, dkp TEXT NOT NULL,
+  resolution TEXT NOT NULL CHECK(resolution IN ('false_counterpart','exact_counterpart')),
+  evidence TEXT, resolved_by TEXT, resolved_at TEXT, batch_no INTEGER,
+  PRIMARY KEY(basalam_pid,dkp));

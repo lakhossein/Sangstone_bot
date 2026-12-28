@@ -191,7 +191,7 @@ def title_tokens(text):
 
 
 def counterpart_reasons(basalam_title, live_products, candidates=(),
-                        patch_hit=False):
+                        patch_hit=False, resolved_false=()):
     """Possible existing Digikala counterpart for a pid with NO match
     row (batch276 hole, 2026-12-22: six queue pids already had live
     products — five old approved, one registered same day by the
@@ -206,10 +206,14 @@ def counterpart_reasons(basalam_title, live_products, candidates=(),
     if patch_hit:
         reasons.append("pending patch counterpart (digikala/patches/)")
     for dkp, prob, why in candidates:
+        if dkp in resolved_false:
+            continue
         reasons.append(f"match candidate {dkp} p={prob} ({why})")
     btoks = title_tokens(basalam_title)
     if len(btoks) >= 2:
         for dkp, title, status, *rest in live_products:
+            if dkp in resolved_false:
+                continue
             ttoks = rest[0] if rest else title_tokens(title)
             if not (btoks & ttoks):
                 continue
@@ -416,6 +420,15 @@ def load_sources():
                              f"open db claim, {age.days}d old"))
             except sqlite3.Error:
                 pass
+            resolved_false = {}
+            try:
+                for pid_r, dkp_r in con.execute(
+                        "SELECT basalam_pid, dkp FROM"
+                        " counterpart_resolutions"
+                        " WHERE resolution='false_counterpart'"):
+                    resolved_false.setdefault(int(pid_r), set()).add(dkp_r)
+            except sqlite3.Error:
+                pass
             matched_pids = {int(r[0]) for r in con.execute(
                 "SELECT basalam_pid FROM matches"
                 " WHERE deleted_at IS NULL")}
@@ -427,7 +440,8 @@ def load_sources():
                     continue
                 rs = counterpart_reasons(
                     title, live_unmatched, cand.get(pid, ()),
-                    patch_hit=pid in patch_pids)
+                    patch_hit=pid in patch_pids,
+                    resolved_false=resolved_false.get(pid, ()))
                 if rs:
                     counterparts[pid] = rs
         except sqlite3.Error:

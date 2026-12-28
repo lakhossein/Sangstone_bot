@@ -20,7 +20,7 @@ TABLES = ["enum_registry","enum_columns","schema_migrations","meta_kv","dk_produ
  "dk_buyer_questions","dk_tickets","dk_promotions","dk_seller_performance","basalam_shop",
  "basalam_products","basalam_photos","basalam_attributes","basalam_options",
  "basalam_price_history","matches","duplicate_cases","match_candidates",
- "manual_matches","actions","action_products","batches","legacy_drafts","catalog_joins","approved_titles",
+ "manual_matches","counterpart_resolutions","actions","action_products","batches","legacy_drafts","catalog_joins","approved_titles",
  "data_dictionary","model_codes","rejection_reasons","answer_library","dk_returns",
  "pricing_ramp","basalam_photo_scores",
  "basalam_product_main_photo","photo_scoring_config",
