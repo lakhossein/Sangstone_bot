@@ -10,6 +10,13 @@ Previous (batch 415: 5 in review at 21:07 — 23254277, 23188872, 23254390/AVM10
 
 Previous (batch 411: 3 in review 23556071/23275419/23272026 at 20:04, 2 quick returns 23559943/23557212, 3 held pre-submit 23586829/23586885/23256303; batch407 re-check: 23253524 APPROVED, 23256532 in review; 0 AI tokens, balance 900)
 
+## بازبینی دلایل رد — ۲۸ دسامبر ۲۰۲۶ (۱۱:۰۷ تهران)
+- گزارش ممیزی: `digikala/claims/pickle-hossein40-reason-audit-2026-12-28.md` + نقشهٔ JSON `digikala/claims/pickle-hossein40-reason-audit-2026-12-28.json` (۲۷۸ ردیف دلیل رد، ۸۸ DKP). بدون مرورگر و بدون نوشتن روی Turso؛ ۱۰ کالای batch435/439 دست‌نخورده.
+- `catalog_issues` این حساب: ۲۸۴ → ۳۴۵ ردیف (۱۰۳ → ۱۲۳ DKP). اصلاح: تفکیک دو ردیف ادغام‌شدهٔ کیفیت+چیدمان (`23270812`, `23271155`)، نرمال‌سازی ماهیت کالا → `CATEGORY_MISMATCH` (`23259745`, `23259760`)، نرمال‌سازی اصالت → `ATTRIBUTE_OTHER` (`23556071`, `23557212`)، تکمیل دو متن ناقص ابعاد (`23254390`, `23256373`)، افزودن لینک نمونهٔ `dkp-19536581` (`23556071`).
+- Backfill دسته‌های جاافتاده: `issues-2026-12-25-batch370.sql` (۱۳ ردیف)، `issues-2026-12-25-batch371.sql` (۱۴)، `issues-2026-12-25-batch375.sql` (۲۲)، `issues-2026-12-26-batch390.sql` (۱۰). `build_catalog_issues.py` سالم.
+- نامشخص‌های صادقانه (متن عکس خوانده نشده، حدس‌نزده): `DKP-23254517` و `DKP-23256303` → `PHOTO_REVIEW_UNSPECIFIED` / `unknown`.
+- **باز برای `muse-main`**: ۱۶ رویداد `claim-mined` از گزارش‌های من متن heading/جدول/یافته‌ها دارند نه فیدبک عین‌به‌عین (فهرست جایگزین‌ها در گزارش)؛ شکاف الگوهای `REASON_TAXONOMY` برای `category`/`dimensions_weight`/`description_mismatch`/`model_code`/`description_promotional`/`hand` و مثبت کاذب `photo_background` روی متن سایه؛ و ثبت رویدادهای رد batchهای 370–418 در `dk_registration_experience` (تعیین نکته: پیشنهاد افزودن کد جدید برای «خطای نگارشی مشخصات» هم در گزارش آمده).
+
 ## Current Status
 - Account registered on `main` (`0981a10`).
 - Live Turso `account_claims` connected (`TURSO_CENTRAL_TOKEN` in vault).

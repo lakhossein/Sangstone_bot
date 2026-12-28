@@ -1,0 +1,4460 @@
+[
+ {
+  "issue_id": "pickle-hossein40-b375-23170086-PHOTO_CROP",
+  "dkp": "DKP-23170086",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بریدگی/خروج از کادر",
+  "suggested_reason_enum": [
+   "photo_crop_frame"
+  ],
+  "classification_source": "manual-override: condensed report phrase",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23170086"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23170086-PHOTO_LAYOUT",
+  "dkp": "DKP-23170086",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان نادرست",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23170086"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23170086-PHOTO_MASK",
+  "dkp": "DKP-23170086",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری دندانه‌دندانه",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23170086"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23170086-TITLE_FORMAT",
+  "dkp": "DKP-23170086",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید.",
+  "suggested_reason_enum": [
+   "title_format"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23170086"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23170242-PHOTO_CROP",
+  "dkp": "DKP-23170242",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:45:55+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بخشی از کالای شما در عکس اصلی بریده شده یا از کادر عکس خارج شده است. لطفاً دوربری عکس را با دقت بیشتری انجام دهید تا کالا به‌طور کامل قابل مشاهده باشد.",
+  "suggested_reason_enum": [
+   "photo_halo_edge",
+   "photo_crop_frame"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23170242"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23170242-PHOTO_SHADOW",
+  "dkp": "DKP-23170242",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:45:55+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23170242"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23171628-DESCRIPTION_CONTENT",
+  "dkp": "DKP-23171628",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "description",
+  "catalog_code": "DESCRIPTION_CONTENT",
+  "verbatim_reason_text": "اطلاعات درج‌شده در شرح کالا از جمله نام مدل ، طرح یا تعداد و... با عنوان فارسی یا مشخصات فنی مغایرت دارد. لطفاً تمامی بخش‌ها را بررسی و اصلاح کنید.",
+  "suggested_reason_enum": [
+   "description_mismatch"
+  ],
+  "classification_source": "manual-override: taxonomy gap (description mismatch text)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23171628"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23173628-OTHER_REVIEW",
+  "dkp": "DKP-23173628",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23173628"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23173628-PHOTO_BACKGROUND",
+  "dkp": "DKP-23173628",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23173628"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23173628-PHOTO_LAYOUT",
+  "dkp": "DKP-23173628",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال ‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23173628"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23173628-PHOTO_MASK",
+  "dkp": "DKP-23173628",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23173628"
+ },
+ {
+  "issue_id": "pickle-hossein40-b371-23178218-PHOTO_COLOR",
+  "dkp": "DKP-23178218",
+  "batch_no": 371,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md",
+  "source_event_id": "b371-23178218"
+ },
+ {
+  "issue_id": "pickle-hossein40-b390-23178218-PHOTO_COUNT",
+  "dkp": "DKP-23178218",
+  "batch_no": 390,
+  "observed_on": "2026-12-26",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COUNT",
+  "verbatim_reason_text": "با توجه به عکس اصلی، در صورتی که کالا به‌صورت چند عددی فروخته می‌شود، لطفاً تعداد دقیق آن در انتهای عنوان نوشته شود. در غیر این صورت، عکس کالا را اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_unit_count"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch390-returns-370-371-2026-12-26.md",
+  "source_event_id": "b390-23178218"
+ },
+ {
+  "issue_id": "pickle-hossein40-b390-23178218-TITLE_FORMAT",
+  "dkp": "DKP-23178218",
+  "batch_no": 390,
+  "observed_on": "2026-12-26",
+  "observed_at": null,
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "مقدار قبلی: مهره تک لاجورد افغان سایز 10 میلی‌متری سنگ لاجورد طبیعی مدل MA005 — عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید.",
+  "suggested_reason_enum": [
+   "title_format"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch390-returns-370-371-2026-12-26.md",
+  "source_event_id": "b390-23178218"
+ },
+ {
+  "issue_id": "pickle-hossein40-b371-23178224-PHOTO_SHADOW",
+  "dkp": "DKP-23178224",
+  "batch_no": 371,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md",
+  "source_event_id": "b371-23178224"
+ },
+ {
+  "issue_id": "pickle-hossein40-b390-23178224-PHOTO_SHADOW",
+  "dkp": "DKP-23178224",
+  "batch_no": 390,
+  "observed_on": "2026-12-26",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch390-returns-370-371-2026-12-26.md",
+  "source_event_id": "b390-23178224"
+ },
+ {
+  "issue_id": "pickle-hossein40-b371-23179970-PHOTO_BACKGROUND",
+  "dkp": "DKP-23179970",
+  "batch_no": 371,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "پس‌زمینه عکس اصلی یکدست نیست. لطفاً پس‌زمینه را به‌گونه‌ای ویرایش کنید که کاملاً یکنواخت و بدون سایه‌روشن باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-override: drop shadow false positive from «بدون سایه‌روشن»",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md",
+  "source_event_id": "b371-23179970"
+ },
+ {
+  "issue_id": "pickle-hossein40-b371-23179970-PHOTO_COUNT",
+  "dkp": "DKP-23179970",
+  "batch_no": 371,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COUNT",
+  "verbatim_reason_text": "تعداد قرار داده شده در عکس اصلی با عنوان فارسی یا جدول مشخصات مغایرت دارد. لطفاً بازبینی شود.",
+  "suggested_reason_enum": [
+   "photo_unit_count"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md",
+  "source_event_id": "b371-23179970"
+ },
+ {
+  "issue_id": "pickle-hossein40-b371-23181168-PHOTO_BACKGROUND",
+  "dkp": "DKP-23181168",
+  "batch_no": 371,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md",
+  "source_event_id": "b371-23181168"
+ },
+ {
+  "issue_id": "pickle-hossein40-b371-23181168-PHOTO_COUNT",
+  "dkp": "DKP-23181168",
+  "batch_no": 371,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COUNT",
+  "verbatim_reason_text": "با توجه به عکس اصلی، در صورتی که کالا به‌صورت چند عددی فروخته می‌شود، لطفاً تعداد دقیق آن در انتهای عنوان نوشته شود. در غیر این صورت، عکس کالا را اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_unit_count"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md",
+  "source_event_id": "b371-23181168"
+ },
+ {
+  "issue_id": "pickle-hossein40-b371-23181168-PHOTO_CROP",
+  "dkp": "DKP-23181168",
+  "batch_no": 371,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بخشی از کالای شما در عکس اصلی بریده شده یا از کادر عکس خارج شده است. لطفاً دوربری عکس را با دقت بیشتری انجام دهید تا کالا به‌طور کامل قابل مشاهده باشد.",
+  "suggested_reason_enum": [
+   "photo_halo_edge",
+   "photo_crop_frame"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md",
+  "source_event_id": "b371-23181168"
+ },
+ {
+  "issue_id": "pickle-hossein40-b371-23181574-PHOTO_COLOR",
+  "dkp": "DKP-23181574",
+  "batch_no": 371,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md",
+  "source_event_id": "b371-23181574"
+ },
+ {
+  "issue_id": "pickle-hossein40-b390-23181574-PHOTO_COUNT",
+  "dkp": "DKP-23181574",
+  "batch_no": 390,
+  "observed_on": "2026-12-26",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COUNT",
+  "verbatim_reason_text": "با توجه به عکس اصلی، در صورتی که کالا به‌صورت چند عددی فروخته می‌شود، لطفاً تعداد دقیق آن در انتهای عنوان نوشته شود. در غیر این صورت، عکس کالا را اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_unit_count"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch390-returns-370-371-2026-12-26.md",
+  "source_event_id": "b390-23181574"
+ },
+ {
+  "issue_id": "pickle-hossein40-b390-23181574-PHOTO_SHADOW",
+  "dkp": "DKP-23181574",
+  "batch_no": 390,
+  "observed_on": "2026-12-26",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch390-returns-370-371-2026-12-26.md",
+  "source_event_id": "b390-23181574"
+ },
+ {
+  "issue_id": "pickle-hossein40-b390-23181574-TITLE_FORMAT",
+  "dkp": "DKP-23181574",
+  "batch_no": 390,
+  "observed_on": "2026-12-26",
+  "observed_at": null,
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "مقدار قبلی: تک‌مهره سنتتیک دلربا سرمه‌ای شایندار سایز ۱۰ میلی‌متر مدل MT027 - ۱ عددی — عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید.",
+  "suggested_reason_enum": [
+   "title_format"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch390-returns-370-371-2026-12-26.md",
+  "source_event_id": "b390-23181574"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23188872-other_review",
+  "dkp": "DKP-23188872",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:52:30+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود. لطفاً نحوه عکاسی و ویرایش را بازبینی کرده و عکس را به‌گونه‌ای اصلاح کنید که هیچ بازتابی وجود نداشته باشد.",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23188872-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23188872-photo_background",
+  "dkp": "DKP-23188872",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:52:30+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23188872-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b370-23190706-PHOTO_CROP",
+  "dkp": "DKP-23190706",
+  "batch_no": 370,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بخشی از کالای شما در عکس اصلی بریده شده یا از کادر عکس خارج شده است. لطفاً دوربری عکس را با دقت بیشتری انجام دهید تا کالا به‌طور کامل قابل مشاهده باشد.",
+  "suggested_reason_enum": [
+   "photo_halo_edge",
+   "photo_crop_frame"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md",
+  "source_event_id": "b370-23190706"
+ },
+ {
+  "issue_id": "pickle-hossein40-b390-23190706-CATEGORY_MISMATCH",
+  "dkp": "DKP-23190706",
+  "batch_no": 390,
+  "observed_on": "2026-12-26",
+  "observed_at": null,
+  "field": "category",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "دسته‌بندی پیشنهادی: مد و پوشاک/زنانه و مردانه/اکسسوری زنانه و مردانه/سنگ زینتی (categoryId=10988)",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch390-returns-370-371-2026-12-26.md",
+  "source_event_id": "b390-23190706"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23244247-PHOTO_BACKGROUND",
+  "dkp": "DKP-23244247",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "پس‌زمینه عکس اصلی یکدست نیست. لطفاً پس‌زمینه را به‌گونه‌ای ویرایش کنید که کاملاً یکنواخت و بدون سایه‌روشن باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-override: drop shadow false positive from «بدون سایه‌روشن»",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23244247"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23244247-PHOTO_COLOR",
+  "dkp": "DKP-23244247",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23244247"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23244247-PHOTO_COUNT",
+  "dkp": "DKP-23244247",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COUNT",
+  "verbatim_reason_text": "تعداد قرار داده شده در عکس اصلی با عنوان فارسی یا جدول مشخصات مغایرت دارد. لطفاً بازبینی شود.",
+  "suggested_reason_enum": [
+   "photo_unit_count"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23244247"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23244247-PHOTO_LAYOUT",
+  "dkp": "DKP-23244247",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "در عکس اصلی نباید دست عکاس دیده شود و یا کالا در دست گرفته شود. لطفا گونه ای عکاسی را به صورتی تغیر دهید که در تصویر اصلی فقط کالا بدون هیچ شیء و عضوی دیده شود.",
+  "suggested_reason_enum": [
+   "photo_hand_model"
+  ],
+  "classification_source": "manual-override: taxonomy gap (hand template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23244247"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23250822-category_mismatch",
+  "dkp": "DKP-23250822",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "category",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "اطلاعات کلی — دسته‌بندی کالا (نامگذاری خودکار) مقدار قبلی: ریسه سنگ زینتی — در بخش نامگذاری خودکار، ماهیت کالا به اشتباه انتخاب شده است. لطفاً این بخش را بازبینی و اصلاح فرمایید. correct value: سنگ زینتی (10988). NOT SUBMITTED: panel has no save-without-submit",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "classification_source": "manual-override: taxonomy gap",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23250822-category_mismatch"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23250822-other_review",
+  "dkp": "DKP-23250822",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23250822-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23250822-photo_color",
+  "dkp": "DKP-23250822",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23250822-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23250822-photo_mask",
+  "dkp": "DKP-23250822",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23250822-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23250822-photo_shadow",
+  "dkp": "DKP-23250822",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23250822-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23251184-ATTRIBUTE_DIMENSIONS",
+  "dkp": "DKP-23251184",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:09:30+00:00",
+  "field": "dimensions",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "مقدار قبلی: 1x1x1 — مقدار واردشده صحیح نیست. لطفاً با توجه به واحد پیش‌فرض، اطلاعات را بازبینی و اصلاح کنید. + ابعاد کالا به صورت 3 بعدی نوشته شود. مثال:1x2x3",
+  "suggested_reason_enum": [
+   "dimensions_weight"
+  ],
+  "classification_source": "manual-override: taxonomy gap (dims text)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23251184"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23251184-TITLE_FORMAT",
+  "dkp": "DKP-23251184",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:09:30+00:00",
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "عنوان فارسی ناقص یا دارای اشتباه است. لطفاً عنوان کالا را طبق ساختار صحیح و مطابق با نمونه ارسالی اصلاح کنید. previous: آویز گوی آزوریت مالاکیت مدل AZ01",
+  "suggested_reason_enum": [
+   "title_format"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23251184"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23253351-other_review",
+  "dkp": "DKP-23253351",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:26:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23253351-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23253351-photo_color",
+  "dkp": "DKP-23253351",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23253351-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23253524-category_mismatch",
+  "dkp": "DKP-23253524",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:53:00+00:00",
+  "field": "category",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "اطلاعات کلی — دسته‌بندی کالا (نامگذاری خودکار) — مقدار قبلی: «ریسه سنگ زینتی»: در بخش نامگذاری خودکار، ماهیت کالا به اشتباه انتخاب شده است. لطفاً این بخش را بازبینی و اصلاح فرمایید.",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "classification_source": "manual-override: taxonomy gap",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23253524-category_mismatch"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23253524-other_review",
+  "dkp": "DKP-23253524",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:53:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23253524-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23253524-photo_color",
+  "dkp": "DKP-23253524",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:53:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23253524-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23253641-other_review",
+  "dkp": "DKP-23253641",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23253641-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23253641-photo_album-qr",
+  "dkp": "DKP-23253641",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:52:00+00:00",
+  "field": "album_photo",
+  "catalog_code": "PHOTO_ALBUM",
+  "verbatim_reason_text": "کالای نمایش‌داده‌شده در تصاویر آلبوم با عکس اصلی متفاوت است. لطفاً عکسی هماهنگ با عکس اصلی جایگزین کنید.",
+  "suggested_reason_enum": [
+   "photo_album_mismatch"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23253641-photo_album-qr"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23253641-photo_background",
+  "dkp": "DKP-23253641",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23253641-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23253641-photo_color",
+  "dkp": "DKP-23253641",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23253641-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23253641-photo_mask",
+  "dkp": "DKP-23253641",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23253641-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23254107-other_review",
+  "dkp": "DKP-23254107",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:03:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23254107-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23254107-photo_background",
+  "dkp": "DKP-23254107",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:31:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23254107-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23254107-photo_color",
+  "dkp": "DKP-23254107",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:03:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23254107-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23254107-photo_mask",
+  "dkp": "DKP-23254107",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:03:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23254107-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23254107-photo_shadow",
+  "dkp": "DKP-23254107",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:03:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23254107-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23254188-ATTRIBUTE_DIMENSIONS",
+  "dkp": "DKP-23254188",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:09:19+00:00",
+  "field": "dimensions",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "مقدار قبلی: 15x15x15 — اطلاعات درج‌شده در این قسمت از جمله نام مدل ، طرح یا تعداد و... با عنوان فارسی یا تصویر مغایرت دارد. لطفاً تمامی بخش‌ها را بررسی و اصلاح کنید. (default unit is mm",
+  "suggested_reason_enum": [
+   "attributes_specs"
+  ],
+  "classification_source": "manual-override: taxonomy gap (attribute mismatch text)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23254188"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23254277-attribute_dimensions",
+  "dkp": "DKP-23254277",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:48:30+00:00",
+  "field": "attributes",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "مشخصات — ابعاد (مقدار قبلی: 10x10x5): مقدار واردشده صحیح نیست. لطفاً با توجه به واحد پیش‌فرض، اطلاعات را بازبینی و اصلاح کنید.",
+  "suggested_reason_enum": [
+   "dimensions_weight"
+  ],
+  "classification_source": "manual-override: taxonomy gap (dims text)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23254277-attribute_dimensions"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23254277-photo_layout",
+  "dkp": "DKP-23254277",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:48:30+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23254277-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23254277-other_review",
+  "dkp": "DKP-23254277",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:54:40+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود...",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23254277-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23254277-photo_background",
+  "dkp": "DKP-23254277",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:54:40+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23254277-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23254277-photo_layout",
+  "dkp": "DKP-23254277",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:54:40+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است...",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23254277-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23254321-ATTRIBUTE_DIMENSIONS",
+  "dkp": "DKP-23254321",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:38:00+00:00",
+  "field": "ابعاد (سانتی‌متر)",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "مقدار قبلی: 10x10x5 — مقدار واردشده صحیح نیست. لطفاً با توجه به واحد پیش‌فرض، اطلاعات را بازبینی و اصلاح کنید.",
+  "suggested_reason_enum": [
+   "dimensions_weight"
+  ],
+  "classification_source": "manual-override: taxonomy gap (dims text)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23254321-attribute_dimensions"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23254321-PHOTO_LAYOUT",
+  "dkp": "DKP-23254321",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:37:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23082633",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23254321-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23254390-attribute_dimensions",
+  "dkp": "DKP-23254390",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:54:08+00:00",
+  "field": "attributes",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "مشخصات — ابعاد (مقدار قبلی: 10x10x5): مقدار واردشده صحیح نیست. لطفاً با توجه به واحد پیش‌فرض، اطلاعات را بازبینی و اصلاح کنید. + در این بخش غلط‌های املایی یا نگارشی وجود دارد. لطفاً بازنگری فرمایید.",
+  "suggested_reason_enum": [
+   "dimensions_weight"
+  ],
+  "classification_source": "manual-override: taxonomy gap (dims text)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23254390-attribute_dimensions"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23254390-photo_color",
+  "dkp": "DKP-23254390",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:54:19+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23254390-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23254390-photo_mask",
+  "dkp": "DKP-23254390",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:54:19+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23254390-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23254390-title_format",
+  "dkp": "DKP-23254390",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:54:19+00:00",
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "از رنگ، ماهیت، برند، سایز یا حجم کالا به‌عنوان مدل نمیتوان استفاده کرد. لطفاً مدل مناسبی تعریف کنید. (مقدار قبلی: گردنبند زنانه متفرقه مدل گوی حدید مسی)",
+  "suggested_reason_enum": [
+   "model_code"
+  ],
+  "classification_source": "manual-override: taxonomy gap (مدل نامناسب)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23254390-title_format"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23254390-other_review",
+  "dkp": "DKP-23254390",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:54:48+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود...",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23254390-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23254390-photo_background",
+  "dkp": "DKP-23254390",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:54:48+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود...",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23254390-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23254390-photo_mask",
+  "dkp": "DKP-23254390",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:54:48+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است...",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23254390-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23256303-attribute_dimensions",
+  "dkp": "DKP-23256303",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:21:00+00:00",
+  "field": "attributes",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "مشخصات — ابعاد (مقدار قبلی: 1x1x1): مقدار واردشده صحیح نیست.",
+  "suggested_reason_enum": [
+   "dimensions_weight"
+  ],
+  "classification_source": "manual-override: taxonomy gap (dims text)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23256303-attribute_dimensions"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23256303-photo_review_unspecified",
+  "dkp": "DKP-23256303",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:21:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_REVIEW_UNSPECIFIED",
+  "verbatim_reason_text": "دلایل کلی only gave the main-photo sample link dkp-7490601 (exact photo bullet text not read because the page opened on the attribute step)",
+  "suggested_reason_enum": [
+   "unknown"
+  ],
+  "classification_source": "kept unknown: exact panel bullet text was not read",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23256303-photo_review_unspecified"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23256373-attribute_dimensions",
+  "dkp": "DKP-23256373",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:57:18+00:00",
+  "field": "attributes",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "مشخصات — ابعاد (مقدار قبلی: 1x1x1): مقدار واردشده صحیح نیست. لطفاً با توجه به واحد پیش‌فرض، اطلاعات را بازبینی و اصلاح کنید.",
+  "suggested_reason_enum": [
+   "dimensions_weight"
+  ],
+  "classification_source": "manual-override: taxonomy gap (dims text)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23256373-attribute_dimensions"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23256373-photo_layout",
+  "dkp": "DKP-23256373",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:57:26+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23256373-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23256373-title_format",
+  "dkp": "DKP-23256373",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:57:26+00:00",
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "عنوان فارسی ناقص یا دارای اشتباه است. لطفاً عنوان را مطابق ساختار «ماهیت کالا + برند + مدل یا طرح یا کد» بنویسید. (مقدار قبلی: آویز زنانه متفرقه مدل فیروزه مصری سایز 4",
+  "suggested_reason_enum": [
+   "title_format"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23256373-title_format"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23256373-other_review",
+  "dkp": "DKP-23256373",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:54:56+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود...",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23256373-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23256373-photo_background",
+  "dkp": "DKP-23256373",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:54:56+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود...",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23256373-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23256373-photo_layout",
+  "dkp": "DKP-23256373",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:54:56+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است...",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23256373-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23256408-other_review",
+  "dkp": "DKP-23256408",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:20:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23256408-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23256408-photo_background",
+  "dkp": "DKP-23256408",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:20:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23256408-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23256408-photo_layout",
+  "dkp": "DKP-23256408",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:20:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23256408-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23256532-photo_color",
+  "dkp": "DKP-23256532",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:49:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23256532-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23256641-CATEGORY_MISMATCH",
+  "dkp": "DKP-23256641",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:46:09+00:00",
+  "field": "category",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "مقدار قبلی: مد و پوشاک/زنانه و مردانه/اکسسوری زنانه و مردانه/تسبیح — دسته بندی شما توسط کارشناسان ما رد شده و دسته بندی صحیح پیشنهادی به صورت زیر است: مد و پوشاک/زنانه و مردانه/اکسسوری زنانه و مرداده/ملزومات زیورآلات.",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23256641"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23256641-OTHER_REVIEW",
+  "dkp": "DKP-23256641",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:55:42+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود. لطفاً نحوه عکاسی و ویرایش را بازبینی کرده و عکس را به‌گونه‌ای اصلاح کنید که هیچ بازتابی وجود نداشته باشد.",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23256641"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23256641-PHOTO_SHADOW",
+  "dkp": "DKP-23256641",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:55:42+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23256641"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23257148-category_mismatch",
+  "dkp": "DKP-23257148",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:29:00+00:00",
+  "field": "category",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "اطلاعات کلی — دسته‌بندی کالا (نامگذاری خودکار) — مقدار قبلی: «ریسه سنگ زینتی»: در بخش نامگذاری خودکار، ماهیت کالا به اشتباه انتخاب شده است. لطفاً این بخش را بازبینی و اصلاح فرمایید.",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "classification_source": "manual-override: taxonomy gap",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23257148-category_mismatch"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23257148-photo_color",
+  "dkp": "DKP-23257148",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:29:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23257148-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23257148-photo_color-2",
+  "dkp": "DKP-23257148",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:52:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23257148-photo_color-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23257148-photo_shadow",
+  "dkp": "DKP-23257148",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:29:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23257148-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23258618-photo_layout",
+  "dkp": "DKP-23258618",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:03:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23495158",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23258618-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23258977-PHOTO_BACKGROUND",
+  "dkp": "DKP-23258977",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:37:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23258977-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23258977-PHOTO_LAYOUT",
+  "dkp": "DKP-23258977",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:37:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23506860",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23258977-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23259180-photo_crop",
+  "dkp": "DKP-23259180",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بخشی از کالای شما در عکس اصلی بریده شده یا از کادر عکس خارج شده است. لطفاً دوربری عکس را با دقت بیشتری انجام دهید تا کالا به‌طور کامل قابل مشاهده باشد.",
+  "suggested_reason_enum": [
+   "photo_halo_edge",
+   "photo_crop_frame"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23259180-photo_crop"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23259180-photo_mask",
+  "dkp": "DKP-23259180",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23259180-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23259745-CATEGORY_MISMATCH",
+  "dkp": "DKP-23259745",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "اطلاعات کلی - دسته بندی کالا (نامگذاری خودکار)",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "در بخش نامگذاری خودکار، ماهیت کالا به اشتباه انتخاب شده است. لطفاً این بخش را بازبینی و اصلاح فرمایید. مقدار قبلی: ریسه سنگ زینتی (correct value: سنگ زینتی",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "classification_source": "manual-override: taxonomy gap",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23259745-category_mismatch"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23259745-OTHER_REVIEW-2",
+  "dkp": "DKP-23259745",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23259745-other_review-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23259745-PHOTO_COLOR",
+  "dkp": "DKP-23259745",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23259745-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23259745-PHOTO_MASK",
+  "dkp": "DKP-23259745",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23259745-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23259745-r2-PHOTO_MASK",
+  "dkp": "DKP-23259745",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:55:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23259745-photo_mask-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23259760-CATEGORY_MISMATCH",
+  "dkp": "DKP-23259760",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "اطلاعات کلی - دسته بندی کالا (نامگذاری خودکار)",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "در بخش نامگذاری خودکار، ماهیت کالا به اشتباه انتخاب شده است. لطفاً این بخش را بازبینی و اصلاح فرمایید. مقدار قبلی: ریسه سنگ زینتی (correct value: سنگ زینتی",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "classification_source": "manual-override: taxonomy gap",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23259760-category_mismatch"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23259760-PHOTO_COLOR",
+  "dkp": "DKP-23259760",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23259760-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23259760-PHOTO_MASK",
+  "dkp": "DKP-23259760",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23259760-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23259760-r2-OTHER_REVIEW",
+  "dkp": "DKP-23259760",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:55:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23259760-other_review-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23259760-r2-PHOTO_COLOR",
+  "dkp": "DKP-23259760",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:55:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23259760-photo_color-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23259760-r2-PHOTO_SHADOW",
+  "dkp": "DKP-23259760",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:55:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23259760-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23270340-ATTRIBUTE_DIMENSIONS",
+  "dkp": "DKP-23270340",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:43:24+00:00",
+  "field": "ابعاد تقریبی پلاک",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "مقدار قبلی: 10 در 13 میلی‌متر — مقدار واردشده صحیح نیست. لطفاً با توجه به واحد پیش‌فرض، اطلاعات را بازبینی و اصلاح کنید. + نیازی به وارد کردن واحد اندازه‌گیری برای مقادیر عددی نیست؛ واحد اندازه‌گیری این گزینه به‌صورت پیش‌فرض تعیین شده است.",
+  "suggested_reason_enum": [
+   "dimensions_weight"
+  ],
+  "classification_source": "manual-override: taxonomy gap (dims text)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23270340"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23270340-PHOTO_LAYOUT",
+  "dkp": "DKP-23270340",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:47:22+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-20684574",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23270340"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23270812-ATTRIBUTE_DIMENSIONS",
+  "dkp": "DKP-23270812",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:09:10+00:00",
+  "field": "dimensions",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "مقدار قبلی: 3x2x1 — مقدار واردشده صحیح نیست. لطفاً با توجه به واحد پیش‌فرض، اطلاعات را بازبینی و اصلاح کنید.",
+  "suggested_reason_enum": [
+   "dimensions_weight"
+  ],
+  "classification_source": "manual-override: taxonomy gap (dims text)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23270812"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23270812-OTHER_REVIEW",
+  "dkp": "DKP-23270812",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:09:10+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23270812"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23270812-PHOTO_LAYOUT",
+  "dkp": "DKP-23270812",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:09:10+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23082633",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23270812"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23271155-OTHER_REVIEW",
+  "dkp": "DKP-23271155",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:09:39+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23271155"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23271155-PHOTO_LAYOUT",
+  "dkp": "DKP-23271155",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:09:39+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23506860",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23271155"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23271607-PHOTO_BACKGROUND",
+  "dkp": "DKP-23271607",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:08:16+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23271607"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23271644-category_mismatch",
+  "dkp": "DKP-23271644",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:30:00+00:00",
+  "field": "category",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "اطلاعات کلی — دسته‌بندی کالا (نامگذاری خودکار) — مقدار قبلی: «ریسه سنگ زینتی»: در بخش نامگذاری خودکار، ماهیت کالا به اشتباه انتخاب شده است. لطفاً این بخش را بازبینی و اصلاح فرمایید.",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "classification_source": "manual-override: taxonomy gap",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23271644-category_mismatch"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23271644-photo_color",
+  "dkp": "DKP-23271644",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:30:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23271644-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23271644-photo_color-2",
+  "dkp": "DKP-23271644",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:52:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23271644-photo_color-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23272026-description_content",
+  "dkp": "DKP-23272026",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:00:50+00:00",
+  "field": "description",
+  "catalog_code": "DESCRIPTION_CONTENT",
+  "verbatim_reason_text": "در بخش شرح نوشته‌شده با محصول درج شده مطابقت ندارد. لطفاً بازنویسی و اصلاح شود. و «شرح کالا» باید به شکل جمله‌های کامل نوشته شود (مقدار قبلی: متن بلند سنگ شب نما با ادعاهای متولدین ماه و معنوی)",
+  "suggested_reason_enum": [
+   "description_mismatch"
+  ],
+  "classification_source": "manual-override: taxonomy gap",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23272026-description_content"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23272026-photo_layout",
+  "dkp": "DKP-23272026",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:02:55+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23272026-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23272026-photo_mask",
+  "dkp": "DKP-23272026",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:02:55+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23272026-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23272026-title_format",
+  "dkp": "DKP-23272026",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:00:05+00:00",
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید. (مقدار قبلی: آویز زنانه متفرقه مدل گوی شب‌تاب صورتی بدون زنجیر)",
+  "suggested_reason_enum": [
+   "title_format",
+   "sales_unit_pack"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23272026-title_format"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-23272026-other_review",
+  "dkp": "DKP-23272026",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:15:45+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود. لطفاً نحوه عکاسی و ویرایش را بازبینی کرده و عکس را به‌گونه‌ای اصلاح کنید که هیچ بازتابی وجود نداشته باشد.",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-23272026-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-23272026-photo_background",
+  "dkp": "DKP-23272026",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:15:45+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد. (return from batch411, IMG_18770210)",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-23272026-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-23272026-photo_layout",
+  "dkp": "DKP-23272026",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:15:45+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال ‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-23272026-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-23272026-photo_mask",
+  "dkp": "DKP-23272026",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:15:45+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-23272026-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23272641-category_mismatch",
+  "dkp": "DKP-23272641",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:39:00+00:00",
+  "field": "category",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "دسته‌بندی: دسته بندی شما توسط کارشناسان ما رد شده و دسته بندی صحیح پیشنهادی آویز زنانه",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23272641-category_mismatch"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23272641-photo_background",
+  "dkp": "DKP-23272641",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:39:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23272641-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23272641-photo_background",
+  "dkp": "DKP-23272641",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:33:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد. — batch405 item, re-fix pending next round",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23272641-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23272641-photo_mask",
+  "dkp": "DKP-23272641",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:33:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23272641-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-23272641-photo_background",
+  "dkp": "DKP-23272641",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:19:44+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-23272641-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-23272641-photo_mask",
+  "dkp": "DKP-23272641",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:19:44+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-23272641-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23272940-PHOTO_LAYOUT",
+  "dkp": "DKP-23272940",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:09:02+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-21999239",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23272940"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23273522-PHOTO_LAYOUT",
+  "dkp": "DKP-23273522",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23509694",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23273522-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23273522-PHOTO_MASK",
+  "dkp": "DKP-23273522",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23273522-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23273522-TITLE_FORMAT",
+  "dkp": "DKP-23273522",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "title/model",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "مقدار قبلی: آویز گردنبند زنانه سنگ رودونیت مدل گوی بدون زنجیر — عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید. + از رنگ، ماهیت، برند، سایز یا حجم کالا به‌عنوان مدل نمیتوان استفاده کرد. لطفاً مدل مناسبی تعریف کنید. (model field: گوی رودونیت متولدین مهر، دی و اردیبهشت).",
+  "suggested_reason_enum": [
+   "model_code"
+  ],
+  "classification_source": "manual-override: taxonomy gap (مدل نامناسب)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23273522-title_format"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23274048-PHOTO_LAYOUT",
+  "dkp": "DKP-23274048",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:45:32+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23578820",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23274048"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23274291-ATTRIBUTE_OTHER",
+  "dkp": "DKP-23274291",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:46:48+00:00",
+  "field": "authenticity",
+  "catalog_code": "ATTRIBUTE_OTHER",
+  "verbatim_reason_text": "مقدار قبلی: فروش کالای غیراصل — روی کالا لوگو یا نام برند معروفی دیده نمی‌شود، اگر کالای شما غیراصل نیست لطفاً گزینه‌ی «غیراصل» را غیرفعال کنید.",
+  "suggested_reason_enum": [
+   "authenticity_non_original"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23274291"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23274291-PHOTO_MASK",
+  "dkp": "DKP-23274291",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:50:24+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23274291"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23274921-photo_color",
+  "dkp": "DKP-23274921",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:19:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23274921-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23274921-photo_layout",
+  "dkp": "DKP-23274921",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:19:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23509694",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23274921-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23274921-photo_mask",
+  "dkp": "DKP-23274921",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:19:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23274921-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23274921-title_format",
+  "dkp": "DKP-23274921",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:19:00+00:00",
+  "field": "title/model",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "مقدار قبلی: آویز گردنبند زنانه سنگ آکوامارین آبی متفرقه مدل گوی ماه تولد اسفند فروردین خرداد تیر مهر بهمن — عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید. + از رنگ، ماهیت، برند، سایز یا حجم کالا به‌عنوان مدل نمیتوان استفاده کرد. لطفاً مدل مناسبی تعریف کنید.",
+  "suggested_reason_enum": [
+   "model_code"
+  ],
+  "classification_source": "manual-override: taxonomy gap (مدل نامناسب)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23274921-title_format"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23274978-ATTRIBUTE_OTHER",
+  "dkp": "DKP-23274978",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:07:58+00:00",
+  "field": "authenticity",
+  "catalog_code": "ATTRIBUTE_OTHER",
+  "verbatim_reason_text": "مقدار قبلی: فروش کالای غیراصل — روی کالا لوگو یا نام برند معروفی دیده نمی‌شود، اگر کالای شما غیراصل نیست لطفاً گزینه‌ی «غیراصل» را غیرفعال کنید.",
+  "suggested_reason_enum": [
+   "authenticity_non_original"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23274978"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23274978-DESCRIPTION_CONTENT",
+  "dkp": "DKP-23274978",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:07:58+00:00",
+  "field": "description",
+  "catalog_code": "DESCRIPTION_CONTENT",
+  "verbatim_reason_text": "در بخش شرح، نباید به مواردی مانند قیمت، گارانتی، آدرس سایت، شماره تماس، نصب رایگان و خدمات پس از فروش اشاره شود . لطفاً این موارد را حذف کنید.",
+  "suggested_reason_enum": [
+   "description_promotional"
+  ],
+  "classification_source": "manual-override: taxonomy gap (promo wording)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23274978"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23274978-TITLE_FORMAT",
+  "dkp": "DKP-23274978",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:07:58+00:00",
+  "field": "title_model",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "از رنگ به‌عنوان مدل نمیتوان استفاده کرد. لطفاً مدل مناسبی تعریف کنید. — از رنگ، ماهیت، برند، سایز یا حجم کالا به‌عنوان مدل نمیتوان استفاده کرد. لطفاً مدل مناسبی تعریف کنید.",
+  "suggested_reason_enum": [
+   "model_code"
+  ],
+  "classification_source": "manual-override: taxonomy gap (مدل نامناسب)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23274978"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23275090-other_review",
+  "dkp": "DKP-23275090",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:16:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23275090-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23275090-photo_color",
+  "dkp": "DKP-23275090",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:16:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23275090-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23275090-photo_layout",
+  "dkp": "DKP-23275090",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:16:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23082633",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23275090-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23275382-OTHER_REVIEW",
+  "dkp": "DKP-23275382",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23275382-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23275382-PHOTO_LAYOUT",
+  "dkp": "DKP-23275382",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:39:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23082633",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23275382-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23275419-description_content",
+  "dkp": "DKP-23275419",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:58:00+00:00",
+  "field": "description",
+  "catalog_code": "DESCRIPTION_CONTENT",
+  "verbatim_reason_text": "در بخش شرح نوشته‌شده با محصول درج شده مطابقت ندارد. لطفاً بازنویسی و اصلاح شود. (مقدار قبلی: شرح ماه تولد/خواص درمانی)",
+  "suggested_reason_enum": [
+   "description_mismatch"
+  ],
+  "classification_source": "manual-override: taxonomy gap",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23275419-description_content"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23275419-photo_layout",
+  "dkp": "DKP-23275419",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:58:40+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23275419-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23275419-photo_mask",
+  "dkp": "DKP-23275419",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:58:40+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23275419-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23275419-photo_shadow",
+  "dkp": "DKP-23275419",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:58:40+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23275419-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23275419-title_format",
+  "dkp": "DKP-23275419",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:52:20+00:00",
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید. و از رنگ، ماهیت، برند، سایز یا حجم کالا به‌عنوان مدل نمیتوان استفاده کرد (مقدار قبلی: آویز گردنبند زنانه زینتی سنگ اوناکیت متفرقه مدل استوانه ماه تولد مهر اردیبهشت",
+  "suggested_reason_enum": [
+   "title_format"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23275419-title_format"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-23275419-photo_album",
+  "dkp": "DKP-23275419",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:15:45+00:00",
+  "field": "album_photo",
+  "catalog_code": "PHOTO_ALBUM",
+  "verbatim_reason_text": "فروش کالا با طرح‌های مختلف مجاز نیست. لطفاً برای هر طرح، کد کالاجداگانه ایجاد کنید.",
+  "suggested_reason_enum": [
+   "photo_album_mismatch"
+  ],
+  "classification_source": "manual-override: taxonomy gap (multi-design album; alt: variant)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-23275419-photo_album"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-23275419-photo_background",
+  "dkp": "DKP-23275419",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:15:45+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد. (return from batch411, IMG_18770171)",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-23275419-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-23275419-photo_layout",
+  "dkp": "DKP-23275419",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:15:45+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال ‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-23275419-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-23275419-photo_mask",
+  "dkp": "DKP-23275419",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:15:45+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-23275419-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23275527-photo_layout",
+  "dkp": "DKP-23275527",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:00:33+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23275527-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23275527-photo_mask",
+  "dkp": "DKP-23275527",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:00:33+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23275527-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b415-23275527-title_format",
+  "dkp": "DKP-23275527",
+  "batch_no": 415,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:00:33+00:00",
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید. و از رنگ، ماهیت، برند، سایز یا حجم کالا به‌عنوان مدل نمیتوان استفاده کرد. (مقدار قبلی: آویز گردنبند زنانه مدل گوی عقیق سرخ متولدین فروردین، تیر و آبان بدون زنجیر)",
+  "suggested_reason_enum": [
+   "title_format",
+   "sales_unit_pack"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch415-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b415-23275527-title_format"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23275527-other_review",
+  "dkp": "DKP-23275527",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:55:02+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود...",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23275527-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23275527-photo_background",
+  "dkp": "DKP-23275527",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:55:02+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود...",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23275527-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23275527-photo_layout",
+  "dkp": "DKP-23275527",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:55:02+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است...",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23275527-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-fu-23275527-photo_mask",
+  "dkp": "DKP-23275527",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:55:02+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است...",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-fu-23275527-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23275869-other_review",
+  "dkp": "DKP-23275869",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23275869-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23275869-photo_album-qr",
+  "dkp": "DKP-23275869",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:55:00+00:00",
+  "field": "album_photo",
+  "catalog_code": "PHOTO_ALBUM",
+  "verbatim_reason_text": "کالای نمایش‌داده‌شده در تصاویر آلبوم با عکس اصلی متفاوت است. لطفاً عکسی هماهنگ با عکس اصلی جایگزین کنید.",
+  "suggested_reason_enum": [
+   "photo_album_mismatch"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23275869-photo_album-qr"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23275869-photo_mask",
+  "dkp": "DKP-23275869",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23275869-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23275869-photo_shadow",
+  "dkp": "DKP-23275869",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23275869-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23519771-PHOTO_COLOR",
+  "dkp": "DKP-23519771",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:46:24+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23519771"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23519771-PHOTO_LAYOUT",
+  "dkp": "DKP-23519771",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:46:24+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-21897360",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23519771"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23519771-PHOTO_MASK",
+  "dkp": "DKP-23519771",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:46:24+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23519771"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23519771-PHOTO_SHADOW",
+  "dkp": "DKP-23519771",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:46:24+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23519771"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23556071-attribute_other",
+  "dkp": "DKP-23556071",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:50:40+00:00",
+  "field": "general_info",
+  "catalog_code": "ATTRIBUTE_OTHER",
+  "verbatim_reason_text": "اطلاعات کلی — روی کالا لوگو یا نام برند معروفی دیده نمی‌شود، اگر کالای شما غیراصل نیست لطفاً گزینه‌ی «غیراصل» را غیرفعال کنید. (مقدار قبلی: فروش کالای غیراصل)",
+  "suggested_reason_enum": [
+   "authenticity_non_original"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23556071-attribute_other"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23556071-photo_color",
+  "dkp": "DKP-23556071",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:51:05+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23556071-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23556071-photo_mask",
+  "dkp": "DKP-23556071",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:51:05+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23556071-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23556120-OTHER_REVIEW",
+  "dkp": "DKP-23556120",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:40:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23556120-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23556120-PHOTO_COLOR",
+  "dkp": "DKP-23556120",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:40:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23556120-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23556120-PHOTO_SHADOW",
+  "dkp": "DKP-23556120",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:40:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23556120-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23556330-other_review",
+  "dkp": "DKP-23556330",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:21:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23556330-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23556330-photo_background",
+  "dkp": "DKP-23556330",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:45:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23556330-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23556330-photo_shadow",
+  "dkp": "DKP-23556330",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:21:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23556330-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b370-23556378-OTHER_REVIEW",
+  "dkp": "DKP-23556378",
+  "batch_no": 370,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت پایین (condensed panel feedback quoted in the batch370 report)",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md",
+  "source_event_id": "b370-23556378"
+ },
+ {
+  "issue_id": "pickle-hossein40-b370-23556378-PHOTO_COLOR",
+  "dkp": "DKP-23556378",
+  "batch_no": 370,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی و تغییر رنگ (condensed panel feedback quoted in the batch370 report)",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md",
+  "source_event_id": "b370-23556378"
+ },
+ {
+  "issue_id": "pickle-hossein40-b370-23556378-PHOTO_MASK",
+  "dkp": "DKP-23556378",
+  "batch_no": 370,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری دندانه‌دندانه و نامنظم (condensed panel feedback quoted in the batch370 report)",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md",
+  "source_event_id": "b370-23556378"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23556436-other_review",
+  "dkp": "DKP-23556436",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:20:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23556436-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23556436-photo_mask",
+  "dkp": "DKP-23556436",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:20:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23556436-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23556436-title_format",
+  "dkp": "DKP-23556436",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:43:00+00:00",
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "مقدار قبلی: نگین اونیکس سیاه تراش مربعی 8×8 میلیمتر مدل NG201 — عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید. generic: سینتکس صحیح: ماهیت کالا+کلمه زینتی+نوع سنگ (الماس،یاقوت،یاقوت کبودو...)+برند+مدل+[بسته/مجموعه...عددی].",
+  "suggested_reason_enum": [
+   "title_format"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23556436-title_format"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23556446-other_review",
+  "dkp": "DKP-23556446",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23556446-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23556446-other_review-qr",
+  "dkp": "DKP-23556446",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:57:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23556446-other_review-qr"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23556446-photo_color",
+  "dkp": "DKP-23556446",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23556446-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23556446-photo_shadow",
+  "dkp": "DKP-23556446",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23556446-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23556446-title_format-qr",
+  "dkp": "DKP-23556446",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:53:00+00:00",
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "مقدار قبلی: نگین کوارتز دودی سنتتیک تراش فست بیضی 25×16 میلیمتر مدل NG202 — عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید. + سینتکس: ماهیت کالا+کلمه زینتی+نوع سنگ+برند+مدل.",
+  "suggested_reason_enum": [
+   "title_format"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23556446-title_format-qr"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23557212-attribute_other",
+  "dkp": "DKP-23557212",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:48:30+00:00",
+  "field": "general_info",
+  "catalog_code": "ATTRIBUTE_OTHER",
+  "verbatim_reason_text": "اطلاعات کلی — روی کالا لوگو یا نام برند معروفی دیده نمی‌شود، اگر کالای شما غیراصل نیست لطفاً گزینه‌ی «غیراصل» را غیرفعال کنید. (مقدار قبلی: فروش کالای غیراصل)",
+  "suggested_reason_enum": [
+   "authenticity_non_original"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23557212-attribute_other"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23557212-photo_background",
+  "dkp": "DKP-23557212",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23557212-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23557212-photo_layout",
+  "dkp": "DKP-23557212",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23557212-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23557212-photo_mask",
+  "dkp": "DKP-23557212",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:49:30+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23557212-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23557212-title_format",
+  "dkp": "DKP-23557212",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:49:00+00:00",
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید. (مقدار قبلی: آویز فیروزه اسکلت مدل AV208)",
+  "suggested_reason_enum": [
+   "title_format"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23557212-title_format"
+ },
+ {
+  "issue_id": "pickle-hossein40-b370-23557685-OTHER_REVIEW",
+  "dkp": "DKP-23557685",
+  "batch_no": 370,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت پایین (condensed panel feedback quoted in the batch370 report",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md",
+  "source_event_id": "b370-23557685"
+ },
+ {
+  "issue_id": "pickle-hossein40-b370-23557685-PHOTO_BACKGROUND",
+  "dkp": "DKP-23557685",
+  "batch_no": 370,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی لکه و کثیفی (condensed panel feedback quoted in the batch370 report",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md",
+  "source_event_id": "b370-23557685"
+ },
+ {
+  "issue_id": "pickle-hossein40-b390-23557685-OTHER_REVIEW",
+  "dkp": "DKP-23557685",
+  "batch_no": 390,
+  "observed_on": "2026-12-26",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch390-returns-370-371-2026-12-26.md",
+  "source_event_id": "b390-23557685"
+ },
+ {
+  "issue_id": "pickle-hossein40-b390-23557685-PHOTO_BACKGROUND",
+  "dkp": "DKP-23557685",
+  "batch_no": 390,
+  "observed_on": "2026-12-26",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch390-returns-370-371-2026-12-26.md",
+  "source_event_id": "b390-23557685"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23558517-OTHER_REVIEW",
+  "dkp": "DKP-23558517",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:07:39+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23558517"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23558517-PHOTO_BACKGROUND",
+  "dkp": "DKP-23558517",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:07:39+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23558517"
+ },
+ {
+  "issue_id": "pickle-hossein40-b392-23558517-PHOTO_MASK",
+  "dkp": "DKP-23558517",
+  "batch_no": 392,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:07:39+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch392-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b392-23558517"
+ },
+ {
+  "issue_id": "pickle-hossein40-b370-23558902-CATEGORY_MISMATCH",
+  "dkp": "DKP-23558902",
+  "batch_no": 370,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "category",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "دسته‌بندی پیشنهادی: آویز زنانه (categoryId=9410) — مقدار قبلی: گردنبند زنانه (panel suggestion quoted in the batch370 report)",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md",
+  "source_event_id": "b370-23558902"
+ },
+ {
+  "issue_id": "pickle-hossein40-b370-23558902-PHOTO_BACKGROUND",
+  "dkp": "DKP-23558902",
+  "batch_no": 370,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md",
+  "source_event_id": "b370-23558902"
+ },
+ {
+  "issue_id": "pickle-hossein40-b370-23558902-PHOTO_LAYOUT",
+  "dkp": "DKP-23558902",
+  "batch_no": 370,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال ‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-22628805",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md",
+  "source_event_id": "b370-23558902"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23559145-OTHER_REVIEW",
+  "dkp": "DKP-23559145",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت پایین",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23559145"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23559145-PHOTO_CROP",
+  "dkp": "DKP-23559145",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بریدگی/خروج از کادر",
+  "suggested_reason_enum": [
+   "photo_crop_frame"
+  ],
+  "classification_source": "manual-override: condensed report phrase",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23559145"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23559943-other_review",
+  "dkp": "DKP-23559943",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:47:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23559943-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23559943-other_review-2",
+  "dkp": "DKP-23559943",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود. لطفاً نحوه عکاسی و ویرایش را بازبینی کرده و عکس را به‌گونه‌ای اصلاح کنید که هیچ بازتابی وجود نداشته باشد.",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23559943-other_review-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23559943-photo_background",
+  "dkp": "DKP-23559943",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23559943-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23559943-photo_layout",
+  "dkp": "DKP-23559943",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:47:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23559943-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23559943-photo_layout-2",
+  "dkp": "DKP-23559943",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23559943-photo_layout-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23559943-photo_mask",
+  "dkp": "DKP-23559943",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:47:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23559943-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23559943-photo_mask-2",
+  "dkp": "DKP-23559943",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T20:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23559943-photo_mask-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23559985-OTHER_REVIEW",
+  "dkp": "DKP-23559985",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:46:42+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود. لطفاً نحوه عکاسی و ویرایش را بازبینی کرده و عکس را به‌گونه‌ای اصلاح کنید که هیچ بازتابی وجود نداشته باشد.",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23559985"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23560241-PHOTO_BACKGROUND",
+  "dkp": "DKP-23560241",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:46:34+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23560241"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23560241-PHOTO_CROP",
+  "dkp": "DKP-23560241",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:46:34+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بخشی از کالای شما در عکس اصلی بریده شده یا از کادر عکس خارج شده است. لطفاً دوربری عکس را با دقت بیشتری انجام دهید تا کالا به‌طور کامل قابل مشاهده باشد.",
+  "suggested_reason_enum": [
+   "photo_halo_edge",
+   "photo_crop_frame"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23560241"
+ },
+ {
+  "issue_id": "pickle-hossein40-b393-23560241-PHOTO_LAYOUT",
+  "dkp": "DKP-23560241",
+  "batch_no": 393,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T09:46:34+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23543971",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch393-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b393-23560241"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23560333-attribute_dimensions",
+  "dkp": "DKP-23560333",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "dimensions",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "ابعاد (سانتی‌متر) — مقدار قبلی: 1x1x1 — مقدار واردشده صحیح نیست. لطفاً با توجه به واحد پیش‌فرض، اطلاعات را بازبینی و اصلاح کنید.",
+  "suggested_reason_enum": [
+   "dimensions_weight"
+  ],
+  "classification_source": "manual-override: taxonomy gap (dims text)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23560333-attribute_dimensions"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23560333-photo_layout",
+  "dkp": "DKP-23560333",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23578820",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23560333-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23560445-other_review",
+  "dkp": "DKP-23560445",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23560445-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23560445-photo_layout",
+  "dkp": "DKP-23560445",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23578820",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23560445-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23560445-photo_shadow",
+  "dkp": "DKP-23560445",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23560445-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23560486-photo_layout",
+  "dkp": "DKP-23560486",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:16:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23578820",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23560486-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23560486-photo_shadow",
+  "dkp": "DKP-23560486",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:16:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23560486-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23561076-other_review",
+  "dkp": "DKP-23561076",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:33:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود. لطفاً نحوه عکاسی و ویرایش را بازبینی کرده و عکس را به‌گونه‌ای اصلاح کنید که هیچ بازتابی وجود نداشته باشد.",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23561076-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23561076-photo_background",
+  "dkp": "DKP-23561076",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:26:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23561076-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23561076-photo_background-2",
+  "dkp": "DKP-23561076",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:33:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23561076-photo_background-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23561133-other_review",
+  "dkp": "DKP-23561133",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:27:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود. لطفاً نحوه عکاسی و ویرایش را بازبینی کرده و عکس را به‌گونه‌ای اصلاح کنید که هیچ بازتابی وجود نداشته باشد.",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23561133-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23561133-other_review-2",
+  "dkp": "DKP-23561133",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:33:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "روی کالا در عکس اصلی بازتابی از محیط اطراف یا عکاس دیده می‌شود. لطفاً نحوه عکاسی و ویرایش را بازبینی کرده و عکس را به‌گونه‌ای اصلاح کنید که هیچ بازتابی وجود نداشته باشد.",
+  "suggested_reason_enum": [
+   "photo_reflection_glare"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23561133-other_review-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23561133-photo_background",
+  "dkp": "DKP-23561133",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:27:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23561133-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23561133-photo_background-2",
+  "dkp": "DKP-23561133",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:33:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23561133-photo_background-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23561133-photo_layout",
+  "dkp": "DKP-23561133",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:27:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23561133-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23561133-photo_layout-2",
+  "dkp": "DKP-23561133",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:33:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23561133-photo_layout-2"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23561195-other_review",
+  "dkp": "DKP-23561195",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:18:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23561195-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23561195-photo_layout",
+  "dkp": "DKP-23561195",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:18:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23578820",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23561195-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23561195-photo_mask",
+  "dkp": "DKP-23561195",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:18:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23561195-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23561220-photo_background",
+  "dkp": "DKP-23561220",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:20:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "پس‌زمینه عکس اصلی یکدست نیست. لطفاً پس‌زمینه را به‌گونه‌ای ویرایش کنید که کاملاً یکنواخت و بدون سایه‌روشن باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-override: drop shadow false positive from «بدون سایه‌روشن»",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23561220-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b407-23561220-photo_layout",
+  "dkp": "DKP-23561220",
+  "batch_no": 407,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T18:20:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch407-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b407-23561220-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23561249-photo_layout",
+  "dkp": "DKP-23561249",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:17:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23578820",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23561249-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b398-23561249-photo_shadow",
+  "dkp": "DKP-23561249",
+  "batch_no": 398,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:17:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch398-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b398-23561249-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23561364-OTHER_REVIEW",
+  "dkp": "DKP-23561364",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:36:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23561364-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23561364-PHOTO_LAYOUT",
+  "dkp": "DKP-23561364",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:36:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-23578820",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23561364-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b397-23561364-PHOTO_SHADOW",
+  "dkp": "DKP-23561364",
+  "batch_no": 397,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T10:36:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch397-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b397-23561364-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b370-23562417-OTHER_REVIEW",
+  "dkp": "DKP-23562417",
+  "batch_no": 370,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch370-neededit-2026-12-25.md",
+  "source_event_id": "b370-23562417"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23563073-OTHER_REVIEW",
+  "dkp": "DKP-23563073",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت پایین",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23563073"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23563073-PHOTO_CROP",
+  "dkp": "DKP-23563073",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بریدگی/خروج از کادر",
+  "suggested_reason_enum": [
+   "photo_crop_frame"
+  ],
+  "classification_source": "manual-override: condensed report phrase",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23563073"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23563138-OTHER_REVIEW",
+  "dkp": "DKP-23563138",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت پایین",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23563138"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23563138-PHOTO_CROP",
+  "dkp": "DKP-23563138",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بریدگی/خروج از کادر",
+  "suggested_reason_enum": [
+   "photo_crop_frame"
+  ],
+  "classification_source": "manual-override: condensed report phrase",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23563138"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23566419-photo_color",
+  "dkp": "DKP-23566419",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23566419-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23566419-photo_mask",
+  "dkp": "DKP-23566419",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23566419-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b371-23567904-OTHER_REVIEW",
+  "dkp": "DKP-23567904",
+  "batch_no": 371,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md",
+  "source_event_id": "b371-23567904"
+ },
+ {
+  "issue_id": "pickle-hossein40-b371-23567904-PHOTO_ALBUM",
+  "dkp": "DKP-23567904",
+  "batch_no": 371,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "album_photo",
+  "catalog_code": "PHOTO_ALBUM",
+  "verbatim_reason_text": "کالای نمایش‌داده‌شده در تصاویر آلبوم با عکس اصلی متفاوت است. لطفاً عکسی هماهنگ با عکس اصلی جایگزین کنید.",
+  "suggested_reason_enum": [
+   "photo_album_mismatch"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md",
+  "source_event_id": "b371-23567904"
+ },
+ {
+  "issue_id": "pickle-hossein40-b371-23567904-PHOTO_COLOR",
+  "dkp": "DKP-23567904",
+  "batch_no": 371,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch371-neededit-2026-12-25.md",
+  "source_event_id": "b371-23567904"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23578595-other_review",
+  "dkp": "DKP-23578595",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23578595-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23578595-photo_background",
+  "dkp": "DKP-23578595",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:15:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23578595-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b375-23578807-PHOTO_SHADOW",
+  "dkp": "DKP-23578807",
+  "batch_no": 375,
+  "observed_on": "2026-12-25",
+  "observed_at": null,
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch375-ab-neededit-2026-12-25.md",
+  "source_event_id": "b375-23578807"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23586829-other_review",
+  "dkp": "DKP-23586829",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:21:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23586829-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23586829-photo_background",
+  "dkp": "DKP-23586829",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:21:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23586829-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23586885-other_review",
+  "dkp": "DKP-23586885",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:21:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23586885-other_review"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23586885-photo_background",
+  "dkp": "DKP-23586885",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:21:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23586885-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b411-23586885-photo_layout",
+  "dkp": "DKP-23586885",
+  "batch_no": 411,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T19:21:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید.",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch411-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b411-23586885-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23608457-photo_background",
+  "dkp": "DKP-23608457",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "پس‌زمینه عکس اصلی یکدست نیست. لطفاً پس‌زمینه را به‌گونه‌ای ویرایش کنید که کاملاً یکنواخت و بدون سایه‌روشن باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "manual-override: drop shadow false positive from «بدون سایه‌روشن»",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23608457-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23608457-photo_layout",
+  "dkp": "DKP-23608457",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-22899921",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23608457-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23608457-photo_shadow",
+  "dkp": "DKP-23608457",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23608457-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23609266-photo_color",
+  "dkp": "DKP-23609266",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23609266-photo_color"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23609266-photo_crop",
+  "dkp": "DKP-23609266",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بخشی از کالای شما در عکس اصلی بریده شده یا از کادر عکس خارج شده است. لطفاً دوربری عکس را با دقت بیشتری انجام دهید تا کالا به‌طور کامل قابل مشاهده باشد.",
+  "suggested_reason_enum": [
+   "photo_halo_edge",
+   "photo_crop_frame"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23609266-photo_crop"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23609266-photo_layout",
+  "dkp": "DKP-23609266",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_LAYOUT",
+  "verbatim_reason_text": "چیدمان کالا در عکس اصلی نادرست است. لطفاً تصویر را مطابق نمونه لینک ارسال‌شده در بخش «دلایل رد کلی» اصلاح کنید. sample dkp-21897360",
+  "suggested_reason_enum": [
+   "photo_occupancy"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23609266-photo_layout"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23609266-photo_shadow",
+  "dkp": "DKP-23609266",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "classification_source": "manual-override: drop photo_background false positive (shadow template)",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23609266-photo_shadow"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23636156-photo_background",
+  "dkp": "DKP-23636156",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:55:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23636156-photo_background"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23636156-photo_background-qr",
+  "dkp": "DKP-23636156",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:57:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_BACKGROUND",
+  "verbatim_reason_text": "در پس‌زمینه عکس اصلی، لکه و کثیفی دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که اطراف کالا کاملاً تمیز باشد.",
+  "suggested_reason_enum": [
+   "photo_background"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23636156-photo_background-qr"
+ },
+ {
+  "issue_id": "pickle-hossein40-b405-23636156-photo_mask",
+  "dkp": "DKP-23636156",
+  "batch_no": 405,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:55:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch405-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b405-23636156-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23636258-photo_crop",
+  "dkp": "DKP-23636258",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:26:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بخشی از کالای شما در عکس اصلی بریده شده یا از کادر عکس خارج شده است. لطفاً دوربری عکس را با دقت بیشتری انجام دهید تا کالا به‌طور کامل قابل مشاهده باشد.",
+  "suggested_reason_enum": [
+   "photo_halo_edge",
+   "photo_crop_frame"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23636258-photo_crop"
+ },
+ {
+  "issue_id": "pickle-hossein40-b403-23636258-photo_mask",
+  "dkp": "DKP-23636258",
+  "batch_no": 403,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T13:04:00+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_MASK",
+  "verbatim_reason_text": "دوربری انجام‌شده به‌صورت دندانه‌دندانه و نامنظم است. لطفاً دوربری عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_halo_edge"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch403-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b403-23636258-photo_mask"
+ },
+ {
+  "issue_id": "pickle-hossein40-b418-23636258-photo_crop",
+  "dkp": "DKP-23636258",
+  "batch_no": 418,
+  "observed_on": "2026-12-26",
+  "observed_at": "2026-12-26T21:19:38+00:00",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_CROP",
+  "verbatim_reason_text": "بخشی از کالای شما در عکس اصلی بریده شده یا از کادر عکس خارج شده است. لطفاً دوربری عکس را با دقت بیشتری انجام دهید تا کالا به‌طور کامل قابل مشاهده باشد.",
+  "suggested_reason_enum": [
+   "photo_halo_edge",
+   "photo_crop_frame"
+  ],
+  "classification_source": "classifier",
+  "evidence_ref": "digikala/claims/pickle-hossein40-batch418-neededit-2026-12-26.md",
+  "source_event_id": "pickle-hossein40-b418-23636258-photo_crop"
+ }
+]
