@@ -62,7 +62,17 @@ def main():
            f"duplicate_cases={db.execute('SELECT COUNT(*) FROM duplicate_cases').fetchone()[0]}")
     lines=["-- canonical export v4; see DATABASE.md",stamp,
            "PRAGMA foreign_keys=OFF;","BEGIN TRANSACTION;"]
-    lines.append((HERE/"schema_v4.sql").read_text().replace("PRAGMA journal_mode=WAL;","").replace("PRAGMA foreign_keys=ON;",""))
+    schema=(HERE/"schema_v4.sql").read_text().replace("PRAGMA journal_mode=WAL;","").replace("PRAGMA foreign_keys=ON;","")
+    # Guard (2026-12-29): export once shipped INSERTs for
+    # counterpart_resolutions without its CREATE (schema appended after
+    # the export was generated), breaking plain rebuild. Fail loudly if
+    # any exported table lacks a CREATE in the schema text.
+    import re
+    missing=[t for t in TABLES
+             if not re.search(rf"CREATE TABLE( IF NOT EXISTS)?\s+{t}\b",schema)]
+    if missing:
+        raise SystemExit(f"schema_v4.sql lacks CREATE TABLE for exported: {missing}")
+    lines.append(schema)
     for t in TABLES:
         cols=sorted(r[1] for r in db.execute(f"PRAGMA table_info({t})"))
         order=",".join(f'"{c}"' for c in cols)
