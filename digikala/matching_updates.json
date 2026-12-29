@@ -9075,5 +9075,15 @@
   "batch": "approved-keeper-sweep-2026-12-28",
   "title": "تسبیح سنگ لاوا ۳۳ دانه مدل TST221",
   "panel_status": "approved"
+ },
+ "DKP-23674972": {
+  "basalam_pid": 18787941,
+  "method": "new_registration",
+  "evidence": "matching round 2026-12-29 AM delta: DKP-23674972 registered by muse-javad batch444 from draft 8753784 / Basalam pid 18787941 (javaheri_masih, «گوشواره میخی باپشت گوشواره (دوعددی) خرجکار نقره ای», unit 2, stock 122, undiscounted 5600 toman); match was missing in canonical. Pid free, check_basalam_pid FREE, no duplicate case, no false resolution; listing in_review, variant after approval at target 578600 rial.",
+  "matched_on": "2026-12-29",
+  "account": "muse-main",
+  "batch": "matching-round-2026-12-29-am",
+  "title": "خرجکار میخ گوشواره نقره‌ای با پشت گوشواره پلاستیکی بسته ۲ عددی",
+  "panel_status": "in_review"
  }
 }

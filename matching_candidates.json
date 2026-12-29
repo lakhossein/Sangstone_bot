@@ -1,25 +1,25 @@
 {
- "generated_on": "2026-12-28",
+ "generated_on": "2026-12-29",
  "account": "muse-main",
- "round": "2026-12-28-pm-delta",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2026-12-28 PM (Monday, not Saturday full review): scope 112 unique (41 approved unmatched incl. 18 outside panel + 72 approved no-variant, overlap 1; new/changed unmatched since AM round 0 - 24 status-changed products all matched); approved-keeper audit clause 3b rechecked: only DKP-23614028 pid17320501 held by needs_edit remains ambiguous (no Basalam photo, bead form unconfirmed), rest both-approved or generic; 0 certain new matches; evening approved-keeper sweep 10 matches (actions 455-456) now reflected: 10 stale entries removed, 8 duplicate losers added.",
- "examined_unmatched": 41,
- "new_certain_matches": 0,
- "remaining_unmatched": 920,
+ "round": "2026-12-29-am-delta",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2026-12-29 AM (Tuesday, not Saturday full review): scope 114 unique (41 approved unmatched incl. 18 outside panel + 73 approved no-variant in canonical incl. LB81 whose variant was created in panel, overlap 1 + 1 new/changed unmatched DKP-23674972); 868 old ambiguous untouched. Fresh evidence: model codes absent from Basalam titles, exact photo hash 0, 32x32 correlation vs 16910 fingerprints (best free 0.939 single gem DKP-23474625 tied candidates; OBS02 0.905 / AV01 0.895 held by other approved). Keeper audit 3b: only DKP-23614028 pid17320501 held by needs_edit DKP-23605362 remains ambiguous (no Basalam photo). 1 certain match recorded: DKP-23674972=pid18787941 (registered from that pid batch444). Stale entries for overnight matches removed; candidate price/stock/holder refreshed.",
+ "examined_unmatched": 42,
+ "new_certain_matches": 1,
+ "remaining_unmatched": 909,
  "remaining_by_status": {
   "approved": 41,
-  "needs_edit": 806,
+  "needs_edit": 795,
   "duplicate": 29,
   "deleted": 41,
   "needs_reedit": 3
  },
  "remaining_by_reason": {
-  "equally_strong_candidates": 124,
+  "equally_strong_candidates": 121,
   "duplicate_claimant_deletion_requested": 170,
   "deleted_or_duplicate_status": 64,
-  "pid_held_by_other_identity": 344,
-  "strong_but_not_certain": 71,
-  "duplicate_claimant_pending_decision": 118,
+  "pid_held_by_other_identity": 339,
+  "strong_but_not_certain": 69,
+  "duplicate_claimant_pending_decision": 117,
   "weak_generic_title": 29
  },
  "entries": {
@@ -1855,7 +1855,11 @@
      "price_toman": 497200,
      "original_price_toman": null,
      "stock": 8,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23181428"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -2186,80 +2190,6 @@
        "dkp": "23170092"
       }
      ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23170208": {
-   "title": "نگین زینتی کیانیت آبی 2 میلی‌متر مدل KI08",
-   "panel_status": "needs_edit",
-   "reason": "pid_held_by_other_identity",
-   "candidates": [
-    {
-     "pid": 22015542,
-     "title": "مهره کیانیت آبی سایز 8 سنگ یاقوت کیانیت(سنتتیک)",
-     "probability": 0.248,
-     "score": 0.674,
-     "price_toman": 18100,
-     "original_price_toman": null,
-     "stock": 197,
-     "held_by": [
-      {
-       "dkp": "23279187"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 22086231,
-     "title": "اتمی مخراجی سنگ کیانیت آبی ریز2میل مخراج کاری ",
-     "probability": 0.248,
-     "score": 0.674,
-     "price_toman": 3600,
-     "original_price_toman": null,
-     "stock": 575,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 7055539,
-     "title": "عقیق آبی نگین عقیق ابی سنگ طبیعی",
-     "probability": 0.151,
-     "score": 0.411,
-     "price_toman": 78200,
-     "original_price_toman": null,
-     "stock": 76,
-     "held_by": [
-      {
-       "dkp": "23258886"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 16163370,
-     "title": "سنگ سودالیت آبی نگین اشک تراش طبیعی ومعدنی",
-     "probability": 0.151,
-     "score": 0.411,
-     "price_toman": 44400,
-     "original_price_toman": null,
-     "stock": 58,
-     "held_by": [
-      {
-       "dkp": "23272124"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 16792157,
-     "title": "سنگ سودالیت آبی نگین کدso5 طبیعی و معدنی",
-     "probability": 0.151,
-     "score": 0.411,
-     "price_toman": 102500,
-     "original_price_toman": null,
-     "stock": 1,
-     "held_by": [],
      "reason": "title_similarity"
     }
    ]
@@ -6313,7 +6243,11 @@
      "price_toman": 531300,
      "original_price_toman": null,
      "stock": 86,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23185256"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -8552,80 +8486,6 @@
     }
    ]
   },
-  "DKP-23181428": {
-   "title": "گردنبند حرز متفرقه مدل HRZ01",
-   "panel_status": "needs_edit",
-   "reason": "pid_held_by_other_identity",
-   "candidates": [
-    {
-     "pid": 11017471,
-     "title": "گردن آویز حرز امام جواد همراه زنجیر60سانتی",
-     "probability": 0.19,
-     "score": 0.688,
-     "price_toman": 485600,
-     "original_price_toman": null,
-     "stock": 3,
-     "held_by": [
-      {
-       "dkp": "23275858"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 15497023,
-     "title": "  حرز امام جواد بر روی پوست آهو صد درصد تضمینی به شرط کارشناسی هرز امام جواد",
-     "probability": 0.19,
-     "score": 0.688,
-     "price_toman": 445000,
-     "original_price_toman": null,
-     "stock": 7,
-     "held_by": [
-      {
-       "dkp": "23175160"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17258072,
-     "title": "بازوبند چرمی جادعا مشکی همراه حرز امام جواد",
-     "probability": 0.19,
-     "score": 0.688,
-     "price_toman": 511800,
-     "original_price_toman": null,
-     "stock": 2,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 19269087,
-     "title": "لوله حرز طلا روس با حرز امام جواد ",
-     "probability": 0.19,
-     "score": 0.688,
-     "price_toman": 497200,
-     "original_price_toman": null,
-     "stock": 8,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 19269183,
-     "title": "گردنی حرز طلا روس با حرز امام جواد ",
-     "probability": 0.19,
-     "score": 0.688,
-     "price_toman": 497200,
-     "original_price_toman": null,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23519843"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
   "DKP-23181430": {
    "title": "بست عینک متفرقه مدل BST01 10 عددی",
    "panel_status": "needs_edit",
@@ -10249,80 +10109,6 @@
     }
    ]
   },
-  "DKP-23185256": {
-   "title": "دستبند زینتی چشم ببر سیترین کشی مدل TC-01",
-   "panel_status": "needs_edit",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 17319754,
-     "title": "دستبند چشم ببر طبیعی ومعدنی سنگ چشم ببر کشی",
-     "probability": 0.192,
-     "score": 0.509,
-     "price_toman": 681400,
-     "original_price_toman": null,
-     "stock": 8,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17320501,
-     "title": "دستبند لاوا و چشم ببر اصلی سایز8 کشی ",
-     "probability": 0.192,
-     "score": 0.509,
-     "price_toman": 345000,
-     "original_price_toman": null,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23605362"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17554963,
-     "title": "دستبند چشم ببر تایگرطبیعی سنگ چشم ببر کشی",
-     "probability": 0.192,
-     "score": 0.509,
-     "price_toman": 681400,
-     "original_price_toman": null,
-     "stock": 10,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 23252363,
-     "title": "دستبند چشم ببر سبز یا چشم شاهین سبز.کشی",
-     "probability": 0.192,
-     "score": 0.509,
-     "price_toman": 1659900,
-     "original_price_toman": null,
-     "stock": 49,
-     "held_by": [
-      {
-       "dkp": "23168499"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 17316515,
-     "title": "دستبند هفت سنگ دفرمه سیترین زبرجد لابرادوریت عقیق چشم ببر",
-     "probability": 0.182,
-     "score": 0.482,
-     "price_toman": 449200,
-     "original_price_toman": null,
-     "stock": 10,
-     "held_by": [
-      {
-       "dkp": "23177259"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
   "DKP-23185263": {
    "title": "دستبند زینتی هفت سنگ آمیتیست کشی مدل AM-01",
    "panel_status": "deleted",
@@ -10476,7 +10262,11 @@
      "price_toman": 64600,
      "original_price_toman": null,
      "stock": 97,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23557640"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -18354,7 +18144,11 @@
      "price_toman": 64600,
      "original_price_toman": null,
      "stock": 97,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23557640"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -19032,7 +18826,11 @@
      "price_toman": 64600,
      "original_price_toman": null,
      "stock": 100,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23558191"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -21043,72 +20841,6 @@
     }
    ]
   },
-  "DKP-23557067": {
-   "title": "گردنبند زنانه صدف آبالون دفرمه مدل AB80",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 24463980,
-     "title": "گردنبند صدف آبالون رنگی دفرمه همراه زنجیراستیل رنگ ثابت",
-     "probability": 0.224,
-     "score": 1.0,
-     "price_toman": 167000,
-     "original_price_toman": null,
-     "stock": 98,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14586938,
-     "title": "گردنبند  صدف آبالون کد av29  طبیعی  گردن آویز   ",
-     "probability": 0.182,
-     "score": 0.812,
-     "price_toman": 173700,
-     "original_price_toman": null,
-     "stock": 1,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 15984690,
-     "title": "گردنبند صدف آبالون ونکلیف تراش چشم نظر دار",
-     "probability": 0.182,
-     "score": 0.812,
-     "price_toman": 55700,
-     "original_price_toman": null,
-     "stock": 6,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 18599354,
-     "title": "گردنبند صدف آبالون کدa41 گردن آویز ابالون تلألوعالی ",
-     "probability": 0.182,
-     "score": 0.812,
-     "price_toman": 44400,
-     "original_price_toman": null,
-     "stock": 6,
-     "held_by": [
-      {
-       "dkp": "23273739"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21725487,
-     "title": "گردنبند گوی صدف آبالون متولدین اسفند، تیر، مهر و آذر ",
-     "probability": 0.182,
-     "score": 0.812,
-     "price_toman": 64600,
-     "original_price_toman": null,
-     "stock": 97,
-     "held_by": [],
-     "reason": "title_similarity"
-    }
-   ]
-  },
   "DKP-23557078": {
    "title": "آویز آمیتیست طرح شاقول 25 میلیمتر مدل AV222",
    "panel_status": "needs_edit",
@@ -21167,80 +20899,6 @@
      "original_price_toman": null,
      "stock": 1,
      "held_by": [],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23557081": {
-   "title": "گردنبند زنانه لیمون کوارتز دفرمه مدل LQ71",
-   "panel_status": "needs_edit",
-   "reason": "strong_but_not_certain",
-   "candidates": [
-    {
-     "pid": 24464071,
-     "title": "گردنبند لیمون کوارتز آویز دفرمه همراه زنجیراستیل رنگ ثابت",
-     "probability": 0.249,
-     "score": 1.0,
-     "price_toman": 167000,
-     "original_price_toman": null,
-     "stock": 997,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 18148531,
-     "title": "مهره کوارتز لیمو یا لیمون کوارتز طبیعی دفرمه",
-     "probability": 0.213,
-     "score": 0.855,
-     "price_toman": 6700,
-     "original_price_toman": null,
-     "stock": 386,
-     "held_by": [
-      {
-       "dkp": "23532737"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 18151913,
-     "title": " مهره کوارتز لیمون سایز8سنگ لیمو کوارتز طلایی",
-     "probability": 0.163,
-     "score": 0.653,
-     "price_toman": 20700,
-     "original_price_toman": null,
-     "stock": 16,
-     "held_by": [
-      {
-       "dkp": "23277916"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 23444820,
-     "title": "دستبند سنگ لیمون کوارتز با بند چرمی",
-     "probability": 0.163,
-     "score": 0.653,
-     "price_toman": 211600,
-     "original_price_toman": null,
-     "stock": 1000,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 63694544,
-     "title": "کرکوش سنگ لیمون کوارتز سرتسبیح منگوله تسبیح شیخک",
-     "probability": 0.163,
-     "score": 0.653,
-     "price_toman": 213600,
-     "original_price_toman": null,
-     "stock": 200,
-     "held_by": [
-      {
-       "dkp": "23569317"
-      }
-     ],
      "reason": "title_similarity"
     }
    ]
@@ -22789,142 +22447,6 @@
     }
    ]
   },
-  "DKP-23557640": {
-   "title": "گردنبند زنانه گوی صدف مدل AB87",
-   "panel_status": "needs_edit",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 21725487,
-     "title": "گردنبند گوی صدف آبالون متولدین اسفند، تیر، مهر و آذر ",
-     "probability": 0.221,
-     "score": 1.0,
-     "price_toman": 64600,
-     "original_price_toman": null,
-     "stock": 97,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21812964,
-     "title": "گردنبند گوی صدف آبالون ستاره متولدین اسفند، تیر، مهر و آذر ",
-     "probability": 0.221,
-     "score": 1.0,
-     "price_toman": 64600,
-     "original_price_toman": null,
-     "stock": 96,
-     "held_by": [
-      {
-       "dkp": "23260684"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21813240,
-     "title": "گردنبند گوی صدف آبالون ماه متولدین اسفند، تیر، مهر و آذر ",
-     "probability": 0.221,
-     "score": 1.0,
-     "price_toman": 64600,
-     "original_price_toman": null,
-     "stock": 91,
-     "held_by": [
-      {
-       "dkp": "23276766"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14586938,
-     "title": "گردنبند  صدف آبالون کد av29  طبیعی  گردن آویز   ",
-     "probability": 0.144,
-     "score": 0.651,
-     "price_toman": 173700,
-     "original_price_toman": null,
-     "stock": 1,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 15984690,
-     "title": "گردنبند صدف آبالون ونکلیف تراش چشم نظر دار",
-     "probability": 0.144,
-     "score": 0.651,
-     "price_toman": 55700,
-     "original_price_toman": null,
-     "stock": 6,
-     "held_by": [],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23557648": {
-   "title": "دستبند زنانه لابرادوریت مینیمال مدل LB81",
-   "panel_status": "needs_edit",
-   "reason": "equally_strong_candidates",
-   "candidates": [
-    {
-     "pid": 23700481,
-     "title": "دستبند لابرادوریت مینیمال سنگ شهود Labradorite",
-     "probability": 0.244,
-     "score": 1.0,
-     "price_toman": 353600,
-     "original_price_toman": null,
-     "stock": 46,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 23884590,
-     "title": "دستبند ترکیب مون استون و لابرادوریت طبیعی مینیمال",
-     "probability": 0.244,
-     "score": 1.0,
-     "price_toman": 167000,
-     "original_price_toman": null,
-     "stock": 200,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21327670,
-     "title": "دستبند رودونیت مینیمال معدنی مناسب متولدین آبان دولاین ",
-     "probability": 0.154,
-     "score": 0.633,
-     "price_toman": 167000,
-     "original_price_toman": null,
-     "stock": 5,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21327834,
-     "title": "دستبند آکوامارین مینیمال ظریف اکوامارین اصلی طبیعی ",
-     "probability": 0.154,
-     "score": 0.633,
-     "price_toman": 183800,
-     "original_price_toman": null,
-     "stock": 25,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21986224,
-     "title": "دستبند سنگ کریستال کوارتز آمیتیست و رز کوارتز مینیمال",
-     "probability": 0.154,
-     "score": 0.633,
-     "price_toman": 167000,
-     "original_price_toman": null,
-     "stock": 49,
-     "held_by": [
-      {
-       "dkp": "23183601"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
   "DKP-23557661": {
    "title": "گردنبند زنانه شب تاب طرح پری دریایی مدل SH39",
    "panel_status": "needs_edit",
@@ -23414,80 +22936,6 @@
      "held_by": [
       {
        "dkp": "23531140"
-      }
-     ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23557762": {
-   "title": "دستبند زنانه و مردانه آمیتیست بافت چرم مدل AM64",
-   "panel_status": "needs_edit",
-   "reason": "pid_held_by_other_identity",
-   "candidates": [
-    {
-     "pid": 21655964,
-     "title": " دستبند آمیتیست طبیعی امیتیست آماتیست بافت چرم پالمیرا",
-     "probability": 0.21,
-     "score": 1.0,
-     "price_toman": 878100,
-     "original_price_toman": null,
-     "stock": 9,
-     "held_by": [
-      {
-       "dkp": "23609259"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 39158579,
-     "title": "دستبند آمیتیست چشم ببر آبی طبیعی بافت چرم",
-     "probability": 0.21,
-     "score": 1.0,
-     "price_toman": 1192800,
-     "original_price_toman": null,
-     "stock": 49,
-     "held_by": [
-      {
-       "dkp": "23577380"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 39159863,
-     "title": "دستبند آمیتیست هماتیت طبیعی بافت چرم",
-     "probability": 0.21,
-     "score": 1.0,
-     "price_toman": 908300,
-     "original_price_toman": null,
-     "stock": 14,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21604480,
-     "title": "دستبند اوناکیت سنگ ماه مهر،خرداد با بافت چرم",
-     "probability": 0.16,
-     "score": 0.76,
-     "price_toman": 575200,
-     "original_price_toman": null,
-     "stock": 10,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21605006,
-     "title": "دستبند هفت سنگ طبیعی معدنی بافت چرم اسپورت ",
-     "probability": 0.16,
-     "score": 0.76,
-     "price_toman": 575200,
-     "original_price_toman": null,
-     "stock": 47,
-     "held_by": [
-      {
-       "dkp": "23177691"
       }
      ],
      "reason": "title_similarity"
@@ -24890,72 +24338,6 @@
        "dkp": "23169851"
       }
      ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23558191": {
-   "title": "گردنبند زنانه گوی عقیق خزه ای مدل AK09",
-   "panel_status": "needs_edit",
-   "reason": "pid_held_by_other_identity",
-   "candidates": [
-    {
-     "pid": 21726090,
-     "title": "گردنبند گوی عقیق خزه ای متولدین ، تیر، دی و شهریور مفید",
-     "probability": 0.211,
-     "score": 1.0,
-     "price_toman": 64600,
-     "original_price_toman": null,
-     "stock": 98,
-     "held_by": [
-      {
-       "dkp": "23274766"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21811209,
-     "title": "گردنبند گوی عقیق خزه ای متولدین اردیبهشت، شهریور و اسفند ",
-     "probability": 0.211,
-     "score": 1.0,
-     "price_toman": 64600,
-     "original_price_toman": null,
-     "stock": 100,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 21811290,
-     "title": "گردنبند گوی عقیق خزه ای متولدین همه ماه ها",
-     "probability": 0.211,
-     "score": 1.0,
-     "price_toman": 64600,
-     "original_price_toman": null,
-     "stock": 99,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14546492,
-     "title": "گردنبند  عقیق خزه ای کد av1  طرح پروانه گردن آویز   ",
-     "probability": 0.159,
-     "score": 0.754,
-     "price_toman": 86800,
-     "original_price_toman": null,
-     "stock": 1,
-     "held_by": [],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14701905,
-     "title": "گردنبند  عقیق خزه ای کد av66 کاروینگ جواهری  گردن آویز   ",
-     "probability": 0.159,
-     "score": 0.754,
-     "price_toman": 106700,
-     "original_price_toman": null,
-     "stock": 1,
-     "held_by": [],
      "reason": "title_similarity"
     }
    ]
@@ -29116,84 +28498,6 @@
        "dkp": "23273882"
       }
      ],
-     "reason": "title_similarity"
-    }
-   ]
-  },
-  "DKP-23559909": {
-   "title": "نگین زینتی چشم گربه زرد دامله مدل CG85",
-   "panel_status": "needs_edit",
-   "reason": "pid_held_by_other_identity",
-   "candidates": [
-    {
-     "pid": 13086830,
-     "title": "سنگ چشم گربه زرد g14 نگین عین الحر",
-     "probability": 0.212,
-     "score": 0.707,
-     "price_toman": 30400,
-     "original_price_toman": null,
-     "stock": 1,
-     "held_by": [
-      {
-       "dkp": "23251741"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14423884,
-     "title": "سنگ  چشم گربه  سبز g23 تراش دامله تلألو رنگ عالی عین الحر",
-     "probability": 0.189,
-     "score": 0.631,
-     "price_toman": 15700,
-     "original_price_toman": null,
-     "stock": 17,
-     "held_by": [
-      {
-       "dkp": "23250822"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14426104,
-     "title": "سنگ  چشم گربه  تراش دامله مربعی بنفش g39 تلألو رنگ عالی عین الحر",
-     "probability": 0.189,
-     "score": 0.631,
-     "price_toman": 77900,
-     "original_price_toman": null,
-     "stock": 8,
-     "held_by": [
-      {
-       "dkp": "23275187"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14426308,
-     "title": "سنگ  چشم گربه  تراش دامله مربعی سیاه g40 تلألو رنگ عالی عین الحر",
-     "probability": 0.189,
-     "score": 0.631,
-     "price_toman": 77900,
-     "original_price_toman": null,
-     "stock": 13,
-     "held_by": [
-      {
-       "dkp": "23275383"
-      }
-     ],
-     "reason": "title_similarity"
-    },
-    {
-     "pid": 14423785,
-     "title": "سنگ چشم گربه زرد g22 تراش گرد تلألو رنگ عالی عین الحر",
-     "probability": 0.17,
-     "score": 0.567,
-     "price_toman": 13900,
-     "original_price_toman": null,
-     "stock": 6,
-     "held_by": [],
      "reason": "title_similarity"
     }
    ]
@@ -36623,7 +35927,11 @@
      "price_toman": 531300,
      "original_price_toman": null,
      "stock": 86,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23185256"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -38205,7 +37513,11 @@
      "price_toman": 64600,
      "original_price_toman": null,
      "stock": 97,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23557640"
+      }
+     ],
      "reason": "title_similarity"
     }
    ]
@@ -46166,7 +45478,11 @@
      "price_toman": 531300,
      "original_price_toman": null,
      "stock": 86,
-     "held_by": [],
+     "held_by": [
+      {
+       "dkp": "23185256"
+      }
+     ],
      "reason": "title_similarity"
     },
     {
@@ -63122,50 +62438,6 @@
        "dkp": "23577825"
       }
      ],
-     "reason": "photo_title"
-    }
-   ]
-  },
-  "DKP-23609971": {
-   "title": "دستبند دو رج حدید طبیعی بند کشویی مدل DK25204",
-   "panel_status": "needs_edit",
-   "reason": "duplicate_claimant_pending_decision",
-   "candidates": [
-    {
-     "pid": 49741016,
-     "title": "دستبند حدید دورج طبیعی ومعدنی هماتیت اصل",
-     "probability": 0.75,
-     "score": 0.75,
-     "price_toman": 862300,
-     "original_price_toman": null,
-     "stock": 7,
-     "held_by": [
-      {
-       "dkp": "23579178"
-      }
-     ],
-     "reason": "photo_title"
-    },
-    {
-     "pid": 49729953,
-     "title": "دستبند حدید دورج طبیعی و معدنی هماتیت اصل",
-     "probability": 0.2,
-     "score": 0.2,
-     "price_toman": 862300,
-     "original_price_toman": null,
-     "stock": 7,
-     "held_by": [],
-     "reason": "photo_title"
-    },
-    {
-     "pid": 66727942,
-     "title": "دستبند حدید دورج طبیعی ومعدنی هماتیت مینیمال",
-     "probability": 0.05,
-     "score": 0.05,
-     "price_toman": 645700,
-     "original_price_toman": null,
-     "stock": 3,
-     "held_by": [],
      "reason": "photo_title"
     }
    ]
