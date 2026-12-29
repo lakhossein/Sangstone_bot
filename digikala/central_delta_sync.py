@@ -20,10 +20,19 @@ Identity: primary key when the table has one (update = INSERT OR
 REPLACE of the changed row only); otherwise multiset of content
 hashes (delete excess central rowids, insert excess live rows).
 
-account_claims is insert-only: claims are registered directly in
-central (the one allowed direct central write) and central is ahead
-by design, so central-only claims are never deleted and central rows
-are never overwritten by an older live copy.
+account_claims is the one central-authoritative table during the
+parallel week: new claims register directly in central (the one
+allowed direct central write), so before pushing anything this
+script PULLS account_claims central -> live (insert missing,
+update shared rows from central, never delete live-only rows),
+making live canonical and the repo export complete on claims.
+The push direction for claims stays insert-only (a live-only claim
+is inserted into central; central rows are never overwritten or
+deleted by an older live copy). Pulling writes only local live;
+central writes remain row-delta only. (Before 2026-12-29 there was
+no pull-back, so central claims grew 115 ahead of live and the bot
+shadow test false-alerted — seller: fix the problem, not the
+alert.)
 
 Usage: central_delta_sync.py [--dry-run] [--verify]
   --dry-run  report per-table insert/update/delete counts, no writes
@@ -410,9 +419,20 @@ def verify_table(src, name):
     if pk_cols:
         central_map, live_map = dict(central), dict(live)
         if name in INSERT_ONLY:
+            # After pull+push both sides must agree on every shared
+            # row; a central-only row here means the pull-back did
+            # not run or a claim registered mid-sync (report it).
             missing = [i for i in live_map if i not in central_map]
-            return not missing, (f"{len(missing)} live claims missing "
-                                 "in central" if missing else "ok")
+            unpulled = [i for i in central_map if i not in live_map]
+            differing = [i for i in live_map
+                         if i in central_map
+                         and live_map[i] != central_map[i]]
+            bad = missing + unpulled + differing
+            return not bad, (
+                f"{len(missing)} live claims missing in central, "
+                f"{len(unpulled)} central claims not pulled to live, "
+                f"{len(differing)} shared claims differ"
+                if bad else "ok")
         if central_map == live_map:
             return True, "ok"
         diff = sum(1 for i in set(central_map) | set(live_map)
@@ -422,13 +442,79 @@ def verify_table(src, name):
     return ok, "ok" if ok else "content multiset differs"
 
 
+LIVE_DB = "/home/hatch/workspace/sangstonebot/data/canonical.db"
+
+
+def pull_claims_central_to_live(dry_run=False):
+    """Pull account_claims central -> live (central-authoritative).
+
+    Idempotent upsert by primary key in one local transaction;
+    live-only rows are preserved and reported, never deleted.
+    Returns (inserted, updated, live_only, live_total, central_total).
+    """
+    con = sqlite3.connect(LIVE_DB, timeout=60)
+    try:
+        con.execute("PRAGMA busy_timeout=60000")
+        info = con.execute('PRAGMA table_info("account_claims")').fetchall()
+        cols = [r[1] for r in info]
+        types = {r[1]: (r[2] or "").upper() for r in info}
+        collist = ",".join(f'"{c}"' for c in cols)
+        central_rows = []
+        offset = 0
+        while True:
+            rows = query(
+                f'SELECT {collist} FROM "account_claims" '
+                f"ORDER BY id LIMIT {PAGE} OFFSET {offset}")
+            if not rows:
+                break
+            for r in rows:
+                central_rows.append(tuple(
+                    None if v is None else
+                    int(v) if "INT" in types[c] else
+                    float(v) if "REAL" in types[c] or "FLOA" in types[c]
+                    else v
+                    for c, v in zip(cols, r)))
+            offset += len(rows)
+            if len(rows) < PAGE:
+                break
+        live_rows = {r[0]: tuple(r) for r in con.execute(
+            f'SELECT {collist} FROM "account_claims"')}
+        central_map = {r[0]: r for r in central_rows}
+        to_insert = [r for i, r in central_map.items()
+                     if i not in live_rows]
+        to_update = [r for i, r in central_map.items()
+                     if i in live_rows and live_rows[i] != r]
+        live_only = sorted(i for i in live_rows if i not in central_map)
+        print(f"account_claims pull central->live: central "
+              f"{len(central_map)} live {len(live_rows)} "
+              f"insert {len(to_insert)} update {len(to_update)} "
+              f"live-only {len(live_only)}"
+              + (f" ids={live_only[:20]}" if live_only else "")
+              + (" (dry-run)" if dry_run else ""), flush=True)
+        if not dry_run and (to_insert or to_update):
+            setlist = ",".join(f'"{c}"=excluded."{c}"' for c in cols[1:])
+            sql = (f'INSERT INTO "account_claims" ({collist}) VALUES '
+                   f'({",".join("?" * len(cols))}) '
+                   f"ON CONFLICT(id) DO UPDATE SET {setlist}")
+            with con:
+                con.executemany(sql, to_insert + to_update)
+        live_total = con.execute(
+            "SELECT count(*) FROM account_claims").fetchone()[0]
+        return (len(to_insert), len(to_update), len(live_only),
+                live_total, len(central_map))
+    finally:
+        con.close()
+
+
 def main():
     dry_run = "--dry-run" in sys.argv
     verify = "--verify" in sys.argv
     src = sqlite3.connect(
-        "file:/home/hatch/workspace/sangstonebot/data/canonical.db?mode=ro",
-        uri=True)
+        f"file:{LIVE_DB}?mode=ro", uri=True)
     sync_schema(src, dry_run=dry_run)
+    # Claims first: central-authoritative pull-back, so the push
+    # below and every live reader see complete claims.
+    pull_claims_central_to_live(dry_run=dry_run)
     tables = [r[0] for r in src.execute(
         "SELECT name FROM sqlite_master WHERE type='table' "
         "AND sql IS NOT NULL ORDER BY name") if r[0] not in SHADOW]
@@ -460,7 +546,8 @@ def main():
             print("VERIFY FAILED:", "; ".join(bad), flush=True)
             return 1
         print(f"VERIFY OK: {len(tables)} tables hash-equal "
-              f"(account_claims insert-only)", flush=True)
+              f"(account_claims pulled central->live, push "
+              f"insert-only)", flush=True)
     print("DELTA SYNC DONE" + (" (dry-run)" if dry_run else ""),
           flush=True)
     return 0

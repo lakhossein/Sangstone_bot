@@ -1,3 +1,22 @@
+## 1.25.7 — 2026-12-29
+
+- Central shadow false alert fixed at the root (seller 2026-12-29
+  «فقط هشدار رو رد نکن. کلا مشکل رو حل کن.»): claims registered
+  directly in central had grown 115 ahead of live canonical, and
+  the shadow compare applied a generic |delta| > 100 magnitude
+  guard to claims too, so the expected central-ahead direction
+  alerted and would have kept alerting. Thresholds are now
+  direction-aware: claims central-ahead is note-only at any
+  magnitude, live-ahead claims still alerts, catalog/matches
+  central-ahead still alerts, and catalog/matches central-behind
+  alerts only beyond the daily-lag threshold. The underlying
+  divergence is fixed outside the bot: central account_claims was
+  backfilled into live canonical and the daily central sync now
+  pulls claims central -> live (claims are the one
+  central-authoritative table in the parallel week) while other
+  tables keep pushing live -> central row-delta only.
+  Preflight check 56 locks the direction rules.
+
 ## 1.25.6 — 2026-12-26
 
 - Classification fix (seller approved 2026-12-26): canonical_sync

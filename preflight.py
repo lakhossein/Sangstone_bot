@@ -6094,6 +6094,47 @@ async def main() -> int:
         check("v1.25.5 central shadow logic", False,
               " | ".join(_tb55.format_exc().strip().splitlines()[-3:])[:300])
 
+    # 56. v1.25.7 direction-aware shadow thresholds: expected
+    # central-ahead claims (registered directly in central, pulled
+    # back to live daily) must never alert by magnitude — delta
+    # 115 > 100 false-alerted 2026-12-29 — while live-ahead claims,
+    # catalog central-ahead, and catalog central-behind beyond the
+    # daily-lag threshold still alert.
+    try:
+        import central_shadow as _cs57
+        _base57 = {"dk_products": 3000, "basalam_products": 6600,
+                   "matches": 2090, "claims": 431, "claims_open": 228,
+                   "queue": 19, "matches_hash": "2090-1-2-3"}
+        for _ahead57 in (115, 500, 5000):
+            _c57 = dict(_base57, claims=431 + _ahead57)
+            _r57 = _cs57.compare(_base57, _c57)
+            assert not _r57["problems"], (_ahead57, _r57)
+            assert any("claims: central ahead" in _n57
+                       for _n57 in _r57["notes"]), _r57
+        _r57 = _cs57.compare(dict(_base57, claims=432), _base57)
+        assert any("claims: live ahead" in _p57
+                   for _p57 in _r57["problems"]), _r57
+        _r57 = _cs57.compare(_base57, dict(_base57, dk_products=3001))
+        assert any("dk_products: central ahead" in _p57
+                   for _p57 in _r57["problems"]), _r57
+        _r57 = _cs57.compare(dict(_base57, dk_products=3200), _base57)
+        assert any("dk_products: central behind live by 200 > 100"
+                   in _p57 for _p57 in _r57["problems"]), _r57
+        _r57 = _cs57.compare(dict(_base57, matches=2200),
+                             dict(_base57, claims=931))
+        assert any("matches: central behind" in _p57
+                   for _p57 in _r57["problems"]), _r57
+        assert not any("claims" in _p57 for _p57 in _r57["problems"]), _r57
+        assert "claims" not in _cs57.THRESHOLDS
+        check("v1.25.7 direction-aware central shadow thresholds", True,
+              "claims central-ahead +115/+500/+5000 note-only; "
+              "live-ahead claims, catalog ahead, catalog behind "
+              ">threshold still problems")
+    except Exception:
+        import traceback as _tb57
+        check("v1.25.7 direction-aware central shadow thresholds", False,
+              " | ".join(_tb57.format_exc().strip().splitlines()[-3:])[:300])
+
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")
     if failed:

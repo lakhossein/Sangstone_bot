@@ -10,11 +10,16 @@ writes to central and never feeds user-facing screens.
 
 Known expected lags (not alerts): central dk/basalam/matches behind
 live between daily syncs; central account_claims ahead of live
-(new claims register directly in central); registration-queue
+(new claims register directly in central and are pulled back to
+live by the daily sync, so between syncs central-ahead claims of
+ANY magnitude is expected and never alerts); registration-queue
 content lag. Alerts fire only on connection failure, unexpected
 direction (central ahead on catalog/matches, live ahead on claims),
-or divergence beyond a generous daily-lag threshold. Dedupe/cooldown
-12h with a recovery message, per monitoring rules.
+or catalog/matches divergence beyond a generous daily-lag
+threshold. Thresholds are direction-aware (v1.25.7): the old
+generic |delta| loop also fired on expected central-ahead claims
+(delta 115 > 100 on 2026-12-29) and would have alerted forever.
+Dedupe/cooldown 12h with a recovery message, per monitoring rules.
 
 Disable quickly: CENTRAL_SHADOW_ENABLED=0 in env. Interval:
 CENTRAL_SHADOW_INTERVAL_HOURS (default 3). Token file:
@@ -42,12 +47,18 @@ HOST = os.environ.get(
     "sangstone-canonical-sangestoon.aws-eu-central-1.turso.io")
 TIMEOUT_S = 20
 COOLDOWN_S = 12 * 3600
-# Generous daily-lag thresholds: a normal day moves dk ~20,
-# matches ~15, basalam stock/price rows more; counts move less.
+# Generous daily-lag thresholds for the EXPECTED direction only:
+# central behind live on catalog/matches between daily syncs (a
+# normal day moves dk ~20, matches ~15; counts move less). The
+# unexpected direction (central ahead on catalog/matches, live
+# ahead on claims) alerts at any magnitude in compare() itself.
+# Claims central-ahead has NO magnitude threshold: new claims
+# register directly in central and only reach live at the daily
+# pull-back, so that delta grows between syncs by design.
 # Queue excluded: its central value is known-stale (128 vs live 0 on
 # 2026-12-25, park-tag lag) — note only, never an alert by itself.
 THRESHOLDS = {"dk_products": 100, "basalam_products": 100,
-              "matches": 100, "claims": 100}
+              "matches": 100}
 
 METRICS_SQL = (
     "SELECT (SELECT count(*) FROM dk_products),"
@@ -182,9 +193,14 @@ def compare(live: dict, central: dict) -> dict:
     if deltas["queue"] != 0:
         notes.append(f"queue delta {deltas['queue']} "
                      "(content lag known)")
+    # Direction-aware magnitude guard: only central BEHIND live on
+    # catalog/matches beyond the daily-lag threshold is a problem.
+    # Central-ahead there already alerted above at any magnitude;
+    # claims central-ahead never alerts by magnitude (expected).
     for k, limit in THRESHOLDS.items():
-        if abs(deltas[k]) > limit:
-            problems.append(f"{k}: |delta| {abs(deltas[k])} > {limit}")
+        if deltas[k] < -limit:
+            problems.append(
+                f"{k}: central behind live by {-deltas[k]} > {limit}")
     if live["matches"] == central["matches"] and \
             live["matches_hash"] != central["matches_hash"]:
         notes.append("matches count equal but pairs hash differs "
