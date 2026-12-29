@@ -1,0 +1,371 @@
+{
+ "account": "muse-javad",
+ "batch": 470,
+ "claim_key": "muse-javad-batch470-title-tickets-ys02-2026-12-29",
+ "claim_row": 549,
+ "date": "2026-12-29",
+ "kind": "duplicate_case_and_title_ticket_followup",
+ "note": "YS02 duplicate case for muse-main to apply to canonical duplicate_cases; title ticket follow-up result. YS02 must not be fixed/resubmitted; keeper DKP-23278853.",
+ "duplicate_cases": [
+  {
+   "claimant_dkp": "DKP-23530392",
+   "holder_dkp": "DKP-23278853",
+   "basalam_pid": 14501094,
+   "status": "open",
+   "ticket_code": "S-6412759",
+   "ticket_status": "جدید",
+   "evidence": "batch465: legacy draft 8754569 basalam_pid=14501094 exact, prepared title YS02, submitted as DKP-23530392; pid 14501094 active match is DKP-23278853 (YS01); gate check_basalam_pid 14501094 BLOCKED already listed DKP-23278853; live Basalam inventory 17 on 2026-12-29. Duplicate ticket S-6412759 filed 2026-12-29 23:53 Tehran requesting deletion of DKP-23530392.",
+   "recorded_by": "muse-javad",
+   "recorded_at": "2026-12-29T23:53:00+03:30"
+  }
+ ],
+ "title_tickets": {
+  "total": 56,
+  "applied": 1,
+  "answered": 1,
+  "unanswered_new": 55,
+  "applied_rows": [
+   {
+    "ticket_code": "S-6396292",
+    "dkp": "DKP-23562262",
+    "model": "DB16802",
+    "applied_title": "دستبند بافت چرمی شاه مقصود مدل DB16802",
+    "ticket_status": "در انتظار نظر شما",
+    "product_status": "تایید شده",
+    "variants": 5
+   }
+  ],
+  "unanswered": [
+   {
+    "ticket_code": "S-6409130",
+    "dkp": "DKP-23167380",
+    "proposed_title": "دستبند چرم طبیعی حدید مدل HE80",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409131",
+    "dkp": "DKP-23169756",
+    "proposed_title": "تسبیح سلنایت و رزکوارتز 33 دانه مدل TST377",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409129",
+    "dkp": "DKP-23170035",
+    "proposed_title": "تسبیح در نجف ۳۳ دانه مدل DN35",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409132",
+    "dkp": "DKP-23170211",
+    "proposed_title": "تسبیح چشم ببر و گارنت و حدید و مالاکیت سنتتیک مدل DI11",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409134",
+    "dkp": "DKP-23170291",
+    "proposed_title": "آویز گردنبند زنانه سنگ زینتی طرح قلبی چشم ببر مدل CB91",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409135",
+    "dkp": "DKP-23171648",
+    "proposed_title": "دستبند سنگی آپاتیت و پرهنیت و مالاکیت و آمازونیت مدل نجوای جنگل NJ48",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409138",
+    "dkp": "DKP-23172621",
+    "proposed_title": "آویز قلب زنانه و مردانه رزکوارتز مدل RZ21",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409139",
+    "dkp": "DKP-23172630",
+    "proposed_title": "نگین عقیق زرد شرف الشمس دامله مدل SS30",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409140",
+    "dkp": "DKP-23177259",
+    "proposed_title": "دستبند سنگی سیترین و زبرجد و لابرادوریت و عقیق و چشم ببر مدل دفرمه کشی کد DK006",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409141",
+    "dkp": "DKP-23178865",
+    "proposed_title": "دستبند سنگی زنانه آمیتیست و آپاتیت مدل MD036",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409142",
+    "dkp": "DKP-23179973",
+    "proposed_title": "دستبند سنگی زنانه و مردانه یاقوت سرخ مدل DK011",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409143",
+    "dkp": "DKP-23181304",
+    "proposed_title": "دستبند تورمالین مدل MD045",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409144",
+    "dkp": "DKP-23181583",
+    "proposed_title": "دستبند سنگ زینتی طرح شکوفه گارنت مدل 55142813",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409146",
+    "dkp": "DKP-23184431",
+    "proposed_title": "دستبند کشی عقیق شفت‌العبد مدل DK020",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409147",
+    "dkp": "DKP-23253133",
+    "proposed_title": "آویز زنانه استوانه سنگ خون مدل BL03",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409148",
+    "dkp": "DKP-23256288",
+    "proposed_title": "آویز گردنبند زنانه عاج فیل مدل MD037",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409149",
+    "dkp": "DKP-23260478",
+    "proposed_title": "آویز گردنبند زنانه یشم مدل JA07",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409150",
+    "dkp": "DKP-23531056",
+    "proposed_title": "دستبند دالمیشن جاسپر دفرمه مدل DB003",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409152",
+    "dkp": "DKP-23532921",
+    "proposed_title": "گوشواره زنانه رزکوارتز مدل SN2921",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409153",
+    "dkp": "DKP-23556867",
+    "proposed_title": "دستبند کشویی مهره لاجورد مدل DK110",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409154",
+    "dkp": "DKP-23559055",
+    "proposed_title": "دستبند کشویی یشم و چشم ببر و آمیتیست و آکوامارین و جاسپر و اونیکس مدل KS342",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409155",
+    "dkp": "DKP-23559153",
+    "proposed_title": "دستبند دفرمه کشویی لاجورد و آکوامارین مدل شکوفه کد MD369",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409156",
+    "dkp": "DKP-23559174",
+    "proposed_title": "دستبند دفرمه کشویی آمیتیست و آپاتیت مدل شکوفه کد MD370",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409158",
+    "dkp": "DKP-23559324",
+    "proposed_title": "دستبند دلربا و سان‌استون مدل MD409",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409159",
+    "dkp": "DKP-23563766",
+    "proposed_title": "کرکوش سر تسبیح زنجیر استیل سنتتیک آویز برگ مون‌استون مدل TST110",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409160",
+    "dkp": "DKP-23565328",
+    "proposed_title": "دستبند دفرمه کشویی یشم و آکوامارین و آمیتیست و لاجورد و جاسپر و فلوریت و آپاتیت مدل MD17932",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409161",
+    "dkp": "DKP-23566804",
+    "proposed_title": "گوشواره میخی زنانه کارنلین مدل GS17609",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409162",
+    "dkp": "DKP-23568878",
+    "proposed_title": "آویز تسبیح فیروزه مدل اشکی کد KR19209",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409163",
+    "dkp": "DKP-23568904",
+    "proposed_title": "آویز تسبیح شب چراغ مدل سنتتیک برگ کد KR19218",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409164",
+    "dkp": "DKP-23569092",
+    "proposed_title": "آویز تسبیح جاسپر مدل KR19230",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409165",
+    "dkp": "DKP-23569188",
+    "proposed_title": "آویز تسبیح جاسپر مدل KR19232",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409166",
+    "dkp": "DKP-23569197",
+    "proposed_title": "آویز تسبیح آمازونیت مدل KR19233",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409167",
+    "dkp": "DKP-23569207",
+    "proposed_title": "آویز تسبیح سپتارین مدل KR19234",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409168",
+    "dkp": "DKP-23569216",
+    "proposed_title": "آویز تسبیح سنگ سفید مشکی سنتتیک مدل KR19235",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409169",
+    "dkp": "DKP-23569254",
+    "proposed_title": "آویز تسبیح کریزوکلا مدل KR19239",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409170",
+    "dkp": "DKP-23569349",
+    "proposed_title": "آویز تسبیح عقیق مدل KR19250",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409171",
+    "dkp": "DKP-23569856",
+    "proposed_title": "آویز تسبیح جاسپر مدل KR19264",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409172",
+    "dkp": "DKP-23578073",
+    "proposed_title": "دستبند دو رج سنگ خون و عقیق و لاوا مدل DB861",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409174",
+    "dkp": "DKP-23578579",
+    "proposed_title": "تسبیح زبرجد و آمیتیست و فیروزه و آونتورین مدل TST278 کد 55374034",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409175",
+    "dkp": "DKP-23578751",
+    "proposed_title": "آویز تسبیح آمیتیست مدل KR19276",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409176",
+    "dkp": "DKP-23578763",
+    "proposed_title": "آویز تسبیح یاقوت سرخ مدل KR19277",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409178",
+    "dkp": "DKP-23578770",
+    "proposed_title": "آویز تسبیح مرجان مدل KR19269 کد 63710424",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409179",
+    "dkp": "DKP-23578864",
+    "proposed_title": "آویز تسبیح زمرد مدل KR19274 کد 63997752",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409180",
+    "dkp": "DKP-23579022",
+    "proposed_title": "تسبیح جید سنتتیک طرح آونتورین 33 دانه سایز 8 مدل TST301 کد 71600454",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409181",
+    "dkp": "DKP-23587049",
+    "proposed_title": "تسبیح سنگی زبرجد 33 دانه سان‌استون و چشم ببر و گارنت مدل TST19611",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409182",
+    "dkp": "DKP-23587326",
+    "proposed_title": "تسبیح سیترین جاسپر مون‌استون و رزکوارتز مدل TST19618",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409183",
+    "dkp": "DKP-23589782",
+    "proposed_title": "دستبند چشم ببر و آبسیدین و حدید مدل DK20120",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409184",
+    "dkp": "DKP-23589787",
+    "proposed_title": "دستبند سنگ خون مدل DK20121",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409185",
+    "dkp": "DKP-848627",
+    "proposed_title": "دستبند حدید مدل hematit",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409304",
+    "dkp": "DKP-23532717",
+    "proposed_title": "مهره دستبند چوب درخت زیتون سرخ سایز 8 مدل SN2717",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409307",
+    "dkp": "DKP-23532750",
+    "proposed_title": "مهره دستبند مروارید طبیعی سفید سایز 3-4 مدل SN2750",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409309",
+    "dkp": "DKP-23532754",
+    "proposed_title": "مهره دستبند سرپانتین سبز سایز 8 مدل SN2754",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409311",
+    "dkp": "DKP-23532766",
+    "proposed_title": "مهره دستبند عقیق عسلی جزع سایز 6 مدل SN2766",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409312",
+    "dkp": "DKP-23532779",
+    "proposed_title": "مهره دستبند عقیق پرتقالی سایز 6 مدل SN2779",
+    "ticket_status": "جدید"
+   },
+   {
+    "ticket_code": "S-6409315",
+    "dkp": "DKP-23534061",
+    "proposed_title": "مهره دستبند مرجان سرخ دفرمه مدل MD058",
+    "ticket_status": "جدید"
+   }
+  ]
+ }
+}
