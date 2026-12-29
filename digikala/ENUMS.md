@@ -12,7 +12,7 @@
 
 ## `actor_account`
 - ستون‌ها: `actions.actor` (converted), `answer_library.approved_by` (converted), `basalam_products.deleted_by` (complementary), `dk_products.deleted_by` (complementary), `dk_variants.deleted_by` (complementary), `duplicate_cases.recorded_by` (complementary), `matches.deleted_by` (complementary), `matches.matched_by` (complementary), `pricing_ramp.deleted_by` (complementary)
-- مقادیر: `bot` (ربات), `seller` (فروشنده), `muse-main` (muse-main), `bale` (بله), `muse-thomas` (muse-thomas), `system` (سیستم), `telegram` (تلگرام), `unknown` (نامشخص)
+- مقادیر: `bot` (ربات), `seller` (فروشنده), `muse-main` (muse-main), `bale` (بله), `muse-thomas` (muse-thomas), `system` (سیستم), `telegram` (تلگرام), `unknown` (نامشخص), `muse-javad` (muse-javad)
 
 ## `allocation_confidence`
 - ستون‌ها: `dk_shipment_items.confidence` (converted)
