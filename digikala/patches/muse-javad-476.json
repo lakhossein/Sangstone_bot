@@ -1,0 +1,401 @@
+{
+ "account": "muse-javad",
+ "batch": 476,
+ "claim_key": "muse-javad-batch476-approved-matching-2026-12-30",
+ "claim_row": 555,
+ "date": "2026-12-30",
+ "kind": "counterpart_resolution",
+ "note": "Single-writer patch proposal per PROTOCOL.md, stream 3/4. Fresh canonical panel scan 2026-12-29 23:30 Tehran, matches 2095 unchanged; approved-unmatched scope 41 (23 panel + 18 off-panel), same as muse-main 2026-12-29 PM round which closed with 0 new matches. Batch476 visual/title/specs review: 0 new exact matches (no transfer), 2 new definite duplicate cases, 48 definite false candidate pairs, rest uncertain with insufficient evidence. AV01 DKP-23188873 untouched (protocol exception), duplicate variants DKP-23260843/DKP-23596065 untouched, YS02 not redone. muse-main to register duplicate cases and false_counterpart resolutions; no panel writes, no AI panel tokens.",
+ "rows": [],
+ "duplicate_cases": [
+  {
+   "claimant_dkp": "DKP-23598650",
+   "holder_dkp": "DKP-23578330",
+   "basalam_pid": 55030328,
+   "status": "pending_decision",
+   "evidence": "batch476 visual: MD20151 main photo is a cutout of Basalam pid 55030328 photo 1, identical peridot chip arrangement on brown sliding cord; pid held by approved DKP-23578330 DB890 (photo_exact), claimant approved; both-approved duplicate per seller rule 2026-12-22, match stays with holder, no transfer",
+   "recorded_by": "muse-javad",
+   "recorded_at": "2026-12-30"
+  },
+  {
+   "claimant_dkp": "DKP-23598198",
+   "holder_dkp": "DKP-23556059",
+   "basalam_pid": 17316219,
+   "status": "pending_decision",
+   "evidence": "batch476 visual: DK19629 main photo is a cutout of Basalam pid 17316219 photo 1, identical 14 paired round stones sequence and black sliding cord knot; pid held by needs_edit DKP-23556059 HS40, claimant approved; approved duplicate stays, non-approved holder deletion/keeper decision for seller/muse-main, no transfer",
+   "recorded_by": "muse-javad",
+   "recorded_at": "2026-12-30"
+  }
+ ],
+ "false_candidates": [
+  {
+   "basalam_pid": 10086771,
+   "candidates": [
+    "DKP-23181172"
+   ],
+   "evidence": "batch476 title: steel Ya-Hossein anklet/bracelet vs obsidian bracelet OBS02; different material and design"
+  },
+  {
+   "basalam_pid": 12866152,
+   "candidates": [
+    "DKP-23181172"
+   ],
+   "evidence": "batch476 title: pink-stone owl elastic bracelet vs obsidian bracelet OBS02; different stone and design"
+  },
+  {
+   "basalam_pid": 12866298,
+   "candidates": [
+    "DKP-23181172"
+   ],
+   "evidence": "batch476 title: pink-stone ship-wheel elastic bracelet vs obsidian bracelet OBS02; different stone and design"
+  },
+  {
+   "basalam_pid": 14702371,
+   "candidates": [
+    "DKP-23474625"
+   ],
+   "evidence": "batch476 title: chito galaxy heart-cut necklace/pendant vs chito flower-cut single gem; different type and cut"
+  },
+  {
+   "basalam_pid": 14891921,
+   "candidates": [
+    "DKP-23474625"
+   ],
+   "evidence": "batch476 title: shajar landscape stone vs chito flower-cut gem; different stone"
+  },
+  {
+   "basalam_pid": 14892036,
+   "candidates": [
+    "DKP-23474625"
+   ],
+   "evidence": "batch476 title: shajar landscape stone vs chito flower-cut gem; different stone"
+  },
+  {
+   "basalam_pid": 23443346,
+   "candidates": [
+    "DKP-23556851"
+   ],
+   "evidence": "batch476 title: coral deformed bracelet on leather cord vs elastic coral deformed MD094 (identity pid 17552169, case 2); different construction"
+  },
+  {
+   "basalam_pid": 21605300,
+   "candidates": [
+    "DKP-23577333"
+   ],
+   "evidence": "batch476 title: rose-quartz woven leather bracelet vs amethyst woven leather DB741; different stone"
+  },
+  {
+   "basalam_pid": 14143660,
+   "candidates": [
+    "DKP-23577812"
+   ],
+   "evidence": "batch476 title: hematite+tiger-eye sliding bracelet vs green tiger-eye sliding DB818 (identity pid 23252343, case 357); different composition"
+  },
+  {
+   "basalam_pid": 23270905,
+   "candidates": [
+    "DKP-23577925"
+   ],
+   "evidence": "batch476 identity: DB837 counterpart is pid 17320482 photo-exact (case 354), one-to-one; this sunstone deformed elastic pid is not its counterpart"
+  },
+  {
+   "basalam_pid": 23443413,
+   "candidates": [
+    "DKP-23577925"
+   ],
+   "evidence": "batch476 title: sunstone deformed on leather cord vs elastic delroba deformed DB837; different construction"
+  },
+  {
+   "basalam_pid": 17550083,
+   "candidates": [
+    "DKP-23578103"
+   ],
+   "evidence": "batch476 title: lapis-only deformed sliding vs lapis+wood-jasper sliding DB856; missing wood jasper"
+  },
+  {
+   "basalam_pid": 17553115,
+   "candidates": [
+    "DKP-23578103"
+   ],
+   "evidence": "batch476 title: picasso-jasper size-8 sliding vs lapis+wood-jasper deformed DB856; different composition and form"
+  },
+  {
+   "basalam_pid": 19709144,
+   "candidates": [
+    "DKP-23578103"
+   ],
+   "evidence": "batch476 title: wood-jasper round-bead only vs lapis+wood-jasper deformed DB856; missing lapis, different form"
+  },
+  {
+   "basalam_pid": 27993972,
+   "candidates": [
+    "DKP-23578316"
+   ],
+   "evidence": "batch476 title: lapis+amazonite+aquamarine+apatite double-row vs lapis+aquamarine deformed DB892 (code in title = pid 55138013, case 22); different composition and construction"
+  },
+  {
+   "basalam_pid": 17552440,
+   "candidates": [
+    "DKP-23578316"
+   ],
+   "evidence": "batch476 title: aquamarine-only deformed sliding vs lapis+aquamarine DB892; missing lapis"
+  },
+  {
+   "basalam_pid": 25257596,
+   "candidates": [
+    "DKP-23578337"
+   ],
+   "evidence": "batch476 identity: DB894 title code = pid 55141494 (case 23), one-to-one; this tiger-eye+citrine T-clasp pid is not its counterpart"
+  },
+  {
+   "basalam_pid": 26894836,
+   "candidates": [
+    "DKP-23578337"
+   ],
+   "evidence": "batch476 identity: DB894 title code = pid 55141494 (case 23), one-to-one; this tiger-eye+citrine pid is not its counterpart"
+  },
+  {
+   "basalam_pid": 14143660,
+   "candidates": [
+    "DKP-23578556"
+   ],
+   "evidence": "batch476 title: hematite+tiger-eye sliding vs synthetic delroba sliding DB953 (code in title = pid 17319831, case 35); different composition"
+  },
+  {
+   "basalam_pid": 17549950,
+   "candidates": [
+    "DKP-23578569"
+   ],
+   "evidence": "batch476 title: aventurine+citrine deformed sliding vs aventurine-only DB955 (code in title = pid 17320586, case 37); extra citrine"
+  },
+  {
+   "basalam_pid": 17320562,
+   "candidates": [
+    "DKP-23578569"
+   ],
+   "evidence": "batch476 title: aventurine size-8 round sliding vs aventurine deformed DB955; different bead form"
+  },
+  {
+   "basalam_pid": 34919422,
+   "candidates": [
+    "DKP-23587028"
+   ],
+   "evidence": "batch476 title: malachite-azurite tasbih vs malachite tasbih TST19610; extra azurite"
+  },
+  {
+   "basalam_pid": 61324197,
+   "candidates": [
+    "DKP-23587028"
+   ],
+   "evidence": "batch476 specs: size-10 malachite tasbih vs TST19610 bead diameter 8mm; different size"
+  },
+  {
+   "basalam_pid": 61324779,
+   "candidates": [
+    "DKP-23587028"
+   ],
+   "evidence": "batch476 specs: size-12 malachite tasbih vs TST19610 bead diameter 8mm; different size"
+  },
+  {
+   "basalam_pid": 17508758,
+   "candidates": [
+    "DKP-23589559"
+   ],
+   "evidence": "batch476 title: raw ruby gemstone vs synthetic jade ruby-pattern 33-bead tasbih TST20101; different type"
+  },
+  {
+   "basalam_pid": 21860255,
+   "candidates": [
+    "DKP-23598198"
+   ],
+   "evidence": "batch476 title: seven-stone deformed necklace vs seven-stone round-bead size-8 sliding bracelet DK19629; different type and form"
+  },
+  {
+   "basalam_pid": 21917859,
+   "candidates": [
+    "DKP-23598198"
+   ],
+   "evidence": "batch476 visual: lapis chip cluster center with mixed round beads and light cord vs 14 paired round beads on black sliding cord DK19629; different construction and composition"
+  },
+  {
+   "basalam_pid": 19709144,
+   "candidates": [
+    "DKP-23598198"
+   ],
+   "evidence": "batch476 title: wood-jasper round-bead only vs seven-stone bracelet DK19629; different composition"
+  },
+  {
+   "basalam_pid": 15557181,
+   "candidates": [
+    "DKP-23598198"
+   ],
+   "evidence": "batch476 visual: matte black bead strand with single chakra stones size 6 vs 14 paired round stones size 8 on black sliding cord DK19629; different composition and size"
+  },
+  {
+   "basalam_pid": 19708308,
+   "candidates": [
+    "DKP-23598216"
+   ],
+   "evidence": "batch476 title: prehnite round-bead bracelet vs garnet round-bead DK20924; different stone"
+  },
+  {
+   "basalam_pid": 19708544,
+   "candidates": [
+    "DKP-23598216"
+   ],
+   "evidence": "batch476 title: sunstone round-bead bracelet vs garnet round-bead DK20924; different stone"
+  },
+  {
+   "basalam_pid": 19709144,
+   "candidates": [
+    "DKP-23598216"
+   ],
+   "evidence": "batch476 title: wood-jasper round-bead bracelet vs garnet round-bead DK20924; different stone"
+  },
+  {
+   "basalam_pid": 21511013,
+   "candidates": [
+    "DKP-23598216"
+   ],
+   "evidence": "batch476 visual: mottled pink-brown garnet beads on red sliding cord with end beads vs uniform deep-burgundy garnet elastic loop DK20924; different color and construction"
+  },
+  {
+   "basalam_pid": 26063376,
+   "candidates": [
+    "DKP-23598216"
+   ],
+   "evidence": "batch476 visual: garnet chip strand with gold clasp vs garnet round-bead elastic loop DK20924; different bead form and construction"
+  },
+  {
+   "basalam_pid": 19708308,
+   "candidates": [
+    "DKP-23598249"
+   ],
+   "evidence": "batch476 title: prehnite round-bead bracelet vs faceted emerald size-8 DK20917; different stone"
+  },
+  {
+   "basalam_pid": 19708544,
+   "candidates": [
+    "DKP-23598249"
+   ],
+   "evidence": "batch476 title: sunstone round-bead bracelet vs faceted emerald size-8 DK20917; different stone"
+  },
+  {
+   "basalam_pid": 19709144,
+   "candidates": [
+    "DKP-23598249"
+   ],
+   "evidence": "batch476 title: wood-jasper round-bead bracelet vs faceted emerald size-8 DK20917; different stone"
+  },
+  {
+   "basalam_pid": 26361512,
+   "candidates": [
+    "DKP-23598249"
+   ],
+   "evidence": "batch476 visual: smooth non-faceted emerald beads vs faceted emerald DK20917 title and photo; different bead form"
+  },
+  {
+   "basalam_pid": 53597424,
+   "candidates": [
+    "DKP-23598650"
+   ],
+   "evidence": "batch476 visual: peridot+amethyst chips on green cord vs peridot-only chips on brown cord MD20151; extra amethyst, different cord"
+  },
+  {
+   "basalam_pid": 53596271,
+   "candidates": [
+    "DKP-23598650"
+   ],
+   "evidence": "batch476 title: aventurine+rose-quartz shokoufeh bracelet vs peridot shokoufeh MD20151; different stones"
+  },
+  {
+   "basalam_pid": 53597203,
+   "candidates": [
+    "DKP-23598650"
+   ],
+   "evidence": "batch476 title: picasso/wood-jasper shokoufeh bracelet vs peridot shokoufeh MD20151; different stone"
+  },
+  {
+   "basalam_pid": 18049783,
+   "candidates": [
+    "DKP-23609250"
+   ],
+   "evidence": "batch476 identity: MD24815 counterpart is pid 17320128 photo-exact (case 371), one-to-one; this unakite deformed+size-8 pid is not its counterpart"
+  },
+  {
+   "basalam_pid": 17319754,
+   "candidates": [
+    "DKP-23614028"
+   ],
+   "evidence": "batch476 title: tiger-eye-only elastic vs lava+tiger-eye elastic DK27207; missing lava"
+  },
+  {
+   "basalam_pid": 27440995,
+   "candidates": [
+    "DKP-18089715"
+   ],
+   "evidence": "batch476 visual: large faceted hematite pieces woven in macrame sliding cord vs double-strand round hematite beads + braided leather magnetic clasp; different construction"
+  },
+  {
+   "basalam_pid": 33247790,
+   "candidates": [
+    "DKP-18089715"
+   ],
+   "evidence": "batch476 visual: large round hematite beads woven in macrame vs double-strand small round hematite + braided leather magnetic clasp; different construction"
+  },
+  {
+   "basalam_pid": 39153815,
+   "candidates": [
+    "DKP-18089715"
+   ],
+   "evidence": "batch476 visual: piston-cut hematite pieces woven in macrame vs double-strand round hematite beads + braided leather magnetic clasp; different construction"
+  },
+  {
+   "basalam_pid": 39154394,
+   "candidates": [
+    "DKP-18089715"
+   ],
+   "evidence": "batch476 visual: faceted hematite pieces woven in macrame vs double-strand round hematite beads + braided leather magnetic clasp; different construction"
+  },
+  {
+   "basalam_pid": 44771645,
+   "candidates": [
+    "DKP-18089715"
+   ],
+   "evidence": "batch476 visual: hexagonal hematite pieces woven in macrame sliding cord vs double-strand round hematite beads + braided leather magnetic clasp; different construction"
+  }
+ ],
+ "uncertain_blocked": [
+  {
+   "basalam_pid": 26362781,
+   "candidates": [
+    "DKP-23598249"
+   ],
+   "evidence": "batch476 visual: faceted emerald elastic loop resembles DK20917, but pid 26362781 and pid 26362307 share 3 identical Basalam photos (same product listed twice, holders approved DKP-23171630 and needs_edit DKP-23556809); allocation of DK20917 to one pid is not certain. Needed: build history or seller confirmation."
+  },
+  {
+   "basalam_pid": 26362307,
+   "candidates": [
+    "DKP-23598249"
+   ],
+   "evidence": "batch476 visual: same shared-photo emerald product as pid 26362781; DK20917 allocation between the two pids is not certain. Needed: build history or seller confirmation."
+  },
+  {
+   "basalam_pid": 21512298,
+   "candidates": [
+    "DKP-23598216"
+   ],
+   "evidence": "batch476 visual: deep garnet elastic loop similar to DK20924 but generic form, holder approved DKP-23182893 GR-01; identity not certain. Needed: build history or seller confirmation."
+  },
+  {
+   "basalam_pid": 21918386,
+   "candidates": [
+    "DKP-23614028"
+   ],
+   "evidence": "batch476 title: tiger-eye+lava bracelet could be DK27207 counterpart while case 368 pid 17320501 has no Basalam photo; not certain. Needed: seller/muse-main confirmation."
+  }
+ ],
+ "model_codes": [],
+ "park_recommendations": [],
+ "registration_events": []
+}
