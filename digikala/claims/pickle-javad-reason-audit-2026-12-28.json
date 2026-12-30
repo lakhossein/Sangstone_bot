@@ -7774,5 +7774,21 @@
   "observed_at": "2026-12-30T06:45:00+00:00",
   "classification_source": "manual-review: exact live panel moderationReasons quote (pre-edit read 2026-12-30 10:12–10:15 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; classify_reasons() returned other due to taxonomy pattern gap — manual code per REASON_TAXONOMY label/pattern family)",
   "evidence_ref": "digikala/claims/pickle-javad-batch492-neededit-2026-12-30.md"
+ },
+ {
+  "issue_id": "pickle-javad-followup-23532743-PHOTO_ALBUM-album-photo_album_mismatch",
+  "dkp": "DKP-23532743",
+  "batch_no": null,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:09:00+00:00",
+  "field": "album_photo (IMG_17856459–62، ۴ عکس آلبوم)",
+  "catalog_code": "PHOTO_ALBUM",
+  "verbatim_reason_text": "کالای نمایش‌داده‌شده در تصاویر آلبوم با عکس اصلی متفاوت است. لطفاً عکسی هماهنگ با عکس اصلی جایگزین کنید.",
+  "suggested_reason_enum": [
+   "photo_album_mismatch"
+  ],
+  "classification_source": "manual-review: exact live panel moderationReasons quote (read-only live read 2026-12-30 10:39 Tehran via GET /api/v2/product-edit/23532743 in signed-in seller panel session; edit page 10:43:31 Tehran shows same text under the 4 album photos; main photo unflagged; held — ریسه مهره MG090 (19 Dec bead protocol) and album-only fix not valid)",
+  "evidence_ref": "digikala/claims/pickle-javad-followup-86cand-2026-12-30.md",
+  "source_event_id": "pickle-javad-followup-23532743-PHOTO_ALBUM-album-photo_album_mismatch"
  }
 ]
