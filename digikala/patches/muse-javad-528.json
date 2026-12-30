@@ -1,0 +1,464 @@
+{
+ "account": "muse-javad",
+ "batch": 528,
+ "claim_key": "muse-javad-batch528-ambiguous-candidates-2026-12-31",
+ "claim_row": 612,
+ "date": "2026-12-31",
+ "kind": "counterpart_resolution",
+ "note": "Single-writer patch proposal per PROTOCOL.md. Ambiguous match_candidates blocking registration gate for stock>5 pids: 48 pairs / 26 pids reviewed by title/photo/specs; 0 exact, 31 definite false, 17 uncertain (generic chip/round beads or tiny candidate photo, no identical-photo proof). 14 pids have all candidates false and become gate-FREE once muse-main applies false_counterpart resolutions; strict photo QC then HOLDs all 14 (hand/wrist/stand/text/shadow), live Basalam stock verified >5 for all 14 (javaheri_masih), 0 registration-ready. Frozen A/B, pure beads, DKP-23614028/pid17320501, DKP-23188873 untouched. No panel work, no AI panel tokens.",
+ "rows": [],
+ "false_candidates": [
+  {
+   "basalam_pid": 53597424,
+   "candidates": [
+    "DKP-23589897"
+   ],
+   "evidence": "batch528 visual/title: green macrame cord peridot+amethyst chips vs brown cord amethyst/apatite/labradorite; cord and composition differ"
+  },
+  {
+   "basalam_pid": 53597424,
+   "candidates": [
+    "DKP-23589903"
+   ],
+   "evidence": "batch528 visual/title: green cord peridot+amethyst vs dark amethyst/tourmaline/hematite; composition and cord differ"
+  },
+  {
+   "basalam_pid": 21327834,
+   "candidates": [
+    "DKP-23557648"
+   ],
+   "evidence": "batch528 visual/title: aquamarine minimal vs labradorite LB81 already matched to pid23700481; different stone"
+  },
+  {
+   "basalam_pid": 21327757,
+   "candidates": [
+    "DKP-23189526"
+   ],
+   "evidence": "batch528 visual/title: thin obsidian bracelet set vs bead strand GO01; different type"
+  },
+  {
+   "basalam_pid": 21327757,
+   "candidates": [
+    "DKP-23598684"
+   ],
+   "evidence": "batch528 visual/title: thin single-cord obsidian vs double-row snowflake obsidian+howlite; construction differs"
+  },
+  {
+   "basalam_pid": 50343715,
+   "candidates": [
+    "DKP-23590154"
+   ],
+   "evidence": "batch528 visual/title: light-green shah maqsoud vs yellow-lemon variant DB20217"
+  },
+  {
+   "basalam_pid": 50343715,
+   "candidates": [
+    "DKP-23598788"
+   ],
+   "evidence": "batch528 visual/title: light-green vs dark-green variant DB20216"
+  },
+  {
+   "basalam_pid": 10086771,
+   "candidates": [
+    "DKP-23173617"
+   ],
+   "evidence": "batch528 visual/title: steel cuff Ya-Hossein inscription vs Nad-Ali cuff NA17; different inscription/design"
+  },
+  {
+   "basalam_pid": 21512035,
+   "candidates": [
+    "DKP-23188033"
+   ],
+   "evidence": "batch528 visual/title: round selenite beads on wrist vs chip bracelet SL02; bead form differs"
+  },
+  {
+   "basalam_pid": 21512035,
+   "candidates": [
+    "DKP-23188856"
+   ],
+   "evidence": "batch528 visual/title: selenite bracelet vs bead strand SL01; different type"
+  },
+  {
+   "basalam_pid": 36420997,
+   "candidates": [
+    "DKP-23187180"
+   ],
+   "evidence": "batch528 visual/title: aventurine size8 black leather weave large beads vs size6 small round sliding bracelet; size and construction differ"
+  },
+  {
+   "basalam_pid": 21511013,
+   "candidates": [
+    "DKP-23176073"
+   ],
+   "evidence": "batch528 visual/title: garnet-only pinkish sliding vs garnet+amethyst purple bracelet"
+  },
+  {
+   "basalam_pid": 21511013,
+   "candidates": [
+    "DKP-23188867"
+   ],
+   "evidence": "batch528 visual/title: single-row garnet sliding vs dark double-row garnet GT01"
+  },
+  {
+   "basalam_pid": 17554334,
+   "candidates": [
+    "DKP-23578322"
+   ],
+   "evidence": "batch528 visual/title: moss-agate-only chips vs seven-stone DB902 composition"
+  },
+  {
+   "basalam_pid": 17554334,
+   "candidates": [
+    "DKP-23597216"
+   ],
+   "evidence": "batch528 visual/title: elastic moss-agate chips vs leather-chain MD20828; construction differs"
+  },
+  {
+   "basalam_pid": 56634157,
+   "candidates": [
+    "DKP-23556831"
+   ],
+   "evidence": "batch528 visual/title: citrine+onyx black leather weave vs CO77 round-bead bracelet; construction differs"
+  },
+  {
+   "basalam_pid": 17320534,
+   "candidates": [
+    "DKP-23181572"
+   ],
+   "evidence": "batch528 visual/title: amethyst necklace+bracelet set vs bracelet-only AMT01"
+  },
+  {
+   "basalam_pid": 17320534,
+   "candidates": [
+    "DKP-23595231"
+   ],
+   "evidence": "batch528 visual/title: amethyst set vs bracelet-only MD20602"
+  },
+  {
+   "basalam_pid": 53596271,
+   "candidates": [
+    "DKP-23589892"
+   ],
+   "evidence": "batch528 visual/title: aventurine+rose-quartz vs carnelian/rose-quartz/garnet MD20144"
+  },
+  {
+   "basalam_pid": 53596271,
+   "candidates": [
+    "DKP-23590045"
+   ],
+   "evidence": "batch528 visual/title: aventurine+rose-quartz vs tourmaline/malachite MD20149"
+  },
+  {
+   "basalam_pid": 21321406,
+   "candidates": [
+    "DKP-23597114"
+   ],
+   "evidence": "batch528 visual/title: rose-quartz heart set vs synthetic opaline set NS227"
+  },
+  {
+   "basalam_pid": 21321406,
+   "candidates": [
+    "DKP-23597315"
+   ],
+   "evidence": "batch528 visual/title: rose-quartz set vs aquamarine set with earrings NS265"
+  },
+  {
+   "basalam_pid": 21321406,
+   "candidates": [
+    "DKP-23597327"
+   ],
+   "evidence": "batch528 visual/title: rose-quartz set vs lapis set with earrings NS266"
+  },
+  {
+   "basalam_pid": 17320426,
+   "candidates": [
+    "DKP-23558679"
+   ],
+   "evidence": "batch528 visual/title: prehnite bracelet vs prehnite earring GS28; different type"
+  },
+  {
+   "basalam_pid": 53597203,
+   "candidates": [
+    "DKP-23590045"
+   ],
+   "evidence": "batch528 visual/title: picture/wood jasper blossom vs tourmaline/malachite MD20149"
+  },
+  {
+   "basalam_pid": 36086670,
+   "candidates": [
+    "DKP-23590105"
+   ],
+   "evidence": "batch528 visual/title: picasso jasper+howlite double-row vs picasso+black agate DK20203; second stone differs"
+  },
+  {
+   "basalam_pid": 17319653,
+   "candidates": [
+    "DKP-23556807"
+   ],
+   "evidence": "batch528 visual/title: citrine chip bracelet on wrist vs round-bead citrine CT50; bead form differs"
+  },
+  {
+   "basalam_pid": 23884590,
+   "candidates": [
+    "DKP-23557648"
+   ],
+   "evidence": "batch528 visual/title: moonstone slabs+labradorite beads minimal vs labradorite chip arc LB81 matched to pid23700481"
+  },
+  {
+   "basalam_pid": 27993972,
+   "candidates": [
+    "DKP-23171016"
+   ],
+   "evidence": "batch528 visual/title: blue lapis/amazonite/aquamarine/apatite double-row vs 33-stone multicolor DG16"
+  },
+  {
+   "basalam_pid": 27993972,
+   "candidates": [
+    "DKP-23589912"
+   ],
+   "evidence": "batch528 visual/title: round-bead double-row vs chip blossom MD20148; bead form differs"
+  },
+  {
+   "basalam_pid": 27993972,
+   "candidates": [
+    "DKP-23598513"
+   ],
+   "evidence": "batch528 visual/title: bracelet vs tasbih TST20139; different type"
+  }
+ ],
+ "uncertain_blocked": [
+  {
+   "basalam_pid": 50343715,
+   "candidates": [
+    "DKP-23598759"
+   ],
+   "evidence": "batch528 visual/title: light-green shah maqsoud black leather weave vs generic DB20215; photo too small to prove same variant"
+  },
+  {
+   "basalam_pid": 23884761,
+   "candidates": [
+    "DKP-23557031"
+   ],
+   "evidence": "batch528 visual/title: carnelian chip bracelet vs CA71 chip bracelet; generic chips, no identical-photo proof"
+  },
+  {
+   "basalam_pid": 23884761,
+   "candidates": [
+    "DKP-23578173"
+   ],
+   "evidence": "batch528 visual/title: carnelian chip bracelet vs DB877 chip bracelet; generic chips, no identical-photo proof"
+  },
+  {
+   "basalam_pid": 21512277,
+   "candidates": [
+    "DKP-23556831"
+   ],
+   "evidence": "batch528 visual/title: citrine+onyx round beads vs CO77; candidate photo too small to prove identity"
+  },
+  {
+   "basalam_pid": 21511013,
+   "candidates": [
+    "DKP-23557747"
+   ],
+   "evidence": "batch528 visual/title: garnet sliding vs GA13; candidate photo too small to prove identity"
+  },
+  {
+   "basalam_pid": 17554334,
+   "candidates": [
+    "DKP-23604556"
+   ],
+   "evidence": "batch528 visual/title: moss-agate chips vs sliding DB28504; generic chips, no identical-photo proof"
+  },
+  {
+   "basalam_pid": 53596271,
+   "candidates": [
+    "DKP-23589886"
+   ],
+   "evidence": "batch528 visual/title: aventurine+rose-quartz blossom vs MD20143 same composition; Basalam photo is group shot, identity unproven"
+  },
+  {
+   "basalam_pid": 22342036,
+   "candidates": [
+    "DKP-23181580"
+   ],
+   "evidence": "batch528 visual/title: apatite round sliding bracelet vs apatite bracelet 21862293; generic round beads, no identical-photo proof"
+  },
+  {
+   "basalam_pid": 53597203,
+   "candidates": [
+    "DKP-23597484"
+   ],
+   "evidence": "batch528 visual/title: picture+wood jasper vs DB1031 same stones; Basalam photo is group shot, identity unproven"
+  },
+  {
+   "basalam_pid": 19708544,
+   "candidates": [
+    "DKP-23577793"
+   ],
+   "evidence": "batch528 visual/title: sunstone round beads vs sliding DB799; generic beads, no identical-photo proof"
+  },
+  {
+   "basalam_pid": 19708544,
+   "candidates": [
+    "DKP-23578565"
+   ],
+   "evidence": "batch528 visual/title: sunstone round beads vs elastic DB937; generic beads, no identical-photo proof"
+  },
+  {
+   "basalam_pid": 17552440,
+   "candidates": [
+    "DKP-23176072"
+   ],
+   "evidence": "batch528 visual/title: aquamarine chips vs chip bracelet 23176072; generic chips, no identical-photo proof"
+  },
+  {
+   "basalam_pid": 17552440,
+   "candidates": [
+    "DKP-23517945"
+   ],
+   "evidence": "batch528 visual/title: aquamarine chips vs woven AQ03; generic chips, identity unproven"
+  },
+  {
+   "basalam_pid": 17552440,
+   "candidates": [
+    "DKP-23556450"
+   ],
+   "evidence": "batch528 visual/title: aquamarine chips vs AQ49; candidate photo too small to prove identity"
+  },
+  {
+   "basalam_pid": 17317780,
+   "candidates": [
+    "DKP-23598854"
+   ],
+   "evidence": "batch528 visual/title: rose-quartz chips vs MD20223; generic chips, no identical-photo proof"
+  },
+  {
+   "basalam_pid": 17317780,
+   "candidates": [
+    "DKP-23603567"
+   ],
+   "evidence": "batch528 visual/title: rose-quartz chips vs sliding DB20342; generic chips, identity unproven"
+  },
+  {
+   "basalam_pid": 21836641,
+   "candidates": [
+    "DKP-23556470"
+   ],
+   "evidence": "batch528 visual/title: seven-stone lava sport bracelet vs HS94; candidate photo too small to prove identity"
+  }
+ ],
+ "photo_hold_gate_free": [
+  {
+   "basalam_pid": 53597424,
+   "title": "دستبند شکوفه زبرجد آمیتیست سنگ طبیعی دفرمه",
+   "live_stock": 36,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "hand + group stand photo; contact shadow risk"
+  },
+  {
+   "basalam_pid": 21327834,
+   "title": "دستبند آکوامارین مینیمال ظریف اکوامارین اصلی طبیعی ",
+   "live_stock": 25,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "single fabric-background crop, cord exits frame"
+  },
+  {
+   "basalam_pid": 21327757,
+   "title": "دستبند ظریف آبسیدین دونه طلایی + ابسیدین لکه برفی",
+   "live_stock": 60,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "wrist/stand photos, two bracelets shown, unit count unclear"
+  },
+  {
+   "basalam_pid": 10086771,
+   "title": " خلخال هیئتی دستبند استیل رنگ ثابت یاحسین",
+   "live_stock": 9,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "hand-held cuff, cropped views"
+  },
+  {
+   "basalam_pid": 21512035,
+   "title": "دستبند سلنایت سنگ سلنایت اصلی پاکی و آرامش کشی",
+   "live_stock": 100,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "wrist/hand bulk pile and crystal prop; pale collapse risk"
+  },
+  {
+   "basalam_pid": 36420997,
+   "title": "دستبند آونتورین طبیعی8 سنگ شانس اونتورین Aventurine بندچرمی",
+   "live_stock": 26,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "hand + leaf + text overlay"
+  },
+  {
+   "basalam_pid": 56634157,
+   "title": " دستبند سیترین اونیکس بافت چرم ثروت اعتمادبه نفس ",
+   "live_stock": 7,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "poster text / wrist / dark leather background with shadow"
+  },
+  {
+   "basalam_pid": 17320534,
+   "title": "ست گردنبند و دستبند آمیتیست اصلی دفرمه طبیعی ",
+   "live_stock": 9,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "neck modeling, bracelet not shown complete"
+  },
+  {
+   "basalam_pid": 21321406,
+   "title": "نیم ست دستبند و گردنبند رزکوارتز قلبی طبیعی ",
+   "live_stock": 76,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "book text background, shadow, cropped set"
+  },
+  {
+   "basalam_pid": 17320426,
+   "title": "دستبند پرهنیت سنگ پرهنیت نامبیا اصلی دفرمه کشی ",
+   "live_stock": 10,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "wrist crop / strand pile / hand"
+  },
+  {
+   "basalam_pid": 36086670,
+   "title": "دستبند جاسپر پیکاسو هائولیت طبیعی دوردیفی",
+   "live_stock": 10,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "card/table background, shadow, leaf prop"
+  },
+  {
+   "basalam_pid": 17319653,
+   "title": "دستبند سیترین طلایی برزیلی اصلی سایز8 طبیعی کشویی",
+   "live_stock": 9,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "dark wrist photo / two-tone paper background with shadow"
+  },
+  {
+   "basalam_pid": 23884590,
+   "title": "دستبند ترکیب مون استون و لابرادوریت طبیعی مینیمال",
+   "live_stock": 200,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "wrist modeling only"
+  },
+  {
+   "basalam_pid": 27993972,
+   "title": "دستبند لاجورد آمازونیت آکوامارین آپاتیت دورَج طبیعی اصلی ",
+   "live_stock": 8,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD fresh seller photo",
+   "reason": "stand/hand with text overlay"
+  }
+ ]
+}
