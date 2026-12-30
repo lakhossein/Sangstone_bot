@@ -7726,5 +7726,53 @@
   "classification_source": "manual-review: exact panel moderationReasons quote (post-edit return reason read live 2026-12-30 01:30–01:31 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only)",
   "evidence_ref": "digikala/claims/pickle-javad-followup-postedit-2026-12-30.md",
   "source_event_id": "pickle-javad-b441-23563238-postedit-photo_occupancy"
+ },
+ {
+  "issue_id": "pickle-javad-b492-23181307-PHOTO_ALBUM-album-photo_album_mismatch",
+  "dkp": "DKP-23181307",
+  "batch_no": 492,
+  "field": "album_photo",
+  "catalog_code": "PHOTO_ALBUM",
+  "verbatim_reason_text": "فروش کالا با طرح‌های مختلف مجاز نیست. لطفاً برای هر طرح، کد کالاجداگانه ایجاد کنید.",
+  "suggested_reason_enum": [
+   "photo_album_mismatch"
+  ],
+  "source_event_id": "pickle-javad-b492-23181307-album-photo_album_mismatch",
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T06:45:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (pre-edit read 2026-12-30 10:12–10:15 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; classify_reasons() returned other due to taxonomy pattern gap — manual code per REASON_TAXONOMY label/pattern family)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch492-neededit-2026-12-30.md"
+ },
+ {
+  "issue_id": "pickle-javad-b492-23188866-CATEGORY_MISMATCH-product_type-category",
+  "dkp": "DKP-23188866",
+  "batch_no": 492,
+  "field": "product_type",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "نوع انتخاب‌شده برای کالا با ماهیت آن مغایرت دارد. لطفاً اصلاح شود.",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "source_event_id": "pickle-javad-b492-23188866-product_type-category",
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T06:45:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (pre-edit read 2026-12-30 10:12–10:15 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; classify_reasons() returned other due to taxonomy pattern gap — manual code per REASON_TAXONOMY label/pattern family)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch492-neededit-2026-12-30.md"
+ },
+ {
+  "issue_id": "pickle-javad-b492-23188866-ATTRIBUTE_OTHER-attr8936-attributes_specs",
+  "dkp": "DKP-23188866",
+  "batch_no": 492,
+  "field": "attributes.8936",
+  "catalog_code": "ATTRIBUTE_OTHER",
+  "verbatim_reason_text": "برخی از موارد انتخاب‌شده در این بخش نادرست‌اند. لطفاً آن‌ها را حذف یا اصلاح کنید.",
+  "suggested_reason_enum": [
+   "attributes_specs"
+  ],
+  "source_event_id": "pickle-javad-b492-23188866-attr8936-attributes_specs",
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T06:45:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (pre-edit read 2026-12-30 10:12–10:15 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; classify_reasons() returned other due to taxonomy pattern gap — manual code per REASON_TAXONOMY label/pattern family)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch492-neededit-2026-12-30.md"
  }
 ]
