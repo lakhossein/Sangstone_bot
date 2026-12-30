@@ -306,7 +306,7 @@
 
 ## `ticket_status`
 - ستون‌ها: `dk_tickets.status` (complementary)
-- مقادیر: `new` (جدید), `in_review` (در حال بررسی), `closed` (closed), `answered` (answered), `unknown` (نامشخص)
+- مقادیر: `new` (جدید), `in_review` (در حال بررسی), `closed` (closed), `answered` (answered), `unknown` (نامشخص), `awaiting_seller_feedback` (در انتظار نظر شما)
 
 ## `unit_type`
 - ستون‌ها: `basalam_products.unit_type` (complementary)
