@@ -1,6 +1,8 @@
 # `pickle-hossein40` — NEXT.md
 
-Last updated: 2026-12-28 11:03 Tehran (batch 439: 10/10 submitted -> «در حال بررسی» at 11:02–11:03 — panel temp_images 500 fixed; all 10 clean local photos from batch435 uploaded + old mains deleted; GS17616 title fixed to «گوشواره جفتی میخی آویز دار زنانه متفرقه مدل GS17616»; 0 quick returns; claim row 510 (batch 439) released; 0 AI tokens, balance 900)
+Last updated: 2026-12-30 10:52 Tehran (batch 493: needs_edit+needs_reedit non-photo wave — 7 submitted -> «در حال بررسی» (waiting_for_confirm verified live 10:48–10:50); 0 quick returns; 3 HOLD [fake items blocked by panel «کالا حداقل باید ۲ عکس داشته باشد» because their 2 photos are one duplicated file]; 1 duplicate-loser parked; needs_reedit pool 50 examined (42 beads protocol-excluded + 8 non-bead all photo-only, 0 taken); 0 AI tokens, balance 900; claim row 572 batch 493 released; report digikala/claims/pickle-hossein40-batch493-neededit-reedit-2026-12-30.md)
+
+Previous (2026-12-28 11:03 Tehran (batch 439: 10/10 submitted -> «در حال بررسی» at 11:02–11:03 — panel temp_images 500 fixed; all 10 clean local photos from batch435 uploaded + old mains deleted; GS17616 title fixed to «گوشواره جفتی میخی آویز دار زنانه متفرقه مدل GS17616»; 0 quick returns; claim row 510 (batch 439) released; 0 AI tokens, balance 900)
 
 Previous (2026-12-27 15:03 Tehran (batch 435 returns: 0 submitted — 10 clean white-background main photos prepared locally (ATR23, ATR29, KR17518, DK30001, TST235, GS17607/16/05/01/08) — blocked since 14:29 by panel HTTP 500 on /api/v2/product-creation/temp_images/product/{id} (edit page never loads); 21 candidates parked with reasons; claim row 505; 0 AI tokens, balance 900)
 
