@@ -5567,5 +5567,50 @@
   "source": "bot_duplicate_registry",
   "status": "pending_decision",
   "bot_case_id": 848056
+ },
+ {
+  "claimant_dkp": "DKP-23530392",
+  "claimant_title": "آویز یشم معدنی مدل YS02",
+  "claimant_status": "needs_edit",
+  "holder_dkp": "DKP-23278853",
+  "holder_title": "آویز زنانه سنگ یشم بدون زنجیر متفرقه مدل YS01",
+  "holder_status": "needs_edit",
+  "basalam_pid": 14501094,
+  "basalam_url": "https://basalam.com/p/14501094",
+  "recorded_at": "2026-12-30T10:44:18+03:30",
+  "recorded_by_platform": null,
+  "source": "bot_duplicate_registry",
+  "status": "deletion_requested",
+  "bot_case_id": 1094297
+ },
+ {
+  "claimant_dkp": "DKP-23598650",
+  "claimant_title": "دستبند دفرمه زبرجد مدل شکوفه مدل MD20151",
+  "claimant_status": "approved",
+  "holder_dkp": "DKP-23578330",
+  "holder_title": "دستبند کشویی زبرجد دفرمه مدل DB890",
+  "holder_status": "approved",
+  "basalam_pid": 55030328,
+  "basalam_url": "https://basalam.com/p/55030328",
+  "recorded_at": "2026-12-30T10:44:18+03:30",
+  "recorded_by_platform": null,
+  "source": "bot_duplicate_registry",
+  "status": "pending_decision",
+  "bot_case_id": 1094298
+ },
+ {
+  "claimant_dkp": "DKP-23598198",
+  "claimant_title": "دستبند بند کشویی مهره گرد سایز ۸ جاسپر سرخ و سیترین و سودالیت و اوناکیت و اونتورین و لاجورد و آمیتیست مدل DK19629",
+  "claimant_status": "approved",
+  "holder_dkp": "DKP-23556059",
+  "holder_title": "دستبند زنانه و مردانه هفت سنگ مدل HS40",
+  "holder_status": "needs_edit",
+  "basalam_pid": 17316219,
+  "basalam_url": "https://basalam.com/p/17316219",
+  "recorded_at": "2026-12-30T10:44:18+03:30",
+  "recorded_by_platform": null,
+  "source": "bot_duplicate_registry",
+  "status": "pending_decision",
+  "bot_case_id": 1094299
  }
 ]

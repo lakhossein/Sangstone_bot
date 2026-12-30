@@ -2978,17 +2978,6 @@
   "account": "muse-main",
   "batch": "matching-batch5"
  },
- "DKP-23556059": {
-  "basalam_pid": 17316219,
-  "method": "photo_title_unique",
-  "evidence": "HS40 seven-stone muted beads black cord photo; HS36 bright beads differ",
-  "matched_on": "2026-12-20",
-  "account": "muse-main",
-  "batch": "matching-2026-12-20-pm",
-  "basalam_title": "دستبند هفت سنگ سنگ طبیعی اصلی سایز 8",
-  "basalam_original_price_toman": 634000,
-  "basalam_stock": 9
- },
  "DKP-23556071": {
   "basalam_pid": 25189958,
   "method": "recorded",
@@ -9085,5 +9074,16 @@
   "batch": "matching-round-2026-12-29-am",
   "title": "خرجکار میخ گوشواره نقره‌ای با پشت گوشواره پلاستیکی بسته ۲ عددی",
   "panel_status": "in_review"
+ },
+ "DKP-23598198": {
+  "basalam_pid": 17316219,
+  "method": "seller_approved_keeper_swap",
+  "evidence": "batch476 visual: DK19629 main photo is a cutout of Basalam pid 17316219 photo 1, identical 14 paired round stones sequence and black sliding cord knot; muse-main matching round 2026-12-30 AM verified claimant approved with active variant 93903738 at 10,778,000 Rial = exactly x1.7 Basalam undiscounted 634,000 Toman, seven-stone title both sides, previous holder DKP-23556059 needs_edit HS40 no variant; match transferred to approved keeper per clause 3b (seller order 2026-12-28), holder duplicate loser case 390 pending deletion ticket; action 476",
+  "matched_on": "2026-12-30",
+  "account": "muse-main",
+  "batch": "matching-round-2026-12-30-am",
+  "title": "دستبند بند کشویی مهره گرد سایز ۸ جاسپر سرخ و سیترین و سودالیت و اوناکیت و اونتورین و لاجورد و آمیتیست مدل DK19629",
+  "panel_status": "approved",
+  "move_from": "DKP-23556059"
  }
 }
