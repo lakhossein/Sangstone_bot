@@ -7790,5 +7790,181 @@
   "classification_source": "manual-review: exact live panel moderationReasons quote (read-only live read 2026-12-30 10:39 Tehran via GET /api/v2/product-edit/23532743 in signed-in seller panel session; edit page 10:43:31 Tehran shows same text under the 4 album photos; main photo unflagged; held — ریسه مهره MG090 (19 Dec bead protocol) and album-only fix not valid)",
   "evidence_ref": "digikala/claims/pickle-javad-followup-86cand-2026-12-30.md",
   "source_event_id": "pickle-javad-followup-23532743-PHOTO_ALBUM-album-photo_album_mismatch"
+ },
+ {
+  "batch_no": 496,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:40:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (live read 2026-12-30 11:08–11:11 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; same texts confirmed in canonical snapshot rejection_reason of 2026-12-30 02:49 UTC)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch496-neededit-2026-12-30.md",
+  "issue_id": "pickle-javad-b496-23171649-ATTRIBUTE_DIMENSIONS-checklist-attribute",
+  "dkp": "DKP-23171649",
+  "field": "dimensions (مشخصات فیزیکی کالا — ابعاد، واحد سانتی‌متر، مقدار قبلی 15x15x15)",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "مقدار واردشده صحیح نیست. لطفاً با توجه به واحد پیش‌فرض، اطلاعات را بازبینی و اصلاح کنید.",
+  "suggested_reason_enum": [
+   "product_dimensions"
+  ],
+  "source_event_id": "pickle-javad-b496-23171649-ATTRIBUTE_DIMENSIONS-checklist-attribute"
+ },
+ {
+  "batch_no": 496,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:40:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (live read 2026-12-30 11:08–11:11 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; same texts confirmed in canonical snapshot rejection_reason of 2026-12-30 02:49 UTC)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch496-neededit-2026-12-30.md",
+  "issue_id": "pickle-javad-b496-23250937-TITLE_FORMAT-checklist-title",
+  "dkp": "DKP-23250937",
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» ویرایش کنید.",
+  "suggested_reason_enum": [
+   "title_format"
+  ],
+  "source_event_id": "pickle-javad-b496-23250937-TITLE_FORMAT-checklist-title"
+ },
+ {
+  "batch_no": 496,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:40:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (live read 2026-12-30 11:08–11:11 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; same texts confirmed in canonical snapshot rejection_reason of 2026-12-30 02:49 UTC)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch496-neededit-2026-12-30.md",
+  "issue_id": "pickle-javad-b496-23250937-ATTRIBUTE_DIMENSIONS-checklist-attribute",
+  "dkp": "DKP-23250937",
+  "field": "dimensions (ابعاد، مقدار قبلی 1x1x1)",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "مقدار واردشده صحیح نیست. لطفاً با توجه به واحد پیش‌فرض، اطلاعات را بازبینی و اصلاح کنید.",
+  "suggested_reason_enum": [
+   "product_dimensions"
+  ],
+  "source_event_id": "pickle-javad-b496-23250937-ATTRIBUTE_DIMENSIONS-checklist-attribute"
+ },
+ {
+  "batch_no": 496,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:40:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (live read 2026-12-30 11:08–11:11 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; same texts confirmed in canonical snapshot rejection_reason of 2026-12-30 02:49 UTC)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch496-neededit-2026-12-30.md",
+  "issue_id": "pickle-javad-b496-23260605-CATEGORY_MISMATCH-checklist-category",
+  "dkp": "DKP-23260605",
+  "field": "category",
+  "catalog_code": "CATEGORY_MISMATCH",
+  "verbatim_reason_text": "گروه کالایی انتخاب‌شده برای این محصول اشتباه است. لطفاً گروه مناسب را انتخاب نمایید.",
+  "suggested_reason_enum": [
+   "category"
+  ],
+  "source_event_id": "pickle-javad-b496-23260605-CATEGORY_MISMATCH-checklist-category"
+ },
+ {
+  "batch_no": 496,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:40:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (live read 2026-12-30 11:08–11:11 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; same texts confirmed in canonical snapshot rejection_reason of 2026-12-30 02:49 UTC)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch496-neededit-2026-12-30.md",
+  "issue_id": "pickle-javad-b496-23256341-ATTRIBUTE_DIMENSIONS-checklist-attribute",
+  "dkp": "DKP-23256341",
+  "field": "dimensions (ابعاد، مقدار قبلی 1x1x1)",
+  "catalog_code": "ATTRIBUTE_DIMENSIONS",
+  "verbatim_reason_text": "در این بخش غلط‌های املایی یا نگارشی وجود دارد. لطفاً بازنگری فرمایید.",
+  "suggested_reason_enum": [
+   "product_dimensions"
+  ],
+  "source_event_id": "pickle-javad-b496-23256341-ATTRIBUTE_DIMENSIONS-checklist-attribute"
+ },
+ {
+  "batch_no": 496,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:40:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (live read 2026-12-30 11:08–11:11 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; same texts confirmed in canonical snapshot rejection_reason of 2026-12-30 02:49 UTC)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch496-neededit-2026-12-30.md",
+  "issue_id": "pickle-javad-b496-23564702-TITLE_FORMAT-checklist-title",
+  "dkp": "DKP-23564702",
+  "field": "title",
+  "catalog_code": "TITLE_FORMAT",
+  "verbatim_reason_text": "عنوان فارسی ناقص یا دارای خطا است. لطفاً عنوان را به‌صورت «ماهیت کالا + برند (در صورت وجود) + مدل یا طرح یا کد» وارد کنید.",
+  "suggested_reason_enum": [
+   "title_format"
+  ],
+  "source_event_id": "pickle-javad-b496-23564702-TITLE_FORMAT-checklist-title"
+ },
+ {
+  "batch_no": 496,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:40:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (live read 2026-12-30 11:08–11:11 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; same texts confirmed in canonical snapshot rejection_reason of 2026-12-30 02:49 UTC)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch496-neededit-2026-12-30.md",
+  "issue_id": "pickle-javad-b496-23564702-PHOTO_SHADOW-checklist-photo",
+  "dkp": "DKP-23564702",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_SHADOW",
+  "verbatim_reason_text": "در عکس اصلی، اطراف کالا سایه دیده می‌شود. لطفاً تصویر را طوری ویرایش کنید که سایه از پس‌زمینه حذف شود.",
+  "suggested_reason_enum": [
+   "photo_shadow"
+  ],
+  "source_event_id": "pickle-javad-b496-23564702-PHOTO_SHADOW-checklist-photo"
+ },
+ {
+  "batch_no": 496,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:40:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (live read 2026-12-30 11:08–11:11 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; same texts confirmed in canonical snapshot rejection_reason of 2026-12-30 02:49 UTC)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch496-neededit-2026-12-30.md",
+  "issue_id": "pickle-javad-b496-23564702-OTHER_REVIEW-checklist-photo",
+  "dkp": "DKP-23564702",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "source_event_id": "pickle-javad-b496-23564702-OTHER_REVIEW-checklist-photo"
+ },
+ {
+  "batch_no": 496,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:40:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (live read 2026-12-30 11:08–11:11 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; same texts confirmed in canonical snapshot rejection_reason of 2026-12-30 02:49 UTC)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch496-neededit-2026-12-30.md",
+  "issue_id": "pickle-javad-b496-23564702-PHOTO_COLOR-checklist-photo",
+  "dkp": "DKP-23564702",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "source_event_id": "pickle-javad-b496-23564702-PHOTO_COLOR-checklist-photo"
+ },
+ {
+  "batch_no": 496,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:40:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (live read 2026-12-30 11:08–11:11 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; same texts confirmed in canonical snapshot rejection_reason of 2026-12-30 02:49 UTC)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch496-neededit-2026-12-30.md",
+  "issue_id": "pickle-javad-b496-23326949-OTHER_REVIEW-checklist-photo",
+  "dkp": "DKP-23326949",
+  "field": "main_photo",
+  "catalog_code": "OTHER_REVIEW",
+  "verbatim_reason_text": "کیفیت عکس کالا پایین است. لطفاً عکسی با وضوح بالا و نمایش کامل اجزای کالا بارگذاری کنید.",
+  "suggested_reason_enum": [
+   "photo_quality"
+  ],
+  "source_event_id": "pickle-javad-b496-23326949-OTHER_REVIEW-checklist-photo"
+ },
+ {
+  "batch_no": 496,
+  "observed_on": "2026-12-30",
+  "observed_at": "2026-12-30T07:40:00+00:00",
+  "classification_source": "manual-review: exact live panel moderationReasons quote (live read 2026-12-30 11:08–11:11 Tehran via GET /api/v2/product-edit/<dkp> in signed-in seller panel session, read-only; same texts confirmed in canonical snapshot rejection_reason of 2026-12-30 02:49 UTC)",
+  "evidence_ref": "digikala/claims/pickle-javad-batch496-neededit-2026-12-30.md",
+  "issue_id": "pickle-javad-b496-23326949-PHOTO_COLOR-checklist-photo",
+  "dkp": "DKP-23326949",
+  "field": "main_photo",
+  "catalog_code": "PHOTO_COLOR",
+  "verbatim_reason_text": "نورپردازی عکس باعث تغییر رنگ بخشی از کالا شده است. لطفاً عکس را ویرایش کنید.",
+  "suggested_reason_enum": [
+   "photo_lighting_color"
+  ],
+  "source_event_id": "pickle-javad-b496-23326949-PHOTO_COLOR-checklist-photo"
  }
 ]
