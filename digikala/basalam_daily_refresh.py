@@ -127,14 +127,24 @@ def main() -> int:
                 price_changes.append(pid)
             if "stock" in diffs or "in_stock" in diffs:
                 stock_changes.append(pid)
-    # Only products seen in a recent scan can be declared gone: ~94
+    # Only products seen in the previous scan can be declared gone: ~94
     # canonical rows never appear in list scans (40 matched) and must
     # never be soft-deleted for list absence (seller guard 2026-12-20).
-    recent = (datetime.now(timezone.utc) - timedelta(hours=48)).isoformat()
+    # The previous scan cohort shares one fetched_at (the run's `now`),
+    # so its timestamp is the mode among live available rows. A fixed
+    # 48h window missed 23 gone products on 2026-12-30 after a 2-day
+    # Basalam outage pushed the last successful scan past 48h.
+    from collections import Counter
+    cohort = Counter(old["fetched_at"] for old in existing.values()
+                     if old["deleted_at"] is None
+                     and old["basalam_status"] == "در دسترس"
+                     and old["fetched_at"]).most_common(1)
+    prev_scan_at = cohort[0][0] if cohort else None
     missing = [pid for pid, old in existing.items()
                if pid not in cards and old["deleted_at"] is None
                and old["basalam_status"] == "در دسترس"
-               and (old["fetched_at"] or "") >= recent]
+               and prev_scan_at is not None
+               and old["fetched_at"] == prev_scan_at]
     print(f"new={len(new_pids)} changed={len(changed)} "
           f"price={len(price_changes)} stock={len(stock_changes)} "
           f"missing={len(missing)}", flush=True)
