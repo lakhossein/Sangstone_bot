@@ -1,0 +1,893 @@
+{
+ "account": "muse-javad",
+ "batch": 569,
+ "claim_key": "muse-javad-batch569-kerkush-blocked-lowstock-resolution-2026-12-31",
+ "claim_row": "656",
+ "date": "2026-12-31",
+ "kind": "counterpart_resolution",
+ "note": "Single-writer patch per PROTOCOL.md, kerkush/sartasbih stream 2: remaining 10 unmatched snapshot-stock<=5 pids gate-BLOCKED by possible counterparts (52109019,52109858,52114471,52114957,58366202,58865832,59740310,59741512,59743170,61325604); 114 blocking pairs reviewed by title/main photo/attrs, 0 exact, 114 definite false, 0 uncertain. Seven stock>5 pids were stream 1 batch568 and five fresh pids batch546, both excluded. Applying false_counterpart resolutions frees gate for all 10, but live Basalam stock is 1-3 for every pid (javaheri_masih), so 0 registration-ready now; 58865832 and 61325604 have usable white-background album photos pending restock >5, other 8 photo-HOLD. No panel work, no AI panel tokens.",
+ "rows": [],
+ "false_candidates": [
+  {
+   "basalam_pid": 52109019,
+   "candidates": [
+    "DKP-23556361"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح حدید تراش گرددرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23556361 kerkush-only listing «کرکوش حدید مدل KK63»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 52109019,
+   "candidates": [
+    "DKP-23598214"
+   ],
+   "evidence": "batch569 visual/title: «تسبیح حدید تراش گرددرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23598214 «تسبیح حدید تراش گندمی ۳۳ دانه کرکوش استیل مدل TST21002»; stone/cut/count differ"
+  },
+  {
+   "basalam_pid": 52109019,
+   "candidates": [
+    "DKP-23591835"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح حدید تراش گرددرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23591835 kerkush-only listing «کرکوش سر تسبیح حدید گندمی مدل KR20328»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 52109019,
+   "candidates": [
+    "DKP-23594048"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح حدید تراش گرددرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23594048 kerkush-only listing «کرکوش سر تسبیح حدید مدل KR20506»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 52109019,
+   "candidates": [
+    "DKP-23595431"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح حدید تراش گرددرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23595431 kerkush-only listing «کرکوش سر تسبیح حدید طبیعی مدل KR20613»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 52109019,
+   "candidates": [
+    "DKP-23596042"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح حدید تراش گرددرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23596042 kerkush-only listing «کرکوش سر تسبیح زنجیر استیل مدل KR20710»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 52109858,
+   "candidates": [
+    "DKP-23598214"
+   ],
+   "evidence": "batch569 visual/title: «تسبیح حدید تراش جواهردرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23598214 «تسبیح حدید تراش گندمی ۳۳ دانه کرکوش استیل مدل TST21002»; stone/cut/count differ"
+  },
+  {
+   "basalam_pid": 52109858,
+   "candidates": [
+    "DKP-23556361"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح حدید تراش جواهردرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23556361 kerkush-only listing «کرکوش حدید مدل KK63»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 52109858,
+   "candidates": [
+    "DKP-23591835"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح حدید تراش جواهردرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23591835 kerkush-only listing «کرکوش سر تسبیح حدید گندمی مدل KR20328»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 52109858,
+   "candidates": [
+    "DKP-23594048"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح حدید تراش جواهردرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23594048 kerkush-only listing «کرکوش سر تسبیح حدید مدل KR20506»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 52109858,
+   "candidates": [
+    "DKP-23595431"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح حدید تراش جواهردرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23595431 kerkush-only listing «کرکوش سر تسبیح حدید طبیعی مدل KR20613»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 52109858,
+   "candidates": [
+    "DKP-23596042"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح حدید تراش جواهردرشت سایز12-33عددی سنگین کرکوش استیل» vs DKP-23596042 kerkush-only listing «کرکوش سر تسبیح زنجیر استیل مدل KR20710»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 52114471,
+   "candidates": [
+    "DKP-23596042"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح زبرجد سنگ زبرجد پاک سایز8-33عددی کرکوش استیل» vs DKP-23596042 kerkush-only listing «کرکوش سر تسبیح زنجیر استیل مدل KR20710»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 52114957,
+   "candidates": [
+    "DKP-23596042"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح زبرجد سنگ زبرجد پاک سایز10-33عددی کرکوش استیل» vs DKP-23596042 kerkush-only listing «کرکوش سر تسبیح زنجیر استیل مدل KR20710»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23563717"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23563717 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ هائولیت مدل TST106»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23563734"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23563734 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ مالاکیت سنتتیک مدل TST107»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23563751"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23563751 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ جاسپر اوشن مدل TST108»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23568584"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23568584 single kerkush listing «کرکوش سر تسبیح استیل نقره‌ای طرح برگ مدل KR19201»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23568629"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23568629 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ حدید مدل KR19202»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23568657"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23568657 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ حدید مدل KR19212»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23578777"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23578777 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با مهره سیترین طلایی مدل KR19278»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588510"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588510 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ هائولیت مدل KR19726»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588535"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588535 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ مالاکیت سنتتیک مدل KR19727»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588600"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588600 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ دلربا قهوه‌ای مدل KR19730»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588614"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588614 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ جاسپر اوشن مدل KR19728»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588656"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588656 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ چشم ببر آبی مدل KR19732»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588676"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588676 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ بلو توپاز سنتتیک مدل KR19735»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588688"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588688 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ عقیق کبود مدل KR19736»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588691"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588691 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ پرهنیت مدل KR19734»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588758"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588758 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ مون‌استون مدل KR19737»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588765"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588765 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ عقیق خزه‌ای مدل KR19738»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588775"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588775 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ حدید گندمی مدل KR19739»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588783"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588783 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ سیترین برفی مدل KR19740»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588791"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588791 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ گارنت سرخ مدل KR19741»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588802"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588802 single kerkush listing «کرکوش سر تسبیح زنجیر دیپلمات گندمی استیل مدل KR19742»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588812"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588812 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ کوارتز اسموکی مدل KR19743»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588823"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588823 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ تورمالین هندوانه‌ای مدل KR19744»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588887"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588887 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ عقیق کارنلین مدل KR19752»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588888"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588888 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ عقیق آبی مدل KR19745»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588891"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588891 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ لابرادوریت مدل KR19747»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588895"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588895 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ کوارتز طلایی مدل KR19748»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588903"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588903 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ جاسپر دالمیشن مدل KR19749»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588915"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588915 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ آبسیدین برفی مدل KR19750»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588931"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588931 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ عقیق سرخ مدل KR19751»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23588982"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23588982 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ زبرجد مدل KR19753»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23589137"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23589137 single kerkush listing «کرکوش سر تسبیح تمام فلزی سه رج طرح ستاره زنجیر استیل مدل KR19901»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23589143"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23589143 single kerkush listing «کرکوش سر تسبیح تمام فلزی سه رج طرح اسب زنجیر استیل مدل KR19902»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23589150"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23589150 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ عقیق قهوه‌ای مدل KR19903»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23589159"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23589159 single kerkush listing «کرکوش سر تسبیح زنجیر استیل ترک با سنگ خورشید سان‌استون مدل KR19904»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23596042"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23596042 single kerkush listing «کرکوش سر تسبیح زنجیر استیل مدل KR20710»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23597313"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23597313 single kerkush listing «کرکوش سر تسبیح سنگ لاوا زنجیر استیل مدل KR20831»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23598357"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23598357 single kerkush listing «کرکوش سر تسبیح سنگ مون‌استون رنگی سنتتیک زنجیر استیل مدل KR19729»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23598386"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23598386 single kerkush listing «کرکوش سر تسبیح سنگ اونیکس یخی زنجیر استیل مدل KR19731»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23598423"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23598423 single kerkush listing «کرکوش سر تسبیح سنگ یشم افغانستان زنجیر استیل مدل KR19733»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23598671"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23598671 single kerkush listing «کرکوش سر تسبیح سنگ اپالین سنتتیک زنجیر استیل مدل KR19746»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23600754"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23600754 single kerkush listing «کرکوش سر تسبیح سنگ زمرد زنجیر استیل مدل KR21619»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23601332"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23601332 single kerkush listing «کرکوش سر تسبیح سنگ مرجان سرخ زنجیر استیل مدل KR21919»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23591835"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23591835 single kerkush listing «کرکوش سر تسبیح حدید گندمی مدل KR20328»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23591860"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23591860 single kerkush listing «کرکوش سر تسبیح سیترین برفی مدل KR20329»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23591882"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23591882 single kerkush listing «کرکوش سر تسبیح گارنت سرخ مدل KR20330»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23591909"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23591909 single kerkush listing «کرکوش سر تسبیح کوارتز اسموکی مدل KR20331»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23591983"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23591983 single kerkush listing «کرکوش سر تسبیح لابرادوریت مدل KR20334»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592005"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592005 single kerkush listing «کرکوش سر تسبیح کوارتز طلایی مدل KR20335»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592087"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592087 single kerkush listing «کرکوش سر تسبیح آبسیدین برفی مدل KR20337»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592143"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592143 single kerkush listing «کرکوش سر تسبیح عقیق سرخ مدل KR20338»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592198"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592198 single kerkush listing «کرکوش سر تسبیح عقیق کارنلین مدل KR20339»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592437"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592437 single kerkush listing «کرکوش سر تسبیح آونتورین نارنجی مدل KR20341»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592584"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592584 single kerkush listing «کرکوش سر تسبیح آپاتیت مدل KR20343»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592618"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592618 single kerkush listing «کرکوش سر تسبیح جاسپر پیکاسو مدل KR20344»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592645"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592645 single kerkush listing «کرکوش سر تسبیح گلدن آبسیدین مدل KR20345»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592799"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592799 single kerkush listing «کرکوش سر تسبیح پیریت طلایی مدل KR20348»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592832"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592832 single kerkush listing «کرکوش سر تسبیح سودالیت مدل KR20350»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592866"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592866 single kerkush listing «کرکوش سر تسبیح فلوریت سبز مدل KR20351»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592897"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592897 single kerkush listing «کرکوش سر تسبیح لیمون کوارتز مدل KR20355»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592923"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592923 single kerkush listing «کرکوش سر تسبیح لاروکیت مدل KR20356»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23592954"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23592954 single kerkush listing «کرکوش سر تسبیح عقیق سبز مدل KR20357»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23594048"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23594048 single kerkush listing «کرکوش سر تسبیح حدید مدل KR20506»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23594845"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23594845 single kerkush listing «کرکوش سر تسبیح لاجورد بدخشان مدل KR20520»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23594891"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23594891 single kerkush listing «کرکوش سر تسبیح در نجف مدل KR20521»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23594926"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23594926 single kerkush listing «کرکوش سر تسبیح آونتورین سبز مدل KR20523»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23595431"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23595431 single kerkush listing «کرکوش سر تسبیح حدید طبیعی مدل KR20613»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23595452"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23595452 single kerkush listing «کرکوش سر تسبیح یاقوت ارغوانی مدل KR20614»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23596078"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23596078 single kerkush listing «کرکوش سر تسبیح تورمالین سیاه مدل KR20711»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23596147"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23596147 single kerkush listing «کرکوش سر تسبیح وود جاسپر مدل KR20712»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23596172"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23596172 single kerkush listing «کرکوش سر تسبیح رزکوارتز طبیعی مدل KR20713»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23598165"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23598165 single kerkush listing «کرکوش سر تسبیح سانسالیت بنفش مدل KR20352»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23598431"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23598431 single kerkush listing «کرکوش سر تسبیح سیترین طلایی مدل KR20519»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58366202,
+   "candidates": [
+    "DKP-23598498"
+   ],
+   "evidence": "batch569 visual/title: Basalam sales unit is a 100-piece kerkush pack (photos show one 3-chain leaf-ball kerkush) vs DKP-23598498 single kerkush listing «کرکوش سر تسبیح یاقوت سرخ مدل KR20522»; sales unit/count differ"
+  },
+  {
+   "basalam_pid": 58865832,
+   "candidates": [
+    "DKP-23589799"
+   ],
+   "evidence": "batch569 visual/title: Afghan jade tasbih 101 beads size6 vs DKP-23589799 Shah Maqsoud tasbih 33 beads size8; stone, bead count and size differ"
+  },
+  {
+   "basalam_pid": 58865832,
+   "candidates": [
+    "DKP-23596042"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح یشم افغان سنگ یشم کرکوش استیل سایز6-101عددی» vs DKP-23596042 kerkush-only listing «کرکوش سر تسبیح زنجیر استیل مدل KR20710»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59740310,
+   "candidates": [
+    "DKP-23577504"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح در نجف کریستال کوارتز شفاف کرکوش استیل101عددی» vs DKP-23577504 bracelet «دستبند بافت چرمی سنگ در نجف مدل DB768»; product type differs"
+  },
+  {
+   "basalam_pid": 59740310,
+   "candidates": [
+    "DKP-23591909"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح در نجف کریستال کوارتز شفاف کرکوش استیل101عددی» vs DKP-23591909 kerkush-only listing «کرکوش سر تسبیح کوارتز اسموکی مدل KR20331»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59740310,
+   "candidates": [
+    "DKP-23592005"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح در نجف کریستال کوارتز شفاف کرکوش استیل101عددی» vs DKP-23592005 kerkush-only listing «کرکوش سر تسبیح کوارتز طلایی مدل KR20335»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59740310,
+   "candidates": [
+    "DKP-23253693"
+   ],
+   "evidence": "batch569 visual/title/attrs: crystal-quartz tasbih 101 beads, bead 8mm vs DKP-23253693 crystal tasbih size6 101 beads; bead size differs"
+  },
+  {
+   "basalam_pid": 59740310,
+   "candidates": [
+    "DKP-23608304"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح در نجف کریستال کوارتز شفاف کرکوش استیل101عددی» vs DKP-23608304 bracelet «دستبند کشی در کریستال مدل DK20622»; product type differs"
+  },
+  {
+   "basalam_pid": 59740310,
+   "candidates": [
+    "DKP-23592897"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح در نجف کریستال کوارتز شفاف کرکوش استیل101عددی» vs DKP-23592897 kerkush-only listing «کرکوش سر تسبیح لیمون کوارتز مدل KR20355»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59740310,
+   "candidates": [
+    "DKP-23594891"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح در نجف کریستال کوارتز شفاف کرکوش استیل101عددی» vs DKP-23594891 kerkush-only listing «کرکوش سر تسبیح در نجف مدل KR20521»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59740310,
+   "candidates": [
+    "DKP-23598292"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح در نجف کریستال کوارتز شفاف کرکوش استیل101عددی» vs DKP-23598292 bracelet «دستبند کریستال کوارتز طبیعی مدل DK21004»; product type differs"
+  },
+  {
+   "basalam_pid": 59740310,
+   "candidates": [
+    "DKP-23606587"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح در نجف کریستال کوارتز شفاف کرکوش استیل101عددی» vs DKP-23606587 bracelet «دستبند بافت چرم در نجف طبیعی مدل DB23106»; product type differs"
+  },
+  {
+   "basalam_pid": 59741512,
+   "candidates": [
+    "DKP-23591909"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل101عددی» vs DKP-23591909 kerkush-only listing «کرکوش سر تسبیح کوارتز اسموکی مدل KR20331»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59741512,
+   "candidates": [
+    "DKP-23592005"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل101عددی» vs DKP-23592005 kerkush-only listing «کرکوش سر تسبیح کوارتز طلایی مدل KR20335»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59741512,
+   "candidates": [
+    "DKP-23592866"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل101عددی» vs DKP-23592866 kerkush-only listing «کرکوش سر تسبیح فلوریت سبز مدل KR20351»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59741512,
+   "candidates": [
+    "DKP-23592897"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل101عددی» vs DKP-23592897 kerkush-only listing «کرکوش سر تسبیح لیمون کوارتز مدل KR20355»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59741512,
+   "candidates": [
+    "DKP-23592954"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل101عددی» vs DKP-23592954 kerkush-only listing «کرکوش سر تسبیح عقیق سبز مدل KR20357»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59741512,
+   "candidates": [
+    "DKP-23594926"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل101عددی» vs DKP-23594926 kerkush-only listing «کرکوش سر تسبیح آونتورین سبز مدل KR20523»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59741512,
+   "candidates": [
+    "DKP-23598292"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل101عددی» vs DKP-23598292 bracelet «دستبند کریستال کوارتز طبیعی مدل DK21004»; product type differs"
+  },
+  {
+   "basalam_pid": 59743170,
+   "candidates": [
+    "DKP-23591909"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل33عددی-سایز10» vs DKP-23591909 kerkush-only listing «کرکوش سر تسبیح کوارتز اسموکی مدل KR20331»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59743170,
+   "candidates": [
+    "DKP-23592005"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل33عددی-سایز10» vs DKP-23592005 kerkush-only listing «کرکوش سر تسبیح کوارتز طلایی مدل KR20335»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59743170,
+   "candidates": [
+    "DKP-23592866"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل33عددی-سایز10» vs DKP-23592866 kerkush-only listing «کرکوش سر تسبیح فلوریت سبز مدل KR20351»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59743170,
+   "candidates": [
+    "DKP-23592897"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل33عددی-سایز10» vs DKP-23592897 kerkush-only listing «کرکوش سر تسبیح لیمون کوارتز مدل KR20355»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59743170,
+   "candidates": [
+    "DKP-23592954"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل33عددی-سایز10» vs DKP-23592954 kerkush-only listing «کرکوش سر تسبیح عقیق سبز مدل KR20357»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59743170,
+   "candidates": [
+    "DKP-23594926"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل33عددی-سایز10» vs DKP-23594926 kerkush-only listing «کرکوش سر تسبیح آونتورین سبز مدل KR20523»; product type/sales unit differ"
+  },
+  {
+   "basalam_pid": 59743170,
+   "candidates": [
+    "DKP-23598292"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل33عددی-سایز10» vs DKP-23598292 bracelet «دستبند کریستال کوارتز طبیعی مدل DK21004»; product type differs"
+  },
+  {
+   "basalam_pid": 61325604,
+   "candidates": [
+    "DKP-23596042"
+   ],
+   "evidence": "batch569 visual/title: full tasbih «تسبیح زبرجد جواهر تراش پاک سایز4-101عددی کرکوش استیل» vs DKP-23596042 kerkush-only listing «کرکوش سر تسبیح زنجیر استیل مدل KR20710»; product type/sales unit differ"
+  }
+ ],
+ "uncertain_blocked": [],
+ "gate_free_after_patch": [
+  {
+   "basalam_pid": 52109019,
+   "title": "تسبیح حدید تراش گرددرشت سایز12-33عددی سنگین کرکوش استیل",
+   "live_stock": 1,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD عکس تازه",
+   "reason": "هر ۳ عکس دست/پس‌زمینه تیره؛ بهترین score_b ‏۰٫۵۴۴۹ زیر حد ۰٫۶۵"
+  },
+  {
+   "basalam_pid": 52109858,
+   "title": "تسبیح حدید تراش جواهردرشت سایز12-33عددی سنگین کرکوش استیل",
+   "live_stock": 3,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD عکس تازه",
+   "reason": "هر ۳ عکس دست/پس‌زمینه تیره؛ بهترین score_b ‏۰٫۵۶۴۱ زیر حد ۰٫۶۵"
+  },
+  {
+   "basalam_pid": 52114471,
+   "title": "تسبیح زبرجد سنگ زبرجد پاک سایز8-33عددی کرکوش استیل",
+   "live_stock": 1,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD عکس تازه",
+   "reason": "هر ۳ عکس روی دست؛ بهترین score_b ‏۰٫۵۵۹۱ زیر حد ۰٫۶۵"
+  },
+  {
+   "basalam_pid": 52114957,
+   "title": "تسبیح زبرجد سنگ زبرجد پاک سایز10-33عددی کرکوش استیل",
+   "live_stock": 3,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD عکس تازه",
+   "reason": "هر ۳ عکس روی دست؛ بهترین score_b ‏۰٫۵۶۳۲ زیر حد ۰٫۶۵"
+  },
+  {
+   "basalam_pid": 58366202,
+   "title": "سر تسبیح کرکوش منگوله تسبیح100عددی شیخک زنجیر استیل",
+   "live_stock": 2,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD عکس تازه/واحد فروش",
+   "reason": "عکس‌های تمیز تک‌کرکوش‌اند ولی واحد فروش پک ۱۰۰ عددی است؛ مغایرت تعداد، بهترین score_b ‏۰٫۶۵۵۰"
+  },
+  {
+   "basalam_pid": 58865832,
+   "title": "تسبیح یشم افغان سنگ یشم کرکوش استیل سایز6-101عددی",
+   "live_stock": 2,
+   "vendor": "javaheri_masih",
+   "qc": "عکس قابل‌استفاده، موجودی مسدود",
+   "reason": "عکس #۵ تک‌تسبیح کامل روی سفید؛ score_b ‏۰٫۶۵۲۸؛ فقط شارژ موجودی >۵ لازم است"
+  },
+  {
+   "basalam_pid": 59740310,
+   "title": "تسبیح در نجف کریستال کوارتز شفاف کرکوش استیل101عددی",
+   "live_stock": 3,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD عکس تازه",
+   "reason": "دست/پس‌زمینه تیره و مغازه؛ بهترین score_b ‏۰٫۵۸۰۰ زیر حد ۰٫۶۵"
+  },
+  {
+   "basalam_pid": 59741512,
+   "title": "تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل101عددی",
+   "live_stock": 3,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD عکس تازه",
+   "reason": "دست/پس‌زمینه تیره و مغازه؛ بهترین score_b ‏۰٫۵۳۳۸ زیر حد ۰٫۶۵"
+  },
+  {
+   "basalam_pid": 59743170,
+   "title": "تسبیح درنجف کریستال کوارتز نخ سبز کرکوش استیل33عددی-سایز10",
+   "live_stock": 3,
+   "vendor": "javaheri_masih",
+   "qc": "HOLD عکس تازه",
+   "reason": "دست/پس‌زمینه تیره و مغازه؛ بهترین score_b ‏۰٫۵۶۰۳ زیر حد ۰٫۶۵"
+  },
+  {
+   "basalam_pid": 61325604,
+   "title": "تسبیح زبرجد جواهر تراش پاک سایز4-101عددی کرکوش استیل",
+   "live_stock": 2,
+   "vendor": "javaheri_masih",
+   "qc": "عکس قابل‌استفاده، موجودی مسدود",
+   "reason": "عکس #۴ تک‌تسبیح کامل روی سفید؛ score_b ‏۰٫۶۵۵۹؛ فقط شارژ موجودی >۵ لازم است"
+  }
+ ]
+}
