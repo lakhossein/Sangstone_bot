@@ -1,0 +1,124 @@
+{
+ "account": "muse-javad",
+ "batch": 568,
+ "claim_key": "muse-javad-batch568-kerkush-unmatched-gate-2026-12-31",
+ "claim_row": 655,
+ "date": "2026-12-31",
+ "kind": "counterpart_resolution",
+ "note": "Single-writer patch. Kerkush upload stream 1: 7 unmatched stock>5 pids, gate FREE 0 BLOCKED 7. 17 gate pairs reviewed by title/full main photo: 16 definite false, 1 uncertain (64002828 vs DKP-23598431/KR20519 citrine leaf kerkush, same design family, head differs in photo; NOT resolved, gate stays closed for 64002828). Applying false resolutions frees 72840112,63857843 (registration-ready pending code/dimensions) and pack pids 72840401,72841164,54926349,54926294 (photo count HOLD). No panel work.",
+ "rows": [],
+ "false_candidates": [
+  {
+   "basalam_pid": 72840112,
+   "candidates": [
+    "DKP-23557867"
+   ],
+   "evidence": "batch568 visual/title: single 2-row leaf kerkush with ornate metal balls vs SK84 single twisted sheikhak cylinder without chains/leaves"
+  },
+  {
+   "basalam_pid": 72840112,
+   "candidates": [
+    "DKP-23557907"
+   ],
+   "evidence": "batch568 visual/title: 2-row leaf kerkush with ornate filigree balls vs KK09 plain thin chain kerkush without leaf pendants or ornate balls"
+  },
+  {
+   "basalam_pid": 72840401,
+   "candidates": [
+    "DKP-23557867"
+   ],
+   "evidence": "batch568 visual/title: pack of 10 leaf kerkush sales unit vs SK84 single sheikhak; design and unit differ"
+  },
+  {
+   "basalam_pid": 72840401,
+   "candidates": [
+    "DKP-23557907"
+   ],
+   "evidence": "batch568 visual/title: pack of 10 leaf kerkush sales unit vs KK09 single plain chain kerkush; design and unit differ"
+  },
+  {
+   "basalam_pid": 72841164,
+   "candidates": [
+    "DKP-23557907"
+   ],
+   "evidence": "batch568 visual/title: pack of 100 leaf kerkush sales unit vs KK09 single plain chain kerkush; design and unit differ"
+  },
+  {
+   "basalam_pid": 64002828,
+   "candidates": [
+    "DKP-23557884"
+   ],
+   "evidence": "batch568 visual/title: silver chain citrine bead leaf kerkush vs KK70 all-gold kerkush without citrine beads"
+  },
+  {
+   "basalam_pid": 64002828,
+   "candidates": [
+    "DKP-23595327"
+   ],
+   "evidence": "batch568 visual/title: citrine kerkush head only vs TST20608 full 101-bead citrine tasbih"
+  },
+  {
+   "basalam_pid": 54926349,
+   "candidates": [
+    "DKP-23596042"
+   ],
+   "evidence": "batch568 visual/title: pack100 2-row leaf kerkush sales unit vs KR20710 single 3-row leaf kerkush; row count and unit differ"
+  },
+  {
+   "basalam_pid": 54926349,
+   "candidates": [
+    "DKP-23597313"
+   ],
+   "evidence": "batch568 visual/title: all-metal leaf kerkush pack100 vs KR20831 black lava bead kerkush single"
+  },
+  {
+   "basalam_pid": 54926349,
+   "candidates": [
+    "DKP-23600754"
+   ],
+   "evidence": "batch568 visual/title: all-metal leaf kerkush pack100 vs KR21619 green emerald bead kerkush single"
+  },
+  {
+   "basalam_pid": 63857843,
+   "candidates": [
+    "DKP-23556361"
+   ],
+   "evidence": "batch568 visual/title: round silver hematite beads leaf kerkush vs KK63 faceted cube hematite oval filigree pendants"
+  },
+  {
+   "basalam_pid": 63857843,
+   "candidates": [
+    "DKP-23557867"
+   ],
+   "evidence": "batch568 visual/title: hematite bead leaf kerkush vs SK84 single twisted sheikhak without beads/chains"
+  },
+  {
+   "basalam_pid": 63857843,
+   "candidates": [
+    "DKP-23580490"
+   ],
+   "evidence": "batch568 visual/title: hematite kerkush head only vs TST336 full 33-bead hematite tasbih"
+  },
+  {
+   "basalam_pid": 54926294,
+   "candidates": [
+    "DKP-23563734"
+   ],
+   "evidence": "batch568 visual/title: all-metal leaf kerkush pack10 vs green malachite bead kerkush single"
+  },
+  {
+   "basalam_pid": 54926294,
+   "candidates": [
+    "DKP-23568629"
+   ],
+   "evidence": "batch568 visual/title: all-metal leaf kerkush pack10 vs black round hematite bead kerkush single"
+  },
+  {
+   "basalam_pid": 54926294,
+   "candidates": [
+    "DKP-23568657"
+   ],
+   "evidence": "batch568 visual/title: all-metal leaf kerkush pack10 vs black oval hematite bead kerkush single"
+  }
+ ]
+}
