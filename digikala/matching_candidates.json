@@ -1,9 +1,9 @@
 {
- "generated_on": "2026-12-30",
+ "generated_on": "2026-12-31",
  "account": "muse-main",
- "round": "2026-12-30-pm-delta",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2026-12-30 AM (Wednesday, not Saturday full review): scope 114 unique (41 approved unmatched incl. 18 outside panel + 74 approved no-variant in canonical, overlap 1); 0 fresh/changed unmatched since 2026-12-29 PM round; 868 old ambiguous untouched. Patches muse-javad-470/476 applied: 48 definite false candidate pairs removed, duplicate cases 388 (YS02, ticket S-6412759), 389 (both-approved peridot DKP-23598650/DKP-23578330, no transfer), 390 (seven-stone keeper swap pid17316219 DKP-23556059 -> approved DKP-23598198, photo identical + variant price exactly x1.7). Keeper audit 3b: only DKP-23614028 pid17320501 held by needs_edit DKP-23605362 remains ambiguous (no Basalam photo). 0 new free certain matches; matches 2095, unmatched 909 (891 panel + 18 outside approved), approved unmatched 40.",
- "examined_unmatched": 41,
+ "round": "2026-12-31-am-delta",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2026-12-31 AM (Thursday, not Saturday full review): scope 122 unique (40 approved unmatched incl. 18 outside panel + 101 approved no-variant in canonical stale, overlap 19); 0 fresh/changed unmatched since 2026-12-30 PM round; 869 old ambiguous untouched. Fresh Basalam 03:00 scan 8 new pids, none candidate for approved-unmatched scope; patch muse-javad-546 pending. Keeper audit 3b: 12 top 0.9 candidates held by other approved (both-approved untouched); only DKP-23614028 pid17320501 held by needs_edit DKP-23605362 remains ambiguous (no Basalam photo), no transfer. Free candidates max probability 0.19. 0 new certain matches; matches 2095, unmatched 909 (891 panel + 18 outside approved), approved unmatched 40.",
+ "examined_unmatched": 40,
  "new_certain_matches": 0,
  "remaining_unmatched": 909,
  "remaining_by_status": {
