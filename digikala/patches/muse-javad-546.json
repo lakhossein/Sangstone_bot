@@ -1,0 +1,19 @@
+{
+ "account": "muse-javad",
+ "batch": 546,
+ "claim_key": "muse-javad-batch546-fresh-kerkush-sheikhak-2026-12-31",
+ "claim_row": 631,
+ "date": "2026-12-31",
+ "kind": "counterpart_resolution",
+ "note": "Single-writer patch proposal per PROTOCOL.md. Five fresh kerkush/sheikhak pids from 03:00 Basalam scan (74257096,74268543,74268898,74271048,74273480), live stock >5 all (javaheri_masih), gate BLOCKED only by title-overlap possible counterparts; 7 pairs reviewed by title/main photo, 0 exact, 7 definite false, 0 uncertain. Applying false_counterpart resolutions frees the gate for all 5; 4 then registration-ready with prepared form/clean photos pending model-code issuance and real dimensions, pid74268898 photo-HOLD (score_b 0.6484 below 0.65). Patches 448/521/528 untouched. No panel work, no AI panel tokens.",
+ "rows": [],
+ "false_candidates": [
+  {"basalam_pid": 74257096, "candidates": ["DKP-23591835"], "evidence": "batch546 visual/title: all-metal silver 2-row leaf kerkush with metal oval beads vs KR20328 black hematite gandomi kerkush; material and bead differ"},
+  {"basalam_pid": 74268543, "candidates": ["DKP-23591835"], "evidence": "batch546 visual/title: all-metal silver 3-row leaf kerkush, no stone vs KR20328 black hematite gandomi; material and row count differ"},
+  {"basalam_pid": 74268898, "candidates": ["DKP-23556361"], "evidence": "batch546 visual/title: heart-cut hematite with leaf pendants vs KK63 faceted cube hematite with oval filigree pendants; cut and pendant differ"},
+  {"basalam_pid": 74268898, "candidates": ["DKP-23591835"], "evidence": "batch546 visual/title: heart-cut hematite vs KR20328 gandomi hematite; cut differs"},
+  {"basalam_pid": 74268898, "candidates": ["DKP-23594048"], "evidence": "batch546 visual/title: heart-cut hematite vs KR20506 round black hematite; cut differs"},
+  {"basalam_pid": 74271048, "candidates": ["DKP-23557867"], "evidence": "batch546 visual/title: pack of patterned sheikhak + 2 flat disc adasi vs SK84 single twisted sheikhak without adasi; design and sales unit differ"},
+  {"basalam_pid": 74273480, "candidates": ["DKP-23557867"], "evidence": "batch546 visual/title: pack of twisted sheikhak + 2 beaded ring adasi vs SK84 single twisted sheikhak without adasi; sales unit differs"}
+ ]
+}
