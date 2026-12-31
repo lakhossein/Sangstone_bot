@@ -338,7 +338,7 @@ async def main() -> int:
                       "more:questions", "more:analytics", "more:suggest",
                       "more:settlement", "more:goal", "more:feature",
                       "more:help", "more:home", "more:page:1",
-                      "refresh:now", "photoissues:all:0",
+                      "refresh:now", "photoissues:all:all:0",
                       "basalamanalytics:menu:-:0"}
         _all_cbs = [b.callback_data for r in _home_inline.inline_keyboard for b in r]
         _all_cbs += [cb for page in _menu.MORE_PAGES for _lbl, cb in page]
@@ -5486,7 +5486,7 @@ async def main() -> int:
                 _rrows49, _rtot49, _ = _pi49.list_photo_issues("retake", 0)
                 assert _rtot49 == 1 and _rrows49[0]["pid"] == 11
                 _rtext49, _ = _pi49.render_photo_issues("retake", 0)
-                assert "عکس لازم" in _rtext49 and \
+                assert "عکس درست" in _rtext49 and \
                     "عکس یک مهرهٔ تنها" in _rtext49, _rtext49
                 _text49, _kb49 = _pi49.render_photo_issues("all", 0)
                 assert "بدون عکس" in _text49 and "صفحه ۱ از ۱" in _text49
@@ -6134,6 +6134,202 @@ async def main() -> int:
         import traceback as _tb57
         check("v1.25.7 direction-aware central shadow thresholds", False,
               " | ".join(_tb57.format_exc().strip().splitlines()[-3:])[:300])
+
+
+    # 57. v1.26.0 photo-issues stock+reason filters: literal stock
+    # split (NULL only under همه), overlapping reason buckets vs
+    # direct SQL, combined filters, old-callback compat, Milad
+    # Basalam-only render (no Digikala code/status), stranger
+    # denied, render inside the 500ms gate on the gate DB.
+    try:
+        import json as _json57, sqlite3 as _sq57
+        import tempfile as _tf57, time as _time57
+        from types import SimpleNamespace as _SN57
+        import handlers.photo_issues as _pi57
+        import handlers.access as _acc57
+        assert "زیر ۵" in _acc57._PHOTO_ISSUES_GUIDE
+        assert "تک‌عکس" in _acc57._PHOTO_ISSUES_GUIDE
+        assert "دیجی‌کالا" not in _acc57._PHOTO_ISSUES_GUIDE
+        # warm first: a cold render can sit in busy_timeout behind
+        # another gate check writing the test DB (5.5s observed);
+        # the 500ms gate is about the cached answer itself.
+        _pi57.render_photo_issues("gt5", "bg", 0, manager=False)
+        _t57 = _time57.time()
+        _pi57.render_photo_issues("gt5", "bg", 0, manager=False)
+        _ms57 = (_time57.time() - _t57) * 1000
+        assert _ms57 < 500, f"photo render {_ms57:.0f}ms"
+        with _tf57.TemporaryDirectory() as _td57:
+            _cdb57 = f"{_td57}/canonical.db"
+            _c57 = _sq57.connect(_cdb57)
+            _c57.executescript(
+                "CREATE TABLE basalam_products(pid INTEGER PRIMARY KEY,"
+                " title TEXT, url TEXT, deleted_at TEXT, stock INTEGER);"
+                "CREATE TABLE basalam_photos(id INTEGER PRIMARY KEY,"
+                " pid INTEGER, url TEXT, deleted_at TEXT);"
+                "CREATE TABLE basalam_product_main_photo(pid INTEGER"
+                " PRIMARY KEY, photo_id INTEGER, score REAL,"
+                " acceptable INTEGER);"
+                "CREATE TABLE basalam_photo_scores(photo_id INTEGER"
+                " PRIMARY KEY, pid INTEGER, reasons_json TEXT);"
+                "CREATE TABLE basalam_product_photo_tags(id INTEGER"
+                " PRIMARY KEY, pid INTEGER, tag TEXT, reason TEXT,"
+                " best_score REAL, active INTEGER);"
+                "CREATE TABLE basalam_registration_park_tags(id INTEGER"
+                " PRIMARY KEY, pid INTEGER, reason_category TEXT,"
+                " detail_fa TEXT, needed_fa TEXT, best_score REAL,"
+                " active INTEGER);"
+                "CREATE TABLE matches(dkp TEXT PRIMARY KEY,"
+                " basalam_pid INTEGER, deleted_at TEXT);"
+                "CREATE TABLE dk_products(dkp TEXT PRIMARY KEY,"
+                " panel_status TEXT);"
+                "CREATE VIEW v_basalam_product_photo_best AS"
+                " SELECT p.pid, p.title, p.url,"
+                " (SELECT COUNT(*) FROM basalam_photos ph"
+                "  WHERE ph.pid=p.pid AND ph.deleted_at IS NULL)"
+                "  AS photo_count, m.photo_id AS main_photo_id,"
+                " m.score AS best_score,"
+                " m.acceptable AS has_acceptable_photo"
+                " FROM basalam_products p"
+                " LEFT JOIN basalam_product_main_photo m"
+                "  ON m.pid=p.pid WHERE p.deleted_at IS NULL;")
+            # pid, stock, photos, best reasons, tag reason (None=park)
+            _rows57 = [
+                (1, 3, 0, [], "no_photo"),
+                (2, 5, 1, ["background_busy", "shadow_gradient"],
+                 "best_below_threshold"),
+                (3, 10, 2, ["hand_or_model",
+                            "cropped_or_touching_edge"],
+                 "best_below_threshold"),
+                (4, None, 2, ["text_or_watermark"],
+                 "best_below_threshold"),
+                (5, 10, 2, [], None),  # park retake only
+                (6, 2, 2, ["blurry", "color_cast"],
+                 "best_below_threshold"),
+            ]
+            for _pid, _stock, _nph, _reasons, _tag in _rows57:
+                _c57.execute(
+                    "INSERT INTO basalam_products VALUES(?,?,?,?,?)",
+                    (_pid, f"کالا {_pid}",
+                     f"https://basalam.com/p/{_pid}", None, _stock))
+                for _i in range(_nph):
+                    _phid = _pid * 10 + _i
+                    _c57.execute(
+                        "INSERT INTO basalam_photos VALUES(?,?,?,NULL)",
+                        (_phid, _pid, f"https://x/{_phid}.jpg"))
+                if _nph:
+                    _c57.execute(
+                        "INSERT INTO basalam_product_main_photo"
+                        " VALUES(?,?,0.3,0)", (_pid, _pid * 10))
+                    _c57.execute(
+                        "INSERT INTO basalam_photo_scores VALUES(?,?,?)",
+                        (_pid * 10, _pid, _json57.dumps(_reasons)))
+                if _tag:
+                    _c57.execute(
+                        "INSERT INTO basalam_product_photo_tags VALUES"
+                        "(?,?, 'digikala_photo_unregistrable',?,0.3,1)",
+                        (_pid, _pid, _tag))
+            _c57.execute(
+                "INSERT INTO basalam_registration_park_tags VALUES"
+                "(5,5,'needs_new_photo','زاویهٔ لازم نیست',"
+                "'عکس تک‌مهره روی سفید',0.9,1)")
+            _c57.execute("INSERT INTO matches VALUES('DKP-111',3,NULL)")
+            _c57.execute(
+                "INSERT INTO dk_products VALUES('DKP-111','approved')")
+            _c57.commit(); _c57.close()
+            _orig57 = _pi57.canonical_path
+            _pi57.canonical_path = lambda: _cdb57
+            try:
+                _cnt57 = _pi57.photo_filter_counts()
+                assert _cnt57["grand"] == 6, _cnt57
+                assert _cnt57["stock"] == {
+                    "all": 6, "lt5": 2, "eq5": 1, "gt5": 2}, _cnt57
+                # NULL stock only under همه: split sums to grand-1
+                assert sum(_cnt57["stock"][k] for k in
+                           ("lt5", "eq5", "gt5")) == 5
+                assert _cnt57["reason"] == {
+                    "all": 6, "nophoto": 1, "single": 1, "bg": 1,
+                    "hand": 1, "frame": 1, "multi": 0, "quality": 1,
+                    "text": 1, "retake": 1}, _cnt57
+                # bucket count vs independent direct SQL
+                _db57 = _sq57.connect(_cdb57)
+                _bg57 = _db57.execute(
+                    "SELECT COUNT(*) FROM basalam_product_photo_tags t"
+                    " JOIN basalam_product_main_photo m ON m.pid=t.pid"
+                    " JOIN basalam_photo_scores s"
+                    "  ON s.photo_id=m.photo_id"
+                    " WHERE t.active=1 AND (s.reasons_json LIKE"
+                    "  '%\"background_not_white\"%'"
+                    "  OR s.reasons_json LIKE '%\"background_busy\"%'"
+                    "  OR s.reasons_json LIKE"
+                    "  '%\"shadow_gradient\"%')").fetchone()[0]
+                _db57.close()
+                assert _bg57 == _cnt57["reason"]["bg"] == 1
+                # combined filters + retake stock split
+                for _s, _r, _want in [("gt5", "hand", 1),
+                                      ("lt5", "bg", 0),
+                                      ("eq5", "single", 1),
+                                      ("gt5", "retake", 1),
+                                      ("lt5", "retake", 0),
+                                      ("all", "lowscore", 4)]:
+                    _rr, _tot, _cc = _pi57.list_photo_issues(_s, _r, 0)
+                    assert _tot == _want, (_s, _r, _tot, _want)
+                # counts cross-dimension: gt5 view reason counts
+                _cgt = _pi57.photo_filter_counts("gt5", "hand")
+                assert _cgt["stock"]["all"] == 1, _cgt
+                assert _cgt["reason"]["all"] == 2, _cgt
+                assert _cgt["reason"]["retake"] == 1, _cgt
+                # old callbacks + old API compat
+                assert _pi57.parse_callback(
+                    "photoissues:all:0") == ("all", "all", 0)
+                assert _pi57.parse_callback(
+                    "photoissues:nophoto:1") == ("all", "nophoto", 1)
+                assert _pi57.parse_callback(
+                    "photoissues:lowscore:2") == ("all", "lowscore", 2)
+                assert _pi57.parse_callback(
+                    "photoissues:retake:0") == ("all", "retake", 0)
+                assert _pi57.parse_callback(
+                    "photoissues:gt5:hand:3") == ("gt5", "hand", 3)
+                _orows, _otot, _ = _pi57.list_photo_issues("retake", 0)
+                assert _otot == 1 and _orows[0]["pid"] == 5
+                # Milad render: Basalam-only, stock/count/shot shown
+                _mtext, _mkb = _pi57.render_photo_issues(
+                    "gt5", "hand", 0, manager=False)
+                assert "دیجی‌کالا" not in _mtext, _mtext
+                assert "DKP-111" not in _mtext and \
+                    "approved" not in _mtext
+                assert "موجودی باسلام: ۱۰" in _mtext, _mtext
+                assert "تعداد عکس: ۲" in _mtext
+                assert "📷 عکس درست:" in _mtext
+                assert "بدون دست" in _mtext
+                _cbs57 = [b.callback_data for row in _mkb.inline_keyboard
+                          for b in row]
+                assert "photoissues:lt5:hand:0" in _cbs57, _cbs57
+                assert "photoissues:gt5:bg:0" in _cbs57, _cbs57
+                # manager render keeps the Digikala line
+                _gtext, _ = _pi57.render_photo_issues(
+                    "gt5", "hand", 0, manager=True)
+                assert "DKP-111" in _gtext, _gtext
+                # NULL stock shown نامشخص under همه/متن
+                _ntext, _ = _pi57.render_photo_issues(
+                    "all", "text", 0, manager=False)
+                assert "موجودی باسلام: نامشخص" in _ntext, _ntext
+                # stranger denied
+                _ctx57 = _SN57(bot_data={"platform": "bale"}, args=[])
+                _u57 = _SN57(effective_chat=_SN57(id=999999),
+                             effective_user=_SN57(id=999999),
+                             callback_query=None)
+                assert not _pi57.can_see_photo_issues(_u57, _ctx57)
+            finally:
+                _pi57.canonical_path = _orig57
+        check("photo-issues stock+reason filters v1.26.0", True,
+              "stock split sums (NULL only همه), reason buckets vs "
+              "direct SQL, combined filters, old callbacks, Milad "
+              f"no-Digikala render, stranger denied, render "
+              f"{_ms57:.0f}ms<500")
+    except Exception:
+        import traceback as _tb57b
+        check("photo-issues stock+reason filters v1.26.0", False,
+              " | ".join(_tb57b.format_exc().strip().splitlines()[-3:])[:300])
 
     failed = [r for r in RESULTS if not r[1]]
     print(f"\nPREFLIGHT: {len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

@@ -1,3 +1,22 @@
+## 1.26.0 — 2026-12-31
+
+- «🖼 عکس‌های مشکل‌دار» stock + reason filters (seller 2026-12-31):
+  two combinable dimensions — Basalam stock (همه / زیر ۵ / دقیقاً ۵ /
+  بالای ۵, literal split, NULL stock only under همه shown نامشخص)
+  and problem reason (همه دلیل‌ها / بدون عکس / تک‌عکس / پس‌زمینه بد /
+  دست/مدل / بریده/قاب‌بندی / چند کالا/شیء اضافه / کیفیت/نور /
+  متن/کلاژ / عکس تازه لازم) from the best photo's reasons_json codes,
+  overlapping counts shown live on every button within the other
+  dimension's selection. Each item now shows Basalam stock, photo
+  count, main problem and a «📷 عکس درست:» line naming the exact
+  shot to retake (park instruction wins). Callback
+  photoissues:<stock>:<reason>:<page>; old photoissues:<filter>:<page>
+  buttons still resolve. Milad leak fix: the Digikala match
+  code/status line is manager-only now, and the photo-issues guide
+  text is Basalam-only. Preflight check 57 locks the split sums,
+  bucket counts vs direct SQL, combined filters, old callbacks,
+  Milad no-Digikala render, stranger denial and the 500ms gate.
+
 ## 1.25.7 — 2026-12-29
 
 - Central shadow false alert fixed at the root (seller 2026-12-29
