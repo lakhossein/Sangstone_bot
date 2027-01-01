@@ -1,8 +1,8 @@
 {
- "generated_on": "2026-12-31",
+ "generated_on": "2027-01-01",
  "account": "muse-main",
- "round": "2026-12-31-pm-delta",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2026-12-31 PM 22:42 Tehran (Thursday, not Saturday full review): scope 122 unique (40 approved unmatched incl. 18 outside panel + 101 approved no-variant in canonical stale, overlap 19); 0 fresh/changed unmatched since AM round (64 status changes since AM, all matched); 869 old ambiguous untouched. Panel 21:00 snapshot completed 2987 approved 478 in-review 0 needs-edit 2248 needs-reedit 66 deleted 141 duplicate 54; hourly variant check batch570 21:32 approved 478, 0 newly approved, 0 remaining eligible. Keeper audit 3b: 12 top 0.9 candidates held by other approved (both-approved untouched); only DKP-23614028 pid17320501 held by needs_edit DKP-23605362 remains ambiguous (Basalam photos=0), no transfer. Free candidates max probability 0.19. 0 new certain matches; matches 2095, unmatched 909 (891 panel + 18 outside approved), approved unmatched 40. Central claim write blocked (Turso writes blocked).",
+ "round": "2027-01-01-am-delta",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2027-01-01 AM 10:40 Tehran (Friday, not Saturday full review): scope 122 unique (40 approved unmatched incl. 18 outside panel + 101 approved no-variant in canonical stale, overlap 19); 0 fresh/changed unmatched since 2026-12-31 PM round (panel 04:00 snapshot approved 476 in-review 47 needs-edit 2201 needs-reedit 68 deleted 141 duplicate 54; 47 in-review all matched; Basalam 03:00 scan new pids 12910157/15932895 match no approved-unmatched title). Keeper audit 3b: 13 top 0.9 candidates held by other approved (both-approved untouched); only DKP-23614028 pid17320501 held by needs_edit DKP-23605362 remains ambiguous (Basalam photos=0), no transfer. Free candidates max probability 0.205. 0 new certain matches; matches 2095, unmatched 909 (891 panel + 18 outside approved), approved unmatched 40, 869 old ambiguous unchanged not rechecked. Central claim 663.",
  "examined_unmatched": 40,
  "new_certain_matches": 0,
  "remaining_unmatched": 909,
@@ -1252,7 +1252,7 @@
      "score": 0.729,
      "price_toman": 629400,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23170103"
@@ -2601,7 +2601,7 @@
      "score": 0.862,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -2642,7 +2642,7 @@
      "score": 0.388,
      "price_toman": 36300,
      "original_price_toman": null,
-     "stock": 218,
+     "stock": 213,
      "held_by": [],
      "reason": "title_similarity"
     }
@@ -2970,7 +2970,7 @@
      "score": 1.0,
      "price_toman": 1414500,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 5,
      "held_by": [
       {
        "dkp": "23556878"
@@ -3048,7 +3048,7 @@
      "score": 1.0,
      "price_toman": 5900,
      "original_price_toman": null,
-     "stock": 106,
+     "stock": 96,
      "held_by": [
       {
        "dkp": "23181047"
@@ -3768,7 +3768,7 @@
      "score": 0.631,
      "price_toman": 33900,
      "original_price_toman": null,
-     "stock": 75,
+     "stock": 70,
      "held_by": [],
      "reason": "title_similarity"
     }
@@ -5045,7 +5045,7 @@
      "score": 0.717,
      "price_toman": 433200,
      "original_price_toman": null,
-     "stock": 23,
+     "stock": 21,
      "held_by": [
       {
        "dkp": "23182902"
@@ -5689,7 +5689,7 @@
      "score": 1.0,
      "price_toman": 459700,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 8,
      "held_by": [
       {
        "dkp": "22055998"
@@ -6248,7 +6248,7 @@
      "score": 0.662,
      "price_toman": 24400,
      "original_price_toman": null,
-     "stock": 934,
+     "stock": 927,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -6867,7 +6867,7 @@
      "score": 0.861,
      "price_toman": 459700,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 8,
      "held_by": [
       {
        "dkp": "22055998"
@@ -6912,7 +6912,7 @@
      "score": 0.861,
      "price_toman": 465000,
      "original_price_toman": null,
-     "stock": 10,
+     "stock": 9,
      "held_by": [
       {
        "dkp": "23167380"
@@ -7678,7 +7678,7 @@
      "score": 0.821,
      "price_toman": 5900,
      "original_price_toman": null,
-     "stock": 106,
+     "stock": 96,
      "held_by": [
       {
        "dkp": "23181047"
@@ -9166,7 +9166,7 @@
      "score": 0.658,
      "price_toman": 39400,
      "original_price_toman": null,
-     "stock": 88,
+     "stock": 83,
      "held_by": [],
      "reason": "title_similarity"
     }
@@ -9905,7 +9905,7 @@
      "score": 0.639,
      "price_toman": 23200,
      "original_price_toman": null,
-     "stock": 9855,
+     "stock": 9845,
      "held_by": [
       {
        "dkp": "23532879"
@@ -11024,7 +11024,7 @@
      "score": 0.81,
      "price_toman": 1166000,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 1,
      "held_by": [
       {
        "dkp": "23170143"
@@ -11102,7 +11102,7 @@
      "score": 0.692,
      "price_toman": 71400,
      "original_price_toman": null,
-     "stock": 959,
+     "stock": 949,
      "held_by": [
       {
        "dkp": "23532551"
@@ -13176,7 +13176,7 @@
      "score": 0.91,
      "price_toman": 33900,
      "original_price_toman": null,
-     "stock": 75,
+     "stock": 70,
      "held_by": [],
      "reason": "title_similarity"
     }
@@ -14559,7 +14559,8 @@
        "dkp": "23254201"
       }
      ],
-     "reason": "title_similarity"
+     "reason": "title_similarity",
+     "basalam_deleted_at": "2026-12-30T10:25:56+00:00"
     },
     {
      "pid": 18427565,
@@ -14616,7 +14617,7 @@
      "score": 0.624,
      "price_toman": 1576200,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23170177"
@@ -14830,7 +14831,7 @@
      "score": 0.624,
      "price_toman": 1576200,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23170177"
@@ -14981,7 +14982,7 @@
      "score": 0.787,
      "price_toman": 18100,
      "original_price_toman": null,
-     "stock": 53,
+     "stock": 44,
      "held_by": [
       {
        "dkp": "23277846"
@@ -15371,7 +15372,7 @@
      "score": 0.519,
      "price_toman": 459700,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 8,
      "held_by": [
       {
        "dkp": "22055998"
@@ -15408,7 +15409,7 @@
      "score": 1.0,
      "price_toman": 55700,
      "original_price_toman": null,
-     "stock": 22,
+     "stock": 19,
      "held_by": [
       {
        "dkp": "23534047"
@@ -15520,7 +15521,7 @@
      "score": 0.737,
      "price_toman": 797000,
      "original_price_toman": null,
-     "stock": 57,
+     "stock": 56,
      "held_by": [
       {
        "dkp": "23558762"
@@ -15710,7 +15711,7 @@
      "score": 0.791,
      "price_toman": 47100,
      "original_price_toman": null,
-     "stock": 1384,
+     "stock": 1379,
      "held_by": [
       {
        "dkp": "23532913"
@@ -15806,7 +15807,7 @@
      "score": 0.734,
      "price_toman": 153600,
      "original_price_toman": null,
-     "stock": 5,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23504855"
@@ -16124,7 +16125,8 @@
        "dkp": "23254201"
       }
      ],
-     "reason": "title_similarity"
+     "reason": "title_similarity",
+     "basalam_deleted_at": "2026-12-30T10:25:56+00:00"
     },
     {
      "pid": 16400698,
@@ -17916,7 +17918,7 @@
      "score": 1.0,
      "price_toman": 629400,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23170103"
@@ -18105,7 +18107,7 @@
      "score": 1.0,
      "price_toman": 1450000,
      "original_price_toman": null,
-     "stock": 18,
+     "stock": 17,
      "held_by": [
       {
        "dkp": "23170033"
@@ -18232,7 +18234,7 @@
      "score": 0.513,
      "price_toman": 259800,
      "original_price_toman": null,
-     "stock": 191,
+     "stock": 181,
      "held_by": [
       {
        "dkp": "23170216"
@@ -18362,7 +18364,7 @@
      "score": 0.759,
      "price_toman": 1251200,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23276691"
@@ -19219,7 +19221,7 @@
      "score": 0.726,
      "price_toman": 1251200,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23276691"
@@ -20448,7 +20450,7 @@
      "score": 0.762,
      "price_toman": 632900,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 6,
      "held_by": [
       {
        "dkp": "23577800"
@@ -20944,7 +20946,7 @@
      "score": 1.0,
      "price_toman": 597700,
      "original_price_toman": null,
-     "stock": 5,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23568438"
@@ -21102,7 +21104,7 @@
      "title": "ست دو عددی دستبند لاوا و چشم ببر اصلی ",
      "probability": 0.188,
      "score": 0.545,
-     "price_toman": 802800,
+     "price_toman": 950000,
      "original_price_toman": null,
      "stock": 10,
      "held_by": [
@@ -21273,7 +21275,7 @@
      "title": "ست دو عددی دستبند لاوا و چشم ببر اصلی ",
      "probability": 0.127,
      "score": 0.405,
-     "price_toman": 802800,
+     "price_toman": 950000,
      "original_price_toman": null,
      "stock": 10,
      "held_by": [
@@ -21327,7 +21329,7 @@
      "score": 0.793,
      "price_toman": 1485000,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 5,
      "held_by": [
       {
        "dkp": "23170303"
@@ -21420,7 +21422,7 @@
      "score": 0.716,
      "price_toman": 1251200,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23276691"
@@ -21620,7 +21622,7 @@
      "score": 1.0,
      "price_toman": 1251200,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23276691"
@@ -21898,7 +21900,7 @@
      "score": 0.505,
      "price_toman": 259800,
      "original_price_toman": null,
-     "stock": 191,
+     "stock": 181,
      "held_by": [
       {
        "dkp": "23170216"
@@ -21935,7 +21937,7 @@
      "score": 0.735,
      "price_toman": 438900,
      "original_price_toman": null,
-     "stock": 10,
+     "stock": 9,
      "held_by": [
       {
        "dkp": "23563491"
@@ -22959,9 +22961,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.9,
      "score": 1.0,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -22991,7 +22993,7 @@
      "score": 0.698,
      "price_toman": 259800,
      "original_price_toman": null,
-     "stock": 191,
+     "stock": 181,
      "held_by": [
       {
        "dkp": "23170216"
@@ -23117,7 +23119,7 @@
      "score": 0.778,
      "price_toman": 1166000,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 1,
      "held_by": [
       {
        "dkp": "23170143"
@@ -23212,9 +23214,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.229,
      "score": 1.0,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -23355,7 +23357,7 @@
      "score": 1.0,
      "price_toman": 629400,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23170103"
@@ -23474,7 +23476,7 @@
      "score": 0.729,
      "price_toman": 629400,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23170103"
@@ -23537,7 +23539,7 @@
      "score": 0.704,
      "price_toman": 1251200,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23276691"
@@ -25087,7 +25089,7 @@
      "score": 0.52,
      "price_toman": 153600,
      "original_price_toman": null,
-     "stock": 5,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23504855"
@@ -25608,11 +25610,12 @@
      "title": "سنگ اوناکیت اصل معدنی طبیعی اوناکیت کد O6",
      "probability": 0.139,
      "score": 0.524,
-     "price_toman": 109000,
-     "original_price_toman": null,
+     "price_toman": 101370,
+     "original_price_toman": 109000,
      "stock": 1,
      "held_by": [],
-     "reason": "title_similarity"
+     "reason": "title_similarity",
+     "basalam_deleted_at": "2026-12-31T23:41:53+00:00"
     },
     {
      "pid": 16415364,
@@ -25806,7 +25809,7 @@
      "score": 0.535,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -26257,7 +26260,7 @@
      "score": 0.706,
      "price_toman": 23100,
      "original_price_toman": null,
-     "stock": 5,
+     "stock": 4,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -26390,7 +26393,7 @@
      "score": 0.356,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -26665,7 +26668,7 @@
      "score": 0.526,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -27294,7 +27297,7 @@
      "score": 0.502,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -27402,7 +27405,7 @@
      "score": 0.534,
      "price_toman": 68600,
      "original_price_toman": null,
-     "stock": 66,
+     "stock": 61,
      "held_by": [
       {
        "dkp": "23533970"
@@ -27487,7 +27490,7 @@
      "score": 0.532,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -28649,7 +28652,7 @@
      "score": 0.755,
      "price_toman": 242700,
      "original_price_toman": null,
-     "stock": 19,
+     "stock": 18,
      "held_by": [
       {
        "dkp": "23170157"
@@ -29711,7 +29714,7 @@
      "score": 0.667,
      "price_toman": 23100,
      "original_price_toman": null,
-     "stock": 5,
+     "stock": 4,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -30682,9 +30685,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.168,
      "score": 0.411,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -30764,9 +30767,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.168,
      "score": 0.358,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -30818,7 +30821,7 @@
      "score": 0.461,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -30896,7 +30899,7 @@
      "score": 0.479,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -30993,7 +30996,7 @@
      "score": 0.484,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -31060,7 +31063,7 @@
      "score": 0.406,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -31263,7 +31266,7 @@
      "score": 0.8,
      "price_toman": 259800,
      "original_price_toman": null,
-     "stock": 191,
+     "stock": 181,
      "held_by": [
       {
        "dkp": "23170216"
@@ -31317,9 +31320,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.16,
      "score": 0.506,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -32197,7 +32200,7 @@
      "score": 0.461,
      "price_toman": 1251200,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23276691"
@@ -33892,7 +33895,7 @@
      "score": 0.772,
      "price_toman": 680200,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23596469"
@@ -34052,7 +34055,7 @@
      "score": 0.821,
      "price_toman": 680200,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23596469"
@@ -34135,7 +34138,7 @@
      "title": "ست دو عددی دستبند لاوا و چشم ببر اصلی ",
      "probability": 0.19,
      "score": 0.606,
-     "price_toman": 802800,
+     "price_toman": 950000,
      "original_price_toman": null,
      "stock": 10,
      "held_by": [
@@ -34252,7 +34255,7 @@
      "score": 0.944,
      "price_toman": 680200,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23596469"
@@ -34330,7 +34333,7 @@
      "score": 1.0,
      "price_toman": 680200,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23596469"
@@ -34408,7 +34411,7 @@
      "score": 0.746,
      "price_toman": 680200,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23596469"
@@ -34807,7 +34810,7 @@
      "score": 0.467,
      "price_toman": 980500,
      "original_price_toman": null,
-     "stock": 2,
+     "stock": 1,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -35170,7 +35173,7 @@
      "score": 0.589,
      "price_toman": 797000,
      "original_price_toman": null,
-     "stock": 57,
+     "stock": 56,
      "held_by": [
       {
        "dkp": "23558762"
@@ -35844,7 +35847,7 @@
      "score": 1.0,
      "price_toman": 1354500,
      "original_price_toman": null,
-     "stock": 40,
+     "stock": 39,
      "held_by": [
       {
        "dkp": "23565363"
@@ -35883,7 +35886,7 @@
      "title": "ست دو عددی دستبند لاوا و چشم ببر اصلی ",
      "probability": 0.144,
      "score": 0.574,
-     "price_toman": 802800,
+     "price_toman": 950000,
      "original_price_toman": null,
      "stock": 10,
      "held_by": [
@@ -36999,7 +37002,7 @@
      "score": 0.418,
      "price_toman": 219400,
      "original_price_toman": null,
-     "stock": 4,
+     "stock": 2,
      "held_by": [],
      "reason": "title_similarity"
     }
@@ -37585,7 +37588,7 @@
      "score": 0.788,
      "price_toman": 680200,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23596469"
@@ -37607,7 +37610,7 @@
      "score": 0.829,
      "price_toman": 871800,
      "original_price_toman": null,
-     "stock": 6,
+     "stock": 5,
      "held_by": [
       {
        "dkp": "23589807"
@@ -38121,7 +38124,7 @@
      "score": 0.726,
      "price_toman": 1251200,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23276691"
@@ -39691,7 +39694,7 @@
      "score": 0.667,
      "price_toman": 23100,
      "original_price_toman": null,
-     "stock": 5,
+     "stock": 4,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -40763,7 +40766,7 @@
      "score": 0.517,
      "price_toman": 1450000,
      "original_price_toman": null,
-     "stock": 18,
+     "stock": 17,
      "held_by": [
       {
        "dkp": "23170033"
@@ -40919,7 +40922,7 @@
      "score": 0.539,
      "price_toman": 629400,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23170103"
@@ -41168,7 +41171,7 @@
      "score": 0.516,
      "price_toman": 629400,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23170103"
@@ -42266,7 +42269,7 @@
      "score": 0.447,
      "price_toman": 213600,
      "original_price_toman": null,
-     "stock": 198,
+     "stock": 197,
      "held_by": [
       {
        "dkp": "23563865"
@@ -42792,7 +42795,7 @@
      "score": 0.729,
      "price_toman": 1251200,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23276691"
@@ -42933,7 +42936,7 @@
      "score": 0.759,
      "price_toman": 255000,
      "original_price_toman": null,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23579021"
@@ -42989,7 +42992,7 @@
      "score": 0.631,
      "price_toman": 255000,
      "original_price_toman": null,
-     "stock": 5,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23579010"
@@ -43071,7 +43074,7 @@
      "score": 0.42,
      "price_toman": 225300,
      "original_price_toman": null,
-     "stock": 200,
+     "stock": 197,
      "held_by": [
       {
        "dkp": "23564658"
@@ -43301,7 +43304,7 @@
      "score": 0.512,
      "price_toman": 255000,
      "original_price_toman": null,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23579021"
@@ -43679,7 +43682,7 @@
      "score": 0.492,
      "price_toman": 259800,
      "original_price_toman": null,
-     "stock": 191,
+     "stock": 181,
      "held_by": [
       {
        "dkp": "23170216"
@@ -43783,7 +43786,7 @@
      "score": 1.0,
      "price_toman": 1414500,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 5,
      "held_by": [
       {
        "dkp": "23556878"
@@ -44287,7 +44290,7 @@
      "score": 0.633,
      "price_toman": 459700,
      "original_price_toman": null,
-     "stock": 31,
+     "stock": 30,
      "held_by": [
       {
        "dkp": "23578320"
@@ -44567,9 +44570,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.174,
      "score": 0.596,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -44736,7 +44739,7 @@
      "score": 0.533,
      "price_toman": 1485000,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 5,
      "held_by": [
       {
        "dkp": "23170303"
@@ -44769,7 +44772,7 @@
      "score": 0.855,
      "price_toman": 438900,
      "original_price_toman": null,
-     "stock": 10,
+     "stock": 9,
      "held_by": [
       {
        "dkp": "23563491"
@@ -44829,7 +44832,7 @@
      "score": 0.375,
      "price_toman": 5900,
      "original_price_toman": null,
-     "stock": 106,
+     "stock": 96,
      "held_by": [
       {
        "dkp": "23181047"
@@ -44851,7 +44854,7 @@
      "score": 0.837,
      "price_toman": 797000,
      "original_price_toman": null,
-     "stock": 57,
+     "stock": 56,
      "held_by": [
       {
        "dkp": "23558762"
@@ -45215,7 +45218,7 @@
      "score": 0.821,
      "price_toman": 680200,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23596469"
@@ -45315,7 +45318,7 @@
      "score": 0.789,
      "price_toman": 1354500,
      "original_price_toman": null,
-     "stock": 40,
+     "stock": 39,
      "held_by": [
       {
        "dkp": "23565363"
@@ -45683,7 +45686,7 @@
      "score": 0.735,
      "price_toman": 629400,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23170103"
@@ -47875,7 +47878,7 @@
      "score": 0.481,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -47912,7 +47915,7 @@
      "score": 0.461,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -47990,7 +47993,7 @@
      "score": 0.457,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -48178,9 +48181,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.152,
      "score": 0.311,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -48260,9 +48263,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.158,
      "score": 0.322,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -48353,9 +48356,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.128,
      "score": 0.266,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -48502,9 +48505,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.15,
      "score": 0.356,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -48666,9 +48669,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.158,
      "score": 0.377,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -48748,9 +48751,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.152,
      "score": 0.362,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -48923,9 +48926,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.128,
      "score": 0.302,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -49029,7 +49032,7 @@
      "score": 1.0,
      "price_toman": 276100,
      "original_price_toman": null,
-     "stock": 193,
+     "stock": 192,
      "held_by": [
       {
        "dkp": "23568849"
@@ -53195,7 +53198,7 @@
      "score": 0.696,
      "price_toman": 1576200,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 2,
      "held_by": [
       {
        "dkp": "23170177"
@@ -53914,7 +53917,7 @@
      "score": 0.631,
      "price_toman": 797000,
      "original_price_toman": null,
-     "stock": 57,
+     "stock": 56,
      "held_by": [
       {
        "dkp": "23558762"
@@ -54129,7 +54132,7 @@
      "score": 0.792,
      "price_toman": 1327000,
      "original_price_toman": null,
-     "stock": 5,
+     "stock": 3,
      "held_by": [],
      "reason": "title_similarity"
     },
@@ -54244,7 +54247,7 @@
      "score": 0.523,
      "price_toman": 1354500,
      "original_price_toman": null,
-     "stock": 40,
+     "stock": 39,
      "held_by": [
       {
        "dkp": "23565363"
@@ -54396,7 +54399,7 @@
      "score": 0.521,
      "price_toman": 213600,
      "original_price_toman": null,
-     "stock": 198,
+     "stock": 197,
      "held_by": [
       {
        "dkp": "23563865"
@@ -54411,7 +54414,7 @@
      "score": 0.506,
      "price_toman": 1450000,
      "original_price_toman": null,
-     "stock": 18,
+     "stock": 17,
      "held_by": [
       {
        "dkp": "23170033"
@@ -54431,9 +54434,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.22,
      "score": 0.533,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -54507,7 +54510,7 @@
      "score": 0.841,
      "price_toman": 629400,
      "original_price_toman": null,
-     "stock": 7,
+     "stock": 4,
      "held_by": [
       {
        "dkp": "23170103"
@@ -55263,7 +55266,7 @@
      "score": 0.891,
      "price_toman": 55200,
      "original_price_toman": null,
-     "stock": 83,
+     "stock": 78,
      "held_by": [
       {
        "dkp": "23170508"
@@ -55319,7 +55322,7 @@
      "score": 0.478,
      "price_toman": 36300,
      "original_price_toman": null,
-     "stock": 218,
+     "stock": 213,
      "held_by": [],
      "reason": "title_similarity"
     }
@@ -55458,9 +55461,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.162,
      "score": 0.345,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -55660,7 +55663,7 @@
      "score": 0.473,
      "price_toman": 71400,
      "original_price_toman": null,
-     "stock": 959,
+     "stock": 949,
      "held_by": [
       {
        "dkp": "23532551"
@@ -55834,7 +55837,7 @@
      "score": 0.537,
      "price_toman": 1450000,
      "original_price_toman": null,
-     "stock": 18,
+     "stock": 17,
      "held_by": [
       {
        "dkp": "23170033"
@@ -57050,7 +57053,7 @@
      "score": 0.577,
      "price_toman": 680200,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23596469"
@@ -57375,7 +57378,7 @@
      "score": 0.331,
      "price_toman": 219400,
      "original_price_toman": null,
-     "stock": 4,
+     "stock": 2,
      "held_by": [],
      "reason": "title_similarity"
     }
@@ -59045,7 +59048,7 @@
      "score": 0.791,
      "price_toman": 459700,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 8,
      "held_by": [
       {
        "dkp": "22055998"
@@ -59140,9 +59143,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.168,
      "score": 0.408,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -59222,9 +59225,9 @@
      "title": "شیخک تسبیح فلزی نقره ای شیخک کرکوش امام",
      "probability": 0.168,
      "score": 0.402,
-     "price_toman": 113400,
+     "price_toman": 115000,
      "original_price_toman": null,
-     "stock": 63,
+     "stock": 10,
      "held_by": [
       {
        "dkp": "23170048"
@@ -59682,7 +59685,7 @@
      "score": 1.0,
      "price_toman": 211600,
      "original_price_toman": null,
-     "stock": 53,
+     "stock": 51,
      "held_by": [
       {
        "dkp": "23560334"
@@ -59961,7 +59964,7 @@
      "score": 0.549,
      "price_toman": 255000,
      "original_price_toman": null,
-     "stock": 8,
+     "stock": 7,
      "held_by": [
       {
        "dkp": "23579021"
@@ -60748,7 +60751,7 @@
      "title": "ست دو عددی دستبند لاوا و چشم ببر اصلی ",
      "probability": 0.9,
      "score": 0.9,
-     "price_toman": 802800,
+     "price_toman": 950000,
      "original_price_toman": null,
      "stock": 10,
      "held_by": [
@@ -61665,7 +61668,7 @@
      "score": 0.9,
      "price_toman": 459700,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 8,
      "held_by": [
       {
        "dkp": "22055998"
@@ -61923,7 +61926,7 @@
      "score": 0.85,
      "price_toman": 465000,
      "original_price_toman": null,
-     "stock": 10,
+     "stock": 9,
      "held_by": [
       {
        "dkp": "23167380"
@@ -61938,7 +61941,7 @@
      "score": 0.1,
      "price_toman": 459700,
      "original_price_toman": null,
-     "stock": 9,
+     "stock": 8,
      "held_by": [
       {
        "dkp": "22055998"
@@ -62159,7 +62162,7 @@
      "score": 0.3,
      "price_toman": 1166000,
      "original_price_toman": null,
-     "stock": 3,
+     "stock": 1,
      "held_by": [
       {
        "dkp": "23170143"
