@@ -1,10 +1,10 @@
 {
- "generated_on": "2027-01-01",
+ "generated_on": "2027-01-02",
  "account": "muse-main",
- "round": "2027-01-01-pm-delta",
- "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2027-01-01 PM 22:42 Tehran (Friday, not Saturday full review): scope 122 unique (40 approved unmatched incl. 18 outside panel + 101 approved no-variant in canonical stale, overlap 19); 0 fresh/changed unmatched since AM round (48 status changes since AM all matched: 47 in-review->needs-edit + DKP-23170291 needs-reedit->approved with variant; panel 21:00 snapshot approved 477 in-review 0 needs-edit 2248 needs-reedit 67 deleted 141 duplicate 54). Keeper audit 3b: top 0.9 candidates held by other approved (both-approved untouched); only DKP-23614028 pid17320501 held by needs_edit DKP-23605362 remains ambiguous (Basalam photos=0), no transfer. Free candidates max probability 0.19. 0 new certain matches; matches 2095, unmatched 909 (891 panel + 18 outside approved), approved unmatched 40, 869 old ambiguous unchanged not rechecked. Central claim 665.",
- "examined_unmatched": 40,
- "new_certain_matches": 0,
+ "round": "2027-01-02-am-delta",
+ "note": "Ambiguous Digikala<->Basalam candidates, most probable first. probability is evidence-based (duplicate case, title similarity, holder identity); never auto-match from this file. Basalam candidates javaheri_masih only. Delta round 2027-01-02 AM 10:40 Tehran: scope 123 unique (40 approved unmatched incl. 18 outside panel + 101 approved no-variant in canonical stale, overlap 19, + 1 fresh unmatched DKP-23720002); 1 certain match DKP-23720002=pid25257833 (batch577 registration); keeper audit: top 0.9 both-approved untouched, DKP-23614028/pid17320501 ambiguous (Basalam photos=0), free candidates max 0.19; 869 old ambiguous unchanged (full review Saturday PM).",
+ "examined_unmatched": 41,
+ "new_certain_matches": 1,
  "remaining_unmatched": 909,
  "remaining_by_status": {
   "approved": 40,

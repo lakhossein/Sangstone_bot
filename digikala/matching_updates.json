@@ -9085,5 +9085,15 @@
   "title": "دستبند بند کشویی مهره گرد سایز ۸ جاسپر سرخ و سیترین و سودالیت و اوناکیت و اونتورین و لاجورد و آمیتیست مدل DK19629",
   "panel_status": "approved",
   "move_from": "DKP-23556059"
+ },
+ "DKP-23720002": {
+  "basalam_pid": 25257833,
+  "method": "new_registration",
+  "evidence": "batch577 registered from Basalam javaheri_masih pid 25257833, model DK20672; recorded muse-main matching AM 2027-01-02",
+  "matched_on": "2027-01-02",
+  "account": "muse-main",
+  "batch": "matching-2027-01-02-am",
+  "title": "دستبند هفت‌سنگ دفرمه مدل DK20672",
+  "panel_status": "in_review"
  }
 }
